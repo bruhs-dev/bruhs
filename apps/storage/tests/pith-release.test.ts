@@ -96,7 +96,7 @@ describe("feed", () => {
     );
     assert.match(
       item,
-      /url="https:\/\/github\.com\/bryantleft\/bruhs\/releases\/download\/pith-v0\.2\.0\/Pith-0\.2\.0\.zip" length="5185544"/,
+      /url="https:\/\/github\.com\/bruhs-dev\/bruhs\/releases\/download\/pith-v0\.2\.0\/Pith-0\.2\.0\.zip" length="5185544"/,
     );
     assert.match(item, /sparkle:edSignature="c2lnbmF0dXJl"/);
   });

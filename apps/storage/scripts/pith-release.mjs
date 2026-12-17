@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 
-export const REPOSITORY = "bryantleft/bruhs";
+export const REPOSITORY = "bruhs-dev/bruhs";
 /**
  * The feed lives in a release of its own, so its address never moves with the repository's latest release, which
  * another app's release could take over.
