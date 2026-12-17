@@ -73,7 +73,8 @@ for (const era of ["modern", "legacy"] as const) {
     const cache = join(temporary, "reports");
     const first = join(home, "first");
     const second = join(home, "second");
-    const target = join(first, "target");
+    const cargoTarget = join(first, "target");
+    const target = join(cargoTarget, "debug", "incremental");
     const generated = join(target, "build.bin");
     const personal = join(first, "Documents", "keep.bin");
     const dependencies = join(second, "node_modules", "pkg", "index.js");
@@ -84,6 +85,8 @@ for (const era of ["modern", "legacy"] as const) {
     ]);
     const files = [
       join(first, "Cargo.toml"),
+      join(cargoTarget, ".rustc_info.json"),
+      join(cargoTarget, "debug", ".cargo-lock"),
       generated,
       personal,
       join(second, "package.json"),
@@ -91,6 +94,8 @@ for (const era of ["modern", "legacy"] as const) {
     ];
     const contents = [
       '[package]\nname = "fixture"\nversion = "0.0.0"\n',
+      "{}",
+      "",
       "generated\n".repeat(4096),
       "keep\n".repeat(32768),
       "{}",

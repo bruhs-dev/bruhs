@@ -618,6 +618,248 @@ fn project_markers_must_be_regular_files_inside_the_scan() {
 }
 
 #[test]
+fn package_download_caches_are_recognized_without_marking_tool_installations_disposable() {
+    let fixture = Fixture::new("package-locations");
+    let caches = [
+        ".npm/_cacache",
+        ".cache/pip",
+        ".cache/go-build",
+        ".bun/install/cache",
+        ".cargo/registry/cache",
+        ".cargo/registry/src",
+        ".gradle/caches",
+    ];
+    for path in caches {
+        fixture.write(&format!("{path}/entry"), 4096);
+    }
+    fixture.write(".cargo/bin/important-tool", 4096);
+    fixture.write(".cache/personal-experiment/results", 4096);
+    let report = cleanup::scan(&fixture.0, &fixture.0).unwrap();
+    for path in caches {
+        let item = report
+            .candidates
+            .iter()
+            .find(|item| Path::new(&item.path) == fixture.0.join(path))
+            .unwrap();
+        assert_eq!(item.risk, cleanup::Risk::Rebuildable, "{path}");
+        assert_eq!(item.category, "cache");
+    }
+    assert!(!report
+        .candidates
+        .iter()
+        .any(|item| item.path.contains(".cargo/bin")));
+    assert!(report
+        .candidates
+        .iter()
+        .filter(|item| item.path.contains("personal-experiment"))
+        .all(|item| item.risk == cleanup::Risk::Review));
+}
+
+#[test]
+fn shared_stores_models_virtual_disks_and_toolchains_require_their_own_management_tools() {
+    let fixture = Fixture::new("managed-locations");
+    let locations = [
+        "Library/pnpm/store",
+        ".local/share/pnpm/store",
+        ".pnpm-store",
+        ".cache/uv",
+        ".npm/_npx",
+        ".cache/huggingface/hub",
+        ".cache/huggingface/xet",
+        ".rustup/toolchains",
+        ".nvm/versions",
+        ".pyenv/versions",
+        "Library/pnpm/.tools",
+        "Library/pnpm/global",
+        ".gradle/jdks",
+        "Library/Containers/com.docker.docker/Data/vms",
+        "Library/Application Support/Claude/vm_bundles",
+        "Library/Application Support/MobileSync/Backup",
+        "Library/Application Support/Steam/steamapps",
+        "Library/Android/sdk",
+        ".android/avd",
+    ];
+    for path in locations {
+        fixture.write(&format!("{path}/package.json"), 2);
+        fixture.write(&format!("{path}/node_modules/package/index.js"), 4096);
+    }
+    fixture.write(
+        "Library/Application Support/Claude/session/private.db",
+        8192,
+    );
+    fixture.write("Library/Containers/other.app/Data/vms/personal.img", 8192);
+    fixture.write(
+        "Library/Containers/com.docker.docker-backup/Data/vms/personal.img",
+        8192,
+    );
+    fixture.write(
+        "Library/Application Support/Claude/vm_bundles-other/private.img",
+        8192,
+    );
+    let report = cleanup::scan(&fixture.0, &fixture.0).unwrap();
+    assert_eq!(report.candidates.len(), locations.len());
+    for path in locations {
+        let item = report
+            .candidates
+            .iter()
+            .find(|item| Path::new(&item.path) == fixture.0.join(path))
+            .unwrap();
+        assert_eq!(item.risk, cleanup::Risk::Managed, "{path}");
+        assert!(!item.next_step.is_empty());
+    }
+}
+
+#[test]
+fn system_simulator_storage_is_managed_without_opening_other_system_folders() {
+    use storage_scanner::model::DirNode;
+    let home = Path::new("/Users/pith-fixture");
+    let mut library = DirNode::new("Library".into(), "/Library".into());
+    let mut developer = DirNode::new("Developer".into(), "/Library/Developer".into());
+    let mut simulator = DirNode::new(
+        "CoreSimulator".into(),
+        "/Library/Developer/CoreSimulator".into(),
+    );
+    simulator.size = 4096;
+    developer.dirs.push(simulator);
+    library.dirs.push(developer);
+    let mut other = DirNode::new("Caches".into(), "/Library/Caches".into());
+    other.size = 8192;
+    library.dirs.push(other);
+    let candidates = cleanup::recommend(&library, &[], home);
+    assert_eq!(candidates.len(), 1);
+    assert_eq!(candidates[0].path, "/Library/Developer/CoreSimulator");
+    assert_eq!(candidates[0].risk, cleanup::Risk::Managed);
+}
+
+#[test]
+fn narrowing_a_scan_inside_an_installation_does_not_reclassify_its_dependencies_as_rebuildable() {
+    let fixture = Fixture::new("managed-narrow-scope");
+    for relative in [
+        ".nvm/versions/node/v26/lib/tool",
+        ".npm/_npx/installation",
+        ".cache/uv/tool",
+    ] {
+        let root = fixture.0.join(relative);
+        fixture.write(&format!("{relative}/package.json"), 2);
+        fixture.write(&format!("{relative}/node_modules/dependency/file"), 4096);
+        let report = cleanup::scan(&root, &fixture.0).unwrap();
+        assert_eq!(report.candidates.len(), 1);
+        assert_eq!(report.candidates[0].path, root.to_str().unwrap());
+        assert_eq!(report.candidates[0].risk, cleanup::Risk::Managed);
+    }
+}
+
+#[test]
+fn cargo_recommendations_separate_compiler_caches_from_evidence_and_release_artifacts() {
+    let fixture = Fixture::new("cargo-caches");
+    fixture.write("project/Cargo.toml", 2);
+    fixture.write("project/target/.rustc_info.json", 2);
+    for profile in ["debug", "release", "wasm32-unknown-unknown/debug"] {
+        fixture.write(&format!("project/target/{profile}/.cargo-lock"), 0);
+        for folder in ["incremental", "deps", "build", ".fingerprint"] {
+            fixture.write(
+                &format!("project/target/{profile}/{folder}/generated"),
+                4096,
+            );
+        }
+    }
+    let evidence = fixture.write("project/target/benchmark-evidence/report.json", 8192);
+    let release = fixture.write("project/target/release/app.zip", 8192);
+    let report = cleanup::scan(&fixture.0, &fixture.0).unwrap();
+    let generated: Vec<_> = report
+        .candidates
+        .iter()
+        .filter(|item| item.risk == cleanup::Risk::Rebuildable)
+        .collect();
+    assert_eq!(generated.len(), 12);
+    for item in generated {
+        assert_ne!(Path::new(&item.path), fixture.0.join("project/target"));
+    }
+    for path in [evidence, release] {
+        let item = report
+            .candidates
+            .iter()
+            .find(|item| Path::new(&item.path) == path)
+            .unwrap();
+        assert_eq!(item.risk, cleanup::Risk::Review);
+    }
+}
+
+#[test]
+fn cargo_cache_markers_must_be_regular_files_within_the_scan() {
+    let fixture = Fixture::new("cargo-cache-markers");
+    let outside = Fixture::new("cargo-cache-outside");
+    let external = outside.write(".cargo-lock", 0);
+    for project in ["valid", "no-info", "no-lock", "linked-lock"] {
+        fixture.write(&format!("{project}/Cargo.toml"), 2);
+        fixture.write(&format!("{project}/target/debug/incremental/cache"), 4096);
+        if project != "no-info" {
+            fixture.write(&format!("{project}/target/.rustc_info.json"), 2);
+        }
+        if project == "valid" || project == "no-info" {
+            fixture.write(&format!("{project}/target/debug/.cargo-lock"), 0);
+        }
+    }
+    symlink(
+        external,
+        fixture.0.join("linked-lock/target/debug/.cargo-lock"),
+    )
+    .unwrap();
+    let report = cleanup::scan(&fixture.0, &fixture.0).unwrap();
+    let generated: Vec<_> = report
+        .candidates
+        .iter()
+        .filter(|item| item.risk == cleanup::Risk::Rebuildable)
+        .collect();
+    assert_eq!(generated.len(), 1);
+    assert_eq!(
+        Path::new(&generated[0].path),
+        fixture.0.join("valid/target/debug/incremental")
+    );
+    let narrowed = cleanup::scan(&fixture.0.join("valid/target"), &fixture.0).unwrap();
+    assert!(narrowed
+        .candidates
+        .iter()
+        .all(|item| item.risk != cleanup::Risk::Rebuildable));
+}
+
+#[test]
+fn framework_caches_require_manifests_and_logs_always_require_review() {
+    let fixture = Fixture::new("framework-cache-markers");
+    fixture.write("project/package.json", 2);
+    for name in [".next", ".nuxt", ".svelte-kit", ".parcel-cache", ".turbo"] {
+        fixture.write(&format!("project/{name}/generated"), 4096);
+        fixture.write(&format!("personal/{name}/important.txt"), 8192);
+    }
+    fixture.write("project/dist/keep.zip", 8192);
+    fixture.write("project/build/keep.zip", 8192);
+    fixture.write("Library/Logs/app/crash.log", 4096);
+    let report = cleanup::scan(&fixture.0, &fixture.0).unwrap();
+    assert_eq!(
+        report
+            .candidates
+            .iter()
+            .filter(|item| item.risk == cleanup::Risk::Rebuildable)
+            .count(),
+        5
+    );
+    let logs = report
+        .candidates
+        .iter()
+        .find(|item| item.category == "logs")
+        .unwrap();
+    assert_eq!(logs.risk, cleanup::Risk::Review);
+    for item in report
+        .candidates
+        .iter()
+        .filter(|item| item.risk == cleanup::Risk::Rebuildable)
+    {
+        assert!(Path::new(&item.path).starts_with(fixture.0.join("project")));
+        assert!(!item.path.ends_with("/dist") && !item.path.ends_with("/build"));
+    }
+}
+
+#[test]
 fn mcp_estimates_apfs_clones_as_a_set_without_deleting_them() {
     use std::os::unix::ffi::OsStrExt;
     let fixture = Fixture::new("clone-estimate");

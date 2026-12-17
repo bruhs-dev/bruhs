@@ -11,6 +11,8 @@ use crate::output::{Clones, CloudOnly, Summary, Unreadable};
 use crate::volumes::VolumeEntry;
 use crate::walk::{Engine, Scanner, UnreadableFolder};
 
+mod locations;
+
 #[derive(Clone, Copy, Serialize, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum Risk {
@@ -32,6 +34,7 @@ pub struct Candidate {
     pub unreadable_folders: u64,
 }
 
+#[derive(Clone, Copy)]
 struct Rule {
     category: &'static str,
     risk: Risk,
@@ -166,7 +169,22 @@ pub fn recommend(tree: &DirNode, largest_files: &[FileEntry], home: &Path) -> Ve
 
 fn collect(node: &DirNode, home: &Path, root: &Path, candidates: &mut Vec<Candidate>) {
     let path = Path::new(&node.path);
-    if node.status != DirStatus::Listed || sensitive(path, home) {
+    if node.status != DirStatus::Listed {
+        return;
+    }
+    // Only explicit managed locations may be reached through otherwise protected app data.
+    if let Some(rule) = locations::rule(path, home) {
+        if node.size > 0 {
+            candidates.push(candidate(&node.path, node.size, unreadable(node), rule));
+        }
+        return;
+    }
+    if sensitive(path, home) {
+        if locations::contains_location(path, home) {
+            for child in &node.dirs {
+                collect(child, home, root, candidates);
+            }
+        }
         return;
     }
     if let Some(rule) = directory_rule(path, home, root) {
@@ -208,25 +226,31 @@ fn directory_rule(path: &Path, home: &Path, root: &Path) -> Option<Rule> {
             "Quit Xcode first. The next build and indexing pass will take longer.",
         ));
     }
-    if path.parent() == Some(home.join("Library/Caches").as_path())
-        || path == home.join(".npm/_cacache")
-        || path == home.join(".cache/pip")
-    {
+    if path.parent() == Some(home.join("Library/Caches").as_path()) {
         return Some(rebuildable("cache", "A known application or package download cache.", "Quit the owning app first. It may download data again or start more slowly. Check for offline data you still need."));
     }
     let name = path.file_name()?.to_str()?;
     let parent = path.parent()?;
     let marker = match name {
-        "node_modules" | ".next" => "package.json",
-        "target" => "Cargo.toml",
+        "node_modules" | ".next" | ".nuxt" | ".svelte-kit" | ".parcel-cache" | ".turbo" => {
+            "package.json"
+        }
         ".build" => "Package.swift",
         _ => "",
     };
-    if !marker.is_empty()
-        && parent.starts_with(root)
-        && std::fs::symlink_metadata(parent.join(marker)).is_ok_and(|metadata| metadata.is_file())
-    {
+    if !marker.is_empty() && parent.starts_with(root) && regular_file(&parent.join(marker)) {
         return Some(rebuildable("build_output", "Generated dependencies or build output beside its project manifest.", "Stop builds and development servers first. Rebuilding requires the source, dependencies and toolchain. Keep any local edits or unique build artifacts."));
+    }
+    if cargo_cache(path, root) {
+        return Some(rebuildable("build_output", "Cargo's compiler cache or intermediate build products in a standard build profile.", "Stop Cargo, rust-analyzer and builds first. The next build will take longer. Other files in target, including benchmark evidence and release artifacts, are not included."));
+    }
+    if path.parent() == Some(home.join("Library/Logs").as_path()) {
+        return Some(Rule {
+            category: "logs", risk: Risk::Review,
+            reason: "An application's diagnostic logs.",
+            caution: "Logs may be needed to investigate failures. Quit the owning app and keep any diagnostic evidence you need.",
+            next_step: "Review the logs and remove only diagnostics you no longer need.",
+        });
     }
     if path == home.join(".Trash") {
         return Some(Rule {
@@ -252,7 +276,50 @@ fn directory_rule(path: &Path, home: &Path, root: &Path) -> Option<Rule> {
     None
 }
 
-fn rebuildable(category: &'static str, reason: &'static str, caution: &'static str) -> Rule {
+fn regular_file(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file())
+}
+
+fn cargo_cache(path: &Path, root: &Path) -> bool {
+    if !matches!(
+        path.file_name().and_then(|name| name.to_str()),
+        Some("incremental" | "deps" | "build" | ".fingerprint")
+    ) {
+        return false;
+    }
+    let Some(profile) = path.parent() else {
+        return false;
+    };
+    if !matches!(
+        profile.file_name().and_then(|name| name.to_str()),
+        Some("debug" | "release")
+    ) {
+        return false;
+    }
+    let Some(parent) = profile.parent() else {
+        return false;
+    };
+    let target = if parent.file_name().is_some_and(|name| name == "target") {
+        parent
+    } else {
+        let Some(target) = parent.parent() else {
+            return false;
+        };
+        if !target.file_name().is_some_and(|name| name == "target") {
+            return false;
+        }
+        target
+    };
+    let Some(project) = target.parent() else {
+        return false;
+    };
+    project.starts_with(root)
+        && regular_file(&project.join("Cargo.toml"))
+        && regular_file(&target.join(".rustc_info.json"))
+        && regular_file(&profile.join(".cargo-lock"))
+}
+
+const fn rebuildable(category: &'static str, reason: &'static str, caution: &'static str) -> Rule {
     Rule { category, reason, caution, risk: Risk::Rebuildable, next_step: "Inspect this path and measure it with pith_estimate_cleanup, then review it in Pith before moving it to Trash." }
 }
 
@@ -308,6 +375,12 @@ fn sensitive(path: &Path, home: &Path) -> bool {
         "Library/Messages",
         "Library/Safari",
         "Library/Calendars",
+        ".nvm",
+        ".rustup",
+        ".pyenv",
+        ".cargo/bin",
+        "Library/pnpm/global",
+        "Library/pnpm/.tools",
     ];
     if guarded
         .iter()
