@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { api } from '../convex/_generated/api';
+import { api, components } from '../convex/_generated/api';
 import { create, signIn, signInAgain } from './player';
 
 describe('a Bruhs account', () => {
@@ -41,5 +41,54 @@ describe('a Bruhs account', () => {
     await expect(signIn(t, 'one too many')).rejects.toThrow('RATE_LIMITED');
     const again = await signInAgain(t, sam.id, 'g0');
     expect(await again.query(api.users.current)).toMatchObject({ id: sam.id });
+  });
+});
+
+describe('deleting an account', () => {
+  const day = { day: 1, east: [{ name: 'Lion', points: 5 }], west: [] };
+
+  it('removes the person, their voyages, their link to Google and every session', async () => {
+    const t = create();
+    const sam = await signIn(t, 'g1', 'sam@example.com');
+    const phone = await signInAgain(t, sam.id, 'g1', 'sam@example.com');
+    await sam.as.mutation(api.longidude.save, { days: [day] });
+    await sam.as.mutation(api.users.remove);
+    const left = await t.run(async (ctx) => ({
+      users: await ctx.db.query('users').collect(),
+      days: await ctx.db.query('longidudeDays').collect(),
+      google: await ctx.runQuery(components.authGoogle.provider.getUserIdByAccount, {
+        providerAccountId: 'g1',
+      }),
+      sessions: await ctx.runQuery(components.auth.public.listSessions, { userId: sam.id }),
+    }));
+    expect(left).toEqual({ users: [], days: [], google: null, sessions: [] });
+    for (const device of [sam.as, phone]) {
+      expect(await device.query(api.users.current)).toBeNull();
+      expect(await device.query(api.longidude.days)).toBeNull();
+      await expect(device.mutation(api.longidude.save, { days: [day] })).rejects.toThrow('SIGNED_OUT');
+    }
+  });
+
+  it('leaves everyone else as they were', async () => {
+    const t = create();
+    const [sam, alex] = [await signIn(t, 'g1'), await signIn(t, 'g2', 'alex@example.com')];
+    await alex.as.mutation(api.longidude.save, { days: [day] });
+    await sam.as.mutation(api.users.remove);
+    expect(await alex.as.query(api.users.current)).toEqual({ id: alex.id, email: 'alex@example.com' });
+    expect(await alex.as.query(api.longidude.days)).toEqual([day]);
+  });
+
+  it('needs a session', async () => {
+    await expect(create().mutation(api.users.remove)).rejects.toThrow('SIGNED_OUT');
+  });
+
+  it('lets the same person start again with nothing', async () => {
+    const t = create();
+    const sam = await signIn(t, 'g1');
+    await sam.as.mutation(api.longidude.save, { days: [day] });
+    await sam.as.mutation(api.users.remove);
+    const again = await signIn(t, 'g1');
+    expect(again.id).not.toBe(sam.id);
+    expect(await again.as.query(api.longidude.days)).toEqual([]);
   });
 });
