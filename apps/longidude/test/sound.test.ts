@@ -86,18 +86,25 @@ test("a better answer and a longer voyage have more to them", () => {
 	for (let leg = 1; leg <= 6; leg++) assert.ok(many({ kind: "end", leg }) > many({ kind: "end", leg: leg - 1 }));
 });
 
-test("the sea climbs a scale from left to right", () => {
-	const pitch = (across: number) => notes({ kind: "plip", across, near: 0 })[0]?.to ?? 0;
-	for (let i = 1; i <= 9; i++) assert.ok(pitch(i / 9) > pitch((i - 1) / 9));
+test("a tap on the water is a drop: the bubble has shot up in pitch before it fades, and the nearer it is the deeper", () => {
+	const bubble = (near: number) => notes({ kind: "plip", across: 0.5, near }).find(({ wave }) => wave !== "hiss")!;
+	for (const near of [0, 0.5, 1]) {
+		const { pitch, to = pitch, long, by = long, loud, soft = 0.006 } = bubble(near);
+		// The moment it's 20 decibels down, which is about the last of it that's heard over the sea.
+		const heard = soft + ((long - soft) * 20) / (20 * Math.log10(loud / 0.0001));
+		assert.ok((to / pitch) ** Math.min(1, heard / by) > 1.6);
+	}
+	assert.ok(bubble(1).pitch < bubble(0.5).pitch && bubble(0.5).pitch < bubble(0).pitch);
 });
 
 test("every sound can be played: a fade can't end before it's come up, and nothing starts from silence", () => {
 	const all: Noise[] = [
 		...(["splash", "creak", "pop", "hop", "thunder", "out"] as const).map((kind) => ({ kind })),
 		...[0, 1, 2, 3, 4].map((well): Noise => ({ kind: "land", well })), ...[1, 5].map((left): Noise => ({ kind: "tick", left })), ...[0, 6].map((leg): Noise => ({ kind: "end", leg })), { kind: "knock", step: 0 },
+		...[0, 1].map((near): Noise => ({ kind: "plip", across: 0.5, near })),
 	];
 	const lines = [...all.map(notes), ...Object.values(AMBIENCE).flatMap(({ calls }) => calls)];
-	for (const note of lines.flat()) assert.ok(note.loud > 0.0001 && note.long > (note.soft ?? 0.006) && note.pitch > 0 && (note.to ?? 1) > 0);
+	for (const note of lines.flat()) assert.ok(note.loud > 0.0001 && note.long > (note.soft ?? 0.006) && note.pitch > 0 && (note.to ?? 1) > 0 && (note.by ?? note.long) <= note.long);
 });
 
 test("every land has its own sound, and two of them fade into each other", () => {

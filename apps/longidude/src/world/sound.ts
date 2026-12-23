@@ -57,8 +57,8 @@ export class Sound {
 			return;
 		}
 		noises.slice(0, 32).forEach((noise, i) => {
-			const pan = noise.kind === "plip" ? (noise.across - 0.5) * 1.2 : 0;
-			this.#sing(context, notes(noise), noise.kind === "knock" ? i * 0.03 : 0, 1, pan);
+			if (noise.kind === "plip") this.#sing(context, notes(noise), 0, 0.88 + Math.random() * 0.24, (noise.across - 0.5) * 1.2); // No two drops are the same size.
+			else this.#sing(context, notes(noise), noise.kind === "knock" ? i * 0.03 : 0, 1, 0);
 		});
 	}
 
@@ -174,7 +174,7 @@ export class Sound {
 		const side = context.createStereoPanner();
 		side.pan.value = pan;
 		side.connect(this.#out!);
-		for (const { at = 0, pitch, to, long, loud, wave = "sine", soft = 0.006 } of line) {
+		for (const { at = 0, pitch, to, long, by = long, loud, wave = "sine", soft = 0.006 } of line) {
 			const when = context.currentTime + late + at;
 			const gain = context.createGain();
 			gain.gain.setValueAtTime(0.0001, when);
@@ -197,7 +197,7 @@ export class Sound {
 				voice.connect(gain);
 			}
 			slide.setValueAtTime(pitch * tune, when);
-			if (to) slide.exponentialRampToValueAtTime(to * tune, when + long);
+			if (to) slide.exponentialRampToValueAtTime(to * tune, when + by);
 			// Two splashes in a row are never quite the same.
 			if (voice instanceof AudioBufferSourceNode) voice.start(when, Math.random() * HISS);
 			else voice.start(when);

@@ -1,7 +1,7 @@
 /** Every sound in the game, written out as notes. `sound.ts` plays them. */
 
-/** One tone, or a rush of noise around a pitch. It starts `at` seconds in, slides `to` another pitch if there is one, and takes `soft` seconds to come up. */
-export interface Note { at?: number; pitch: number; to?: number; long: number; loud: number; wave?: OscillatorType | "hiss"; soft?: number }
+/** One tone, or a rush of noise around a pitch. It starts `at` seconds in, slides `to` another pitch if there is one, and takes `soft` seconds to come up. The slide lasts as long as the tone unless it gets there `by` an earlier second. */
+export interface Note { at?: number; pitch: number; to?: number; by?: number; long: number; loud: number; wave?: OscillatorType | "hiss"; soft?: number }
 
 export type Noise =
 	/** A letter lands, one note higher than the last, so a long word climbs a tune. */
@@ -50,9 +50,16 @@ export function notes(noise: Noise): Note[] {
 			// A moment after the flash.
 			return [{ at: 0.4, pitch: 900, to: 160, long: 0.6, loud: 0.45, wave: "hiss" }, { at: 0.45, pitch: 130, to: 45, long: 2.6, loud: 2.4, wave: "hiss", soft: 0.06 }, { at: 1.1, pitch: 85, to: 40, long: 2.2, loud: 1.6, wave: "hiss", soft: 0.3 }];
 		case "plip": {
-			// The sea is an instrument: low on the left, high on the right, and in the letters' own scale.
-			const pitch = note(5 + Math.round(noise.across * 9));
-			return [{ pitch: pitch * 0.6, to: pitch, long: 0.12, loud: 0.06 + noise.near * 0.05 }, { pitch: 1500 - noise.near * 700, to: 320, long: 0.2 + noise.near * 0.25, loud: 0.05 + noise.near * 0.1, wave: "hiss" }];
+			// A slap, a bubble that shuts and shoots up in pitch, and a drop or two falling back in. Near water makes a bigger, deeper bubble.
+			const { near } = noise;
+			const pitch = 640 - near * 240;
+			return [
+				{ pitch: 2600 - near * 900, long: 0.035, loud: 0.06 + near * 0.05, wave: "hiss", soft: 0.002 },
+				{ at: 0.01, pitch: 900, to: 500, long: 0.14 + near * 0.1, loud: 0.03 + near * 0.05, wave: "hiss", soft: 0.01 },
+				{ at: 0.015, pitch, to: pitch * 2.1, by: 0.05 + near * 0.015, long: 0.13 + near * 0.05, loud: 0.13 + near * 0.05, soft: 0.012 },
+				{ at: 0.085 + near * 0.03, pitch: pitch * 1.6, to: pitch * 2.7, by: 0.04, long: 0.08, loud: 0.05 + near * 0.02 },
+				{ at: 0.17 + near * 0.05, pitch: pitch * 2.1, to: pitch * 3.1, by: 0.035, long: 0.06, loud: 0.012 + near * 0.02 },
+			];
 		}
 		case "land": {
 			const rise = RISES[noise.well] ?? [];

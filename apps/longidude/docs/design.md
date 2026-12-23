@@ -1,6 +1,6 @@
 # Longidude: design
 
-Status: approved, and rebuilt as a voyage in pixel art on 2026-12-22, in `apps/longidude`. Not deployed. The approved look and motion are in `sketches/7-voyage.html`. The first version, with bridges, metres and dither art, is `sketches/4-great-lengths.html`, and the sketches between show how one became the other.
+Status: approved, and rebuilt as a voyage in pixel art on 2026-12-22, in `apps/longidude`. Live at `bruhs.io/longidude`. The approved look and motion are in `sketches/7-voyage.html`. The first version, with bridges, metres and dither art, is `sketches/4-great-lengths.html`, and the sketches between show how one became the other.
 
 ## What it is
 
@@ -155,7 +155,7 @@ Everything is made in code, so there are no files to load or license. `src/world
 - **Landing** says how good the answer was: a thud for a weak one, then one more note for each rating. A perfect one ends with gold ringing as it comes down.
 - **The clock** ticks for the last 5 seconds, and a low note says time ran out.
 - **Each land** has its own water, air and creatures, well under everything else. They fade into each other as the raft sails. Thunder follows its lightning.
-- **The water** plays when it's touched, low on the left and high on the right, in the letters' scale.
+- **The water** drips when it's touched: a slap, a bubble that shoots up in pitch, and a drop or two falling back in. Near water is deeper, and no two drops are the same size.
 - **The end** is a tune that is longer the farther the voyage got.
 
 There is no music, which would fight the letters, and buttons make no sound. A hidden page is silent.
