@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "redirects": [{ "source": "/", "destination": "https://bruhs.dev/privacy", "statusCode": 307 }],
+  "rewrites": [
+    { "source": "/oauth/google/callback", "destination": "https://rare-capybara-133.convex.site/oauth/google/callback" }
+  ]
+}

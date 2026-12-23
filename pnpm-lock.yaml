@@ -192,6 +192,9 @@ overrides:
 
 packageExtensionsChecksum: sha256-QRbB427jafr2uug/EWFsqEu7c3tQtQOSJcLU8vaXoEA=
 
+patchedDependencies:
+  '@convex-dev/auth@2.1.0': e2b4845c04ab7131b30864ee0f28d27196f80b375211a838b109a973d0adf67a
+
 importers:
 
   .:
@@ -204,7 +207,7 @@ importers:
     dependencies:
       '@convex-dev/auth':
         specifier: 2.1.0
-        version: 2.1.0(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)
+        version: 2.1.0(patch_hash=e2b4845c04ab7131b30864ee0f28d27196f80b375211a838b109a973d0adf67a)(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)
       '@convex-dev/rate-limiter':
         specifier: 0.5.0
         version: 0.5.0(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)
@@ -391,7 +394,7 @@ importers:
         version: link:../../packages/ui
       '@convex-dev/auth':
         specifier: 2.1.0
-        version: 2.1.0(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+        version: 2.1.0(patch_hash=e2b4845c04ab7131b30864ee0f28d27196f80b375211a838b109a973d0adf67a)(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(esbuild@0.27.0)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -7696,7 +7699,7 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  '@convex-dev/auth@2.1.0(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
+  '@convex-dev/auth@2.1.0(patch_hash=e2b4845c04ab7131b30864ee0f28d27196f80b375211a838b109a973d0adf67a)(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@convex-dev/batch-worker': 0.3.7(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       '@convex-dev/rate-limiter': 0.3.2(convex@1.52.0(react@19.3.1))(react@19.3.1)
@@ -7716,7 +7719,7 @@ snapshots:
       - typescript
       - zod
 
-  '@convex-dev/auth@2.1.0(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)':
+  '@convex-dev/auth@2.1.0(patch_hash=e2b4845c04ab7131b30864ee0f28d27196f80b375211a838b109a973d0adf67a)(@convex-dev/resend@0.2.10(convex-helpers@0.1.140(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7))(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)':
     dependencies:
       '@convex-dev/batch-worker': 0.3.7(convex@1.52.0(react@19.3.1))(prettier@3.9.10)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)
       '@convex-dev/rate-limiter': 0.3.2(convex@1.52.0(react@19.3.1))(react@19.3.1)

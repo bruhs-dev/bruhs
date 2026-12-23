@@ -1,0 +1,13 @@
+diff --git a/dist/lib/oauth/dbHelpers.js b/dist/lib/oauth/dbHelpers.js
+index 413df61ed0869fa9dbfffac0a1170a15b1dbf0a8..19180bb678286fa32fda92da4ed4e2e1dab43fd3 100644
+--- a/dist/lib/oauth/dbHelpers.js
++++ b/dist/lib/oauth/dbHelpers.js
+@@ -25,7 +25,7 @@ export async function insertAuthorizationRequest(ctx, fields) {
+             "This requires a Convex backend with system env vars in component " +
+             "functions.");
+     }
+-    const callbackUrl = `${siteUrl}${CALLBACK_PATH}`;
++    const callbackUrl = `${siteUrl.replace("https://rare-capybara-133.convex.site", "https://accounts.bruhs.dev")}${CALLBACK_PATH}`;
+     await ctx.db.insert("authorizationRequests", {
+         ...fields,
+         callbackUrl,

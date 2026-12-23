@@ -53,7 +53,7 @@ The owner wants players to have their stats on every device, and wants the accou
 
 ## The backend
 
-A new Convex project, `bruhs-accounts`, in `apps/accounts`, in the plain `bryantleft` team (`left`). It is separate from `apps/api` because Outside's guest sign-in there is on an older major version of the same library, and because the pass was always going to have its own project. It uses Convex Auth 2 (`@convex-dev/auth`, 2.1.0 today) with its Google method.
+A backend of its own, in `apps/accounts`. In Convex it is a second production deployment called `accounts` inside the `bruhs-api` project (team `left`), beside Outside's, so there is one project to look after. The two share no code and no data. It is separate from `apps/api` because Outside's guest sign-in there is on an older major version of the same library. It uses Convex Auth 2 (`@convex-dev/auth`, 2.1.0 today) with its Google method.
 
 ### What is stored
 

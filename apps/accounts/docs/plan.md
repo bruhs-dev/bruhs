@@ -421,7 +421,7 @@ The owner does the steps marked **Owner**, with help. It can start as soon as Ta
 - Create: `apps/accounts/domain/vercel.json`, `patches/@convex-dev__auth@2.1.0.patch`, `apps/longidude/scripts/vercel-build.sh`
 - Modify: `pnpm-workspace.yaml` (`patchedDependencies`), `apps/longidude/vercel.json` (`buildCommand`), `apps/longidude/scripts/vercel-ignore.sh` (add `../accounts` and `../../patches`)
 
-- [ ] **Step 1: Owner says yes to a new Convex project,** `bruhs-accounts`, in the team `left`. Create it and note the production deployment's name, called NAME below.
+- [x] **Step 1: Make the backend.** The owner chose a second production deployment in the existing `bruhs-api` project over a project of its own (2026-12-23): `npx convex deployment create left:bruhs-api:accounts --type prod --region us`. NAME below is `rare-capybara-133`. It must not be the project's default, which is Outside's.
 - [ ] **Step 2: Patch the library** with `pnpm patch @convex-dev/auth@2.1.0`. In `dist/lib/oauth/dbHelpers.js`, the only change is:
 
 ```js
