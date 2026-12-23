@@ -1,7 +1,8 @@
 /** Reports on lists, so mistakes stand out. Usage: node scripts/lists.ts [list id]... */
 import { readdirSync } from "node:fs";
 import { flaw } from "../src/data/course.ts";
-import { type List, fitting, initial, weakness } from "../src/data/list.ts";
+import { type List, fitting, weakness } from "../src/data/list.ts";
+import { SPELLINGS } from "../src/data/spelling.ts";
 import { size } from "../src/game/letters.ts";
 import { fold } from "../src/game/match.ts";
 
@@ -48,8 +49,7 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith(".ts") && 
 		if (weak) bad++;
 		console.log(`  ${weak ? `ERROR ${weak}` : "ok"} ${fact}, "${ask}": ${fits.length} answers, best known ${show([...sure.slice(0, 1), ...sure.slice(-1)])}${weak ? "" : ways(fact)}`);
 	}
-	const letters = [...new Set(every.map(({ name }) => initial(name)))].sort();
-	console.log(`  letters that work: ${letters.filter((letter) => /[A-Z]/.test(letter) && !ways(letter)).join(" ")}`);
+	console.log(`  spellings that work: ${SPELLINGS.filter((twist) => !ways(twist)).join(" ")}`);
 }
 if (bad > 0) {
 	console.log(`\n${bad} to fix`);

@@ -117,7 +117,8 @@ interface Prepared {
 	decoys: { key: string; sound: string }[];
 	others: Set<string>;
 }
-const whole = (text: string) => fold(text).replace(/ /g, "");
+/** A name folded and run together, with every word kept. */
+export const whole = (text: string) => fold(text).replace(/ /g, "");
 const ready = new WeakMap<Checked, Prepared>();
 
 /** Works a question's names out once. There can be a couple of thousand. */

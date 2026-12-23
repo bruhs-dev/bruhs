@@ -2,10 +2,11 @@ import { size } from "../game/letters.ts";
 import type { Answer } from "../game/match.ts";
 import type { Question } from "../game/question.ts";
 import { type Entry, type List, type Name, fitting } from "./list.ts";
+import { spelling } from "./spelling.ts";
 
 const answer = ({ names: [first, ...rest] }: Entry): Answer => ({ name: first.name, also: rest.map(({ name }) => name) });
 
-/** "long animals", "short countries africa" or "long fruits P": which way, which list, and a fact or a letter. */
+/** "long animals", "short countries africa" or "long fruits end-N": which way, which list, and a fact or a spelling. */
 export function parse(id: string): { long: boolean; list: string; twist: string | undefined } {
 	const [way, list = "", twist] = id.split(" ");
 	if (way !== "long" && way !== "short") throw new Error(`A question starts with long or short: ${id}`);
@@ -19,9 +20,9 @@ export function question(id: string, lists: Record<string, List>): Question {
 	const { long, list: listId, twist } = parse(id);
 	const list = lists[listId];
 	if (!list) throw new Error(`There's no list for "${id}"`);
-	const letter = twist && /^[A-Z]$/.test(twist) ? twist : null;
-	const fact = twist && !letter ? list.facts[twist] : undefined;
-	if (twist && !letter && !fact) throw new Error(`There's no such fact for "${id}"`);
+	const spelled = spelling(twist ?? "");
+	const fact = twist && !spelled ? list.facts[twist] : undefined;
+	if (twist && !spelled && !fact) throw new Error(`There's no such twist for "${id}"`);
 
 	const entries = fitting(list, twist);
 	// A name people could argue about is accepted, and never held up as an answer or counted among the ones to beat. An
@@ -43,13 +44,13 @@ export function question(id: string, lists: Record<string, List>): Question {
 	return {
 		id,
 		long,
-		title: `Name ${a(fact?.ask ?? list.one)}${letter ? ` starting with ${letter}` : ""}`,
+		title: `Name ${a(fact?.ask ?? list.one)}${spelled ? ` ${spelled.ask}` : ""}`,
 		one: list.one,
 		answers: entries.map(answer),
 		short: entries.flatMap((entry) => entry.names.filter((name) => name.short).map(({ name }) => name)),
 		misses,
 		miss: fact?.miss ?? null,
-		letter,
+		lacks: spelled?.miss ?? null,
 		wrong: list.wrong ?? [],
 		apart: list.apart ?? [],
 		filler: list.filler ?? [],

@@ -13,10 +13,10 @@ export interface Question {
 	answers: Answer[];
 	/** Names that are abbreviations. They don't count going west. */
 	short: string[];
-	/** Real ones that miss the twist, and what to say about them. A letter speaks for itself. */
+	/** Real ones that miss the twist, and what to say about them: "That one can't fly.", or after the name, "doesn't start with B". */
 	misses: Answer[];
 	miss: string | null;
-	letter: string | null;
+	lacks: string | null;
 	wrong: { say: string[]; why: string }[];
 	filler: string[];
 	/** Names that aren't on the list and must never be read as a slip for one that is. */

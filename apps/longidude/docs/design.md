@@ -42,7 +42,7 @@ Not in this version: payments, leaderboards, music, the hub. One paid pass for e
 
 ## A day
 
-Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has six questions. The first is wide open, as in "Name an animal", so everyone starts with something. Four name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". The twist keeps "hippopotamus" from working every time. The order after the first varies.
+Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has six questions. The first is wide open, as in "Name an animal", so everyone starts with something. Three name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". One is about the rest of the spelling, as in "Name an animal with a Q in its name". The twist keeps "hippopotamus" from working every time. The order after the first varies.
 
 A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters".
 
@@ -73,7 +73,8 @@ Points are the share of the list that the answer beats or matches, from 1 to 99.
 The checker started as Name Three's (`match.ts`: spelling, accents, other names, names that fit two things, known wrong answers). Longidude adds:
 
 - A plural is read as its singular when the plural isn't on the list.
-- A real one that misses the twist is told so: "Crow doesn't start with B", or "A penguin can't fly."
+- A real one that misses the twist is told so: "Crow doesn't start with B", "Cola has no J in it", or "A penguin can't fly."
+- A name on the list is judged as typed. "Orkney Islands" isn't read as "Orkney" to make it fit "no A".
 - An abbreviation going west gets "Write it out."
 - The start of a longer name gets "Say the whole name.", so half a name never scores as all of it.
 - After an answer that isn't on the list, a small "Did we miss one?" link opens `report.bruhs.dev/longidude` with the day in the address.
@@ -145,7 +146,7 @@ A second button makes a picture from the scene where the voyage ended, with a bl
 
 ## Questions and lists
 
-**A list, not a question, is the unit of work.** One checked list of animals gives "longest animal", "shortest animal", and both again for every fact and every first letter with enough answers. Facts are marks on the names: can fly, lives in the sea, has horns.
+**A list, not a question, is the unit of work.** One checked list of animals gives "longest animal", "shortest animal", and both again for every fact and every spelling twist with enough answers. Facts are marks on the names: can fly, lives in the sea, has horns.
 
 Each list is one file with: the word for one of its things, the names, other names for each, which of those are abbreviations, a link to the source, the date it was checked, common wrong answers and why, the facts that hold for each name, and which names most people would know. The well-known names choose the better answer shown after a question.
 
@@ -156,8 +157,9 @@ Each list is one file with: the word for one of its things, the names, other nam
 - A question needs eight answers that people know, four different lengths, and a known answer worth at least 75 points.
 - Cars, cheeses, dances, dinosaurs, elements, gods, languages, pasta and spices are harder. A voyage has at most two of them, and a day's two voyages never both open on one.
 - A twist asked one way isn't asked the other way for five days. Apart from the opening ones, no question comes back within the days that are loaded.
+- Spelling twists need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Hunting for a J, Q, X or Z needs only six answers that people know. Harder lists don't get one, and a day's two voyages have different sorts.
 - A fact about the name, such as having "fish" in it, holds only for the name that's typed. Names of people's own faiths, such as Jesus and Allah, are neither answers nor read as a slip for one.
-- There are 34 lists and 34 days. A day opens with one whole list each way, and a list can open the same way again after 30 days.
+- There are 34 lists and 56 days. A day opens with one whole list each way, and a list can open the same way again after 30 days.
 
 A script prints each list's size, its longest and shortest names and any odd lengths, so mistakes stand out. Days are written out in a file, so a person can read and change them.
 

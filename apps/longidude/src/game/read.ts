@@ -1,5 +1,5 @@
 import { size } from "./letters.ts";
-import { type Checked, check, exactly } from "./match.ts";
+import { type Checked, check, exactly, whole } from "./match.ts";
 import type { Question } from "./question.ts";
 
 export type Reading =
@@ -41,10 +41,14 @@ export function read(question: Question, typed: string): Reading {
 	const { answers, misses } = checksFor(question);
 	const lay = (name: string, typo: boolean): Reading =>
 		!question.long && question.short.includes(name) ? say("Write it out.", { sinks: true }) : { kind: "lay", name, typo };
-	const why = (name: string) => (question.letter ? `${name} doesn't start with ${question.letter}.` : (question.miss ?? "Not on our list."));
+	const why = (name: string) => (question.lacks ? `${name} ${question.lacks}.` : (question.miss ?? "Not on our list."));
 
 	const first = check(answers, text);
 	if (first.kind === "empty") return { kind: "empty" };
+	// "Orkney Islands" is on the list by that name, so it isn't read as "Orkney" to make it fit.
+	const missed = exactly(misses, text);
+	const explained = first.kind === "wrong" && first.why;
+	if (!explained && missed && whole(missed) === whole(text)) return say(why(missed), { sinks: true });
 	if (first.kind === "right" && !first.typo) return lay(first.name, false);
 	const plurals = singulars(text);
 	for (const what of plurals) {
