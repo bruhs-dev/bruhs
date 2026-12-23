@@ -1,0 +1,181 @@
+# Longidude: design
+
+Status: approved, and rebuilt as a voyage in pixel art on 2026-12-22, in `apps/longidude`. Not deployed. The approved look and motion are in `sketches/7-voyage.html`. The first version, with bridges, metres and dither art, is `sketches/4-great-lengths.html`, and the sketches between show how one became the other.
+
+## What it is
+
+A daily browser game for phones. You are the Bruh on a raft, sailing round the world one word at a time. Going east the most letters win: "Name an animal that can fly". Every letter is a sail, and they fill one after another. Going west the fewest win: "Name a country in Africa". Every letter is weight, so a short word skips over the water like a stone and a long one plows.
+
+The name is long, plus longitude, plus dude. It is the first of the bruhs games on `bruhs.io`, with "by bruhs" on its start screen.
+
+## Why this one
+
+The person wants a game in the genre of Krillion and Wonderhop that looks cool, is fun, and is a better experience than either. Along the way they ruled things out, and those rulings are the brief:
+
+- Answers must be ranked, so that a better answer takes you farther.
+- Questions must be general. Any everyday category should work, not only things that come with a number.
+- The ranking must not depend on other players. A new game has none.
+- The player is the Bruh, inside the world, not somebody watching it.
+- The art is pixel art in the Bruhs theme's colors. The Bruh keeps the logo's face, and is small in a large world.
+- The ranking has to be seen in the picture, and the letters have to do something in it.
+- No target length, before or while answering. A number tells people what is good enough, so they stop trying.
+- The scenery changes the farther you go.
+
+## Rules it must keep
+
+- Anyone can check a score by counting letters.
+- A wrong guess costs nothing but a splash and the time it took.
+- It plays fully with one player, no account and no backend.
+
+Not in this version: past days, payments, leaderboards, music, the hub. Past days are agreed and come next. One paid pass for every bruhs.io game comes after launch, with the daily free forever and no ads.
+
+## Approaches considered
+
+| Approach | Trade-off |
+|---|---|
+| Name Three: three right answers to each question | Every answer is worth the same, so nothing can be ranked |
+| Land on it: hit a target number, such as a population | Ranked by fact, but only works for things with numbers |
+| Rarity: obscure answers go farther | Any category works, but it needs other players' answers or a stand-in that feels arbitrary |
+| Longest words only, three answers to a question | Good, but one trick, and "hippopotamus" wins every animal question |
+| Longest and shortest in one game, a metre a letter | The first version. Metres didn't show how good an answer was |
+| **Two voyages, longest and shortest, scored by rank** | Chosen. Two ways to travel, and a fact or a letter keeps old answers from working twice |
+
+## A day
+
+Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has six questions. The first is wide open, as in "Name an animal", so everyone starts with something. Four name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". The twist keeps "hippopotamus" from working every time. The order after the first varies.
+
+A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters".
+
+There are 30 seconds to a question. The clock waits while the page is hidden. When it runs out, an answer that is typed and not sent still counts. The first accepted answer is final. Skip ends the question and moves nothing.
+
+A new day starts at the player's own midnight. A voyage still on the screen at midnight can be finished, and counts for the day it was started. After that the new day opens.
+
+### Scoring
+
+Points are the share of the list that the answer beats or matches, from 1 to 99. An answer that nothing on the list beats is worth 100. A voyage is out of 600.
+
+| Points | Rating | Color |
+|---|---|---|
+| 100 | Perfect | durian |
+| 80 | Excellent | dragonfruit |
+| 60 | Great | blueberry |
+| 40 | OK | pandan |
+| Less | Weak | rambutan |
+
+- Letters and digits count. Spaces, hyphens, apostrophes and a leading "the" don't.
+- You score the name you typed, spelled correctly. "USA" is 3 letters and "United States" is 12. A typo scores the name it was read as.
+- Abbreviations don't count going west. The game says "Write it out."
+- Names of several words count if the list has them. "Great white shark" is fine.
+- A name people could argue about is accepted, and never counted against anyone else's.
+
+## Reading an answer
+
+The checker started as Name Three's (`match.ts`: spelling, accents, other names, names that fit two things, known wrong answers). Longidude adds:
+
+- A plural is read as its singular when the plural isn't on the list.
+- A real one that misses the twist is told so: "Crow doesn't start with B", or "A penguin can't fly."
+- An abbreviation going west gets "Write it out."
+- The start of a longer name gets "Say the whole name.", so half a name never scores as all of it.
+- After an answer that isn't on the list, a small "Did we miss one?" link opens `report.bruhs.dev/longidude` with the day in the address.
+
+## The world
+
+`sketches/7-voyage.html` is the reference. 600 points is 180 degrees, half way round. Seven lands stand along the way, each with its own shore, sky, light and weather. The first comes to an end after 60 points, so everyone sees a second one.
+
+| Way | Lands in order |
+|---|---|
+| East | Pandan Bay, Durian Dunes, Dragonfruit Town, Blueberry Ice, Persimmon Canyon, Lychee Volcano, Mangosteen Night |
+| West | Pandan Bay, Persimmon Canyon, Blueberry Ice, Dragonfruit Town, Durian Dunes, Lychee Volcano, Mangosteen Night |
+
+- **Pixels.** Everything is drawn on one low grid, in theme colors, and shown at whole multiples of it. Light falls in dithered steps. Shade is in clean patches and never grain.
+- **Water** is a simulated surface. Whatever touches it makes rings, and it mirrors the sky, the shore and the raft. Highlights are few.
+- **Loose pixels** are things. Letters form from them and crumble into them, and snow, petals and sand land and pile up.
+- **East.** Each letter is a sail on its own float. The wind fills them in turn, each giving a shove, and they take the rating's color.
+- **West.** Letters drop on as weight behind one big sail. A good short word skips. A long one throws spray.
+- **How far** the raft goes is the answer's points, counted up on a sign over the Bruh. Buoys stand every 30 degrees.
+- **A great answer** stops time for a moment, then sets off sparks. A perfect one rains gold.
+
+The Bruh is always drawn from `bruhGeometry` in the theme, not from a copy of it.
+
+The game's own lettering is Pixelify Sans Bold with B, C, G and e redrawn, because those closed up under an outline. `scripts/font.py` makes it. Anything to be read at length is in Neon.
+
+Each land grows the fruit it's named after, on the plant that really bears it: pandan on stilt-rooted screw pines, dragonfruit on a trailing cactus, persimmons on bare branches, blueberries on low bushes under snow. The same fruit lies on the ground, some of it cut open, and drifts past in the water. The last shore has one of each. The fruit is drawn in `src/world/fruit.ts`, and a new land needs its fruit there first.
+
+## Sound
+
+Small sounds, made in code, so there are no files to load or license: a knock for each letter, one note higher than the last, a splash, a creak, a pop and a short flourish at the end.
+
+Sound is off until the player turns it on, and the choice is remembered. Nothing in the game depends on hearing it.
+
+## Progress
+
+**The map** shows both ways round with the far side of the world at the top. Lands the player has reached are pictures, and the rest say how far to go. It gives the farthest each way, and every degree ever sailed, counted in times round the world.
+
+**The streak** counts days in a row with at least one voyage finished. Missing a day resets it. The best streak and the map stay.
+
+## Screens
+
+1. **Start.** The Bruh on its raft, one line on how the two ways differ, Sail west, Sail east, the streak and the map. A voyage in progress says Continue. A finished one shows its points and opens its result again.
+2. **Question.** The question, the goal, the points, a pip for each question, the clock, the scene, the answer box and Skip.
+3. **Under way.** The scene, and where the raft is. Enter or a tap gets there sooner.
+4. **Result.** The rating, the points, how many on the list beat it, and one answer people know for each rating.
+5. **End.** The points, how far it got, the player's six answers, the streak, Share, Picture, Map, and the other voyage.
+
+**On a phone** the keyboard takes about half the screen, so the game fits what is left above it, and a tall card pushes the raft up into view. It must work in 320 by 300 pixels.
+
+**On a desktop** the scene is up to 1100 by 760 pixels, with the box centered at the bottom.
+
+## Sharing
+
+Text, copied or sent through the phone's share sheet. It gives ratings and never words, with a line for each voyage finished:
+
+```
+Longidude 12
+94° east
+🟨🟪⬛🟦🟩🟫
+bruhs.io/longidude
+```
+
+A second button makes a picture from the scene where the voyage ended, with a blank sail or block for each question in its rating's color. It goes through the phone's share sheet, or downloads where there isn't one.
+
+## Questions and lists
+
+**A list, not a question, is the unit of work.** One checked list of animals gives "longest animal", "shortest animal", and both again for every fact and every first letter with enough answers. Facts are marks on the names: can fly, lives in the sea, has horns.
+
+Each list is one file with: the word for one of its things, the names, other names for each, which of those are abbreviations, a link to the source, the date it was checked, common wrong answers and why, the facts that hold for each name, and which names most people would know. The well-known names choose the better answer shown after a question.
+
+- Lists start from a public source such as Wikipedia or Wikidata. The builder reads each one against its source, adds what is missing, removes junk and marks the well-known names. The owner looks over the lists before launch, not before the first version is done.
+- Only names people would say. "Johnstone River satinash fruit" goes. A question whose longest answer is over 20 letters is used only if that answer is well known, and no more than once a week.
+- Choose categories people know by heart and whose lists can be close to complete: animals, fruits, vegetables, countries, capital cities, dog breeds, birds, dinosaurs, sports, instruments, chemical elements, bones, gemstones, flowers, car makes, languages, pasta shapes, dances.
+- Facts must be clear-cut, with a source, and marked for every name on the list. If people could argue about it, as with whether a chicken can fly, that fact isn't used, or both answers are accepted. Each fact has its own short line for a name that misses it.
+- A question needs eight answers that people know, four different lengths, and a known answer worth at least 75 points.
+- Cars, cheeses, dinosaurs, elements and languages are harder. A voyage has at most two of them.
+- A twist asked one way isn't asked the other way for five days. No question comes back within the days that are loaded.
+- 14 days are 168 questions, which is about what 16 lists can give. 30 days need more lists.
+
+A script prints each list's size, its longest and shortest names and any odd lengths, so mistakes stand out. Days are written out in a file, so a person can read and change them.
+
+## Build
+
+- One static Astro site with one React island and no backend. The address is `bruhs.io/longidude`, and `longidude-bruhs.localhost` in development. It must not move after launch, or streaks are lost.
+- One file per day, so tomorrow isn't in the page.
+- A save keeps the rounds of every voyage, finished or not, under `bruhs:longidude`. The map, the streak and the farthest are all worked out from those. An answer is saved before the raft moves.
+- The game is dark only.
+
+**The scene and the theme's rules.** The theme says nothing loops but progress. The scene is the game itself, so it is a deliberate exception. Everything around it follows the theme. The scene slows down when nothing is going on, and stops when the tab is hidden.
+
+**Reduced motion.** The water holds still, letters are there at once, and the raft slides without skips, sparks or shakes.
+
+**Speed.** 60 frames a second on a mid-range phone. Nothing is read back from the graphics chip while the raft is moving.
+
+**Without WebGL** the questions, points and results all still work, with a line saying why there is no sea.
+
+**Without seeing the scene.** The canvas is hidden from screen readers. The question, points and results are text and are announced. The whole game works from a keyboard.
+
+## Before launch
+
+- More lists, and 30 days.
+- A trial with a few real people, and a real phone.
+- Lands of its own for the way west.
+- The past days screen.
+- The launch date, serving under `bruhs.io/longidude`, and the person's OK to deploy.

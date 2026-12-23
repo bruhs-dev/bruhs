@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Longidude, a voyage</title>
+<style>
+/*FONTS*/
+:root { /*VARS*/ color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--longan-950); color: var(--rambutan-50); font-family: Neon, monospace; overflow: hidden; }
+body { display: grid; place-items: center; }
+#game { position: relative; width: 100%; height: 100dvh; max-width: 1100px; max-height: 760px; overflow: hidden; }
+@media (min-width: 700px) and (min-height: 600px) { #game { width: calc(100% - 32px); height: calc(100dvh - 32px); } }
+canvas { position: absolute; inset: 0; image-rendering: pixelated; }
+#head { position: absolute; inset: 0 0 auto; padding: 14px 16px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+#title, #where, button, #count { font-family: Pixel, monospace; }
+#title { font-size: 26px; line-height: 1.08; font-weight: 700; text-wrap: balance; text-shadow: 0 2px 0 var(--longan-950), 2px 0 0 var(--longan-950), -2px 0 0 var(--longan-950), 0 -2px 0 var(--longan-950), 0 4px 0 var(--longan-950); }
+#where { grid-column: 1; margin-top: 4px; font-size: 18px; line-height: 1.2; color: var(--durian-200); text-shadow: 0 2px 0 var(--longan-950), 2px 0 0 var(--longan-950), -2px 0 0 var(--longan-950), 0 -2px 0 var(--longan-950), 0 4px 0 var(--longan-950); }
+#side { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: end; gap: 6px; }
+#pips { display: flex; gap: 4px; }
+#pips i { width: 15px; height: 12px; background: var(--mangosteen-900); box-shadow: inset 0 0 0 2px var(--mangosteen-700); }
+#pips i[data-kind=now] { box-shadow: inset 0 0 0 2px var(--rambutan-50); }
+#pips i[data-kind]:not([data-kind=now]) { box-shadow: inset 0 3px 0 rgb(from var(--rambutan-50) r g b / 0.45), inset 0 -3px 0 rgb(from var(--longan-950) r g b / 0.3); background: var(--kind); }
+[data-kind] { --kind: var(--mangosteen-600); --on: var(--rambutan-50); --soft: var(--mangosteen-200); }
+[data-kind=perfect] { --kind: var(--durian-300); --on: var(--longan-950); --soft: var(--durian-300); }
+[data-kind=excellent] { --kind: var(--dragonfruit-400); --on: var(--longan-950); --soft: var(--dragonfruit-300); }
+[data-kind=great] { --kind: var(--blueberry-300); --on: var(--longan-950); --soft: var(--blueberry-300); }
+[data-kind=ok] { --kind: var(--pandan-400); --on: var(--longan-950); --soft: var(--pandan-300); }
+[data-kind=weak] { --kind: var(--rambutan-400); --on: var(--longan-950); --soft: var(--rambutan-300); }
+[data-kind=over] { --kind: var(--durian-200); --on: var(--longan-950); }
+#score { font: 700 24px/1 Pixel, monospace; color: var(--durian-200); text-shadow: 0 2px 0 var(--longan-950), 2px 0 0 var(--longan-950), -2px 0 0 var(--longan-950), 0 -2px 0 var(--longan-950), 0 4px 0 var(--longan-950); }
+#where[hidden] { display: none; }
+#sound { all: unset; white-space: nowrap; text-shadow: 0 2px 0 var(--longan-950), 2px 0 0 var(--longan-950), -2px 0 0 var(--longan-950), 0 -2px 0 var(--longan-950), 0 4px 0 var(--longan-950); font: 700 15px Pixel, monospace; padding: 4px 0 8px 12px; color: var(--rambutan-50); cursor: pointer; }
+#sound:focus-visible { outline: 3px solid var(--durian-200); }
+#foot { position: absolute; inset: auto 0 0; padding: 0 12px max(14px, env(safe-area-inset-bottom)); max-width: 620px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#line { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 36px; }
+#note { text-wrap: pretty; font-size: 15px; line-height: 1.4; padding: 6px 10px; background: var(--longan-950); }
+#note[hidden] { display: none; }
+#count { font-family: Pixel, monospace; }
+#note[data-kind=good] { background: var(--pandan-800); box-shadow: inset 4px 0 0 var(--pandan-300); padding-left: 14px; }
+#count { font-size: 22px; line-height: 36px; padding: 0 10px; background: var(--longan-950); color: var(--rambutan-50); }
+#count:empty { display: none; }
+form { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; height: 50px; font: 500 18px Neon, monospace; color: var(--rambutan-50); background: var(--longan-950); border: 3px solid var(--durian-200); border-radius: 0; padding: 0 12px; }
+input::placeholder { color: var(--longan-400); }
+input:focus { outline: 3px solid var(--longan-950); }
+button { cursor: pointer; }
+#go { height: 50px; min-width: 112px; padding: 0 16px 5px; border: 0; font-size: 21px; font-weight: 700; color: var(--longan-950); background: var(--persimmon-400); box-shadow: inset 0 3px 0 var(--persimmon-200), inset 0 -5px 0 var(--persimmon-600), 0 0 0 3px var(--longan-950); }
+#go:active { padding: 3px 16px 0; box-shadow: inset 0 3px 0 var(--persimmon-600), 0 0 0 3px var(--longan-950); }
+#go:focus-visible, #stuck:focus-visible, #more:focus-visible { outline: 3px solid var(--durian-200); outline-offset: 3px; }
+#skip { margin-left: auto; }
+#again { flex: 1; height: 50px; font-size: 20px; font-weight: 700; border: 0; color: var(--rambutan-50); background: var(--longan-950); }
+#skip { height: 36px; padding: 0 12px; font-size: 17px; font-weight: 700; border: 0; color: var(--rambutan-50); background: var(--longan-950); }
+#time { grid-column: 1 / -1; height: 6px; margin-top: 8px; background: rgb(from var(--longan-950) r g b / 0.55); }
+#time::before { content: ""; display: block; height: 100%; width: calc(var(--left, 1) * 100%); background: var(--rambutan-50); }
+#time[data-low=true]::before { background: var(--lychee-400); }
+#card { background: var(--longan-950); box-shadow: 0 0 0 3px var(--kind); }
+#card header { display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 0 12px; background: var(--kind); color: var(--on); font: 700 28px/1 Pixel, monospace; box-shadow: inset 0 3px 0 rgb(from var(--rambutan-50) r g b / 0.45), inset 0 -4px 0 rgb(from var(--longan-950) r g b / 0.2); }
+#stands { padding: 8px 12px 4px; font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+#rows { list-style: none; padding: 0 8px 8px; font-size: 15px; line-height: 1.55; }
+#rows li { display: grid; grid-template-columns: 9ch minmax(0, 1fr) auto; gap: 8px; padding: 0 4px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+#rows li span:first-child { color: var(--soft); }
+#rows li span:last-child { color: var(--longan-300); }
+#rows li[data-mine] { background: var(--kind); color: var(--on); }
+#rows li[data-mine] span { color: inherit; }
+#ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 3px; }
+#ways button { height: 86px; border: 0; padding: 0 8px 6px; font-size: 26px; line-height: 1.1; font-weight: 700; color: var(--longan-950); background: var(--persimmon-400); box-shadow: inset 0 3px 0 var(--persimmon-200), inset 0 -5px 0 var(--persimmon-600), 0 0 0 3px var(--longan-950); }
+#ways #west { background: var(--dragonfruit-400); box-shadow: inset 0 3px 0 var(--dragonfruit-200), inset 0 -5px 0 var(--dragonfruit-600), 0 0 0 3px var(--longan-950); }
+#ways small { display: block; font: 500 14px/1.3 Neon, monospace; }
+#herald { position: absolute; inset: 27% 0 auto; text-align: center; font: 700 38px/1 Pixel, monospace; color: var(--rambutan-50); text-shadow: 0 3px 0 var(--longan-950), 3px 0 0 var(--longan-950), -3px 0 0 var(--longan-950), 0 -3px 0 var(--longan-950); visibility: hidden; pointer-events: none; }
+#herald.on { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { #herald.on { animation: herald 1.5s steps(12); } @keyframes herald { 0% { translate: 0 16px; } 12%, 100% { translate: 0 0; } } }
+button:focus-visible { outline: 3px solid var(--durian-200); outline-offset: 4px; }
+body:not([data-phase=start]) #ways, body:not([data-phase=ask]) :is(#skip, #time, #count), body[data-phase=start] :is(#form, #pips), body:not([data-phase=told], [data-phase=over]) #card, body:not([data-phase=over]) #again, body:not([data-phase=ask]) #answer { display: none; }
+body[data-phase=show] #foot { visibility: hidden; }
+body:is([data-phase=told], [data-phase=over]) #go { flex: 1; font-size: 20px; }
+body:is([data-phase=told], [data-phase=over], [data-phase=start]) #line { min-height: 0; }
+#game[data-short] #card #rows { display: none; }
+body[data-phase=start] #title { font-size: 40px; }
+body:not([data-phase=start]) #where { white-space: nowrap; font-size: 16px; }
+@media (min-width: 700px) { body:not([data-phase=start]) #where { font-size: 22px; } }
+#game[data-short] #card[data-kind=none] #stands { display: none; }
+@media (min-width: 700px) { #head { padding: 22px 26px 8px; } #title { font-size: 40px; } #score { font-size: 34px; } #where { font-size: 24px; } #pips i { width: 24px; height: 18px; } #foot { padding-bottom: 24px; } }
+</style>
+</head>
+<body data-phase="ask">
+<main id="game">
+	<canvas id="scene" aria-hidden="true"></canvas>
+	<div id="head">
+		<h1 id="title"></h1>
+		<p id="where"></p>
+		<div id="side"><div id="pips" aria-hidden="true"></div><p id="score"></p><button id="sound" type="button">Turn sound on</button></div>
+		<div id="time" aria-hidden="true"></div>
+	</div>
+	<p id="herald" aria-hidden="true"></p>
+	<div id="foot">
+		<div id="ways"><button id="west" type="button">Sail west <small>Shortest words</small></button><button id="east" type="button">Sail east <small>Longest words</small></button></div>
+		<section id="card" role="status"><header><span id="rating"></span><span id="points"></span></header><p id="stands"></p><ol id="rows"></ol></section>
+		<div id="line"><p id="note" role="status" hidden></p><span id="count" aria-hidden="true"></span><button id="skip" type="button">Skip</button></div>
+		<form id="form"><input id="answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go"><button id="again" type="button">Play again</button><button id="go" type="submit"></button></form>
+	</div>
+</main>
+<script>const PALETTE = /*PALETTE*/{};const GAMES = /*GAMES*/{};</script>
+<script type="module">/*GAME*/</script>
+</body>
+</html>

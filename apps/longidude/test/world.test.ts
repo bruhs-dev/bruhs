@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Heap, Kind, Matter, type World } from "../src/world/matter.ts";
+import { Ripples } from "../src/world/ripples.ts";
+
+/** A sea with one flat raft on it, from 0 to 20 across and 10 high. */
+function sea(): { world: World; heap: Heap } {
+	const heap = new Heap(20);
+	heap.base.fill(10);
+	return {
+		heap,
+		world: { wind: 0, from: -100, to: 100, wave: () => 0, ripple: () => {}, under: (x) => (x >= 0 && x < 20 ? { heap, i: Math.floor(x) } : null) },
+	};
+}
+const run = (matter: Matter, world: World, seconds: number) => {
+	for (let time = 0; time < seconds; time += 1 / 60) matter.step(1 / 60, time, world);
+};
+
+test("what falls on the raft rests on it, and what misses goes into the sea and is gone", () => {
+	const { world, heap } = sea();
+	const matter = new Matter();
+	for (let i = 0; i < 12; i++) matter.add(Kind.grain, 4 + i, 60, 0, 0, 1, 20);
+	for (let i = 0; i < 12; i++) matter.add(Kind.grain, -40 - i, 60, 0, 0, 1, 20);
+	run(matter, world, 8);
+	assert.equal(matter.n, 0);
+	assert.ok(heap.tall.reduce((sum, tall) => sum + tall, 0) >= 9);
+});
+
+test("a heap slides until it's flat enough, and loses nothing that isn't told", () => {
+	const heap = new Heap(20);
+	for (let i = 0; i < 6; i++) assert.ok(heap.add(10, 7));
+	assert.equal(heap.add(10, 7), false);
+	let off = 0;
+	for (let beat = 0; beat < 400; beat++) heap.settle(beat, () => (off += 1));
+	assert.equal(heap.tall.reduce((sum, tall) => sum + tall, 0) + off, 6);
+	for (let i = 1; i < 19; i++) assert.ok(Math.abs((heap.tall[i] ?? 0) - (heap.tall[i + 1] ?? 0)) < 2);
+});
+
+test("there is only so much loose stuff at once", () => {
+	const matter = new Matter();
+	for (let i = 0; i < 20_000; i++) matter.add(Kind.spark, 0, 50, 0, 0, 1, 1);
+	assert.ok(matter.n < 10_000);
+	run(matter, sea().world, 2);
+	assert.equal(matter.n, 0);
+});
+
+test("a ripple spreads, stays within bounds however hard the water is hit, and dies away", () => {
+	const ripples = new Ripples();
+	ripples.fit(300, 100, 300);
+	for (let i = 0; i < 200; i++) {
+		ripples.push(150, 180, 5, 3);
+		ripples.step();
+	}
+	assert.ok(ripples.height.every((height) => Number.isFinite(height) && Math.abs(height) <= 1));
+	assert.notEqual(ripples.at(210, 180), 0);
+	for (let i = 0; i < 1500; i++) ripples.step();
+	assert.ok(ripples.height.every((height) => Math.abs(height) < 0.02));
+});

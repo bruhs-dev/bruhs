@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Longidude in pixels</title>
+<style>
+/*FONTS*/
+:root { /*VARS*/ color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--longan-950); color: var(--rambutan-50); font-family: Neon, monospace; overflow: hidden; }
+body { display: grid; place-items: center; }
+#game { position: relative; width: 100%; height: 100dvh; max-width: 1100px; max-height: 760px; overflow: hidden; }
+@media (min-width: 700px) and (min-height: 600px) { #game { width: calc(100% - 32px); height: calc(100dvh - 32px); } }
+canvas { position: absolute; inset: 0; image-rendering: pixelated; }
+#head { position: absolute; inset: 0 0 auto; padding: 14px 16px 8px; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+#title, #rule, button, #count { font-family: Pixel, monospace; }
+#title { font-size: 26px; line-height: 1.08; font-weight: 700; text-wrap: balance; text-shadow: 0 2px 0 var(--mangosteen-950); }
+#rule { grid-column: 1; margin-top: 4px; font-size: 18px; line-height: 1.2; color: var(--durian-200); text-shadow: 0 2px 0 var(--mangosteen-950); }
+#side { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: end; gap: 6px; }
+#pips { display: flex; gap: 4px; }
+#pips i { width: 15px; height: 12px; background: var(--mangosteen-900); box-shadow: inset 0 0 0 2px var(--mangosteen-700); }
+#pips i[data-is=now] { box-shadow: inset 0 0 0 2px var(--rambutan-50); }
+#pips i[data-is]:not([data-is=now]) { box-shadow: inset 0 3px 0 rgb(from var(--rambutan-50) r g b / 0.45), inset 0 -3px 0 rgb(from var(--longan-950) r g b / 0.3); }
+#pips i[data-is=skipped] { background: var(--mangosteen-700); }
+#pips i[data-is=weak] { background: var(--rambutan-400); }
+#pips i[data-is=ok] { background: var(--persimmon-400); }
+#pips i[data-is=good] { background: var(--pandan-400); }
+#pips i[data-is=great] { background: var(--dragonfruit-400); }
+#pips i[data-is=perfect] { background: var(--durian-300); }
+#score { font: 700 24px/1 Pixel, monospace; color: var(--durian-200); text-shadow: 0 2px 0 var(--mangosteen-950); }
+#rule[hidden] { display: none; }
+#sound { all: unset; font: 700 15px Pixel, monospace; padding: 4px 0 8px 12px; color: var(--mangosteen-200); cursor: pointer; }
+#sound:focus-visible { outline: 3px solid var(--durian-200); }
+#foot { position: absolute; inset: auto 0 0; padding: 0 12px max(14px, env(safe-area-inset-bottom)); max-width: 620px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#line { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 36px; }
+#note { text-wrap: pretty; font-size: 15px; line-height: 1.4; padding: 6px 10px; background: var(--longan-950); }
+#note[hidden] { display: none; }
+#note[data-kind=good] { background: var(--pandan-800); box-shadow: inset 4px 0 0 var(--pandan-300); padding-left: 14px; }
+#count { font-size: 22px; line-height: 36px; padding: 0 10px; background: var(--longan-950); color: var(--rambutan-50); }
+#count:empty { display: none; }
+form { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; height: 50px; font: 500 18px Neon, monospace; color: var(--rambutan-50); background: var(--longan-950); border: 3px solid var(--durian-200); border-radius: 0; padding: 0 12px; }
+input::placeholder { color: var(--longan-400); }
+input:focus { outline: 3px solid var(--longan-950); }
+button { cursor: pointer; }
+#go { height: 50px; min-width: 112px; padding: 0 16px 5px; border: 0; font-size: 21px; font-weight: 700; color: var(--longan-950); background: var(--persimmon-400); box-shadow: inset 0 3px 0 var(--persimmon-200), inset 0 -5px 0 var(--persimmon-600), 0 0 0 3px var(--longan-950); }
+#go:active { padding: 3px 16px 0; box-shadow: inset 0 3px 0 var(--persimmon-600), 0 0 0 3px var(--longan-950); }
+#go:focus-visible, #stuck:focus-visible, #more:focus-visible { outline: 3px solid var(--durian-200); outline-offset: 3px; }
+#stuck { margin-left: auto; height: 36px; padding: 0 12px; font-size: 17px; font-weight: 700; border: 0; color: var(--rambutan-50); background: var(--longan-950); }
+#more { margin-left: auto; flex: none; height: 36px; padding: 0 12px; font-size: 17px; font-weight: 700; border: 0; color: var(--rambutan-50); background: var(--longan-950); }
+#more[hidden] { display: none; }
+#list { max-height: calc(100dvh - 150px); overflow-y: auto; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: min(100% - 24px, 420px); padding: 8px 12px; background: var(--longan-950); box-shadow: 0 0 0 3px var(--durian-200); font-size: 15px; line-height: 1.5; }
+#list[hidden] { display: none; }
+#list ol { list-style: none; padding: 0; }
+#list li { display: grid; grid-template-columns: 5.5ch minmax(0, 1fr) auto; gap: 8px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+#list li span:first-child, #list li span:last-child { color: var(--longan-300); }
+#list li[data-mine] { background: var(--durian-300); color: var(--longan-950); }
+#list li[data-mine] span { color: inherit; }
+#list li[data-cut] { margin-top: 6px; border-top: 2px solid var(--longan-700); padding-top: 6px; }
+#list[data-day] li { grid-template-columns: minmax(0, 1fr) auto; }
+#list[data-day] li span:first-child { color: inherit; }
+body:not([data-phase=ask]) #stuck { display: none; }
+body[data-phase=show] #foot { opacity: 0; pointer-events: none; }
+body[data-phase=told] input, body[data-phase=over] input { position: absolute; opacity: 0; pointer-events: none; }
+body[data-phase=told] #go, body[data-phase=over] #go { flex: 1; }
+@media (min-width: 700px) { #head { padding: 22px 26px 8px; } #title { font-size: 40px; } #score { font-size: 34px; } #rule { font-size: 24px; } #pips i { width: 24px; height: 18px; } #foot { padding-bottom: 24px; } }
+</style>
+</head>
+<body data-phase="ask">
+<main id="game">
+	<canvas id="scene" aria-hidden="true"></canvas>
+	<div id="head">
+		<h1 id="title"></h1>
+		<p id="rule"></p>
+		<div id="side"><div id="pips" aria-hidden="true"></div><p id="score"></p><button id="sound" type="button">Turn sound on</button></div>
+	</div>
+	<div id="foot">
+		<div id="list" hidden><ol id="rows"></ol></div>
+		<div id="line"><p id="note" role="status" hidden></p><span id="count" aria-hidden="true"></span><button id="stuck" type="button">Skip</button><button id="more" type="button" aria-controls="list" aria-expanded="false" hidden>Ranking</button></div>
+		<form id="form"><input id="answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go" autofocus><button id="go" type="submit"></button></form>
+	</div>
+</main>
+<script>const PALETTE = /*PALETTE*/{};const ROUNDS = /*ROUNDS*/[];</script>
+<script type="module">/*GAME*/</script>
+</body>
+</html>

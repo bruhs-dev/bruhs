@@ -15,7 +15,7 @@ pnpm dev:design
 Starts the design system documentation site. Dev servers run through
 [portless](https://github.com/vercel-labs/portless), so each app is served at a stable
 named URL instead of a port: `design-bruhs.localhost`, `www-bruhs.localhost`,
-`domains-bruhs.localhost`, `storage-bruhs.localhost`, `outside-bruhs.localhost`. The first run
+`domains-bruhs.localhost`, `storage-bruhs.localhost`, `outside-bruhs.localhost`, `longidude-bruhs.localhost`. The first run
 starts an HTTPS proxy (may prompt for sudo to bind port 443). Set `PORTLESS=0` before any
 `pnpm dev:*` command to bypass the proxy and use the plain port.
 
@@ -57,6 +57,7 @@ Always use `pnpm` for installing dependencies. This is a pnpm workspace with str
 - **`apps/domains/`** - Domain search application (TanStack Start + React 19)
 - **`apps/outside/`** - Outside, the Expo pixel step MMO. Follow `apps/outside/AGENTS.md`, including its standing goal: keep polishing the game every session
 - **`apps/outside-site/`** - Outside's landing page and waitlist for `outside.bruhs.app` (static Astro 5). Renders the game's own sprites, scenes and data from `apps/outside` at build time
+- **`apps/longidude/`** - Longidude, the daily word game for `bruhs.io/longidude` (static Astro 7 with one React island, no backend). See its `README.md` before adding lists or days
 - **`apps/api/`** - `bruhs-api`, the shared Convex backend
 - **`packages/ui/`** - Shared components, styles, and design tokens
 

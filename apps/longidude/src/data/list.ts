@@ -1,0 +1,95 @@
+import { size } from "../game/letters.ts";
+import { fold } from "../game/match.ts";
+
+/**
+ * A list of one kind of thing, and the facts that hold for each. Every question comes from one of these.
+ *
+ * `names` has one thing on each line:
+ *
+ *     *Hippopotamus = *Hippo, River horse | horns sea?
+ *
+ * A star marks a name most people would know. After `=` come other names for the same thing, and a `~` marks one that is
+ * an abbreviation. After `|` come the facts that hold. A `?` marks a fact people could argue about: the name is then
+ * accepted for that fact, but never offered as the better answer.
+ */
+export interface ListSource {
+	id: string;
+	/** One of them, as in "Name an animal". */
+	one: string;
+	source: string[];
+	/** The day the list was last checked against its sources. */
+	checked: string;
+	/** `ask` reads after "Name a" or "Name an", as in "animal that can fly". `miss` answers a real one that isn't, as in "That one can't fly." */
+	facts: Record<string, { ask: string; miss: string }>;
+	names: string;
+	/** Likely wrong answers for the whole list, and why. */
+	wrong?: { say: string[]; why: string }[];
+	/** Words a player may add or leave off, such as "cheese" in "cheddar cheese". */
+	filler?: string[];
+}
+
+export interface Name {
+	name: string;
+	known: boolean;
+	short: boolean;
+}
+export interface Entry {
+	names: [Name, ...Name[]];
+	facts: Set<string>;
+	maybe: Set<string>;
+}
+export interface List extends Omit<ListSource, "names"> {
+	entries: Entry[];
+}
+
+function readName(text: string): Name {
+	const [, marks = "", name = ""] = /^([*~]*)\s*(.*)$/.exec(text.trim()) ?? [];
+	return { name: name.trim(), known: marks.includes("*"), short: marks.includes("~") };
+}
+
+export function list({ names, ...rest }: ListSource): List {
+	const entries = names
+		.split("\n")
+		.map((line) => line.trim())
+		.filter(Boolean)
+		.map((line): Entry => {
+			const [left = "", right = ""] = line.split("|");
+			const [first = "", others = ""] = left.split("=");
+			const facts = right.split(/\s+/).filter(Boolean);
+			for (const fact of facts) {
+				if (!Object.hasOwn(rest.facts, fact.replace(/\?$/, ""))) throw new Error(`${rest.id}: "${line}" has an unknown fact, ${fact}`);
+			}
+			return {
+				names: [readName(first), ...others.split(",").filter((name) => name.trim()).map(readName)],
+				facts: new Set(facts.filter((fact) => !fact.endsWith("?"))),
+				maybe: new Set(facts.filter((fact) => fact.endsWith("?")).map((fact) => fact.slice(0, -1))),
+			};
+		});
+	return { ...rest, entries };
+}
+
+/** The first letter a name is filed under. */
+export const initial = (name: string): string => (fold(name.replace(/^the\s+(?=\S)/i, ""))[0] ?? "").toUpperCase();
+
+/** The names that answer a question about this list. `twist` is a fact, a capital letter, or nothing. */
+export function fitting({ entries }: List, twist?: string): Entry[] {
+	if (!twist) return entries;
+	if (/^[A-Z]$/.test(twist)) {
+		return entries.flatMap((entry) => {
+			const [first, ...rest] = entry.names.filter(({ name }) => initial(name) === twist);
+			return first ? [{ ...entry, names: [first, ...rest] as [Name, ...Name[]] }] : [];
+		});
+	}
+	return entries.filter((entry) => entry.facts.has(twist) || entry.maybe.has(twist));
+}
+
+/** Why a twist doesn't make a good question, or null when it does. */
+export function weakness(source: List, twist?: string): string | null {
+	const sure = fitting(source, twist).filter((entry) => !twist || !entry.maybe.has(twist));
+	const known = sure.filter((entry) => entry.names.some((name) => name.known));
+	const lengths = new Set(sure.flatMap((entry) => entry.names.filter((name) => !name.short).map(({ name }) => size(name))));
+	if (sure.length < 8) return `${sure.length} answers`;
+	if (known.length < 3) return `${known.length} well known`;
+	if (lengths.size < 4) return `${lengths.size} lengths`;
+	return null;
+}

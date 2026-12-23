@@ -1,0 +1,499 @@
+import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { dayNumber } from "../game/calendar.ts";
+import { COURSE, GOALS, NAMES, type Way, WAYS, bearing, landOf } from "../game/lands.ts";
+import { size } from "../game/letters.ts";
+import type { Questions } from "../game/question.ts";
+import { read } from "../game/read.ts";
+import { QUESTIONS, type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
+import { KEY, type Save, bestStreak, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
+import { dress } from "../world/ink.ts";
+import type { Voyage } from "../world/voyage.ts";
+import Chart from "./Chart.tsx";
+import { useCountdown, useRoom, useTomorrow } from "./hooks.ts";
+import Over from "./Over.tsx";
+import Told from "./Told.tsx";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** `?day=3` opens any day while the game is being built. */
+function today(): number {
+	const asked = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("day")) : 0;
+	return asked > 0 ? asked : dayNumber(new Date());
+}
+
+function loadSave(): Save {
+	try {
+		return readSave(localStorage.getItem(KEY));
+	} catch {
+		return emptySave();
+	}
+}
+
+type Loaded = { state: "loading" | "none" | "failed" } | { state: "ready"; questions: Questions };
+
+async function loadDay(day: number): Promise<Loaded> {
+	if (day < 1) return { state: "none" };
+	try {
+		const response = await fetch(`${base}/days/${day}.json`);
+		if (response.status === 404) return { state: "none" };
+		if (!response.ok) return { state: "failed" };
+		return { state: "ready", questions: (await response.json()) as Questions };
+	} catch {
+		return { state: "failed" };
+	}
+}
+
+const other = (way: Way): Way => (way === "east" ? "west" : "east");
+/** The way to offer first: one that's under way, or else one that isn't finished. */
+const wayToGo = (save: Save, day: number): Way =>
+	WAYS.find((way) => { const { rounds } = playOf(save, day, way); return rounds.length > 0 && !isFinished(rounds); }) ?? WAYS.find((way) => !isFinished(playOf(save, day, way).rounds)) ?? "east";
+
+/** Keeps the answer box focused, and a phone's keyboard up, when a button is pressed. */
+const holdFocus = (event: { preventDefault: () => void }) => event.preventDefault();
+
+/**
+ * The start, a question, the raft under way, how the answer did, and the end of a voyage. An answer is saved before the
+ * raft moves, so leaving part way can't undo it.
+ */
+type Phase = "start" | "ask" | "sail" | "told" | "over";
+
+export default function Game({ inks }: { inks: Record<string, string> }) {
+	const [day, setDay] = useState<number | null>(null);
+	const [save, setSave] = useState<Save>(emptySave);
+	const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
+	const [scene, setScene] = useState<"loading" | "ready" | "none">("loading");
+	const [way, setWay] = useState<Way>("east");
+	const [phase, setPhase] = useState<Phase>("start");
+	/** The question on screen, or the last one there was. */
+	const [index, setIndex] = useState(0);
+	const [late, setLate] = useState(false);
+	const [text, setText] = useState("");
+	const [note, setNote] = useState<{ text: string; missing?: boolean }>({ text: "" });
+	const [land, setLand] = useState({ name: "", key: 0 });
+	const [mapOpen, setMapOpen] = useState(false);
+	const room = useRoom();
+	const tomorrow = useTomorrow();
+
+	const canvas = useRef<HTMLCanvasElement>(null);
+	const voyage = useRef<Voyage | null>(null);
+	const box = useRef<HTMLDivElement>(null);
+	const head = useRef<HTMLElement>(null);
+	const foot = useRef<HTMLDivElement>(null);
+	const where = useRef<HTMLParagraphElement>(null);
+	const bar = useRef<HTMLDivElement>(null);
+	const input = useRef<HTMLInputElement>(null);
+	const next = useRef<HTMLButtonElement>(null);
+	const result = useRef<HTMLElement>(null);
+	const arrivedAt = useRef(0);
+	/** How far the picture is moved up, to keep the raft above a tall card. */
+	const lifted = useRef(0);
+	/** False once a save fails, when what is in memory is ahead of what is stored. */
+	const readable = useRef(true);
+	/** What the scene calls back with. It is set up once, and these change with every render. */
+	const heard = useRef({ at: (_points: number) => {}, arrived: () => {} });
+
+	const play = playOf(save, day ?? 1, way);
+	const questions = loaded.state === "ready" ? loaded.questions : null;
+	const question = questions?.[way][index];
+	const round: Round | undefined = play.rounds[index];
+	/** The points that have been sailed. An answer's own come once the raft has got there. */
+	const sailed = pointsOf(play.rounds.slice(0, phase === "sail" ? index : QUESTIONS));
+
+	/** Changes the save as it is in the browser now, since another tab may have written to it. */
+	const store = (change: (now: Save) => Save) => {
+		const changed = change(readable.current ? loadSave() : save);
+		setSave(changed);
+		try {
+			localStorage.setItem(KEY, JSON.stringify(changed));
+		} catch {
+			// Storage is full or blocked. The day can still be played, from memory.
+			readable.current = false;
+		}
+	};
+
+	const open = useCallback(async (number: number) => {
+		const saved = loadSave();
+		const to = wayToGo(saved, number);
+		setSave(saved);
+		setDay(number);
+		setLoaded({ state: "loading" });
+		setNote({ text: "" });
+		setText("");
+		setWay(to);
+		setPhase("start");
+		if (voyage.current) voyage.current.sound.on = saved.sound;
+		voyage.current?.lay(to, pointsOf(playOf(saved, number, to).rounds));
+		setLoaded(await loadDay(number));
+	}, []);
+
+	useEffect(() => {
+		let gone = false;
+		void open(today());
+		// The art is drawn from the theme's colors as its files load, so they have to be there first.
+		dress(inks);
+		import("../world/voyage.ts")
+			.then(({ launch }) => {
+				if (gone || !canvas.current) return;
+				const saved = loadSave();
+				const to = wayToGo(saved, today());
+				const made = launch(canvas.current, {
+					at: (points) => heard.current.at(points),
+					entered: (name) => setLand(({ key }) => ({ name: NAMES[name], key: key + 1 })),
+					arrived: () => heard.current.arrived(),
+				});
+				made.lay(to, pointsOf(playOf(saved, today(), to).rounds));
+				made.sound.on = saved.sound;
+				voyage.current = made;
+				setScene("ready");
+			})
+			.catch((error: unknown) => {
+				// Without WebGL there's no sea to look at. The questions and the points are all still there.
+				console.error(error);
+				if (!gone) setScene("none");
+			});
+		return () => {
+			gone = true;
+			voyage.current?.destroy();
+			voyage.current = null;
+		};
+	}, [inks, open]);
+
+	// A tab left open since yesterday. A voyage under way, or its result, stays until the player moves on.
+	useEffect(() => {
+		const refresh = () => {
+			if (!document.hidden && phase === "start" && day !== null && today() !== day) void open(today());
+		};
+		// Another tab saved something. It only matters to a voyage under way if it has moved this same one on.
+		const follow = (event: StorageEvent) => {
+			if (event.key !== KEY || day === null) return;
+			const changed = loadSave();
+			const moved = playOf(changed, day, way).rounds.length > playOf(save, day, way).rounds.length;
+			if (phase === "start" || (moved && phase !== "over")) void open(today());
+			else setSave(changed);
+		};
+		document.addEventListener("visibilitychange", refresh);
+		window.addEventListener("storage", follow);
+		return () => {
+			document.removeEventListener("visibilitychange", refresh);
+			window.removeEventListener("storage", follow);
+		};
+	}, [day, open, phase, save, way]);
+
+	// The scene fits around the text, which changes height with the question. A tall card pushes the raft up into view.
+	useLayoutEffect(() => {
+		const [frame, top, bottom, paper] = [box.current, head.current, foot.current, canvas.current];
+		if (!frame || !paper || scene !== "ready") return;
+		const fit = () => {
+			const sea = voyage.current;
+			if (!sea) return;
+			const size = { width: frame.clientWidth, height: frame.clientHeight, head: top?.offsetHeight ?? 0 };
+			// Drawn as far down as it was, or it would change size twice each time.
+			sea.fit({ ...size, below: lifted.current });
+			const covered = phase === "told" || phase === "over" ? sea.waterline() + 16 - (size.height - (bottom?.offsetHeight ?? 0)) : 0;
+			const lift = Math.round(Math.max(0, Math.min(covered, sea.waterline() - size.head - 90)));
+			if (lift !== lifted.current) sea.fit({ ...size, below: lift });
+			lifted.current = lift;
+			paper.style.translate = `0 ${-lift}px`;
+		};
+		const watch = new ResizeObserver(fit);
+		for (const part of [frame, top, bottom]) if (part) watch.observe(part);
+		fit();
+		return () => watch.disconnect();
+	}, [phase, scene]);
+
+	const ask = (to: Way, at: number) => {
+		const first = questions?.[to][at];
+		if (!first) return;
+		// Focusing inside the press is what lets a phone bring up its keyboard.
+		flushSync(() => {
+			setWay(to);
+			setIndex(at);
+			setLate(false);
+			setText("");
+			setNote({ text: "" });
+			setPhase("ask");
+		});
+		input.current?.focus({ preventScroll: true });
+		voyage.current?.ask(at);
+	};
+
+	const begin = (to: Way) => {
+		const points = pointsOf(playOf(save, play.day, to).rounds);
+		voyage.current?.sound.start();
+		voyage.current?.lay(to, points);
+		if (isFinished(playOf(save, play.day, to).rounds)) return finish(to, false);
+		setLand(({ key }) => ({ name: NAMES[landOf(to, points)], key: key + 1 }));
+		ask(to, playOf(save, play.day, to).rounds.length);
+	};
+
+	const finish = (to: Way, cheer: boolean) => {
+		flushSync(() => {
+			setWay(to);
+			setPhase("over");
+		});
+		// The result is read out.
+		result.current?.focus({ preventScroll: true });
+		if (cheer) voyage.current?.cheer();
+	};
+
+	/** The question is over. With an answer the raft sets sail, and without one it stays where it is. */
+	const settle = (name: string | null, late = false) => {
+		if (!question || phase !== "ask") return;
+		const played = answer(play, question, name);
+		store((now) => keep(now, played));
+		setText("");
+		setNote({ text: "" });
+		setLate(late);
+		const points = played.rounds.at(-1)?.points ?? 0;
+		if (name !== null && voyage.current) {
+			setPhase("sail");
+			voyage.current.sail(name, points);
+			return;
+		}
+		voyage.current?.pass();
+		arrive();
+	};
+
+	const arrive = () => {
+		arrivedAt.current = performance.now();
+		flushSync(() => setPhase("told"));
+		next.current?.focus({ preventScroll: true });
+	};
+
+	useLayoutEffect(() => {
+		heard.current = {
+			at: (points) => {
+				if (where.current) where.current.textContent = `${NAMES[landOf(way, points)]}, ${bearing(way, points)}`;
+			},
+			arrived: arrive,
+		};
+	});
+
+	const goOn = () => {
+		// A key held down, or pressed twice by accident, shouldn't skip what the answer came to.
+		if (performance.now() - arrivedAt.current < 400) return;
+		if (isFinished(play.rounds)) return finish(way, true);
+		ask(way, play.rounds.length);
+	};
+
+	const submit = (event: { preventDefault: () => void }) => {
+		event.preventDefault();
+		voyage.current?.sound.start();
+		if (!question || phase !== "ask") return;
+		const reading = read(question, text);
+		if (reading.kind === "empty") return;
+		if (reading.kind === "lay") return settle(reading.name);
+		setNote({ text: reading.text, missing: reading.missing });
+		if (reading.sinks) {
+			voyage.current?.refuse();
+			setText("");
+		}
+	};
+
+	useCountdown(
+		phase === "ask" && question ? `${play.day} ${question.id}` : null,
+		SECONDS,
+		(left) => {
+			bar.current?.style.setProperty("--left", String(left / SECONDS));
+			bar.current?.toggleAttribute("data-low", left < 8);
+		},
+		() => {
+			// Something typed and not sent still counts, if it's an answer.
+			const reading = question ? read(question, text) : null;
+			settle(reading?.kind === "lay" ? reading.name : null, true);
+		},
+	);
+
+	// Enter while the raft is under way gets it there sooner.
+	useEffect(() => {
+		if (phase !== "sail") return;
+		const press = (event: KeyboardEvent) => {
+			if (event.key === "Enter" && !event.repeat) voyage.current?.hurry();
+		};
+		window.addEventListener("keydown", press);
+		return () => window.removeEventListener("keydown", press);
+	}, [phase]);
+
+	const toggleSound = () => {
+		const sound = !save.sound;
+		store((now) => ({ ...now, sound }));
+		if (!voyage.current) return;
+		voyage.current.sound.on = sound;
+		voyage.current.sound.start();
+	};
+
+	const height = room?.height ?? 900;
+	const typed = size(text);
+	const [run, record] = [streak(save.days, play.day), bestStreak(save.days)];
+	const done = WAYS.every((each) => isFinished(playOf(save, play.day, each).rounds));
+	const ready = loaded.state === "ready" && scene !== "loading";
+	const under = phase === "ask" || phase === "sail" || phase === "told";
+	const passed = day !== null && phase === "over" && tomorrow !== "" && today() > day;
+
+	return (
+		<div className="game" data-phase={phase} data-short={height < 560 || undefined} data-tiny={height < 330 || undefined} style={room ? { height: room.height, transform: `translateY(${room.top}px)` } : undefined}>
+			<div ref={box} className="frame">
+				<canvas ref={canvas} aria-hidden="true" />
+
+				<header ref={head} className="hud">
+					<h1 id="question">{phase === "start" ? "Longidude" : phase === "over" ? NAMES[landOf(way, sailed)] : question?.title}</h1>
+					{phase === "start" && <p>Going east, every letter is a sail. Going west, every letter is weight.</p>}
+					{/* While the raft is under way the scene writes this itself, many times a second. */}
+					{under && (
+						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined}>
+							{phase === "ask" ? GOALS[way] : `${NAMES[landOf(way, sailed)]}, ${bearing(way, sailed)}`}
+						</p>
+					)}
+					<div className="side">
+						{phase !== "start" && (
+							<p className="pips">
+								{under && <span className="sr-only">{`Question ${index + 1} of ${QUESTIONS}`}</span>}
+								{Array.from({ length: QUESTIONS }, (_, at) => {
+									const each = play.rounds[at];
+									const told = at < index || phase === "told" || phase === "over";
+									return <i key={at} data-kind={each && told ? (each.name === null ? "none" : rate(each.points).kind) : at === index && under ? "now" : undefined} />;
+								})}
+							</p>
+						)}
+						{under && (
+							<p className="score">
+								<span className="sr-only">Points</span> {sailed}
+							</p>
+						)}
+						<button type="button" className="sound" aria-label={save.sound ? "Turn off sound" : "Turn on sound"} onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={toggleSound}>
+							<span className={save.sound ? "icon-speaker-high/24" : "icon-speaker-slash/24"} />
+						</button>
+					</div>
+					{phase === "ask" && <div ref={bar} className="time" aria-hidden="true" />}
+				</header>
+
+				{under && land.name && (
+					<p key={land.key} className="herald" aria-hidden="true" onAnimationEnd={() => setLand(({ key }) => ({ name: "", key }))}>
+						{land.name}
+					</p>
+				)}
+				{/* Focus is in the answer box, so a new question has to be read out. */}
+				<p role="status" className="sr-only">
+					{phase === "ask" && question ? `Question ${index + 1} of ${QUESTIONS}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : ""}
+				</p>
+
+				<div ref={foot} className="foot">
+					{phase === "start" && (
+						<>
+							{scene === "none" && <p className="note">This browser can't draw the sea because WebGL is off. You can still play.</p>}
+							{loaded.state === "none" && <p className="note">There's no game for today yet. Come back tomorrow.</p>}
+							{loaded.state === "failed" && (
+								<>
+									<p className="note">Today's game didn't load. Check your connection.</p>
+									<Key onClick={() => void open(today())}>Try again</Key>
+								</>
+							)}
+							{(loaded.state === "ready" || loaded.state === "loading") && (
+								<div className="ways">
+									{(["west", "east"] as const).map((to) => {
+										const { rounds } = playOf(save, play.day, to);
+										const over = isFinished(rounds);
+										return (
+											<Key key={to} className={`way ${to}`} disabled={!ready} onClick={() => begin(to)}>
+												{over ? `${pointsOf(rounds)} of ${COURSE}` : rounds.length > 0 ? `Continue ${to}` : `Sail ${to}`}
+												<small>{over ? `Sailed ${to} today` : rounds.length > 0 ? `Question ${rounds.length + 1} of ${QUESTIONS}` : GOALS[to]}</small>
+											</Key>
+										);
+									})}
+								</div>
+							)}
+							<div className="row">
+								<p className="note">{done ? `Next voyages in ${tomorrow}` : record > 0 ? `Streak ${run}, best ${record}` : day === null ? "" : `Day ${day}`}</p>
+								<Key className="dark" onClick={() => setMapOpen(true)}>
+									Map
+								</Key>
+							</div>
+							<p className="by">
+								by <a href="https://bruhs.dev">bruhs</a>
+							</p>
+						</>
+					)}
+
+					{phase === "ask" && question && (
+						<>
+							<div className="line">
+								<div role="status">
+									{note.text && (
+										<p className="note">
+											{note.text}
+											{note.missing && (
+												<>
+													{" "}
+													<a href={`https://report.bruhs.dev/longidude?version=${play.day}`} target="_blank" rel="noreferrer">
+														Did we miss one?
+													</a>
+												</>
+											)}
+										</p>
+									)}
+									{!note.text && typed > 0 && <p className="count" aria-hidden="true">{`${typed} ${typed === 1 ? "letter" : "letters"}`}</p>}
+								</div>
+								<button type="button" className="key dark skip" onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={() => settle(null)}>
+									Skip
+								</button>
+							</div>
+							<form onSubmit={submit}>
+								<input
+									ref={input}
+									name="answer"
+									aria-label="Your answer"
+									aria-describedby="question goal"
+									placeholder="Your answer"
+									value={text}
+									onChange={(event) => {
+										setText(event.target.value);
+										if (note.text) setNote({ text: "" });
+										voyage.current?.type(event.target.value);
+									}}
+									maxLength={80}
+									autoComplete="off"
+									autoCapitalize="off"
+									autoCorrect="off"
+									spellCheck={false}
+									enterKeyHint="go"
+								/>
+								<Key type="submit" onPointerDown={holdFocus} onMouseDown={holdFocus}>
+									Set sail
+								</Key>
+							</form>
+						</>
+					)}
+
+					{phase === "told" && question && round && (
+						<>
+							<Told question={question} round={round} late={late} />
+							<Key ref={next} onClick={goOn}>
+								{isFinished(play.rounds) ? "Finish" : "Next"}
+							</Key>
+						</>
+					)}
+
+					{phase === "over" && (
+						<>
+							<Over key={`${play.day} ${way}`} ref={result} play={play} save={save} address={`bruhs.io${base}`} onMap={() => setMapOpen(true)} />
+							{passed ? (
+								<Key onClick={() => void open(today())}>Play the new day</Key>
+							) : done || !ready ? (
+								<Key onClick={() => setPhase("start")}>Done</Key>
+							) : (
+								<Key className={other(way)} onClick={() => begin(other(way))}>{`${playOf(save, play.day, other(way)).rounds.length > 0 ? "Continue" : "Sail"} ${other(way)}`}</Key>
+							)}
+						</>
+					)}
+				</div>
+			</div>
+			<Chart open={mapOpen} onClose={() => setMapOpen(false)} save={save} />
+		</div>
+	);
+}
+
+/** A button cut from the same wood as everything else here. */
+function Key({ className = "", type = "button", ...rest }: ComponentProps<"button">) {
+	return <button type={type} className={`key ${className}`} {...rest} />;
+}

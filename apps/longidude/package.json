@@ -1,0 +1,35 @@
+{
+  "name": "longidude",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bruhs-theme-fonts && portless run astro dev",
+    "build": "bruhs-theme-fonts && astro build",
+    "preview": "astro preview",
+    "brand": "bruhs-theme-brand public --name Longidude --card \"Sail east with long words, west with short ones.\"",
+    "check": "astro check && bruhs-theme-lint src && pnpm run brand --check && pnpm run test && pnpm run build",
+    "test": "node --test 'test/*.test.ts'",
+    "astro": "astro"
+  },
+  "portless": {
+    "name": "longidude-bruhs"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/react": "^7.1.2",
+    "@bruhs/theme": "workspace:*",
+    "@tailwindcss/vite": "4.3.4",
+    "@types/node": "26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "astro": "7.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "4.3.4",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2"
+  }
+}

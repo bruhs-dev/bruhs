@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Great Lengths</title><style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}
+body{font:400 14px/1.6 Neon,monospace}
+.game{position:relative;height:600px;border-radius:26px;overflow:hidden;background:oklch(.18 .01 65);color:oklch(.951 .012 65)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.top{position:absolute;inset:18px 20px auto;display:flex;justify-content:space-between;gap:16px}
+.top small{display:block;font-size:13px;color:oklch(.863 .024 59);margin-bottom:4px}
+h1{font:400 25px/1.15 Krypton,monospace;letter-spacing:-.01em;text-wrap:balance}
+output{font:400 34px/1.1 Krypton,monospace;letter-spacing:-.02em;color:oklch(.892 .145 95);font-variant-numeric:tabular-nums;white-space:nowrap}
+form{position:absolute;inset:auto 14px 14px;max-width:460px;margin:auto}
+.say{display:flex;justify-content:space-between;align-items:end;gap:12px;min-height:42px;padding:0 0 8px;font-size:14px;line-height:1.4}
+.say>*{padding:6px 12px;border-radius:10px;background:oklch(.18 .01 65/.85)}
+.say>:empty{visibility:hidden}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;height:50px;padding:0 16px;border:0;border-radius:14px;background:oklch(.18 .01 65/.93);box-shadow:inset 0 0 0 1.5px oklch(.741 .13 61);color:inherit;font:400 18px Neon,monospace;outline:0}
+input:focus{box-shadow:inset 0 0 0 2px oklch(.892 .145 95)}
+input::placeholder{color:oklch(.697 .026 52)}
+button{height:50px;padding:0 20px;border:0;border-radius:14px;background:oklch(.67 .151 55);color:oklch(.18 .01 65);font:500 16px Neon,monospace;cursor:pointer}
+button:focus-visible{outline:2px solid oklch(.892 .145 95);outline-offset:2px}
+.skip{height:auto;color:inherit;font-size:14px;line-height:1.4;white-space:nowrap}
+[hidden]{display:none!important}
+</style></head><body><main class="game"><canvas></canvas>
+<div class="top"><div><small></small><h1></h1></div><output></output></div>
+<form><div class="say"><span role="status"></span><button type="button" class="skip">I'm stuck</button></div><div class="row"><input aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Lay it</button></div></form></main>
+<script>
+/*MATCH*/
+const PALETTE = /*PALETTE*/{};
+/*SCENES*/
+/*ALSO 2-you-are-the-bruh.js*/
+const LISTS = /*ALSO 3-word-bridge.lists.json*/;
+/** One list gives many questions: longest or shortest, and any first letter that has enough answers. */
+const ask1 = (long, list, start) => {
+	const { ask, one, answers } = LISTS[list], first = (n) => Match.fold(n)[0]?.toUpperCase();
+	return { ask, long, start, all: LISTS[list], title: `${long ? "Longest" : "Shortest"} ${one}${start ? ` starting with ${start}` : ""}`, one,
+		answers: answers.map((a) => [a.name, ...a.also].filter((n) => !start || first(n) === start)).filter((n) => n.length).map(([name, ...also]) => ({ name, also })) };
+};
+const DAY = [ask1(true, 0), ask1(false, 1), ask1(true, 2), ask1(false, 0, "B"), ask1(true, 1, "P"), ask1(false, 2, "S")], LAST = DAY.length - 1;
+const $ = (q) => document.querySelector(q), game = $(".game"), canvas = $("canvas"), input = $("input"), say = $("[role=status]"), skip = $(".skip"), lay2 = $(".row button");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let s, q, waiting, H = 600;
+const size = (name) => letters(name).length, many = (n, what) => `${n} ${what}${n === 1 ? "" : "s"}`;
+function start() { s = begin(); s.round = 0; q = 0; waiting = false; ask(); }
+function ask() {
+	const over = q > LAST, day = DAY[Math.min(q, LAST)];
+	if (!waiting && !over && !day.long && !s.raft) dock(s);
+	const said = [...s.words].sort((a, b) => size(a) - size(b));
+	$("small").textContent = over ? "That's today's crossing" : `Question ${q + 1} of ${DAY.length}`;
+	$("h1").textContent = over ? (said.length > 1 ? `From ${said[0]} to ${said.at(-1)}` : "You barely left the shore") : day.title;
+	if (!waiting) say.textContent = over ? "" : day.long ? "Every letter is a metre of bridge." : "Every letter weighs you down.";
+	input.placeholder = `Name ${/^[aeiou]/.test(day.one) ? "an" : "a"} ${day.one}`; lay2.textContent = over ? "Play again" : waiting ? (q === LAST ? "Finish" : "Next question") : day.long ? "Build" : "Sail";
+	input.hidden = skip.hidden = over || waiting; lay2.style.flex = over || waiting ? "1" : "";
+}
+const best = (day) => day.answers.flatMap((a) => [a.name, ...a.also]).filter((n) => !/[ -]/.test(n)).sort((a, b) => (day.long ? size(b) - size(a) : size(a) - size(b)))[0];
+function finish(line, name) {
+	const top1 = best(DAY[q]), beat = name && (DAY[q].long ? size(name) >= size(top1) : size(name) <= size(top1));
+	waiting = true; s.round = q + 1; ask();
+	say.textContent = `${line} ${beat ? "No single word beats that." : `You could have said ${top1}, ${many(size(top1), "letter")}.`}`;
+}
+function answer(text) {
+	if (q > LAST) return start();
+	if (waiting) { waiting = false; q++; ask(); if (q <= LAST) input.focus({ preventScroll: true }); return; }
+	const day = DAY[q], look = (list, what) => Match.check(list, what, []);
+	let said = text, v = look(day, said);
+	if (v.kind === "empty") return;
+	if (v.kind === "wrong" && /s$/i.test(text.trim())) { const one = look(day, text.trim().replace(/s$/i, "")); if (one.kind === "right") { v = one; said = text.trim().replace(/s$/i, ""); } }
+	const other = day.start && v.kind !== "right" ? look(day.all, text) : null;
+	if (v.kind === "right") {
+		const name = [v.answer.name, ...v.answer.also].find((a) => Match.fold(a) === Match.fold(said)) ?? v.answer.name;
+		input.value = "";
+		return finish(`${many(lay(s, name), "metre")}.`, name);
+	}
+	if (other?.kind === "right") say.textContent = `${other.answer.name} doesn't start with ${day.start}.`;
+	else if (v.kind === "close") return void (say.textContent = "So close. Check the spelling.");
+	else if (v.kind === "unclear") return void (say.textContent = v.ask);
+	else say.textContent = `${text.trim()} isn't on the list. Try another.`;
+	s.ghost = text; drown(s); input.value = "";
+}
+$("form").onsubmit = (e) => { e.preventDefault(); answer(input.value); };
+input.oninput = () => { s.ghost = input.value.slice(0, 40); };
+skip.onclick = () => { s.ghost = input.value = ""; if (s.raft) { s.p = Math.min(s.p, s.tail || -1.25); leave(s); } finish("You stayed put."); };
+function draw() {
+	const W = game.clientWidth, sea = H - 166; s.W = W; s.sea = sea; s.me = where(s, sea); s.fleet = fleet(s, sea);
+	s.tops = []; const a = Math.max(0, Math.floor((s.camera - SHORE) / B)), b = Math.ceil((s.camera + W - SHORE) / B);
+	for (let i = a; i <= b; i++) s.tops[i] = tileAt(s, i, sea);
+	print(canvas, W, H, 3, bridge, s);
+	const g = canvas.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = PALETTE["longan-950"]; g.font = "600 17px Neon, monospace";
+	for (let i = a; i <= b; i++) if (s.tops[i]) { const y = s.tops[i][0] + 12; if (y < sea + 2) g.fillText(s.tops[i][2].ch, SHORE + (i + 0.5) * B - s.camera, y); }
+	for (const f of s.fleet) f.word.forEach((c, k) => { const v = (k + 0.5) * B; g.fillText(c, f.x - 9 + B / 2 + f.sway * v * 0.06, f.foot - v + 1); });
+	g.font = "600 15px Neon, monospace";
+	for (let m = 1; m < 12; m++) { const x = SHORE + m * 25 * B - s.camera + 21; if (x > -30 && x < W + 30) g.fillText(m * 25, x, sea - 90 + 2 * Math.sin(4 - s.t * 4)); }
+	$("output").textContent = `${s.raft && s.raft.at === null ? s.tail : Math.max(0, Math.min(s.tail, Math.floor(s.p)))} m`;
+}
+start();
+const script = decodeURIComponent(location.hash.slice(1));
+const run = (sec) => { for (let k = 0; k < sec * 40; k++) step(s, 0.025, game.clientWidth, q > LAST); };
+if (script) { const [said, typed, wait] = script.split(";"); for (const w of said.split(",").filter(Boolean)) { if (waiting) answer(""); if (w === "-") skip.onclick(); else answer(w); run(4); } if (typed === "next") answer(""); else if (typed) { input.value = s.ghost = typed; } run(+(wait || 1)); }
+let last = 0, seen = true;
+new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(canvas);
+const frame = (now) => { requestAnimationFrame(frame); if (!seen || now - last < 24) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (still) run(2); else step(s, dt, game.clientWidth, q > LAST); draw(); };
+document.fonts.ready.then(() => { draw(); if (!script) requestAnimationFrame(frame); });
+</script></body></html>

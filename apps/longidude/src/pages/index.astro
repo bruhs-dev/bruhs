@@ -1,0 +1,15 @@
+---
+import tokens from "@bruhs/theme/tokens.json";
+import Game from "../components/Game.tsx";
+import Page from "../layouts/Page.astro";
+
+/** Only what the scene draws with: every color by its name. */
+const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex }]) => [name, hex]));
+---
+
+<Page title="Longidude" description="Sail east on the words with the most letters, and west on the ones with the fewest. Two voyages a day.">
+	<main>
+		<Game client:load inks={inks} />
+		<noscript><p class="text-body relative p-6">Longidude needs JavaScript. Turn it on to play.</p></noscript>
+	</main>
+</Page>

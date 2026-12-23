@@ -13,6 +13,7 @@
 		"dev:storage": "turbo run dev --filter=storage",
 		"dev:outside": "turbo run dev --filter=outside",
 		"dev:outside-site": "turbo run dev --filter=outside-site",
+		"dev:longidude": "turbo run dev --filter=longidude",
 		"dev:api": "pnpm --filter bruhs-api dev",
 		"check:design": "turbo run check --filter=design",
 		"check:www": "turbo run check --filter=www",
@@ -21,6 +22,7 @@
 		"check:storage": "turbo run check --filter=storage",
 		"check:outside": "turbo run check --filter=outside",
 		"check:outside-site": "turbo run check --filter=outside-site",
+		"check:longidude": "turbo run check --filter=longidude",
 		"check:api": "turbo run check --filter=bruhs-api",
 		"check:theme": "turbo run check --filter=@bruhs/theme"
 	},
