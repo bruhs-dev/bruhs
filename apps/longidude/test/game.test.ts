@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clock, dayNumber, untilTomorrow } from "../src/game/calendar.ts";
+import { clock, dateOf, dayNumber, months, untilTomorrow } from "../src/game/calendar.ts";
 import { COURSE, NAMES, ORDER, STARTS, bearing, landOf, legOf } from "../src/game/lands.ts";
 import type { Question } from "../src/game/question.ts";
 import { type Play, type Round, answer, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
@@ -110,4 +110,42 @@ test("a finished voyage stays finished, whatever an old tab does, and the two wa
 	const both = keep(save, { day: 2, way: "west", rounds: [{ name: "Ox", points: 100 }] });
 	assert.equal(playOf(both, 2, "west").rounds.length, 1);
 	assert.equal(playOf(both, 2, "east").rounds.length, 6);
+});
+
+test("a past day moves the map and never mends the streak", () => {
+	const play = (day: number, way: "east" | "west"): Play => ({ day, way, rounds: six(80) });
+	const missed: Save = { ...emptySave(), days: done(1, 3) };
+	assert.equal(streak(missed.days, 3), 1);
+	const filled = keep(missed, play(2, "west"), true);
+	assert.deepEqual(filled.days[2]?.late, ["west"]);
+	assert.equal(streak(filled.days, 3), 1);
+	assert.equal(bestStreak(filled.days), 1);
+	assert.equal(farthest(filled.days, "west"), 80);
+	assert.equal(sailed(filled.days), sailed(missed.days) + 80);
+	// The other voyage of a day that was played in time takes nothing away from it.
+	const both = keep(filled, play(3, "west"), true);
+	assert.equal(streak(both.days, 3), 1);
+	// It lasts through a reload, whatever else has got into it.
+	assert.deepEqual(readSave(JSON.stringify(filled)), filled);
+	const odd = JSON.parse(JSON.stringify(filled));
+	odd.days[2].late = ["west", "north", 4];
+	assert.deepEqual(readSave(JSON.stringify(odd)).days[2]?.late, ["west"]);
+	odd.days[2].late = "west";
+	assert.equal(readSave(JSON.stringify(odd)).days[2]?.late, undefined);
+});
+
+test("the calendar has every month since the first day, with the newest first", () => {
+	assert.equal(dateOf(1, "2026-12-22").toISOString().slice(0, 10), "2026-12-22");
+	assert.equal(dateOf(11, "2026-12-22").toISOString().slice(0, 10), "2027-01-01");
+	const list = months(45, "2026-12-22");
+	const shape = list.map(({ name, lead, dates }) => [name, lead, dates[0], dates.at(-1)]);
+	assert.deepEqual(shape, [
+		["February 2027", 1, { date: 1, day: 42 }, { date: 6, day: 47 }],
+		["January 2027", 5, { date: 1, day: 11 }, { date: 31, day: 41 }],
+		["December 2026", 0, { date: 20, day: -1 }, { date: 31, day: 10 }],
+	]);
+	const [only] = months(1, "2027-03-01");
+	assert.deepEqual([only?.lead, only?.dates[0], only?.dates.length], [1, { date: 1, day: 1 }, 6]);
+	// Before the first day there is still a month to show.
+	assert.equal(months(0, "2026-12-22").length, 1);
 });

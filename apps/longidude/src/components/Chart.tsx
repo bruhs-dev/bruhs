@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { type LandName, NAMES, ORDER, STARTS, type Way, bearing, degreesOf, legOf } from "../game/lands.ts";
 import { type Save, farthest, sailed } from "../game/save.ts";
+import Sheet from "./Sheet.tsx";
 
 const COLUMNS: Way[] = ["west", "east"];
 const round = (points: number): string => {
@@ -11,41 +12,28 @@ const round = (points: number): string => {
 
 /** The two ways round from Pandan Bay, with every land the player has reached. */
 export default function Chart({ open, onClose, save }: { open: boolean; onClose: () => void; save: Save }) {
-	const dialog = useRef<HTMLDialogElement>(null);
-
-	useEffect(() => {
-		if (!open || !dialog.current) return;
-		if (!dialog.current.open) dialog.current.showModal();
-	}, [open]);
-
 	return (
-		<dialog ref={dialog} className="chart" aria-labelledby="chart-title" closedby="any" onClose={onClose}>
-			<form method="dialog">
-				<h2 id="chart-title">Map</h2>
-				<p>{round(sailed(save.days))}</p>
-				<div className="ways">
-					{COLUMNS.map((way) => {
-						const far = farthest(save.days, way);
-						return (
-							<section key={way} aria-label={way === "east" ? "East" : "West"}>
-								<h3>{far > 0 ? bearing(way, far) : way === "east" ? "East" : "West"}</h3>
-								{/* The far side of the world is at the top, where the two ways meet. */}
-								<ol role="list" reversed>
-									{ORDER[way].map((land, leg) => ({ land, leg })).reverse().map(({ land, leg }) => (
-										<li key={land}>
-											{open && (leg === 0 || legOf(far) >= leg) ? <Seen land={land} /> : <span>{`Not seen yet. Reach ${degreesOf(STARTS[leg] ?? 0)}°.`}</span>}
-										</li>
-									))}
-								</ol>
-							</section>
-						);
-					})}
-				</div>
-				<button type="submit" className="key dark">
-					Close
-				</button>
-			</form>
-		</dialog>
+		<Sheet title="Map" open={open} onClose={onClose}>
+			<p>{round(sailed(save.days))}</p>
+			<div className="ways">
+				{COLUMNS.map((way) => {
+					const far = farthest(save.days, way);
+					return (
+						<section key={way} aria-label={way === "east" ? "East" : "West"}>
+							<h3>{far > 0 ? bearing(way, far) : way === "east" ? "East" : "West"}</h3>
+							{/* The far side of the world is at the top, where the two ways meet. */}
+							<ol role="list" reversed>
+								{ORDER[way].map((land, leg) => ({ land, leg })).reverse().map(({ land, leg }) => (
+									<li key={land}>
+										{open && (leg === 0 || legOf(far) >= leg) ? <Seen land={land} /> : <span>{`Not seen yet. Reach ${degreesOf(STARTS[leg] ?? 0)}°.`}</span>}
+									</li>
+								))}
+							</ol>
+						</section>
+					);
+				})}
+			</div>
+		</Sheet>
 	);
 }
 

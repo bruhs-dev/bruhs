@@ -33,14 +33,14 @@
     position: relative;
     width: 100%;
     height: 100%;
-    max-width: 1100px;
-    max-height: 760px;
     overflow: hidden;
   }
   @media (min-width: 700px) and (min-height: 600px) {
     .game .frame {
       width: calc(100% - 32px);
       height: calc(100% - 32px);
+      max-width: 1100px;
+      max-height: 760px;
     }
   }
   .game .frame > canvas {
@@ -49,6 +49,9 @@
     max-width: none;
     image-rendering: pixelated;
     touch-action: manipulation;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .game .frame > canvas[data-slides] { transition: translate var(--duration-slow) var(--ease-standard); }
   }
 
   /* What fruit a rating is: its fill, what goes on it, and the same fruit as text on the dark. */
@@ -134,9 +137,9 @@
   .foot input::placeholder { color: var(--color-longan-300); }
   .foot input:focus { outline: 3px solid var(--ink); }
   .foot .line { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 44px; }
-  .foot .row { display: flex; gap: 8px; }
-  .foot .row > .key { flex: 1; }
-  .foot .row > .note { flex: 2; display: grid; align-items: center; font-variant-numeric: tabular-nums; }
+  .foot .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .foot .row > .key { flex: 1 0 auto; }
+  .foot .row > .note { flex: 2 1 130px; display: grid; align-items: center; font-variant-numeric: tabular-nums; }
   .game .note { padding: 6px 10px; font-size: 15px; line-height: 1.4; text-wrap: pretty; background: var(--ink); }
   .game .note a, .game .by a { text-decoration: underline; text-underline-offset: 3px; }
   .game .count { padding: 0 10px; font: 700 22px/36px var(--font-pixel); background: var(--ink); }
@@ -185,6 +188,12 @@
   .card li[data-mine] { color: var(--on); background: var(--kind); }
   .card li[data-mine] span { color: inherit; }
 
+  /* The narrowest phones can't fit three across, so the note goes above its buttons. */
+  @media (max-width: 359px) {
+    .foot .row > .note { flex-basis: 100%; }
+    .foot .row > .key.dark { padding-inline: 8px; font-size: 17px; }
+  }
+
   /* With a keyboard up, or a phone on its side, only what's needed stays. */
   .game[data-short] .card [data-extra] { display: none; }
   .game[data-short] .hud h1 { font-size: 22px; }
@@ -206,8 +215,8 @@
     .game:not([data-short]) .herald { font-size: 48px; }
   }
 
-  /* Both ways round, with the far side of the world at the top. */
-  .chart {
+  /* A panel over the game. The map has both ways round, with the far side of the world at the top. */
+  .plank {
     width: min(560px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
     margin: auto;
@@ -216,17 +225,39 @@
     background: var(--ink);
     box-shadow: 0 0 0 3px var(--color-durian-200);
   }
-  .chart::backdrop { background: --alpha(var(--color-longan-950) / 70%); }
-  .chart form { display: grid; gap: 12px; }
-  .chart h2 { font: 700 32px/1 var(--font-pixel); }
-  .chart p { font-size: 15px; line-height: 1.4; }
-  .chart .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .chart h3 { margin-bottom: 6px; font: 700 20px/1.1 var(--font-pixel); color: var(--color-durian-200); }
-  .chart ol { display: grid; gap: 4px; }
-  .chart li { position: relative; display: grid; align-items: center; height: 74px; background: var(--color-mangosteen-950); }
-  .chart li > span { padding: 0 10px; font-size: 14px; line-height: 1.35; color: var(--color-mangosteen-300); }
-  .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-  .chart strong { position: absolute; inset: auto auto 0 0; padding: 2px 7px 4px; font: 700 15px/1.1 var(--font-pixel); background: var(--ink); }
+  .plank::backdrop { background: --alpha(var(--color-longan-950) / 70%); }
+  .plank form { display: grid; gap: 12px; }
+  .plank h2 { font: 700 32px/1 var(--font-pixel); }
+  .plank p { font-size: 15px; line-height: 1.4; }
+  .plank .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .plank h3 { margin-bottom: 6px; font: 700 20px/1.1 var(--font-pixel); color: var(--color-durian-200); }
+  .plank footer { position: sticky; bottom: -16px; display: grid; margin-bottom: -16px; padding-block: 4px 16px; background: var(--ink); }
+  .plank .ways ol { display: grid; gap: 4px; }
+  .plank .ways li { position: relative; display: grid; align-items: center; height: 74px; background: var(--color-mangosteen-950); }
+  .plank .ways li > span { padding: 0 10px; font-size: 14px; line-height: 1.35; color: var(--color-mangosteen-300); }
+  .plank .ways canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .plank strong { position: absolute; inset: auto auto 0 0; padding: 2px 7px 4px; font: 700 15px/1.1 var(--font-pixel); background: var(--ink); }
+
+  /* The past days, a month at a time. Each has its fruit, over how far it got west and east. */
+  .month :is(.week, ol) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .month .week { margin-bottom: 4px; font-size: 12px; text-align: center; color: var(--color-longan-300); }
+  .month li { height: 64px; }
+  .month li > span { display: block; padding: 3px 5px; font-size: 13px; line-height: 1.2; color: var(--color-longan-600); }
+  .month button { position: relative; display: block; width: 100%; height: 100%; background: var(--color-mangosteen-950); cursor: pointer; }
+  .month button:hover { background: var(--color-mangosteen-900); }
+  .month button[aria-current] { box-shadow: 0 0 0 2px var(--color-durian-200); }
+  .month button:focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 2px; }
+  .month button > span { position: absolute; inset: 3px auto auto 5px; font-size: 13px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .month canvas { position: absolute; inset: 56% auto auto 50%; width: calc(var(--wide) * 2px); translate: -50% -50%; image-rendering: pixelated; }
+  @media (min-width: 600px) {
+    .month :is(li, button) { height: 76px; }
+    .month canvas { width: calc(var(--wide) * 3px); }
+  }
+  .month i { position: absolute; bottom: 4px; left: 4px; width: calc(50% - 5px); height: 5px; background: var(--color-mangosteen-800); }
+  .month i[data-way="east"] { left: auto; right: 4px; }
+  .month i::before { content: ""; display: block; height: 100%; width: calc(var(--far) * 100%); background: var(--color-dragonfruit-400); }
+  .month i[data-way="east"]::before { background: var(--color-persimmon-400); }
+  .month i[data-begun]::before { min-width: 3px; }
 }
 
 @keyframes herald {

@@ -7,8 +7,11 @@ import { shareText } from "../game/share.ts";
 interface Props {
 	play: Play;
 	save: Save;
+	/** It was played as a past day. */
+	late: boolean;
 	address: string;
 	onMap: () => void;
+	onPast: () => void;
 	ref: Ref<HTMLElement>;
 }
 
@@ -26,7 +29,7 @@ function summary({ day, way, rounds }: Play, save: Save): string {
 }
 
 /** How a voyage went, and what to do with it. */
-export default function Over({ play, save, address, onMap, ref }: Props) {
+export default function Over({ play, save, late, address, onMap, onPast, ref }: Props) {
 	const [shared, setShared] = useState<"no" | "copied" | "failed">("no");
 	const [picture, setPicture] = useState<"idle" | "making" | "failed">("idle");
 	const { day, way, rounds } = play;
@@ -92,7 +95,7 @@ export default function Over({ play, save, address, onMap, ref }: Props) {
 						</li>
 					))}
 				</ol>
-				<p>{`Streak ${days(run)}.${record > run ? ` Best ${days(record)}.` : ""}`}</p>
+				<p>{late ? "A past day, so your streak stays as it is." : `Streak ${days(run)}.${record > run ? ` Best ${days(record)}.` : ""}`}</p>
 			</section>
 			<div className="row">
 				<button type="button" className="key dark" onClick={share}>
@@ -101,8 +104,8 @@ export default function Over({ play, save, address, onMap, ref }: Props) {
 				<button type="button" className="key dark" onClick={makePicture} disabled={picture === "making"}>
 					Picture
 				</button>
-				<button type="button" className="key dark" onClick={onMap}>
-					Map
+				<button type="button" className="key dark" onClick={late ? onPast : onMap}>
+					{late ? "Past days" : "Map"}
 				</button>
 			</div>
 			<p role="status" className="sr-only">

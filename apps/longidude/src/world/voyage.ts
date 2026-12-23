@@ -59,6 +59,8 @@ const MOST = 36;
 const TALL = 34;
 /** The part at the bottom that the answer box covers, in CSS pixels. */
 const FOOT = 74;
+/** How far above the bottom the raft sits, in CSS pixels, where there's room: the answer box, and some water over it. */
+const BERTH = 190;
 /** Milliseconds the scene keeps its full pace after something happens. After that only the sea moves. */
 const AWAKE = 3000;
 
@@ -191,6 +193,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		Object.assign(raft, { x: from * POINT, w: deck(0), speed: 0, sail: 0, puff: 0, snap: 0, lift: 0, wind: 0, cloth: "rambutan" });
 		camera = raft.x - Math.min(W * 0.3, 150);
 		skies.fit(W, horizon);
+		// Things move before they're next drawn, and a splash takes its colors from the sky.
+		skies.stand(stand(raft.x));
 		warm();
 	}
 	let warming = 0;
@@ -443,7 +447,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		headroom = head / px;
 		footroom = FOOT / px;
 		const low = tall - footroom - 14;
-		const s = Math.round(clamp(tall * 0.55, Math.min(headroom + 74, low), low));
+		const s = Math.round(Math.max(tall - BERTH / px, Math.min(headroom + 74, low)));
 		if (w === W && h === H && s === S && canvas.width === W) return;
 		const same = w === W && s === S;
 		[W, H, S, deep] = [w, h, s, tall];
@@ -576,7 +580,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			const x = Math.round(run * gap - at * 1.25 + hash(run, 3) * 120 + (calm ? 0 : Math.sin(clock * 0.4 + run) * 4));
 			if (x < -30 || x > W + 30) continue;
 			const sx = way > 0 ? x : W - x;
-			const y = S + 26 + Math.round(hash(run, 5) * 22);
+			const y = S + 20 + Math.round(hash(run, 5) * 18);
 			const rides = y + Math.round(clamp(ripples.at(sx, y) * -4, -3, 3) + swell(x));
 			// Every other thing is some of the land's own fruit.
 			if (y < H - 10 && run % 2) bobbing(L, here.fruit, sx, rides, Math.abs(run), clock);

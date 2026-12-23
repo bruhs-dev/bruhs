@@ -27,7 +27,7 @@ The person wants a game in the genre of Krillion and Wonderhop that looks cool, 
 - A wrong guess costs nothing but a splash and the time it took.
 - It plays fully with one player, no account and no backend.
 
-Not in this version: past days, payments, leaderboards, music, the hub. Past days are agreed and come next. One paid pass for every bruhs.io game comes after launch, with the daily free forever and no ads.
+Not in this version: payments, leaderboards, music, the hub. One paid pass for every bruhs.io game comes after launch, with the daily free forever and no ads.
 
 ## Approaches considered
 
@@ -113,6 +113,8 @@ Sound is off until the player turns it on, and the choice is remembered. Nothing
 
 **The streak** counts days in a row with at least one voyage finished. Missing a day resets it. The best streak and the map stay.
 
+**Past days** are a calendar, newest month first, back to day 1. Any of them can be sailed, once each way like any other day. A finished day shows the fruit of the farthest land it reached, over how far it got west and east. A voyage sailed as a past day counts on the map. It doesn't count for the streak, or missing a day would cost nothing. A voyage that was begun on its day and is finished from the calendar is a past day too. The button appears on day 2.
+
 ## Screens
 
 1. **Start.** The Bruh on its raft, one line on how the two ways differ, Sail west, Sail east, the streak and the map. A voyage in progress says Continue. A finished one shows its points and opens its result again.
@@ -120,8 +122,11 @@ Sound is off until the player turns it on, and the choice is remembered. Nothing
 3. **Under way.** The scene, and where the raft is. Enter or a tap gets there sooner.
 4. **Result.** The rating, the points, how many on the list beat it, and one answer people know for each rating.
 5. **End.** The points, how far it got, the player's six answers, the streak, Share, Picture, Map, and the other voyage.
+6. **Past days.** The calendar. Picking a day opens its own start screen, with a button back to today.
 
-**On a phone** the keyboard takes about half the screen, so the game fits what is left above it, and a tall card pushes the raft up into view. It must work in 320 by 300 pixels.
+**The raft sits just above the controls**, with a strip of water between that's wide enough for a reflection. When a taller card opens, the picture slides up so the raft stays in view.
+
+**On a phone** the keyboard takes about half the screen, so the game fits what is left above it, and the raft moves up with the controls. It must work in 320 by 300 pixels.
 
 **On a desktop** the scene is up to 1100 by 760 pixels, with the box centered at the bottom.
 
@@ -177,5 +182,4 @@ A script prints each list's size, its longest and shortest names and any odd len
 - More lists, and 30 days.
 - A trial with a few real people, and a real phone.
 - Lands of its own for the way west.
-- The past days screen.
 - The launch date, serving under `bruhs.io/longidude`, and the person's OK to deploy.

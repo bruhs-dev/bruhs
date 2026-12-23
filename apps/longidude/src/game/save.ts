@@ -1,7 +1,8 @@
 import { WAYS, type Way } from "./lands.ts";
 import { BEST, type Play, QUESTIONS, type Round, isFinished, pointsOf } from "./rules.ts";
 
-export type Voyages = Record<Way, Round[]>;
+/** `late` is any voyage that was played as a past day. It moves the map but not the streak. */
+export type Voyages = Record<Way, Round[]> & { late?: Way[] };
 /** Everything kept in the browser. `v` goes up when the shape changes, so an old save can be carried over. */
 export interface Save {
 	v: 2;
@@ -18,10 +19,13 @@ export const emptySave = (): Save => ({ v: 2, days: {}, sound: false });
 /** A voyage as it stands: finished, part way or not begun. */
 export const playOf = (save: Save, day: number, way: Way): Play => ({ day, way, rounds: save.days[day]?.[way] ?? [] });
 
-/** Saves a voyage. It never takes rounds away, so an old tab can't undo one. */
-export function keep(save: Save, { day, way, rounds }: Play): Save {
+/** Saves a voyage, `late` if it's from a past day. It never takes rounds away, so an old tab can't undo one. */
+export function keep(save: Save, { day, way, rounds }: Play, late = false): Save {
 	const before = save.days[day] ?? { east: [], west: [] };
-	return rounds.length <= before[way].length ? save : { ...save, days: { ...save.days, [day]: { ...before, [way]: rounds } } };
+	if (rounds.length <= before[way].length) return save;
+	const after: Voyages = { ...before, [way]: rounds };
+	if (late) after.late = WAYS.filter((each) => each === way || before.late?.includes(each));
+	return { ...save, days: { ...save.days, [day]: after } };
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -55,14 +59,16 @@ export function readSave(text: string | null): Save {
 		for (const [day, kept] of Object.entries(value["days"])) {
 			if (!/^\d+$/.test(day) || !isObject(kept)) continue;
 			const voyages: Voyages = { east: readRounds(kept["east"]), west: readRounds(kept["west"]) };
+			const { late } = kept;
+			if (Array.isArray(late) && late.length > 0) voyages.late = WAYS.filter((way) => late.includes(way));
 			if (voyages.east.length + voyages.west.length > 0) days[day] = voyages;
 		}
 	}
 	return { v: 2, days, sound: value["sound"] === true };
 }
 
-/** A day counts for the streak once either voyage is finished. */
-const counts = (voyages: Voyages | undefined): boolean => voyages !== undefined && WAYS.some((way) => isFinished(voyages[way]));
+/** A day counts for the streak once either voyage is finished, if it was played on the day. */
+const counts = (voyages: Voyages | undefined): boolean => voyages !== undefined && WAYS.some((way) => isFinished(voyages[way]) && !voyages.late?.includes(way));
 
 /** Days in a row up to today. Today not being finished yet doesn't break it. */
 export function streak(days: Save["days"], today: number): number {
