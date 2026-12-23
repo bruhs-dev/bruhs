@@ -220,7 +220,9 @@
   .card p { padding: 8px 12px 4px; font-size: 15px; line-height: 1.4; text-wrap: pretty; }
   .card ol + p { padding: 0 12px 8px; }
   .card ol { padding: 0 8px 8px; font-size: 15px; line-height: 1.55; }
-  .card li { display: grid; grid-template-columns: 16px 9ch minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 4px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .card li { display: grid; grid-template-columns: 16px 92px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 4px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  /* A rating and a number are lettered as they are in the heading. The answer between them is Neon, which has the accents. */
+  .card li :is(.boat + span, span:last-child) { margin-bottom: 3px; font: 700 16px/20px var(--font-pixel); }
   .card li .boat + span { color: var(--soft); }
   .card li span:last-child { color: var(--color-longan-300); }
   .card li[data-mine] { color: var(--on); background: var(--kind); }

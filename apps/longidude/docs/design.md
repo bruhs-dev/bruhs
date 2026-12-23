@@ -124,7 +124,7 @@ The two ways share only the bay they start from and the far side, where they mee
 
 The Bruh is always drawn from `bruhGeometry` in the theme, not from a copy of it.
 
-The game's own lettering is Pixelify Sans Bold with B, C, G and e redrawn, because those closed up under an outline. `scripts/font.py` makes it. Anything to be read at length is in Neon.
+The game's own lettering is Pixelify Sans Bold with B, C, G and e redrawn, because those closed up under an outline. `scripts/font.py` makes it. Names, numbers and buttons are in it, down to the ratings and points in a card's rows. Anything to be read at length is in Neon, and so are the answers, since the game's lettering has no accents.
 
 Each land grows the fruit it's named after, on the plant that really bears it: pandan on stilt-rooted screw pines, dragonfruit on a trailing cactus, persimmons on bare branches, blueberries on low bushes under snow. The same fruit lies on the ground, some of it cut open, and drifts past in the water. The last shore has one of each. The fruit is drawn in `src/world/fruit.ts`, and a new land needs its fruit there first.
 
