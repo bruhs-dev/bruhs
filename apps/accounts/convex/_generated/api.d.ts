@@ -10,6 +10,8 @@
 
 import type * as auth from "../auth.js";
 import type * as limits from "../limits.js";
+import type * as longidude from "../longidude.js";
+import type * as longidudeDay from "../longidudeDay.js";
 import type * as users from "../users.js";
 
 import type {
@@ -21,6 +23,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   limits: typeof limits;
+  longidude: typeof longidude;
+  longidudeDay: typeof longidudeDay;
   users: typeof users;
 }>;
 
