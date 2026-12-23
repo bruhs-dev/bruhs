@@ -1,0 +1,32 @@
+{
+  "name": "bruhs-accounts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./convex/_generated/api.js",
+    "./longidude": "./src/longidude.ts"
+  },
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy",
+    "codegen": "convex codegen",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@convex-dev/auth": "2.1.0",
+    "@convex-dev/rate-limiter": "0.5.0",
+    "convex": "1.52.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@convex-dev/batch-worker": "0.3.7",
+    "@types/node": "26.6.12",
+    "convex-test": "0.0.76",
+    "typescript": "~7.1.2",
+    "vitest": "5.1.2"
+  }
+}

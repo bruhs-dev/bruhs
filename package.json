@@ -15,6 +15,7 @@
 		"dev:outside-site": "turbo run dev --filter=outside-site",
 		"dev:longidude": "turbo run dev --filter=longidude",
 		"dev:api": "pnpm --filter bruhs-api dev",
+		"dev:accounts": "pnpm --filter bruhs-accounts dev",
 		"check:design": "turbo run check --filter=design",
 		"check:www": "turbo run check --filter=www",
 		"check:domains": "turbo run check --filter=domains",
@@ -24,6 +25,7 @@
 		"check:outside-site": "turbo run check --filter=outside-site",
 		"check:longidude": "turbo run check --filter=longidude",
 		"check:api": "turbo run check --filter=bruhs-api",
+		"check:accounts": "turbo run check --filter=bruhs-accounts",
 		"check:theme": "turbo run check --filter=@bruhs/theme"
 	},
 	"devDependencies": {

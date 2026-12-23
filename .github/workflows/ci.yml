@@ -10,7 +10,7 @@ jobs:
       # One app failing must not hide the results of the others.
       fail-fast: false
       matrix:
-        project-filter: [theme, design, www, domains, report, storage, outside-site, outside, longidude, api]
+        project-filter: [theme, design, www, domains, report, storage, outside-site, outside, longidude, api, accounts]
 
     steps:
       - name: Checkout repository
