@@ -1,4 +1,4 @@
-/** The date of day 1, on the player's own calendar. Set it to the launch date before the game goes live. */
+/** The date of day 1, on the player's own calendar. The game went live on it, so it must not change. */
 export const FIRST_DAY = "2026-12-22";
 
 const DAY_MS = 86_400_000;

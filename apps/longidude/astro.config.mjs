@@ -27,6 +27,8 @@ export default defineConfig({
   // Every bruhs game is a path on one address, so they share the browser's storage and the hub can read all streaks.
   site: 'https://bruhs.io',
   base,
+  // Built into a folder of the same name, so any static host serves the game at its address without rewrites.
+  outDir: `./dist${base}`,
   compressHTML: true,
   devToolbar: { enabled: false },
   integrations: [react()],
