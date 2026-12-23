@@ -87,7 +87,10 @@
   .hud .time::before { content: ""; display: block; height: 100%; width: calc(var(--left, 1) * 100%); background: var(--color-rambutan-50); }
   .hud .time[data-low]::before { background: var(--color-lychee-400); }
   .game[data-phase="start"] .hud h1 { font-size: 40px; }
-  .game[data-phase="start"] .hud > p { font-size: 18px; text-wrap: pretty; }
+  /* It has the whole width, under the speaker and not beside it. */
+  .game[data-phase="start"] .hud > p { grid-column: 1 / -1; font-size: 18px; text-wrap: pretty; }
+  .game[data-phase="start"] .hud > p span { display: inline-block; }
+  .game[data-phase="start"] .hud .side { grid-row: 1; }
 
   /* A land's name, as the raft comes into it. */
   .game .herald {
@@ -138,8 +141,10 @@
   .game .note { padding: 6px 10px; font-size: 15px; line-height: 1.4; text-wrap: pretty; background: var(--ink); }
   .game .note a, .game .by a { text-decoration: underline; text-underline-offset: 3px; }
   .game .count { padding: 0 10px; font: 700 22px/36px var(--font-pixel); background: var(--ink); }
-  .game .by a + a { margin-inline-start: 12px; }
-  .game .by { font-size: 15px; justify-self: center; text-shadow: var(--line); }
+  /* The links are a thumb high, in room that was empty already. */
+  .game .by { margin-block: -8px -11px; font-size: 15px; justify-self: center; text-shadow: var(--line); }
+  .game .by a { display: inline-block; min-width: 44px; padding: 11px 6px; line-height: 22px; text-align: center; }
+  .game .by a:first-child { margin-inline-start: -6px; }
   .game .copy { display: grid; gap: 4px; padding: 8px 12px; font-size: 15px; background: var(--ink); }
   .game .copy textarea { padding: 8px; border: 2px solid var(--color-durian-200); font-size: 16px; resize: none; }
 
@@ -204,6 +209,11 @@
   .game[data-short] .by { display: none; }
   .game[data-tiny] .hud > p:not([data-goal]) { display: none; }
   .game[data-tiny]:not([data-phase="start"]) .hud h1 { font-size: 18px; }
+  /* The trees come up behind the first words on a low or a wide screen, so there they have a plate. */
+  @media (max-height: 720px), (min-aspect-ratio: 1) {
+    .game[data-phase="start"] .hud > p { justify-self: start; padding: 4px 8px 6px; text-shadow: none; background: var(--ink); }
+  }
+  @media (max-height: 720px) and (max-width: 699px) { .game[data-phase="start"] .hud > p { font-size: 16px; } }
   .game[data-short] .herald { inset-block-start: 38%; font-size: 28px; }
   .game[data-tiny] .herald, .game[data-tiny][data-phase="over"] .sound { display: none; }
 

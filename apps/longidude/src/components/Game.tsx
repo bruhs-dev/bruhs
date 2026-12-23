@@ -383,9 +383,13 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					<h1 id="question">{phase === "start" ? (late ? `Day ${day}` : "Longidude") : phase === "over" ? NAMES[landOf(way, far)] : question?.title}</h1>
 					{phase === "start" && (
 						<p>
-							{late && day !== null
-								? `${dateOf(day).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}. Your streak stays as it is.`
-								: "Going east, every letter is a sail. Going west, every letter is weight."}
+							{late && day !== null ? (
+								`${dateOf(day).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}. Your streak stays as it is.`
+							) : (
+								<>
+									<span>Going east, every letter is a sail.</span> <span>Going west, every letter is weight.</span>
+								</>
+							)}
 						</p>
 					)}
 					{/* While the raft is under way the scene writes this itself, many times a second. */}
