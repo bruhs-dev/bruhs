@@ -2,7 +2,7 @@
 import type { LandName } from "../game/lands.ts";
 import { SIDE, UP } from "./art.ts";
 import { bobbing, fruit } from "./fruit.ts";
-import { clamp, col, type Ctx, dot, hash } from "./ink.ts";
+import { clamp, col, type Ctx, dot, hash, mix } from "./ink.ts";
 import { AT_HOME, clear, DIVE, GRAVITY, HABITS, type Jumper, launchOf, leaping, surfacing, TALL, WHALE, whale, WIDE } from "./jumpers.ts";
 import { type Mark, touched } from "./marks.ts";
 import { pack } from "./matter.ts";
@@ -29,8 +29,8 @@ export interface View {
 export interface Touches {
 	push(x: number, y: number, much: number, wide?: number): void;
 	play(noises: Noise[]): void;
-	/** A loose pixel, in front of the raft or behind it. */
-	put(x: number, y: number, ink: number, behind?: boolean): void;
+	/** A loose pixel, in front of the raft or beyond the islands. */
+	put(x: number, y: number, ink: number, beyond?: boolean): void;
 	light(x: number, y: number, r: number, power: number, ink: string): void;
 	/** Sparks round a spot. */
 	burst(x: number, y: number, cloth: string): void;
@@ -177,14 +177,14 @@ export class Life {
 		for (const cloud of this.#clouds) {
 			cloud.age += dt;
 			const { over } = cloud;
-			// Every bit of the cloud rains as hard, so a big one has more to give.
+			// It falls on the water beyond the islands, as the cloud is. Every bit of the cloud rains as hard, so a big one has more to give.
 			const due = pour(cloud.age) * over.w * 3.6 * dt;
 			for (let n = Math.floor(due) + (Math.random() < due % 1 ? 1 : 0); n > 0; n--) {
 				const i = Math.floor(Math.random() * over.w);
 				const foot = under(over)[i]!;
 				if (foot < 0) continue;
 				const [top, near] = [over.y + foot, Math.random()];
-				this.#rain.push({ x: over.x + i, y: top + Math.random() * 4, top, floor: view.shore + 2 + near * 14, near });
+				this.#rain.push({ x: over.x + i, y: top + Math.random() * 4, top, floor: mix(view.horizon + 3, view.shore, near), near });
 			}
 		}
 		for (const drop of this.#rain) { drop.y += (180 + drop.near * 110) * dt; if (drop.y > drop.floor) this.#to.push(drop.x, drop.floor, 0.16); }

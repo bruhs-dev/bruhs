@@ -114,8 +114,8 @@ interface Spot extends Place {
 /** Motion written as a script. Each yields until its next beat: a time to wait, or something to come true. */
 type Beat = number | (() => boolean);
 type Script = Generator<Beat, void, unknown>;
-/** How a loose pixel is drawn: in front of the raft or behind it, and lit by the scene or by itself. */
-const [NEAR, NEAR_LIT, BEHIND, BEHIND_LIT, THIN] = [255, 200, 150, 100, 50];
+/** How a loose pixel is drawn: in front of the raft or behind it, and lit by the scene or by itself. The last is behind the islands as well. */
+const [NEAR, NEAR_LIT, BEHIND, BEHIND_LIT, THIN, BEYOND] = [255, 200, 150, 100, 50, 20];
 /** Quick off the mark, long to settle. */
 const ease = (t: number) => (t < 0.3 ? (t / 0.3) ** 2 * 0.3 : 0.3 + 0.7 * (1 - (1 - (t - 0.3) / 0.7) ** 2));
 
@@ -639,7 +639,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	const life = new Life({
 		push: (x, y, much, wide = 1) => ripples.push(x, y, much, wide),
 		play: (noises) => sound.play(noises),
-		put: (x, y, ink, behind) => put(x, y, ink, behind ? BEHIND : NEAR),
+		put: (x, y, ink, beyond) => put(x, y, ink, beyond ? BEYOND : NEAR),
 		light: (x, y, r, power, ink) => lights.push({ x, y, r, power, ink }),
 		burst: (x, y, cloth) => sparkle(way > 0 ? x + at : W - x + at, S - y, 16, cloth),
 	});

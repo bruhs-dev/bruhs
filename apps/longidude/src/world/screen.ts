@@ -141,12 +141,13 @@ void main() {
 	c += lamps(p, 1.7) * .3;
 	vec4 m = pick(land, p);
 	if (m.a > .5) c = lit(land, p, m.rgb, 1., .34, 1.);
-	// Loose pixels carry how they're drawn in their alpha: in front or behind the raft, lit by the scene or by themselves.
+	// Loose pixels carry how they're drawn in their alpha: in front or behind the raft, lit by the scene or by themselves, or behind the islands too.
 	vec4 bit = pick(loose, p);
 	vec4 raft = pick(front, p);
 	if (raft.a > .5) c = lit(front, p, raft.rgb, .5, .2, .45);
 	if (bit.a > .9 || (bit.a > .5 && bit.a < .7 && raft.a < .5)) c = bit.rgb * mix(vec3(1), ambient, .6) + bit.rgb * lamps(p, 1.) * 1.2;
 	else if (bit.a > .7 || (bit.a > .3 && raft.a < .5)) c = bit.rgb;
+	else if (bit.a > .05 && bit.a < .1 && raft.a < .5 && m.a < .5) c = bit.rgb;
 	else if (bit.a > .1 && raft.a < .5) c = mix(c, bit.rgb * mix(vec3(1), ambient, .8) + lamps(p, 1.2) * .4, .6);
 	c = mix(c, vec3(1, .97, .86), steps(flash, 6., p));
 	color = vec4(c, 1);
