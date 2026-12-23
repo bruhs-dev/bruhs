@@ -1,2 +1,8 @@
 @import "tailwindcss";
 @import "@bruhs/theme/styles/index.css";
+
+/* How wide the dots of the stage's dissolve are. Registered, so they can grow. */
+@property --dot-a { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --dot-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --dot-c { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --dot-d { syntax: "<length>"; inherits: false; initial-value: 0px; }

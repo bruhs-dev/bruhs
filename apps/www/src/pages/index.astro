@@ -1,79 +1,53 @@
 ---
-import { Image } from "astro:assets";
+import Stage from "@/components/Stage.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import github from "@/assets/github.svg";
+import { products } from "@/lib/worlds";
 ---
 
 <BaseLayout>
-  <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-    <a href="https://bnle.me" class="cursor-pointer">
-      {/* Drawn by bruhs-theme-brand, in the small cut: at 60px the logo's own features are a pixel tall. */}
-      <img src="/bruhs/original-small.svg" alt="bnle.me" width="60" height="60" loading="eager" />
-    </a>
-  </div>
-  
-  <div id="home" class="h-full animate-fade-in duration-bloom data-leaving:animate-fade-out data-leaving:duration-standard">
-    <div class="flex flex-col h-full justify-center">
-      <div class="flex justify-center items-center h-full">
-        <span class="text-h2 text-center text-rambutan-50 py-1 px-2 mb-4 font-semibold">Bruhs</span>
-      </div>
-      <div class="flex flex-col mx-auto justify-center items-start h-full gap-y-4">
-          <span class="text-body-sm text-center text-rambutan-300 py-1 px-2">
-            &gt; building
-            <a href="https://bruhs.ai" class="link tone-durian">.ai</a>,
-            <a href="https://design.bruhs.dev" class="link tone-blueberry">design.</a>,
-            <a href="https://outside.bruhs.app" class="link tone-pandan">outside.</a>,
-            <a href="https://github.com/bruhs-dev/bruhs-skills#installation" class="link tone-mangosteen">skills.</a>
-          </span>
-          <p class="self-center text-body-sm text-center text-balance text-rambutan-300 px-2">
-            One Bruhs account keeps your progress in Bruhs games. <a href="/privacy" class="link tone-dragonfruit">Privacy</a>
-          </p>
-      </div>
+  <main class="isolate flex min-h-dvh flex-col">
+    <Stage />
+    <div class="words flex grow flex-col justify-between gap-8 px-5 pt-6 pb-8 sm:px-10">
+      <header data-to="home" class="flex flex-col gap-2">
+        <h1 class="text-h3 text-fg">Bruhs</h1>
+        <p class="max-w-sm text-body text-pretty text-fg-secondary">Apps, games and tools with one face.</p>
+      </header>
+      <ul class="flex flex-col">
+        {products.map(({ id, name, href, about }) => (
+          <li data-to={id} class="product relative flex flex-col gap-1 py-3">
+            <a href={href} class="text-display-sm text-fg-secondary">{name}</a>
+            <p class="text-body-sm text-pretty text-fg-secondary">{about}</p>
+          </li>
+        ))}
+      </ul>
+      <footer class="flex max-w-sm flex-col gap-1 text-body-sm text-fg-secondary">
+        <p class="text-pretty">A Bruhs account keeps your progress in Bruhs games.</p>
+        <ul class="flex gap-5">
+          <li><a class="link link-quiet inline-block py-2" href="/privacy">Privacy</a></li>
+          <li><a class="link link-quiet inline-block py-2" href="https://github.com/bruhs-dev/bruhs">GitHub</a></li>
+          <li><a class="link link-quiet inline-block py-2" href="https://bnle.me">bnle.me</a></li>
+        </ul>
+      </footer>
     </div>
-
-    <div class="fixed bottom-4 right-4 flex gap-x-2">
-      <a href="https://github.com/bruhs-dev/bruhs" class="bg-rambutan-200 hover:bg-rambutan-300 p-1 rounded-seed transition-colors">
-        <Image 
-          src={github} 
-          alt="GitHub" 
-          width={24} 
-          height={24} 
-          loading="eager" 
-        />
-      </a>
-    </div>
-  </div>
+  </main>
 </BaseLayout>
 
-<script>
-  // Fade out before leaving, but only for plain left clicks: modified clicks open new
-  // tabs or windows as usual. Without JS (or before it loads) links are ordinary links.
-  // Both fades are the theme's own named animations, and the theme's `leave()` waits for
-  // the second: with reduced motion nothing plays, so it is over at once.
-  import { leave } from "@bruhs/theme/script";
+<style>
+  /* The whole row is the link, so pointing anywhere in it shows its world and a thumb can't miss it. */
+  .product > a::after { content: ""; position: absolute; inset: 0 -0.75rem; border-radius: var(--radius-grape); }
+  .product > a:focus-visible { outline: none; }
+  .product > a:focus-visible::after { outline: 2px solid var(--role-accent); }
+  .product > a { transition: color var(--duration-fast) var(--ease-standard); }
+  .product[data-here] > a, .product > a:hover { color: var(--role-text); }
+  .words { position: relative; z-index: 1; }
 
-  const home = document.getElementById("home");
-
-  document.addEventListener("click", async (event) => {
-    const link = event.target instanceof Element ? event.target.closest("a") : null;
-    if (
-      !home ||
-      !link?.href ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      link.target === "_blank"
-    ) {
-      return;
-    }
-    event.preventDefault();
-    await leave(home);
-    window.location.href = link.href;
-  });
-
-  // Coming back through the back/forward cache restores the faded-out page; undo it.
-  window.addEventListener("pageshow", () => home?.removeAttribute("data-leaving"));
-</script>
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    .words { width: min(27rem, 54vw); padding: 2.5rem 0 1.5rem 2.5rem; }
+    .product { margin-right: 1.5rem; }
+  }
+  /* A laptop's window: close the rows up, so the whole list is there without scrolling. */
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) and (max-height: 50rem) {
+    .words { gap: 1rem; padding-block: 1.5rem 0.75rem; }
+    .product { gap: 0; padding-block: 0.375rem; }
+  }
+</style>

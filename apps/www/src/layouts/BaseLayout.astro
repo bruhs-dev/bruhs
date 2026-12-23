@@ -6,7 +6,7 @@ interface Props {
   description?: string;
   path?: string;
 }
-const { title = "Bruhs", description = "Building bruhs.ai, the Bruhs design system and Outside.", path = "" } = Astro.props;
+const { title = "Bruhs", description = "Apps, games and tools with one face: bruhs.ai, Longidude, Outside and the Bruhs design system.", path = "" } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,7 +30,7 @@ const { title = "Bruhs", description = "Building bruhs.ai, the Bruhs design syst
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
-  <body class="h-dvh overscroll-none font-krypton">
+  <body class="font-krypton">
     <slot />
   </body>
 </html>

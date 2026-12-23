@@ -1,0 +1,202 @@
+---
+// The Bruh, and the world around him. His face is in the same place and at the same size in every one, so only the
+// world seems to change. It's all decoration: the links beside it say everything in words.
+import { bruhDots, gridFor } from "@bruhs/theme/dither";
+import tokens from "@bruhs/theme/tokens.json";
+import { Image } from "astro:assets";
+import { products } from "@/lib/worlds";
+
+// The dotted Bruh is here before any script is, in the same units src/scripts/stage.ts turns his head in.
+const dots = bruhDots(400, 400, { cx: 200, cy: 200, r: 150 });
+const round = (value: number) => Math.round(value * 10) / 10;
+const path = (kind: "face" | "mouth") =>
+	dots
+		.filter((dot) => dot.kind === kind)
+		.map(({ x, y, radius }) => `M${round(x - radius)} ${round(y)}a${round(radius)} ${round(radius)} 0 1 0 ${round(radius * 2)} 0a${round(radius)} ${round(radius)} 0 1 0 ${round(radius * -2)} 0`)
+		.join("");
+
+// He's lit out of a screen of dots that goes on past him, on the same grid.
+const { pitch, rowH, phase } = gridFor(150);
+
+// The wall of swatches: a color to a column, a step to a row. The Bruh has the middle of it to himself.
+const FRUITS = ["longan", "rambutan", "lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "lychee", "persimmon"];
+const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+const colors: Record<string, { hex: string }> = tokens.colors;
+const wall = STEPS.flatMap((step, row) =>
+	FRUITS.map((fruit, column) => (row > 2 && row < 7 && column > 4 && column < 9 ? undefined : colors[`${fruit}-${step}`]!.hex)),
+);
+
+// Dots that grow until they close up: the edge where a world gives way to the page.
+const EDGE = 20;
+const CELL = 16;
+function edge(across: boolean) {
+	let cells = "";
+	for (let i = 0; i < EDGE; i++) {
+		const r = round(((i + 0.6) / EDGE) ** 1.15 * CELL * 0.74);
+		for (const j of i % 2 ? [0.5] : [0, 1]) {
+			const [along, side] = [(i + 0.5) * CELL, j * CELL];
+			cells += across ? `<circle cx='${along}' cy='${side}' r='${r}'/>` : `<circle cx='${side}' cy='${EDGE * CELL - along}' r='${r}'/>`;
+		}
+	}
+	const [w, h] = across ? [EDGE * CELL, CELL] : [CELL, EDGE * CELL];
+	return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${cells}</svg>`)}")`;
+}
+const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]>) =>
+	`--w: ${picture.width / face.d}; --x: ${(picture.width - face.x) / face.d}; --y: ${face.y / face.d}`;
+---
+
+<div id="stage" class="stage" aria-hidden="true" style={`--edge-across: ${edge(true)}; --edge-down: ${edge(false)}`}>
+  <div class="print">
+  <div class="world" data-world="home" data-on>
+    <svg class="dots screen" viewBox="0 0 400 400">
+      <pattern id="screen" patternUnits="userSpaceOnUse" x={200 - pitch / 2} y={200 + phase - rowH / 2} width={pitch} height={rowH * 2}>
+        <circle cx={pitch / 2} cy={rowH / 2} r={pitch * 0.13} />
+        <circle cx="0" cy={rowH * 1.5} r={pitch * 0.13} />
+        <circle cx={pitch} cy={rowH * 1.5} r={pitch * 0.13} />
+      </pattern>
+      <path fill="url(#screen)" fill-rule="evenodd" d="M-2000-2000h4400v4400h-4400zM46 200a154 154 0 1 0 308 0a154 154 0 1 0-308 0" />
+    </svg>
+    <svg class="dots drawn" viewBox="0 0 400 400">
+      <path class="fill-bruh-base" d={path("face")} />
+      <path class="fill-bruh-mouth" d={path("mouth")} />
+    </svg>
+    <canvas class="dots" hidden></canvas>
+  </div>
+  {products.map(({ id, scene }) => (
+    <div class="world" data-world={id}>
+      {scene?.pixels && <img class="scene pixels" src={scene.picture.src} width={scene.picture.width} height={scene.picture.height} alt="" fetchpriority="low" decoding="async" style={place(scene)} />}
+      {scene && !scene.pixels && <Image class="scene" src={scene.picture} widths={[1280, 2560]} sizes="(min-aspect-ratio: 1/1) 137vh, min(187vw, 111vh)" quality={62} alt="" loading="eager" fetchpriority="low" decoding="async" style={place(scene)} />}
+      {id === "design" && (
+        <>
+          <div class="wall">
+            {wall.map((color) => <i style={color && `background: ${color}`} />)}
+          </div>
+          <img class="flat" src="/bruhs/original.svg" width="600" height="600" alt="" fetchpriority="low" decoding="async" />
+        </>
+      )}
+      {id === "skills" && <canvas class="typed"></canvas>}
+    </div>
+  ))}
+  </div>
+</div>
+
+<script>
+  import "../scripts/stage";
+</script>
+
+<style>
+  /* `--d` is how wide the Bruh's face is, and everything in a world is measured in it. */
+  .stage {
+    --d: min(37vw, 17dvh);
+    --right: min(50vw, 1.6 * var(--d));
+    --middle: 21dvh;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 44dvh;
+    flex-shrink: 0;
+    --edge: min(160px, 17dvh);
+    background: var(--color-longan-950);
+  }
+  /* On a phone the words go under the stage as they're scrolled, and this softens where. */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    pointer-events: none;
+    height: 1.5rem;
+    background: linear-gradient(var(--color-longan-950), transparent);
+  }
+  .print {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask: var(--edge-down) bottom / calc(var(--edge) / 20) var(--edge) repeat-x, linear-gradient(black 0 0) top / 100% calc(100% - var(--edge) + 1px) no-repeat;
+  }
+  .world {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .world[data-on] { visibility: visible; }
+  .world:not([data-world="home"]) { background: var(--color-longan-950); }
+
+  .scene {
+    position: absolute;
+    max-width: none;
+    width: calc(var(--w) * var(--d));
+    height: auto;
+    right: calc(var(--right) - var(--x) * var(--d));
+    top: calc(var(--middle) - var(--y) * var(--d));
+  }
+  .pixels { image-rendering: pixelated; }
+
+  .dots, .flat {
+    position: absolute;
+    right: calc(var(--right) - var(--size) / 2);
+    top: calc(var(--middle) - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+  }
+  /* The dots' box is 400 across and the face in it 300. */
+  .dots { --size: calc(var(--d) * 4 / 3); }
+  .screen { overflow: visible; fill: var(--color-longan-700); }
+  .flat { --size: var(--d); }
+
+  .wall {
+    --cell: calc(var(--d) * 0.4);
+    position: absolute;
+    right: calc(var(--right) - var(--cell) * 4);
+    top: calc(var(--middle) - var(--cell) * 5);
+    display: grid;
+    grid-template-columns: repeat(11, var(--cell));
+    grid-auto-rows: var(--cell);
+  }
+  .wall i { margin: 4%; border-radius: 22%; }
+
+  .typed { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* The next world comes in as the dots of a print, in the order the theme's page dissolve has them. */
+  .world[data-arriving] {
+    mask-image:
+      radial-gradient(circle, black var(--dot-a), transparent calc(var(--dot-a) + 0.5px)),
+      radial-gradient(circle, black var(--dot-b), transparent calc(var(--dot-b) + 0.5px)),
+      radial-gradient(circle, black var(--dot-c), transparent calc(var(--dot-c) + 0.5px)),
+      radial-gradient(circle, black var(--dot-d), transparent calc(var(--dot-d) + 0.5px));
+    mask-size: 24px 24px;
+    mask-position: 0 0, 12px 12px, 12px 0, 0 12px;
+    animation:
+      dot-a 190ms var(--ease-standard) both,
+      dot-b 190ms var(--ease-standard) 30ms both,
+      dot-c 190ms var(--ease-standard) 60ms both,
+      dot-d 190ms var(--ease-standard) 90ms both;
+  }
+  @keyframes dot-a { from { --dot-a: 0px; } to { --dot-a: 9px; } }
+  @keyframes dot-b { from { --dot-b: 0px; } to { --dot-b: 9px; } }
+  @keyframes dot-c { from { --dot-c: 0px; } to { --dot-c: 9px; } }
+  @keyframes dot-d { from { --dot-d: 0px; } to { --dot-d: 9px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .world[data-arriving] { mask-image: none; animation: none; }
+  }
+
+  /* A tablet held upright has the room for more of it. */
+  @media (min-width: 40rem) and (max-aspect-ratio: 1/1) {
+    .stage { --d: min(37vw, 22dvh); --middle: 28dvh; height: 58dvh; }
+  }
+
+  /* Beside the words, as tall as the window. The scenes end 1.7 faces to the Bruh's right and 3.2 to his left. */
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    .stage {
+      --d: 27dvh;
+      --right: calc(1.6 * var(--d));
+      --middle: 56.5dvh;
+      --edge: min(320px, 20vw);
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(100vw - min(27rem, 54vw), 4.7 * var(--d));
+      height: 100dvh;
+    }
+    .stage::after { content: none; }
+    .print { mask: var(--edge-across) left / var(--edge) calc(var(--edge) / 20) repeat-y, linear-gradient(black 0 0) right / calc(100% - var(--edge) + 1px) 100% no-repeat; }
+  }
+</style>
