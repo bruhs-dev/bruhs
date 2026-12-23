@@ -35,14 +35,6 @@
     height: 100%;
     overflow: hidden;
   }
-  @media (min-width: 700px) and (min-height: 600px) {
-    .game .frame {
-      width: calc(100% - 32px);
-      height: calc(100% - 32px);
-      max-width: 1100px;
-      max-height: 760px;
-    }
-  }
   .game .frame > canvas {
     position: absolute;
     inset: 0 auto auto 0;
@@ -215,6 +207,11 @@
     .foot { padding-bottom: 24px; }
     .game:not([data-short]) .herald { font-size: 48px; }
   }
+
+  /* On a big window the scene's pixels grow, and the words and buttons with them. `Game.tsx` says by how much. */
+  .frame[data-big] :is(.hud, .foot, .herald) { scale: var(--big); }
+  .frame[data-big] .hud { right: auto; width: calc(100% / var(--big)); transform-origin: 0 0; }
+  .frame[data-big] .foot { max-width: min(620px, 100% / var(--big)); max-height: calc(100% / var(--big)); transform-origin: 50% 100%; }
 
   /* A panel over the game. The map has both ways round, with the far side of the world at the top. */
   .plank {

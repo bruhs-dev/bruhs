@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Heap, Kind, Matter, type World } from "../src/world/matter.ts";
 import { Ripples } from "../src/world/ripples.ts";
+import { grown, pixel } from "../src/world/size.ts";
 
 /** A sea with one flat raft on it, from 0 to 20 across and 10 high. */
 function sea(): { world: World; heap: Heap } {
@@ -55,4 +56,13 @@ test("a ripple spreads, stays within bounds however hard the water is hit, and d
 	assert.notEqual(ripples.at(210, 180), 0);
 	for (let i = 0; i < 1500; i++) ripples.step();
 	assert.ok(ripples.height.every((height) => Math.abs(height) < 0.02));
+});
+
+test("the scene fills any window without the raft getting lost in it", () => {
+	for (const [width, height, ratio, px] of [[390, 844, 3, 5 / 3], [320, 568, 2, 1.5], [768, 1024, 2, 2], [1280, 720, 1, 2], [1525, 1033, 2, 2.5], [1920, 1080, 1, 3], [2560, 1440, 1, 4], [3440, 1440, 1, 4]] as const) {
+		assert.equal(pixel(width, height, ratio), px, `${width} by ${height}`);
+		// Whole screen pixels, or the art comes out uneven.
+		assert.ok(Math.abs(px * ratio - Math.round(px * ratio)) < 1e-9);
+	}
+	assert.deepEqual([1.5, 2, 2.5, 4].map(grown), [1, 1, 1.25, 2]);
 });

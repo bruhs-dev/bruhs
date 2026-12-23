@@ -10,6 +10,7 @@ import { adrift, type Art, B, buoy, flag, float, lampPost, type Letter, mainsail
 import { bobbing } from "./fruit.ts";
 import { Ripples } from "./ripples.ts";
 import { type Light, Screen } from "./screen.ts";
+import { grown, pixel } from "./size.ts";
 import { Skies } from "./sky.ts";
 import { Sound } from "./sound.ts";
 
@@ -440,14 +441,13 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	function fit({ width, height, head, below = 0 }: { width: number; height: number; head: number; below?: number }) {
 		if (width < 1 || height < 1) return;
 		const ratio = still ? 1 : devicePixelRatio || 1;
-		// Whole screen pixels to each of the scene's, so none comes out wider than its neighbour.
-		px = Math.max(1, Math.round((width > 560 ? 2 : 1.5) * ratio)) / ratio;
+		px = pixel(width, height, ratio);
 		const [w, tall] = [Math.ceil(width / px), Math.ceil(height / px)];
 		const h = tall + Math.ceil(below / px);
 		headroom = head / px;
-		footroom = FOOT / px;
+		footroom = (FOOT * grown(px)) / px;
 		const low = tall - footroom - 14;
-		const s = Math.round(Math.max(tall - BERTH / px, Math.min(headroom + 74, low)));
+		const s = Math.round(Math.max(tall - (BERTH * grown(px)) / px, Math.min(headroom + 74, low)));
 		if (w === W && h === H && s === S && canvas.width === W) return;
 		const same = w === W && s === S;
 		[W, H, S, deep] = [w, h, s, tall];

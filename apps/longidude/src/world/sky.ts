@@ -126,8 +126,9 @@ export class Skies {
 		for (let x = -(((Math.round(slide * 0.03 - clock * 0.4) % 640) + 640) % 640); x < w; x += 640) g.drawImage(now.wisps, x, horizon - 74);
 		for (const [i, puff] of CLOUDS.entries()) {
 			const near = 0.05 + (puff.w / 138) * 0.05;
-			const x = ((((puff.x - slide * near + clock * (1 + i * 0.3)) % 760) + 760) % 760) - 140;
-			g.drawImage(now.clouds[i]!, Math.round(x), Math.round(headroom + puff.y * Math.max(4, horizon - headroom - 96)));
+			// The same clouds come round again on a view wider than their loop.
+			for (let x = ((((puff.x - slide * near + clock * (1 + i * 0.3)) % 760) + 760) % 760) - 140; x < w; x += 760)
+				g.drawImage(now.clouds[i]!, Math.round(x), Math.round(headroom + puff.y * Math.max(4, horizon - headroom - 96)));
 		}
 		// Two far shores to a land, the farther one slower. Each is centered when the raft is in the middle of it.
 		for (const [layer, pace] of [[0, 0.27], [1, 0.42]] as const) for (const [i, art] of this.#fars.entries()) {

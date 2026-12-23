@@ -129,7 +129,7 @@ Sound is off until the player turns it on, and the choice is remembered. Nothing
 
 **On a phone** the keyboard takes about half the screen, so the game fits what is left above it, and the raft moves up with the controls. It must work in 320 by 300 pixels.
 
-**On a desktop** the scene is up to 1100 by 760 pixels, with the box centered at the bottom.
+**On a desktop** the game fills the window, with the box centered at the bottom. A bigger window gets bigger pixels, not a bigger view, and the words and buttons grow with them, so the raft is never lost in it.
 
 ## Sharing
 

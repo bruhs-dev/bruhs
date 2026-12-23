@@ -8,6 +8,7 @@ import { read } from "../game/read.ts";
 import { QUESTIONS, type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
 import { KEY, type Save, bestStreak, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
+import { grown, pixel } from "../world/size.ts";
 import type { Voyage } from "../world/voyage.ts";
 import Chart from "./Chart.tsx";
 import { useCountdown, useRoom, useTomorrow } from "./hooks.ts";
@@ -198,14 +199,17 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			const sea = voyage.current;
 			if (!sea) return;
 			const was = drawn.current;
-			const size = { width: frame.clientWidth, height: frame.clientHeight, head: top?.offsetHeight ?? 0 };
+			const big = grown(pixel(frame.clientWidth, frame.clientHeight, devicePixelRatio || 1));
+			frame.toggleAttribute("data-big", big > 1);
+			frame.style.setProperty("--big", `${big}`);
+			const size = { width: frame.clientWidth, height: frame.clientHeight, head: (top?.offsetHeight ?? 0) * big };
 			const same = was.height === size.height;
 			// Changing the picture's size takes long enough to see, so there's always spare sea under it, and more is only added.
 			const spare = (by: number) => Math.max(by, Math.round(size.height * SPARE), same ? was.below : 0);
 			let below = spare(0);
 			sea.fit({ ...size, below });
-			const covered = phase === "ask" || phase === "sail" ? 0 : sea.waterline() + CLEAR - (size.height - (bottom?.offsetHeight ?? 0));
-			const by = Math.round(Math.max(0, Math.min(covered, sea.waterline() - size.head - 90)));
+			const covered = phase === "ask" || phase === "sail" ? 0 : sea.waterline() + CLEAR * big - (size.height - (bottom?.offsetHeight ?? 0) * big);
+			const by = Math.round(Math.max(0, Math.min(covered, sea.waterline() - size.head - 90 * big)));
 			if (by > below) sea.fit({ ...size, below: (below = spare(by)) });
 			drawn.current = { below, height: size.height };
 			// It slides, unless the window itself has changed.
