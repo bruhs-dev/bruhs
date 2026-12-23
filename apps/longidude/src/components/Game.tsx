@@ -141,7 +141,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setText("");
 		setWay(to);
 		setPhase("start");
-		if (voyage.current) voyage.current.sound.on = saved.sound;
+		if (voyage.current) voyage.current.sound.on = !saved.muted;
 		voyage.current?.lay(to, pointsOf(playOf(saved, number, to).rounds), courseOn(number));
 		setLoaded(await loadDay(number));
 	}, []);
@@ -162,7 +162,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					arrived: () => heard.current.arrived(),
 				});
 				made.lay(to, pointsOf(playOf(saved, today(), to).rounds), courseOn(today()));
-				made.sound.on = saved.sound;
+				made.sound.on = !saved.muted;
 				voyage.current = made;
 				setScene("ready");
 			})
@@ -381,10 +381,10 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	}, [phase]);
 
 	const toggleSound = () => {
-		const sound = !save.sound;
-		store((now) => ({ ...now, sound }));
+		const muted = !save.muted;
+		store((now) => ({ ...now, muted }));
 		if (!voyage.current) return;
-		voyage.current.sound.on = sound;
+		voyage.current.sound.on = !muted;
 		voyage.current.sound.start();
 	};
 
@@ -433,9 +433,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 								<span className="sr-only">Points</span> {sailed}
 							</p>
 						)}
-						<button type="button" className="sound" aria-label={save.sound ? "Turn off sound" : "Turn on sound"} onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={toggleSound}>
-							<span className={save.sound ? "icon-speaker-high/24" : "icon-speaker-slash/24"} />
-							{phase === "start" && !save.sound && <small>Sound</small>}
+						<button type="button" className="sound" aria-label={save.muted ? "Turn on sound" : "Turn off sound"} onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={toggleSound}>
+							<span className={save.muted ? "icon-speaker-slash/24" : "icon-speaker-high/24"} />
 						</button>
 					</div>
 					{phase === "ask" && <div ref={bar} className="time" aria-hidden="true" />}

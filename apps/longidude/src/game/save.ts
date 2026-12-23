@@ -8,13 +8,14 @@ export interface Save {
 	v: 2;
 	/** Both voyages of every day played, by the day's number, as far as each has got. */
 	days: Record<string, Voyages>;
-	sound: boolean;
+	/** Whether the player turned the sound off. Older saves have a `sound` that was false unless it was turned on, so it says nothing about what they'd choose. */
+	muted: boolean;
 }
 
 /** Every bruhs game shares bruhs.io's storage, so the key says whose it is. */
 export const KEY = "bruhs:longidude";
 
-export const emptySave = (): Save => ({ v: 2, days: {}, sound: false });
+export const emptySave = (): Save => ({ v: 2, days: {}, muted: false });
 
 /** A voyage as it stands: finished, part way or not begun. */
 export const playOf = (save: Save, day: number, way: Way): Play => ({ day, way, rounds: save.days[day]?.[way] ?? [] });
@@ -64,7 +65,7 @@ export function readSave(text: string | null): Save {
 			if (voyages.east.length + voyages.west.length > 0) days[day] = voyages;
 		}
 	}
-	return { v: 2, days, sound: value["sound"] === true };
+	return { v: 2, days, muted: value["muted"] === true };
 }
 
 /** A day counts for the streak once either voyage is finished, if it was played on the day. */

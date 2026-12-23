@@ -116,8 +116,9 @@ test("a damaged save is dropped piece by piece, never thrown on", () => {
 	for (const text of [null, "", "{", "[]", "null", '{"v":1,"days":{"1":[]}}']) assert.deepEqual(readSave(text), emptySave());
 	const fine = { name: "Bee", points: 11 };
 	const days = { 1: { east: [fine], west: [{ ...fine, points: 101 }] }, x: { east: [fine] }, 2: { east: [{ ...fine, name: 3 }] }, 3: [], 4: { west: Array(7).fill(fine) }, 5: { west: [fine] } };
-	assert.deepEqual(readSave(JSON.stringify({ v: 2, days, sound: "yes" })), { v: 2, days: { 1: { east: [fine], west: [] }, 5: { east: [], west: [fine] } }, sound: false });
-	const save = keep({ ...emptySave(), sound: true }, { day: 4, way: "west", rounds: [fine] });
+	assert.deepEqual(readSave(JSON.stringify({ v: 2, days, sound: false, muted: "yes" })), { v: 2, days: { 1: { east: [fine], west: [] }, 5: { east: [], west: [fine] } }, muted: false });
+	assert.equal(readSave(JSON.stringify({ v: 2, days, muted: true })).muted, true);
+	const save = keep({ ...emptySave(), muted: true }, { day: 4, way: "west", rounds: [fine] });
 	assert.deepEqual(readSave(JSON.stringify(save)), save);
 });
 

@@ -123,7 +123,7 @@ Everything is made in code, so there are no files to load or license. `src/world
 
 There is no music, which would fight the letters, and buttons make no sound. A hidden page is silent.
 
-Sound is off until the player turns it on, and the choice is remembered. The start screen puts a word under the speaker until then. Nothing in the game depends on hearing it.
+Sound is on until the player turns it off, and the choice is remembered. Browsers keep a page quiet until it's pressed, so the first press starts it. Nothing in the game depends on hearing it.
 
 ## Icons and the card
 
