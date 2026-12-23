@@ -3,9 +3,9 @@ import { letters } from "../game/letters.ts";
 import { gradeOf, rate } from "../game/rules.ts";
 import { DOWN, SIDE, UP } from "./art.ts";
 import { bruh, type Face, R } from "./bruh.ts";
-import { bellied, berth, jetty, LEAP, leap, moor, type Moored, named, type Stage as Berth, standing } from "./dock.ts";
+import { bellied, berth, jetty, LEAP, leap, moor, type Moored, named, over, type Stage as Berth, standing } from "./dock.ts";
 import { clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
-import { finish, home, LANDS, type Place, type Stage } from "./lands.ts";
+import { finish, home, type Land, LANDS, type Place, type Stage } from "./lands.ts";
 import { Heap, Kind, Matter, pack, type World } from "./matter.ts";
 import { adrift, type Art, B, buoy, DECK, flag, float, lampPost, type Letter, mainsail, mast, sailed, SEAT, signed, tiled } from "./rigging.ts";
 import { bobbing } from "./fruit.ts";
@@ -108,6 +108,8 @@ interface Spot extends Place {
 	heap: Heap;
 	/** Which of its columns stand in the water, where foam gathers. */
 	foot: Uint8Array;
+	/** Drawn the other way round from the rest of its voyage. Pandan Bay is, going west, so it's the bay the jetty is in. */
+	turned: boolean;
 }
 /** Motion written as a script. Each yields until its next beat: a time to wait, or something to come true. */
 type Beat = number | (() => boolean);
@@ -119,7 +121,7 @@ const ease = (t: number) => (t < 0.3 ? (t / 0.3) ** 2 * 0.3 : 0.3 + 0.7 * (1 - (
 
 const tops = new WeakMap<HTMLCanvasElement, { top: Float32Array; foot: Uint8Array }>();
 /** A place, and the highest thing in each of its columns, where whatever falls comes to rest. */
-function settle(x: number, place: Place): Spot {
+function settle(x: number, place: Place, turned = false): Spot {
 	const wide = place.w + SIDE * 2;
 	const heap = new Heap(wide);
 	let shape = tops.get(place.art);
@@ -130,9 +132,22 @@ function settle(x: number, place: Place): Spot {
 		for (let i = 0; i < wide; i++) foot[i] = Number([8, 10, 12].some((y) => data[((UP + y) * wide + i) * 4 + 3]));
 		tops.set(place.art, (shape = { top, foot }));
 	}
-	heap.base.set(shape.top);
-	return { x, ...place, heap, foot: shape.foot };
+	heap.base.set(turned ? shape.top.toReversed() : shape.top);
+	return { x, ...place, heap, foot: turned ? shape.foot.toReversed() : shape.foot, turned };
 }
+
+/** A land's places and where they are, evenly spread from one point along the voyage to another. */
+function along({ places }: Land, start: number, end: number): [number, Place][] {
+	const step = (end - start) / Math.max(1, Math.round((end - start) / 300));
+	const all: [number, Place][] = [];
+	for (let n = 0; start + n * step < end - 20; n++) {
+		const place = places[n % places.length]!();
+		all.push([Math.round(start + n * step + (step - place.w) / 2), place]);
+	}
+	return all;
+}
+/** Where the first island may begin going west. The hut and its hill come before it. */
+const WESTWARD = 300;
 
 export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): Voyage {
 	const asked = matchMedia("(prefers-reduced-motion: reduce)");
@@ -235,16 +250,12 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		life.clear();
 		rung.clear();
 		whaling = !still && Math.random() < 1 / WHALES;
+		// The jetty's bay is one place whichever way the raft leaves it, so what's behind the raft is what was there before.
 		const first = home();
-		spots = [settle(-first.w + 26, first)];
-		for (const [i, { places }] of order.entries()) {
-			const [start, end] = [STARTS[i]! + (i ? 0 : 130), STARTS[i + 1] ?? HALF];
-			const step = (end - start) / Math.max(1, Math.round((end - start) / 300));
-			for (let n = 0; start + n * step < end - 20; n++) {
-				const place = places[n % places.length]!();
-				spots.push(settle(start + n * step + (step - place.w) / 2, place));
-			}
-		}
+		const [here, behind] = east ? [130, WESTWARD] : [WESTWARD, 130];
+		spots = [settle(east ? 26 - first.w : over(26 - first.w, first.w, W), first, !east)];
+		for (const [x, place] of along(LANDS.pandan, behind, STARTS[1]!)) spots.push(settle(over(x, place.w, W), place, !east));
+		for (const [i, land] of order.entries()) for (const [x, place] of along(land, i ? STARTS[i]! : here, STARTS[i + 1] ?? HALF)) spots.push(settle(x, place, !east && !i));
 		spots.push(settle(HALF + 60, finish()));
 		running.length = 0;
 		blocks.length = 0;
@@ -593,6 +604,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	/** From along the voyage to across the screen. Going west, everything is laid out the other way round. */
 	const X = (x: number, w = 0) => Math.round(way > 0 ? x - at : W - (x - at) - w);
 	let at = 0;
+	/** Where the view begins, counted east whichever way the raft is going. What's far off, in the sky or adrift goes by this, so it's the same on leaving the jetty either way. */
+	const slide = () => (way > 0 ? at : over(at, W, W));
 	/** Draws with left and right swapped when going west, so things face the way they're going. */
 	function facing(k: Ctx, draw: () => void) {
 		k.save();
@@ -630,7 +643,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		light: (x, y, r, power, ink) => lights.push({ x, y, r, power, ink }),
 		burst: (x, y, cloth) => sparkle(way > 0 ? x + at : W - x + at, S - y, 16, cloth),
 	});
-	const view = (): View => ({ w: W, deep, line: S, shore: F, horizon, head: headroom, at, way, clock, calm, raft: moored ? null : [X(raft.x, raft.w), X(raft.x, raft.w) + raft.w], water: [skies.now.water[0]!, skies.now.sea[1]!, skies.now.water[1]!].map(pack) });
+	const view = (): View => ({ w: W, deep, line: S, shore: F, horizon, head: headroom, at, slide: slide(), way, clock, calm, raft: moored ? null : [X(raft.x, raft.w), X(raft.x, raft.w) + raft.w], water: [skies.now.water[0]!, skies.now.sea[1]!, skies.now.water[1]!].map(pack) });
 
 	/** How far over a buoy that has been knocked leans. */
 	const rocking = (n: number) => { const t = clock - (rung.get(n) ?? -9); return t < 3 && !calm ? Math.sin(t * 13) * 5 * Math.exp(-t * 1.5) : 0; };
@@ -643,7 +656,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		sound.around(ORDER[way > 0 ? "east" : "west"], around);
 		const { now: sky } = skies;
 		const here = skies.lands[Math.round(around)]!;
-		skies.draw(G, time, at, way, headroom, STARTS, around);
+		skies.draw(G, time, at, slide(), way, headroom, STARTS, around);
 		if (time - bolt.at < 0.22 && time > bolt.at) for (let y = 0, x = bolt.x * W; y < horizon - 6; y++) {
 			x += (hash(y >> 2, bolt.seed) - 0.5) * 3.4;
 			dot(G, x - 1, y, col("blueberry-300"), 3, 1);
@@ -661,9 +674,15 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		facing(K, () => {
 			for (const s of near) {
 				const sx = Math.round(s.x - at);
+				/** From where it is on the place's own sheet to where it is once turned. */
+				const lands = (x: number) => (s.turned ? 2 * sx + s.w - x : x);
+				const glow = glowing(true);
+				K.save();
+				if (s.turned) K.transform(-1, 0, 0, 1, 2 * sx + s.w, 0);
 				K.drawImage(s.art, 0, 0, s.w + SIDE * 2, UP + DOWN, sx - SIDE, F - DECK - UP, s.w + SIDE * 2, UP + DOWN);
-				const stage: Stage = { k: K, x: sx, y: F - DECK, clock: time, light: glowing(true), spray: (x, y, kind, often) => {
+				const stage: Stage = { k: K, x: sx, y: F - DECK, clock: time, light: (x, y, ...how) => glow(lands(x), y, ...how), spray: (from, y, kind, often) => {
 					if (calm || Math.random() > often * step) return;
+					const x = lands(from);
 					const [a, up] = [x + at + (Math.random() - 0.5) * 8, F - y];
 					if (kind === "smoke") matter.add(Kind.smoke, a, up, 3, 17 + Math.random() * 6, pack(col(sky.dark > 0.6 ? "longan-500" : "rambutan-100")), 4.4, 1, 3);
 					else if (kind === "mist") { matter.add(Kind.drop, a, up, (Math.random() - 0.5) * 60, 30 + Math.random() * 42, pack(col("rambutan-50")), 1, 1); if (Math.random() > 0.8) ripples.push(way > 0 ? x : W - x, F + 3, 0.12, 2); }
@@ -674,6 +693,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 				} };
 				s.live?.(stage);
 				life.place(stage, s, clock);
+				K.restore();
 			}
 		});
 		for (let n = 1; n <= 6; n++) if (Math.abs(n * THIRTY - at - W / 2) < W / 2 + 30) buoy(K, X(n * THIRTY), F + 6 + Math.round(swell(n * THIRTY)), `${n * 30}°`, clock, rocking(n));
@@ -731,12 +751,11 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		}
 		/* what drifts past in front */
 		for (let n = 0, gap = 210; n < 7; n++) {
-			const run = Math.floor((at * 1.25) / gap) + n - 1;
-			const x = Math.round(run * gap - at * 1.25 + hash(run, 3) * 120 + (calm ? 0 : Math.sin(clock * 0.4 + run) * 4));
-			if (x < -30 || x > W + 30) continue;
-			const sx = way > 0 ? x : W - x;
+			const run = Math.floor((slide() * 1.25) / gap) + n - 1;
+			const sx = Math.round(run * gap - slide() * 1.25 + hash(run, 3) * 120 + (calm ? 0 : Math.sin(clock * 0.4 + run) * 4));
+			if (sx < -30 || sx > W + 30) continue;
 			const y = S + 20 + Math.round(hash(run, 5) * 18);
-			const rides = y + Math.round(clamp(ripples.at(sx, y) * -4, -3, 3) + swell(x));
+			const rides = y + Math.round(clamp(ripples.at(sx, y) * -4, -3, 3) + swell(sx));
 			// Every other thing is some of the land's own fruit.
 			if (y < H - 10 && run % 2) bobbing(L, here.fruit, sx, rides, Math.abs(run), clock);
 			else if (y < H - 10) adrift(L, here.afloat, sx, rides, run, clock, glowing(false));
@@ -804,7 +823,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			const { w, data } = signed(tag);
 			for (let i = 0; i < data.length; i++) put(tx - 6 + (i % w), ty - 5 + Math.floor(i / w), data[i]!, NEAR_LIT);
 		}
-		screen.draw(W, H, back, land, front, bytes, ripples, { horizon, deep, foot: F, line: S, time, slide: at * way, sunX: skies.sun, side: way > 0 ? -1 : 1, sea: sky.sea, water: sky.water, sun: sky.sun[0]!, ambient: sky.ambient, lights, flash });
+		screen.draw(W, H, back, land, front, bytes, ripples, { horizon, deep, foot: F, line: S, time, slide: slide(), sunX: skies.sun, side: way > 0 || around < 0.5 ? -1 : 1, sea: sky.sea, water: sky.water, sun: sky.sun[0]!, ambient: sky.ambient, lights, flash });
 	}
 
 	const world: World = {

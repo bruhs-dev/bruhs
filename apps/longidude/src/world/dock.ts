@@ -19,6 +19,12 @@ export function berth(way: Way, w: number): { seat: number; from: number; to: nu
 	return way === "east" ? { seat: near, from: near, to: near + long } : { seat: w - near - SEAT, from: w - near - long, to: w - near };
 }
 
+/**
+ * Where something `wide` across begins, counted along the other way's voyage: both leave from the same jetty, their backs to
+ * each other. `w` is how wide the screen is. For the view itself, which is as wide as that, it's where the view begins.
+ */
+export const over = (x: number, wide: number, w: number): number => w - 2 * berth("east", w).seat - x - wide;
+
 /** The Bruh `t` of the way through its jump, from 0 to 1. `up` is over the deck. */
 export function leap(t: number, from: number, to: number): { x: number; up: number; squash: number } {
 	if (t <= CROUCH) return { x: from, up: 0, squash: 0.2 * Math.sin((clamp(t / CROUCH) * Math.PI) / 2) };

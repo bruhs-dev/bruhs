@@ -16,6 +16,8 @@ import { type Guest, guestOf } from "./secrets.ts";
 export interface View {
 	w: number; deep: number; line: number; shore: number; horizon: number; head: number;
 	at: number; way: 1 | -1; clock: number; calm: boolean;
+	/** Where the view begins, counted east whichever way the raft is going. */
+	slide: number;
 	/** Which columns the raft takes up, or null while the rafts are at the jetty. */
 	raft: readonly [number, number] | null;
 	/** The water's own colors, for what it throws up. */
@@ -31,7 +33,7 @@ export interface Touches {
 	/** Sparks round a spot. */
 	burst(x: number, y: number, cloth: string): void;
 }
-interface Standing extends Place { x: number; foot: Uint8Array }
+interface Standing extends Place { x: number; foot: Uint8Array; turned: boolean }
 /** `x` is along the voyage and `up` is over its own water, which is `base` rows below the raft's. */
 interface Leap { who: Jumper; x: number; up: number; vx: number; vy: number; base: number; times: number; again: number }
 interface Drop { x: number; y: number; vx: number; vy: number; floor: number; ink: number }
@@ -221,10 +223,10 @@ export class Life {
 		}
 	}
 	/** Where a bird is, and how frightened it is. */
-	#bird(b: { x: number; y: number; s: number }, i: number, { w, at, way, clock, head }: View): [number, number, number] {
+	#bird(b: { x: number; y: number; s: number }, i: number, { w, slide, clock, head }: View): [number, number, number] {
 		const off = Math.sin(clamp((clock - this.#fled) / 8) * Math.PI);
-		const x = ((((b.x + clock * b.s - at * 0.3) % (w + 160)) + w + 160) % (w + 160)) - 40;
-		return [Math.round((way > 0 ? x : w - x) + off * (i - 1) * 60), Math.round(head + 24 + b.y * 40 + Math.sin(clock * 0.8 + i * 2) * 5 - off * 150), off];
+		const x = ((((b.x + clock * b.s - slide * 0.3) % (w + 160)) + w + 160) % (w + 160)) - 40;
+		return [Math.round(x + off * (i - 1) * 60), Math.round(head + 24 + b.y * 40 + Math.sin(clock * 0.8 + i * 2) * 5 - off * 150), off];
 	}
 	/** In front of the raft. */
 	front(k: Ctx, view: View, dark: number) {
@@ -266,13 +268,15 @@ export class Life {
 		const along = this.#along(x, view);
 		for (const spot of spots) {
 			if (along < spot.x - SIDE || along > spot.x + spot.w + SIDE) continue;
-			const mark = touched(spot.marks(), along - spot.x + SIDE, y - (shore - DECK - UP));
+			/** Between a place's own sheet and how it stands, which is the same sum both ways. */
+			const turn = (on: number) => (spot.turned ? spot.w + SIDE * 2 - on : on);
+			const mark = touched(spot.marks(), turn(along - spot.x + SIDE), y - (shore - DECK - UP));
 			if (!mark) continue;
 			if (mark.kind === "fruit") {
 				if (calm) return false;
 				spot.pick(mark.n);
-				const stands = spot.foot[clamp(Math.round(mark.x), 0, spot.foot.length - 1)];
-				this.#fallen.push({ name: mark.name, x: spot.x + mark.x - SIDE, up: DECK + UP - mark.y, vx: 0, vy: 20, hops: stands ? 2 : 0, afloat: false });
+				const stands = spot.foot[clamp(Math.round(turn(mark.x)), 0, spot.foot.length - 1)];
+				this.#fallen.push({ name: mark.name, x: spot.x + turn(mark.x) - SIDE, up: DECK + UP - mark.y, vx: 0, vy: 20, hops: stands ? 2 : 0, afloat: false });
 				this.#to.play([{ kind: "pop" }]);
 				return true;
 			}

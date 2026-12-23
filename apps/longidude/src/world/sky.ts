@@ -1,6 +1,7 @@
 /** The sky, its clouds and the far shores. The palette moves from one land's to the next in steps, each drawn ahead of time so there's nothing to work out while the raft is moving. */
 import { bayer, blend, clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
 import { FAR, patch } from "./art.ts";
+import { over } from "./dock.ts";
 import { type Cloud, cloudsOf, ROUND, wisp } from "./clouds.ts";
 import type { Land, Look } from "./lands.ts";
 import { pack } from "./matter.ts";
@@ -117,8 +118,8 @@ export class Skies {
 			high: mix(a.high, b.high, t), stars: mix(a.stars, b.stars, t), ambient: [0, 1, 2].map((n) => mix(one.ambient[n]!, two.ambient[n]!, t)) as [number, number, number], dark: mix(one.dark, two.dark, t),
 		};
 	}
-	/** `camera` counts up the way the raft is going, and `way` is 1 for east or -1 for west. */
-	draw(g: Ctx, clock: number, camera: number, way: number, headroom: number, starts: number[], at: number) {
+	/** `camera` counts up the way the raft is going, `slide` counts east, and `way` is 1 for east or -1 for west. */
+	draw(g: Ctx, clock: number, camera: number, slide: number, way: number, headroom: number, starts: number[], at: number) {
 		const [w, horizon, now] = [this.#w, this.#h, this.now];
 		g.drawImage(now.sky, 0, 0);
 		for (let i = 0; i < 130 * now.stars; i++) {
@@ -134,19 +135,19 @@ export class Skies {
 		for (const [i, { aurora }] of this.lands.entries()) if (aurora) {
 			const strong = clamp(1.25 - Math.abs(at - i) * 1.4);
 			if (strong > 0) for (let x = 0; x < w; x += 2) {
-				const slide = (x + camera * way * 0.05) / 40;
-				const fold = patch(slide + clock * 0.07, 1, 5);
-				const tall = (18 + patch(slide * 3.1 - clock * 0.12, 4, 5) * 44) * strong;
-				const foot = headroom + 20 + fold * 46 + Math.sin(slide * 1.7 + clock * 0.2) * 12;
-				if (patch(slide * 0.8 - clock * 0.04, 9, 5) < 0.34) continue;
+				const fall = (x + slide * 0.05) / 40;
+				const fold = patch(fall + clock * 0.07, 1, 5);
+				const tall = (18 + patch(fall * 3.1 - clock * 0.12, 4, 5) * 44) * strong;
+				const foot = headroom + 20 + fold * 46 + Math.sin(fall * 1.7 + clock * 0.2) * 12;
+				if (patch(fall * 0.8 - clock * 0.04, 9, 5) < 0.34) continue;
 				for (let k = 0; k < tall; k += 2) { const v = k / tall; if (bayer(x >> 1, Math.round(foot - k) >> 1) > 0.18 + v * 0.8) dot(g, x, foot - k, aurora[Math.min(3, Math.floor(v * 4.6))]!, 1, 2); }
 			}
 		}
-		this.sun = Math.round(w * (way > 0 ? 0.72 : 0.28));
+		// Going west the sun crosses over while the raft is in the bay, and is ahead of it from there on.
+		this.sun = Math.round(w * mix(0.72, 0.28, way > 0 ? 0 : clamp((camera - over(0, w, w) / 2) / starts[1]!)));
 		const sy = horizon - 12 - Math.round(now.high * Math.min(74, horizon * 0.34));
 		const show = Math.min(64, horizon - sy + 32);
 		g.drawImage(now.disc, 0, 0, 64, show, this.sun - 32, sy - 32, 64, show);
-		const slide = camera * way;
 		for (let x = -(((Math.round(slide * 0.03 - clock * 0.4) % 640) + 640) % 640); x < w; x += 640) g.drawImage(now.wisps, x, horizon - 74);
 		this.#over = [];
 		for (const [i, { art, x: from, y }] of now.clouds.entries()) {
@@ -161,9 +162,12 @@ export class Skies {
 		// Two far shores to a land, the farther one slower. Each is centered when the raft is in the middle of it.
 		for (const [layer, pace] of [[0, 0.27], [1, 0.42]] as const) for (const [i, art] of this.#fars.entries()) {
 			const middle = (starts[i]! + (starts[i + 1] ?? starts[i]! + 900)) / 2;
-			const x = Math.round(w / 2 + (middle - camera - w / 2) * pace * way - FAR.w / 2);
 			const strong = Math.round((1 - Math.abs(at - i)) * 6);
-			if (strong > 0 && x < w && x > -FAR.w) g.drawImage(thin(art[layer], strong), x, horizon - FAR.h + 1);
+			// The bay has its shores to the east and to the west, and leaving it one way the other's are still there.
+			for (const to of i ? [way] : [1, -1]) {
+				const x = Math.round(w / 2 + (middle - (to === way ? camera : over(camera, w, w)) - w / 2) * pace * to - FAR.w / 2);
+				if (strong > 0 && x < w && x > -FAR.w) g.drawImage(thin(art[layer], strong), x, horizon - FAR.h + 1);
+			}
 		}
 	}
 }

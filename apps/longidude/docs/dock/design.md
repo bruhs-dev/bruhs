@@ -11,7 +11,7 @@ The Bruh already sits on a raft when the game opens, and WEST and EAST are two m
 - The start screen is always Pandan Bay. The Bruh waits on a small jetty in the middle, with WEST moored on its left and EAST on its right, on the line the raft sails on. Each has an empty seat next to the jetty.
 - Pressing one makes the Bruh crouch, leap and land on that seat. The raft dips and splashes, and the voyage begins.
 - It is the raft that's played on, in the same pixels and the same place on the screen. The letters of WEST or EAST go to pieces to clear the deck for the first word, as a finished word does.
-- East, the picture then only slides along. West, and wherever a voyage under way has got to, the new picture comes in behind the raft as it does today.
+- A new voyage's picture then only slides along, east or west: Pandan Bay is one place, and going west the scenery is only the other way round from the second land on. Wherever a voyage under way has got to, the new picture comes in behind the raft as it does today.
 - The jump takes about half a second more than setting out does now. The keyboard comes up on the press, typing works at once and the clock waits.
 - A voyage under way is continued with the same jump and has "Question 3 of 7" under its raft. A finished one has furled sails and how far it got, and opens its result with no jump.
 - Hover and focus fill the sails, as now. The rafts stay real buttons with the same spoken names.
