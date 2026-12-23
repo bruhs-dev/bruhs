@@ -3,6 +3,8 @@ export type Way = "east" | "west";
 export const WAYS: readonly Way[] = ["east", "west"];
 /** What wins each way. It counts letters out loud, so nobody takes it for the size of the thing. */
 export const GOALS: Record<Way, string> = { east: "Most letters", west: "Fewest letters" };
+/** The same as a sentence, which is said once as a voyage is set out on. */
+export const CALLS: Record<Way, string> = { east: "The most letters win", west: "The fewest letters win" };
 export type LandName = "pandan" | "durian" | "dragonfruit" | "blueberry" | "persimmon" | "lychee" | "rambutan" | "longan" | "jackfruit" | "coconut" | "starfruit" | "mangosteen";
 
 /** The game went out with six questions a voyage, and the days up to this one keep them. Every day since has seven. */

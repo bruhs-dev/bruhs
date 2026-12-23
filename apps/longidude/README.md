@@ -26,7 +26,7 @@ In development, `?day=3` opens any day.
 
 `src/world/voyage.ts` runs the scene. `art.ts`, `props.ts`, `lands.ts`, `west.ts`, `rigging.ts` and `sky.ts` draw what is in it, `matter.ts` and `ripples.ts` move the loose pixels and the water, and `screen.ts` puts it all together under the lights. `ink.ts` needs the theme's colors before any art loads, so the page passes them in.
 
-`planet.ts` draws the map from the small lands in `minis.ts`, `words.ts` the rafts on the start screen, `boats.ts` an icon for each rating, and `picture.ts` the picture to share. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
+`planet.ts` draws the map from the small lands in `minis.ts`, `words.ts` the rafts on the start screen, `crates.ts` a past day's crate, `boats.ts` an icon for each rating, and `picture.ts` the picture to share. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
 
 The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 

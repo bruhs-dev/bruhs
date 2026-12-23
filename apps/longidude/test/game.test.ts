@@ -161,14 +161,12 @@ test("the calendar has every month since the first day, with the newest first", 
 	assert.equal(dateOf(1, "2026-12-22").toISOString().slice(0, 10), "2026-12-22");
 	assert.equal(dateOf(11, "2026-12-22").toISOString().slice(0, 10), "2027-01-01");
 	const list = months(45, "2026-12-22");
-	const shape = list.map(({ name, lead, dates }) => [name, lead, dates[0], dates.at(-1)]);
+	const shape = list.map(({ name, days }) => [name, days[0], days.at(-1), days.length]);
 	assert.deepEqual(shape, [
-		["February 2027", 1, { date: 1, day: 42 }, { date: 6, day: 47 }],
-		["January 2027", 5, { date: 1, day: 11 }, { date: 31, day: 41 }],
-		["December 2026", 0, { date: 20, day: -1 }, { date: 31, day: 10 }],
+		["February 2027", 45, 42, 4],
+		["January 2027", 41, 11, 31],
+		["December 2026", 10, 1, 10],
 	]);
-	const [only] = months(1, "2027-03-01");
-	assert.deepEqual([only?.lead, only?.dates[0], only?.dates.length], [1, { date: 1, day: 1 }, 6]);
-	// Before the first day there is still a month to show.
-	assert.equal(months(0, "2026-12-22").length, 1);
+	assert.deepEqual(months(1, "2027-03-01"), [{ name: "March 2027", days: [1] }]);
+	assert.deepEqual(months(0, "2026-12-22"), []);
 });

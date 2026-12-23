@@ -44,7 +44,7 @@ Not in this version: payments, leaderboards, music, the hub. One paid pass for e
 
 Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has seven questions, or six on days 1 to 7, which were out before that changed. The first is wide open, as in "Name an animal", so everyone starts with something. Two name a fact, as in "Name an animal that can fly". Two name a first letter, as in "Name a fruit starting with P". One is about the rest of the spelling, as in "Name an animal with a Q in its name". One asks for both at once, as in "Name an animal that can fly, starting with C". The twist keeps "hippopotamus" from working every time. The order after the first varies.
 
-A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters".
+A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters". As a voyage is set out on, or gone on with, it is said once over the scene as a sentence: "The most letters win" or "The fewest letters win".
 
 There are 30 seconds to a question. The clock waits while the page is hidden. When it runs out, an answer that is typed and not sent still counts. The first accepted answer is final. Skip ends the question and moves nothing.
 
@@ -157,18 +157,18 @@ The shared bruhs card and face say nothing about a game, so Longidude draws its 
 
 **The streak** counts days in a row with at least one voyage finished. Missing a day resets it. The best streak and the map stay.
 
-**Past days** are a calendar, newest month first, back to day 1. Any of them can be sailed, once each way like any other day. A finished day shows the fruit of the farthest land it reached, over how far it got west and east. A voyage sailed as a past day counts on the map. It doesn't count for the streak, or missing a day would cost nothing. A voyage that was begun on its day and is finished from the calendar is a past day too. The button appears on day 2.
+**Past days** are crates on shelves, newest first and a shelf or more to a month, back to day 1. Any of them can be sailed, once each way like any other day. A crate has two boxes, pink for west and orange for east like the rafts. A finished voyage leaves its land's fruit in its box and how far it got on the front, one under way has the questions done, and one not sailed is darker wood with its way's name. The date is on the edge of the shelf. It was a calendar until 2026-12-23, which was mostly days that couldn't be played, and its two bars were never explained. A voyage sailed as a past day counts on the map. It doesn't count for the streak, or missing a day would cost nothing. A voyage that was begun on its day and is finished from the past days is a past day too. The button appears on day 2.
 
 ## Screens
 
-1. **Start.** The Bruh on its raft, and a line on each of the two ways. The controls are part of the picture: WEST is four weights under one sail and EAST is a sail for each letter, drawn from what the game itself uses. Under each is its goal, or the question it has got to. A finished voyage furls its sails, shows how far it got and opens its result again. The map is a small planet with the player's own progress, and the past days are a crate of fruit, from day 2. The day and the streak stand between them.
+1. **Start.** The Bruh on its raft, and a line on each of the two ways. The controls are part of the picture: WEST is four weights under one sail and EAST is a sail for each letter, drawn from what the game itself uses. A voyage under way has the question it has got to under it, and one that hasn't left has nothing. A finished voyage furls its sails, shows how far it got and opens its result again. The map is a small planet with the player's own progress, and the past days are a crate of fruit, from day 2. The day and the streak stand between them.
 2. **Question.** The question, the goal, the points, a pip for each question, the clock, the scene, the answer box and Skip.
 3. **Under way.** The scene, and where the raft is. Enter or a tap gets there sooner.
 4. **Result.** The rating, the points, how many on the list beat it, and one answer people know for each rating.
 5. **End.** The points, how far it got, the player's answers, the streak, Share, Map, and the other voyage.
-6. **Past days.** The calendar. Picking a day opens its own start screen, with a button back to today.
+6. **Past days.** The crates. Picking a day opens its own start screen, with a button back to today.
 
-**Setting out** takes 0.7 seconds. The raft that was pressed sails off its own side, the rest of the start screen slips under, and the old picture comes apart in pixels the way the raft is heading, with the new one behind it. The question and the answer box come in after them. The answer box has the focus from the press on, so a phone's keyboard comes up and typing works at once, and the clock waits until everything is in its place.
+**Setting out** takes 0.7 seconds. The raft that was pressed sails off its own side, the rest of the start screen slips under, and the old picture comes apart in pixels the way the raft is heading, with the new one behind it. The question and the answer box come in after them. The answer box has the focus from the press on, so a phone's keyboard comes up and typing works at once, and the clock waits until everything is in its place. Which way wins stands over the scene for 2.2 seconds, where a land's name goes later, and the goal under the question comes in as it leaves. Wonderhop says its rule this way on entry. A phone on its side has no room for it, so the goal is there from the start.
 
 **The raft sits just above the controls**, with a strip of water between that's wide enough for a reflection. When a taller card opens, the picture slides up so the raft stays in view.
 

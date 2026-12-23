@@ -1,20 +1,14 @@
-import { type CSSProperties, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { dateOf, months } from "../game/calendar.ts";
-import { type LandName, NAMES, type Way, courseOn, landOf } from "../game/lands.ts";
-import { type Round, farOf, isFinished, pointsOf } from "../game/rules.ts";
+import { NAMES, type Way, landOf, questionsOn } from "../game/lands.ts";
+import { farOf, isFinished } from "../game/rules.ts";
 import { type Save, playOf } from "../game/save.ts";
+import type { Load } from "../world/crates.ts";
 import Sheet from "./Sheet.tsx";
 
-const COLUMNS: Way[] = ["west", "east"];
-const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const written = (day: number) => dateOf(day).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
-const progress = (rounds: readonly Round[], day: number) => (rounds.length === 0 ? "not sailed" : isFinished(rounds, day) ? `${pointsOf(rounds)} of ${courseOn(day)}` : "part way");
-
-/** The land the day's best voyage came to, once one is finished. */
-function reached(save: Save, day: number): LandName | null {
-	const [best] = COLUMNS.map((way) => playOf(save, day, way)).filter(({ rounds }) => isFinished(rounds, day)).sort((a, b) => pointsOf(b.rounds) - pointsOf(a.rounds));
-	return best ? landOf(best.way, farOf(best.rounds, day)) : null;
-}
+/** The boxes of a crate from left to right, as the rafts are on the start screen. */
+const BOXES: readonly Way[] = ["west", "east"];
+const written = (day: number, style: Intl.DateTimeFormatOptions) => dateOf(day).toLocaleDateString("en", { ...style, timeZone: "UTC" });
 
 interface Props {
 	open: boolean;
@@ -26,48 +20,21 @@ interface Props {
 	total: number;
 }
 
-/** A calendar of every day so far. A finished day has the fruit of the land it reached. */
+/** Every day so far as a crate on a shelf, newest first. A voyage that's finished has left its land's fruit in it. */
 export default function Past({ open, onClose, onPick, save, today, total }: Props) {
-	const pages = useMemo(() => (open ? months(today) : []), [open, today]);
+	const shelves = useMemo(() => (open ? months(Math.min(today, total)) : []), [open, today, total]);
 	return (
 		<Sheet title="Past days" open={open} onClose={onClose}>
-			<p>Finish a voyage to bring back fruit from the land it reached. Past days move your map but not your streak.</p>
-			{pages.map(({ name, lead, dates }) => (
+			<p>Every voyage you finish brings back a fruit. Past days move your map, but not your streak.</p>
+			{shelves.map(({ name, days }) => (
 				<section key={name} className="month" aria-label={name}>
 					<h3>{name}</h3>
-					<div className="week" aria-hidden="true">
-						{WEEK.map((each) => (
-							<span key={each}>{each}</span>
-						))}
-					</div>
 					<ol role="list">
-						{dates.map(({ date, day }, at) => {
-							const land = reached(save, day);
-							const here = at === 0 ? { gridColumnStart: lead + 1 } : undefined;
-							if (day < 1 || day > today || day > total)
-								return (
-									<li key={day} style={here} aria-hidden="true">
-										<span>{date}</span>
-									</li>
-								);
-							const ways = COLUMNS.map((way) => ({ way, rounds: playOf(save, day, way).rounds }));
-							return (
-								<li key={day} style={here}>
-									<button
-										type="button"
-										aria-current={day === today ? "date" : undefined}
-										aria-label={`${written(day)}, day ${day}. ${ways.map(({ way, rounds }) => `${way === "west" ? "West" : "East"} ${progress(rounds, day)}.`).join(" ")}${land ? ` Reached ${NAMES[land]}.` : ""}`}
-										onClick={() => onPick(day)}
-									>
-										<span>{date}</span>
-										{land && <Fruit land={land} />}
-										{ways.map(({ way, rounds }) => (
-											<i key={way} data-way={way} data-begun={rounds.length > 0 || undefined} style={{ "--far": pointsOf(rounds) / courseOn(day) } as CSSProperties} />
-										))}
-									</button>
-								</li>
-							);
-						})}
+						{days.map((day) => (
+							<li key={day}>
+								<Day day={day} today={day === today} save={save} onPick={onPick} />
+							</li>
+						))}
 					</ol>
 				</section>
 			))}
@@ -75,21 +42,49 @@ export default function Past({ open, onClose, onPick, save, today, total }: Prop
 	);
 }
 
-function Fruit({ land }: { land: LandName }) {
+function Day({ day, today, save, onPick }: { day: number; today: boolean; save: Save; onPick: (day: number) => void }) {
+	const boxes = BOXES.map((way) => {
+		const { rounds } = playOf(save, day, way);
+		const far = farOf(rounds, day);
+		const [name, begun] = [way === "west" ? "West" : "East", rounds.length > 0];
+		if (isFinished(rounds, day)) {
+			const land = landOf(way, far);
+			return { way, begun, land, mark: `${Math.round(far)}°`, says: `${name} ${Math.round(far)}°, ${NAMES[land]}.` };
+		}
+		const mark = begun ? `${rounds.length}/${questionsOn(day)}` : name;
+		return { way, begun, land: null, mark, says: begun ? `${name}, ${rounds.length} of ${questionsOn(day)} questions done.` : `${name} not sailed.` };
+	});
+	return (
+		<button
+			type="button"
+			aria-current={today ? "date" : undefined}
+			aria-label={`${today ? "Today, " : ""}${written(day, { weekday: "long", month: "long", day: "numeric" })}. ${boxes.map(({ says }) => says).join(" ")}`}
+			onClick={() => onPick(day)}
+		>
+			<Crate boxes={boxes} />
+			{boxes.map(({ way, begun, mark }) => (
+				<i key={way} data-way={way} data-begun={begun || undefined}>
+					{mark}
+				</i>
+			))}
+			<span>{today ? "Today" : `${written(day, { weekday: "short" })} ${dateOf(day).getUTCDate()}`}</span>
+		</button>
+	);
+}
+
+function Crate({ boxes }: { boxes: readonly Load[] }) {
 	const canvas = useRef<HTMLCanvasElement>(null);
+	/** What the picture depends on, since the boxes are made anew with every render. */
+	const looks = boxes.map(({ begun, land }) => `${begun} ${land}`).join();
 	useEffect(() => {
 		let gone = false;
-		void import("../world/fruit.ts").then(({ fruit }) => {
-			const paper = canvas.current;
-			if (gone || !paper) return;
-			const art = fruit(land);
-			[paper.width, paper.height] = [art.width, art.height];
-			paper.style.setProperty("--wide", String(art.width));
-			paper.getContext("2d")?.drawImage(art, 0, 0);
+		void import("../world/crates.ts").then(({ dayCrate }) => {
+			const paper = canvas.current?.getContext("2d");
+			if (!gone && paper) dayCrate(paper, boxes);
 		});
 		return () => {
 			gone = true;
 		};
-	}, [land]);
-	return <canvas ref={canvas} aria-hidden="true" />;
+	}, [looks]);
+	return <canvas ref={canvas} width={40} height={34} aria-hidden="true" />;
 }

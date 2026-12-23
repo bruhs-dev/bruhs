@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GOALS, type Way, bearing, questionsOn } from "../game/lands.ts";
+import { type Way, bearing, questionsOn } from "../game/lands.ts";
 import type { Far } from "../game/planet.ts";
 import { type Round, farOf, isFinished } from "../game/rules.ts";
 import type { Planet } from "../world/planet.ts";
@@ -31,11 +31,11 @@ interface Props {
 	onPast: () => void;
 }
 
-/** A raft in words: what pressing it does, and what shows under it. */
-function saying(way: Way, rounds: readonly Round[], day: number): { does: string; line: string } {
+/** A raft in words: what pressing it does, and how far it has got. One that hasn't left has nothing under it. */
+function saying(way: Way, rounds: readonly Round[], day: number): { does: string; line?: string } {
 	if (isFinished(rounds, day)) return { does: `See how sailing ${way} went.`, line: bearing(way, farOf(rounds, day)) };
 	if (rounds.length > 0) return { does: `Continue ${way}.`, line: `Question ${rounds.length + 1} of ${questionsOn(day)}` };
-	return { does: `Sail ${way}.`, line: GOALS[way] };
+	return { does: `Sail ${way}.` };
 }
 
 /** The start screen's controls, all of them part of the picture: a raft for each way, the planet and a crate of fruit. */
@@ -128,7 +128,7 @@ export default function Start({ day, rounds, far, sails, ready, covered, note, l
 										aria-hidden="true"
 									/>
 								)}
-								<span className="sr-only">{does}</span> <b>{line}</b>
+								<span className="sr-only">{does}</span> {line && <b>{line}</b>}
 							</button>
 						);
 					})}

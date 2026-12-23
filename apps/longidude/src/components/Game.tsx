@@ -1,7 +1,7 @@
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { dateOf, dayNumber } from "../game/calendar.ts";
-import { GOALS, NAMES, type Way, WAYS, bearing, courseOn, degreesOf, landOf, questionsOn } from "../game/lands.ts";
+import { CALLS, GOALS, NAMES, type Way, WAYS, bearing, courseOn, degreesOf, landOf, questionsOn } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
 import { sendMiss } from "../game/misses.ts";
 import type { Questions } from "../game/question.ts";
@@ -90,7 +90,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const [ranOut, setRanOut] = useState(false);
 	const [text, setText] = useState("");
 	const [note, setNote] = useState<Note>({ text: "" });
-	const [land, setLand] = useState({ name: "", key: 0 });
+	/** What is said over the scene for a moment: which way wins as a voyage is set out on, and then each land's name. */
+	const [herald, setHerald] = useState<{ text: string; key: number; call?: Way }>({ text: "", key: 0 });
 	/** Setting out one way, and what was on the screen before. */
 	const [setting, setSetting] = useState<{ way: Way; from: Phase } | null>(null);
 	const [sheet, setSheet] = useState<"map" | "past" | null>(null);
@@ -166,7 +167,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				const to = wayToGo(saved, today());
 				const made = launch(canvas.current, {
 					at: (points) => heard.current.at(points),
-					entered: (name) => setLand(({ key }) => ({ name: NAMES[name], key: key + 1 })),
+					entered: (name) => setHerald(({ key }) => ({ text: NAMES[name], key: key + 1 })),
 					arrived: () => heard.current.arrived(),
 				});
 				made.lay(to, pointsOf(playOf(saved, today(), to).rounds), courseOn(today()));
@@ -284,7 +285,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		}
 		voyage.current?.lay(to, points, courseOn(play.day));
 		if (isFinished(playOf(save, play.day, to).rounds, play.day)) return finish(to, false);
-		setLand(({ key }) => ({ name: NAMES[landOf(to, degreesOf(points, play.day))], key: key + 1 }));
+		setHerald(({ key }) => ({ text: CALLS[to], key: key + 1, call: to }));
 		ask(to, playOf(save, play.day, to).rounds.length);
 	};
 
@@ -316,6 +317,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setText("");
 		setNote({ text: "" });
 		setRanOut(timeUp);
+		setHerald(({ key }) => ({ text: "", key }));
 		const points = played.rounds.at(-1)?.points ?? 0;
 		if (name !== null && voyage.current) {
 			setPhase("sail");
@@ -434,7 +436,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					{phase === "start" && <Intro late={late ? day : null} />}
 					{/* While the raft is under way the scene writes this itself, many times a second. */}
 					{under && (
-						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined}>
+						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined} data-waits={(phase === "ask" && herald.call !== undefined) || undefined}>
 							{phase === "ask" ? GOALS[way] : `${NAMES[landOf(way, far)]}, ${bearing(way, far)}`}
 						</p>
 					)}
@@ -461,9 +463,9 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					{phase === "ask" && <div ref={bar} className="time" aria-hidden="true" />}
 				</header>
 
-				{under && land.name && (
-					<p key={land.key} className="herald" aria-hidden="true" onAnimationEnd={() => setLand(({ key }) => ({ name: "", key }))}>
-						{land.name}
+				{under && herald.text && (
+					<p key={herald.key} className="herald" data-call={herald.call} aria-hidden="true" onAnimationEnd={() => setHerald(({ key }) => ({ text: "", key }))}>
+						{herald.text}
 					</p>
 				)}
 				{/* Focus is in the answer box, so a new question has to be read out. */}
