@@ -60,7 +60,7 @@
   .hud {
     position: absolute;
     inset: 0 0 auto;
-    padding: 14px 16px 8px;
+    padding: 14px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
     display: grid;
     grid-template: auto 1fr / minmax(0, 1fr) auto;
     column-gap: 12px;
@@ -113,27 +113,32 @@
     max-width: 620px;
     max-height: 100%;
     margin-inline: auto;
-    padding: 3px 12px max(14px, env(safe-area-inset-bottom));
+    padding: 3px max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     overflow-y: auto;
   }
   .game[data-phase="sail"] .foot { visibility: hidden; }
-  .foot form { display: flex; gap: 8px; }
-  .foot input {
-    flex: 1;
+  .foot form { display: flex; align-items: end; gap: 8px; }
+  /* The answer box, and a copy of what's in it that nobody sees. The two share a cell, so the box is as tall as its text. */
+  .foot .box { flex: 1; min-width: 0; display: grid; max-height: 98px; background: var(--ink); }
+  .foot .box::after { content: attr(data-text) " "; visibility: hidden; white-space: pre-wrap; }
+  .foot .box::after, .foot textarea {
+    grid-area: 1 / 1;
     min-width: 0;
-    height: 50px;
-    padding: 0 12px;
+    min-height: 50px;
+    max-height: 98px;
+    padding: 10px 12px;
+    border: 3px solid var(--color-durian-200);
     font-size: 18px;
     font-weight: 500;
-    color: var(--color-rambutan-50);
-    background: var(--ink);
-    border: 3px solid var(--color-durian-200);
+    line-height: 24px;
+    overflow-wrap: anywhere;
   }
-  .foot input::placeholder { color: var(--color-longan-300); }
-  .foot input:focus { outline: 3px solid var(--ink); }
+  .foot textarea { color: var(--color-rambutan-50); background: none; resize: none; scrollbar-width: none; }
+  .foot textarea::placeholder { color: var(--color-longan-300); }
+  .game .box textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
   .foot .line { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 44px; }
   .foot .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .foot .row > .key { flex: 1 0 auto; }
@@ -181,7 +186,7 @@
   .shelf [data-globe] { width: calc(64 * var(--dot)); margin: calc(-10 * var(--dot)) calc(-6 * var(--dot)) calc(-10 * var(--dot)) calc(-6 * var(--dot)); }
   .shelf [data-crate] { width: calc(34 * var(--dot)); }
   :is(.rafts, .shelf) canvas { image-rendering: pixelated; }
-  .game :is(button, a, textarea):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
+  .game :is(button, a, .copy textarea):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
 
   /* Setting out. The raft that was pressed sails off its own side, the rest slips under, and the question comes in after
      them. It all has to be over in the time `Game.tsx` gives it. */
@@ -226,15 +231,49 @@
   @media (max-height: 720px) and (max-width: 699px) { .game .hud[data-start] > p { font-size: 16px; } }
   .game[data-short] .herald { inset-block-start: 38%; font-size: 28px; }
   .game[data-tiny] .herald, .game[data-tiny][data-phase="over"] .sound { display: none; }
+  /* A narrow phone gives the question the whole width, and what's beside it goes down a line. */
+  @media (max-width: 479px) {
+    .foot .box::after, .foot textarea { padding-inline: 9px; font-size: 16px; }
+    .foot form .key { padding-inline: 12px; }
+    .game[data-tiny][data-phase="ask"] .hud h1 { grid-column: 1 / -1; }
+    .game[data-tiny][data-phase="ask"] .hud .side { grid-row: 2; flex-direction: row; align-items: center; margin-top: 6px; }
+    .game[data-tiny][data-phase="ask"] .hud .pips i { width: 10px; }
+    .game[data-tiny][data-phase="ask"] .sound { display: none; }
+    .game[data-slim] :is(.box, .box::after, textarea) { max-height: 74px; }
+    .game[data-tiny][data-phase="ask"] .foot { padding-bottom: 8px; }
+  }
 
   @media (min-width: 700px) {
-    .hud { padding: 22px 26px 8px; }
+    .hud { padding: 22px max(26px, env(safe-area-inset-right)) 8px max(26px, env(safe-area-inset-left)); }
     .hud h1 { font-size: 40px; }
     .hud > p, .game .hud[data-start] > p { font-size: 22px; }
     .hud .score { font-size: 34px; }
     .hud .pips i { width: 24px; height: 18px; }
     .foot { padding-bottom: 24px; }
     .game:not([data-short]) .herald { font-size: 48px; }
+  }
+
+  /* A keyboard under a wide window leaves little height, so things stand beside each other and not under. */
+  @media (min-width: 480px) {
+    .game[data-short]:not([data-phase="start"]) .hud .side { grid-row: 1; flex-direction: row; align-items: center; height: 24px; gap: 12px; }
+    .game[data-short]:not([data-phase="start"]) .hud .sound { margin-block: -10px; }
+    .game[data-tiny][data-phase="ask"] {
+      .hud { grid-template: auto 1fr / minmax(0, 1fr) auto auto; }
+      .hud > p[data-goal] { grid-area: 1 / 2; margin: -2px 0 0; font-size: 16px; }
+      .hud .side { grid-column: 3; }
+    }
+    /* A phone on its side has room for the question and one row. */
+    .game[data-slim][data-phase="ask"] {
+      .hud { padding-block: 8px 0; }
+      .hud .pips, .sound { display: none; }
+      .hud .time { margin-top: 4px; height: 4px; }
+      .foot { grid-template-columns: auto minmax(0, 1fr); align-items: end; max-width: none; padding-bottom: 8px; }
+      .line { align-items: end; min-height: 50px; }
+      .line > div { min-width: 118px; max-width: 250px; }
+      .line .note { font-size: 13px; line-height: 1.3; }
+      .skip { min-height: 50px; }
+      .count { line-height: 50px; }
+    }
   }
 
   /* On a big window the scene's pixels grow, and the words and buttons with them. `Game.tsx` says by how much. */

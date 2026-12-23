@@ -169,7 +169,7 @@ The shared bruhs card and face say nothing about a game, so Longidude draws its 
 
 **The raft sits just above the controls**, with a strip of water between that's wide enough for a reflection. When a taller card opens, the picture slides up so the raft stays in view.
 
-**On a phone** the keyboard takes about half the screen, so the game fits what is left above it, and the raft moves up with the controls. It must work in 320 by 300 pixels.
+**On a phone** the keyboard takes about half the screen, so the game fits what is left above it, and the raft moves up with the controls. It must work in 320 by 300 pixels. The question and everything typed stay in view: the answer box grows by a line or two for a long answer, and a phone on its side, with about 130 pixels left, gets the question on top and one row of controls.
 
 **On a desktop** the game fills the window, with the box centered at the bottom. A bigger window gets bigger pixels, not a bigger view, and the words and buttons grow with them, so the raft is never lost in it.
 

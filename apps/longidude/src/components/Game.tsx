@@ -105,7 +105,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const foot = useRef<HTMLDivElement>(null);
 	const where = useRef<HTMLParagraphElement>(null);
 	const bar = useRef<HTMLDivElement>(null);
-	const input = useRef<HTMLInputElement>(null);
+	const input = useRef<HTMLTextAreaElement>(null);
 	const next = useRef<HTMLButtonElement>(null);
 	const result = useRef<HTMLElement>(null);
 	const arrivedAt = useRef(0);
@@ -418,7 +418,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const passed = day !== null && phase === "over" && !late && tomorrow !== "" && today() > day;
 
 	return (
-		<div className="game" data-phase={phase} data-short={height < 560 || undefined} data-tiny={height < 330 || undefined} style={room ? { height: room.height, transform: `translateY(${room.top}px)` } : undefined}>
+		<div className="game" data-phase={phase} data-short={height < 560 || undefined} data-tiny={height < 330 || undefined} data-slim={height < 220 || undefined} style={room ? { height: room.height, transform: `translateY(${room.top}px)` } : undefined}>
 			<div ref={box} className="frame">
 				<canvas ref={canvas} aria-hidden="true" />
 				<canvas ref={veil} className="veil" width={0} height={0} aria-hidden="true" />
@@ -522,25 +522,40 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 									</button>
 								</div>
 								<form onSubmit={submit}>
-									<input
-										ref={input}
-										name="answer"
-										aria-label="Your answer"
-										aria-describedby="question goal"
-										placeholder="Your answer"
-										value={text}
-										onChange={(event) => {
-											setText(event.target.value);
-											if (note.text) setNote({ text: "" });
-											voyage.current?.type(event.target.value);
-										}}
-										maxLength={80}
-										autoComplete="off"
-										autoCapitalize="off"
-										autoCorrect="off"
-										spellCheck={false}
-										enterKeyHint="go"
-									/>
+									{/* It grows with a long answer, so all of it can be read. The copy of the text in `data-text` gives it its height. */}
+									<div className="box" data-text={text}>
+										<textarea
+											ref={input}
+											name="answer"
+											rows={1}
+											aria-label="Your answer"
+											aria-describedby="question goal"
+											placeholder="Your answer"
+											value={text}
+											onChange={(event) => {
+												// Some phones' keyboards put in a new line without ever pressing Enter.
+												if ((event.nativeEvent as InputEvent).inputType === "insertLineBreak") return submit(event);
+												const typing = event.target.value.replace(/[\r\n]+/g, " ");
+												setText(typing);
+												if (note.text) setNote({ text: "" });
+												voyage.current?.type(typing);
+											}}
+											onKeyDown={(event) => {
+												// It's one answer and not lines of text. Enter that picks a word from an input method isn't the end of it.
+												if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+												event.preventDefault();
+												// The raft sets sail before the press gets to the window, where the same Enter would hurry it.
+												event.stopPropagation();
+												if (!event.repeat) submit(event);
+											}}
+											maxLength={80}
+											autoComplete="off"
+											autoCapitalize="off"
+											autoCorrect="off"
+											spellCheck={false}
+											enterKeyHint="go"
+										/>
+									</div>
 									<Key type="submit" onPointerDown={holdFocus} onMouseDown={holdFocus}>
 										Set sail
 									</Key>
