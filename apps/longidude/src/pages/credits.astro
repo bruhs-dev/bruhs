@@ -5,6 +5,8 @@ import Page from "../layouts/Page.astro";
 
 const home = import.meta.env.BASE_URL;
 const pages = articles(lists);
+// A page built without accounts has no way to sign in.
+const accounts = Boolean(import.meta.env.PUBLIC_ACCOUNTS_URL);
 ---
 
 <Page title="Longidude credits" description="Where Longidude’s lists of answers come from." path="credits">
@@ -54,12 +56,12 @@ const pages = articles(lists);
 		</section>
 		<section>
 			<h2>Names and brands</h2>
-			<p>Film titles, product names and brand names belong to their owners. The game uses them only to name the things themselves. The G on the sign-in button is Google’s, and so is its lettering, used under the <a href="https://openfontlicense.org">SIL Open Font License</a>.</p>
+			<p>Film titles, product names and brand names belong to their owners. The game uses them only to name the things themselves.{accounts && <> The G on the sign-in button is Google’s, and so is its lettering, used under the <a href="https://openfontlicense.org">SIL Open Font License</a>.</>}</p>
 		</section>
 		<section>
 			<h2>What we count</h2>
 			<p>The game adds up how voyages go: how many are started, finished and shared, how each question is answered, and whether players are new or coming back. Your name, your answers and anything that could tell you apart are never part of it.</p>
-			<p>Your voyages are saved in this browser, and in your Bruhs account if you sign in. <a href="https://bruhs.dev/privacy">Read what an account keeps</a>.</p>
+			{accounts ? <p>Your voyages are saved in this browser, and in your Bruhs account if you sign in. <a href="https://bruhs.dev/privacy">Read what an account keeps</a>.</p> : <p>Your voyages are saved only in this browser.</p>}
 			<p>If you press “Did we miss one?”, we get that word and its question.</p>
 		</section>
 		<a class="key" href={home}>Back to the game</a>

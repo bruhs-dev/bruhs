@@ -91,4 +91,15 @@ describe('deleting an account', () => {
     expect(again.id).not.toBe(sam.id);
     expect(await again.as.query(api.longidude.days)).toEqual([]);
   });
+
+  it('says whether an account is still there, and nothing else about it', async () => {
+    const t = create();
+    const sam = await signIn(t, 'g1', 'sam@example.com');
+    const alex = await signIn(t, 'g2');
+    const there = (id: string) => alex.as.query(api.users.exists, { id });
+    expect(await there(sam.id)).toBe(true);
+    await sam.as.mutation(api.users.remove);
+    expect(await there(sam.id)).toBe(false);
+    expect(await there('nonsense')).toBe(false);
+  });
 });

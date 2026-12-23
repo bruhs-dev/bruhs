@@ -14,8 +14,9 @@ export default function Sheet({ title, className = "", open, onClose, children }
 		if (!open && dialog.current?.open) dialog.current.close();
 	}, [open]);
 
+	// The browser says a panel has shut a moment after it has, and by then it may be open again.
 	return (
-		<dialog ref={dialog} className={`plank ${className}`} tabIndex={-1} aria-labelledby={id} closedby="any" onClose={onClose}>
+		<dialog ref={dialog} className={`plank ${className}`} tabIndex={-1} aria-labelledby={id} closedby="any" onClose={() => !dialog.current?.open && onClose()}>
 			<form method="dialog">
 				<header>
 					<h2 id={id}>{title}</h2>

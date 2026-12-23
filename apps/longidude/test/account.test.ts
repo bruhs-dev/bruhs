@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { REFRESH_TOKEN_STORAGE_KEY } from "@convex-dev/auth/browser";
 import * as api from "bruhs-accounts/longidude";
 import { lists } from "../src/data/lists/index.ts";
-import { OWNER, type Row, SESSION, type Store, bringBack, daysOf, inApp, meet, ownerOf, putAside, returned, rowsOf, send, setOwner, syncs, wanted } from "../src/game/account.ts";
+import { OWNER, type Row, SESSION, type Store, bringBack, daysOf, inApp, meet, ownerOf, putAside, returned, rowsOf, send, saving, setOwner, stores, syncs, wanted } from "../src/game/account.ts";
 import * as calendar from "../src/game/calendar.ts";
 import * as lands from "../src/game/lands.ts";
 import type { Save } from "../src/game/save.ts";
@@ -152,4 +152,25 @@ test("any other failure stops the sending", async () => {
 	const down = async () => { calls += 1; throw new Error("no connection"); };
 	await assert.rejects(send(many(900), down), /no connection/);
 	assert.equal(calls, 1);
+});
+
+test("voyages from an account that has been deleted are asked about, and never put aside for it", () => {
+	assert.equal(meet("sam", "alex", mine, {}), "aside");
+	assert.equal(meet("sam", "alex", mine, {}, true), "ask");
+	assert.equal(meet("sam", "alex", mine, theirs, true), "ask");
+	assert.equal(meet("sam", "alex", {}, theirs, true), "join", "there are none");
+	assert.equal(meet("sam", "alex", theirs, theirs, true), "join", "nothing new to add");
+});
+
+test("the map says somebody is signed in only once the voyages here are theirs", () => {
+	assert.equal(saving(shelf()), false);
+	assert.equal(saving(shelf({ [SESSION]: "x" })), false, "the question hasn't been answered");
+	assert.equal(saving(shelf({ [OWNER]: "sam" })), false, "the session has ended");
+	assert.equal(saving(shelf({ [SESSION]: "x", [OWNER]: "sam" })), true);
+	assert.equal(saving(broken), false);
+});
+
+test("a browser that blocks storage is found out without anything being thrown", () => {
+	assert.equal(stores(shelf()), true);
+	assert.equal(stores(broken), false);
 });

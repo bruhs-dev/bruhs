@@ -17,6 +17,7 @@ import { lift } from "../world/veil.ts";
 import type { Stage } from "../world/dock.ts";
 import type { Voyage } from "../world/voyage.ts";
 import { useCountdown, useRoom, useTomorrow } from "./hooks.ts";
+import Guard from "./Guard.tsx";
 import Over from "./Over.tsx";
 import Past from "./Past.tsx";
 import Planet, { reach } from "./Planet.tsx";
@@ -704,22 +705,27 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				)}
 			</div>
 			<Planet open={sheet === "map"} onClose={() => setSheet(null)} save={save} account={account.door} />
-			{account.Account && account.address && (
-				<account.Account
-					address={account.address}
-					open={account.open}
-					onClose={account.onClose}
-					save={save}
-					days={() => current().days}
-					onTake={take}
-					onClear={clear}
-					onSigned={account.onSigned}
-				/>
-			)}
-			{account.failed && (
-				<Sheet title="Account" open={account.open} onClose={account.onClose}>
-					<p role="alert">Couldn’t sign in. Try again.</p>
-				</Sheet>
+			{account.address && (
+				<>
+					{/* It shuts before the account's own panel opens, so the focus can still find its way back to the map. */}
+					<Sheet title="Account" open={account.open && !account.Account} onClose={() => !account.Account && account.onClose()}>
+						<p role="status">{account.words}</p>
+					</Sheet>
+					{account.Account && (
+						<Guard onBreak={account.onBreak}>
+							<account.Account
+								address={account.address}
+								open={account.open}
+								onClose={account.onClose}
+								save={save}
+								days={() => current().days}
+								onTake={take}
+								onClear={clear}
+								onSigned={account.onSigned}
+							/>
+						</Guard>
+					)}
+				</>
 			)}
 			<Past
 				open={sheet === "past"}

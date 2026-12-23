@@ -61,6 +61,11 @@ function Panel({ open, onClose, save, days, onTake, onClear, onSigned }: Omit<Pr
 	const rows = useQuery(api.longidude.days, isAuthenticated ? {} : "skip");
 	const online = useConvexConnectionState().isWebSocketConnected;
 	const account = useMemo(() => (rows ? daysOf(rows) : null), [rows]);
+	const owner = ownerOf(here);
+	/** Somebody else whose voyages are in this browser, and whether they still have an account. */
+	const other = user && owner !== null && owner !== user.id ? owner : null;
+	const there = useQuery(api.users.exists, other === null ? "skip" : { id: other });
+	const unsure = other !== null && there === undefined;
 
 	const [asking, setAsking] = useState(false);
 	const [step, setStep] = useState<Step>(null);
@@ -101,10 +106,10 @@ function Panel({ open, onClose, save, days, onTake, onClear, onSigned }: Omit<Pr
 			setAsking(false);
 			setStep(null);
 		}
-		if (!user || !account || met.current === user.id) return;
+		if (!user || !account || unsure || met.current === user.id) return;
 		met.current = user.id;
-		const [owner, mine] = [ownerOf(here), days()];
-		const way = meet(owner, user.id, mine, account);
+		const mine = days();
+		const way = meet(owner, user.id, mine, account, there === false);
 		if (way === "ask") return setAsking(true);
 		if (way === "aside" && owner !== null) {
 			// There's no room to keep them, and they aren't this player's to lose.
@@ -139,7 +144,7 @@ function Panel({ open, onClose, save, days, onTake, onClear, onSigned }: Omit<Pr
 		// `days` and `onTake` are new with every render of the game, and what they read is in `save`.
 	}, [user, account, save, online, turn]);
 
-	const signed = isAuthenticated || (isLoading && ownerOf(here) !== null);
+	const signed = user ? syncs(owner, user.id) : (isAuthenticated || isLoading) && owner !== null;
 	useEffect(() => onSigned(signed), [signed, onSigned]);
 
 	const reach = () => until(() => convex.connectionState().isWebSocketConnected, PATIENCE);
@@ -184,9 +189,11 @@ function Panel({ open, onClose, save, days, onTake, onClear, onSigned }: Omit<Pr
 		onClose();
 	};
 
-	const waiting = isLoading || (isAuthenticated && (!user || !account));
-	const lapsed = !waiting && !user && ownerOf(here) !== null;
-	const view = waiting ? "wait" : user ? (step ?? (asking ? "ask" : "in")) : lapsed ? "lapsed" : "out";
+	const waiting = isLoading || (isAuthenticated && (!user || !account || unsure));
+	const lapsed = !waiting && !user && owner !== null;
+	// Another tab may have had the answer. Shutting the panel isn't one, so it's asked again when it opens.
+	const ask = asking && !syncs(owner, user?.id ?? null);
+	const view = waiting ? "wait" : user ? (step ?? (ask ? "ask" : "in")) : lapsed ? "lapsed" : "out";
 	const trouble = failed ?? (flowError && flowError !== seen && flowError.error !== "ACCESS_DENIED" ? "sign in" : null);
 
 	/** Words that take the place of what was being read, or of a button that was pressed, get the focus and are read out. */

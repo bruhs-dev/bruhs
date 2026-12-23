@@ -44,6 +44,16 @@ export const current = query({
   },
 });
 
+/** Whether a Bruhs ID still has an account. A browser asks when it has voyages that belong to somebody else. */
+export const exists = query({
+  args: { id: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, args) => {
+    const id = ctx.db.normalizeId('users', args.id);
+    return id !== null && (await ctx.db.get('users', id)) !== null;
+  },
+});
+
 /**
  * Deletes the account of whoever is asking, and everything in it. A product that keeps something for a person has to
  * have it deleted here too. The library lists every ID it has seen and can't take one off, so the bare ID stays there.

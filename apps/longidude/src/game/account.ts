@@ -24,7 +24,15 @@ function attempt<T>(use: () => T, otherwise: T): T {
 export const ownerOf = (store: Store): string | null => attempt(() => store.getItem(OWNER), null);
 export const setOwner = (store: Store, account: string | null): void => attempt(() => (account === null ? store.removeItem(OWNER) : store.setItem(OWNER, account)), undefined);
 
-export const signedIn = (store: Store): boolean => attempt(() => store.getItem(SESSION), null) !== null;
+const signedIn = (store: Store): boolean => attempt(() => store.getItem(SESSION), null) !== null;
+/** Whether the voyages here are being kept in an account. Somebody can be signed in without having said they may be. */
+export const saving = (store: Store): boolean => signedIn(store) && ownerOf(store) !== null;
+/** Whether this browser lets the game keep anything. Nobody can sign in without that. */
+export const stores = (store: Store): boolean =>
+	attempt(() => {
+		store.getItem(SESSION);
+		return true;
+	}, false);
 
 /** Whether the player is on their way back from Google, signed in or not. */
 export function returned(search: string): boolean {
@@ -37,11 +45,12 @@ export const wanted = (store: Store, search: string): boolean => returned(search
 /**
  * What signing in does with the voyages in this browser. Another account's are put aside for it. Ones that nobody has
  * claimed might be somebody else's, so they only join an account that has voyages of its own once the player says so.
+ * If the owner's account is `gone`, nobody could come back for them, so the player is always asked.
  */
-export function meet(owner: string | null, account: string, browser: Days, saved: Days): "join" | "ask" | "aside" {
+export function meet(owner: string | null, account: string, browser: Days, saved: Days, gone = false): "join" | "ask" | "aside" {
 	if (owner === account || Object.keys(browser).length === 0) return "join";
-	if (owner !== null) return "aside";
-	return Object.keys(saved).length > 0 && Object.keys(unsaved(saved, browser)).length > 0 ? "ask" : "join";
+	if (owner !== null && !gone) return "aside";
+	return (gone || Object.keys(saved).length > 0) && Object.keys(unsaved(saved, browser)).length > 0 ? "ask" : "join";
 }
 
 /** Only voyages that have joined this account are ever synced, whatever another tab has done since. */

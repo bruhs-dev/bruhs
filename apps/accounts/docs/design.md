@@ -92,7 +92,7 @@ The browser's save stays the one the game plays from. The account holds a second
 
 The server does the joining and answers with the result, and the browser takes that. Doing it twice changes nothing. The rules are written once and used by both sides. Sound on or off stays with the device.
 
-**Whose voyages are in this browser.** A second key beside the save holds the Bruhs ID they belong to. It is written once they have joined an account, and `bruhs:longidude` itself doesn't change. Signing in then goes one of four ways:
+**Whose voyages are in this browser.** A second key beside the save holds the Bruhs ID they belong to. It is written once they have joined an account, and `bruhs:longidude` itself doesn't change. Signing in then goes one of five ways:
 
 | The browser's voyages | What happens |
 |---|---|
@@ -100,6 +100,7 @@ The server does the joining and answers with the result, and the browser takes t
 | Belong to nobody, and the account is new | They join without asking |
 | Belong to nobody, and would change an account that already has voyages | The player is asked first, because it might be a friend's computer |
 | Belong to another account | They are put aside in this browser, and come back if that account signs in here again. They never join this one |
+| Belong to an account that has been deleted, such as on another device | The player is asked first, whatever the new account has |
 
 **When it happens.** On opening the game, on coming back to the tab, after every answer, and when the network returns. What to send is worked out by comparing the two copies, so there is no list of waiting changes to lose. A failure is silent and is tried again at the next of those moments.
 
@@ -142,7 +143,7 @@ aren't in your account.
 [ Add them ]        Don't sign in
 ```
 
-"Don't sign in" leaves both copies as they were.
+"Don't sign in" leaves both copies as they were. Shutting the panel isn't an answer: nothing is saved to the account, the map's button still says "Sign in", and the question is there when it's opened again.
 
 **Signing out** sends anything that is left, then removes the voyages from that browser, so the next person doesn't get them. The panel says so before it happens. If something couldn't be sent, it says that and asks again. Storage is shared across `bruhs.io`, so signing in or out counts for every game there.
 
@@ -154,7 +155,7 @@ aren't in your account.
 
 The library keeps the deleted account's Bruhs ID in a list of its own and has no way to remove it. By then it points at nothing and says nothing about the person. The privacy page mentions it.
 
-**If it goes wrong.** Canceling at Google comes back to the panel with nothing said. Anything else says "Couldn't sign in. Try again." Google refuses to open inside some apps' own browsers, and the player sees that on Google's page, so where the game can tell it is in one, the panel says to open it in Safari or Chrome first.
+**If it goes wrong.** Canceling at Google comes back to the panel with nothing said. Anything else says "Couldn't sign in. Try again." Google refuses to open inside some apps' own browsers, and the player sees that on Google's page, so where the game can tell it is in one, the panel says to open it in Safari or Chrome first. A browser that blocks storage can't keep anybody signed in, and the panel says that too. If the account's code doesn't load, or breaks, only the panel is lost: the game and the voyages carry on.
 
 The words follow the game's rules: no bullets, arrows or separator dashes, and each fact once. The Google button follows Google's own rules for its look. Everything works from a keyboard and with a screen reader, like the rest of the game.
 
