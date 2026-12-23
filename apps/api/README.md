@@ -92,6 +92,10 @@ with deployment access can view rows. Reports remain in the table until an
 operator deletes them. The public endpoint writes reports and exposes no
 read operation.
 
+## Words Longidude refused
+
+`POST /longidude/misses` (`convex/longidude.ts`) takes a URL-encoded `question`, `word` and `day` when a player says a refused word is a fair answer. `longidudeMisses` keeps one row for each word and question, with a count and the latest day, and nothing about the player. Only pages on `https://bruhs.io` and localhost can send, which stops other sites but not someone with curl. A global limit of 60 a minute with bursts up to 120 caps floods. A count can include one player more than once, so it says what to look at first and not what to accept. [Longidude's README](../longidude/README.md#words-players-say-we-missed) says how to read them.
+
 ## Checks
 
 `pnpm check:api` runs formatting/lint, TypeScript and Convex-test cases. Convex-test uses an in-memory backend. Real local and hosted Auth/API checks and browser flows are recorded separately in [Outside's migration note](../outside/docs/convex-migration.md); these do not establish physical-device behavior. Generated client references are exported as `bruhs-api/api`; regenerate them with `pnpm --filter bruhs-api codegen` after changing functions.

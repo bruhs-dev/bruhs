@@ -139,7 +139,10 @@
   .foot .row > .key { flex: 1 0 auto; }
   .foot .row > .note { flex: 2 1 130px; display: grid; align-items: center; font-variant-numeric: tabular-nums; }
   .game .note { padding: 6px 10px; font-size: 15px; line-height: 1.4; text-wrap: pretty; background: var(--ink); }
-  .game .note a, .game .by a { text-decoration: underline; text-underline-offset: 3px; }
+  .game .note button, .game .by a { text-decoration: underline; text-underline-offset: 3px; }
+  /* It sits in a line of text, and what can be pressed is a thumb high. */
+  .game .note button { position: relative; cursor: pointer; }
+  .game .note button::after { content: ""; position: absolute; inset: -12px -8px; }
   .game .count { padding: 0 10px; font: 700 22px/36px var(--font-pixel); background: var(--ink); }
   /* The links are a thumb high, in room that was empty already. */
   .game .by { margin-block: -8px -11px; font-size: 15px; justify-self: center; text-shadow: var(--line); }

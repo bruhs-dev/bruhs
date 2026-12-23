@@ -25,7 +25,7 @@ The person wants a game in the genre of Krillion and Wonderhop that looks cool, 
 
 - Anyone can check a score by counting letters.
 - A wrong guess costs nothing but a splash and the time it took.
-- It plays fully with one player, no account and no backend.
+- It plays fully with one player, no account and no backend. The one thing that needs a backend is telling us about a word we missed, and the game goes on without it.
 
 Not in this version: payments, leaderboards, music, the hub. One paid pass for every bruhs.io game comes after launch, with the daily free forever and no ads.
 
@@ -77,7 +77,22 @@ The checker started as Name Three's (`match.ts`: spelling, accents, other names,
 - A name on the list is judged as typed. "Orkney Islands" isn't read as "Orkney" to make it fit "no A".
 - An abbreviation going west gets "Write it out."
 - The start of a longer name gets "Say the whole name.", so half a name never scores as all of it.
-- After an answer that isn't on the list, a small "Did we miss one?" link opens `report.bruhs.dev/longidude` with the day in the address.
+- After an answer that isn't on the list, "Did we miss one?" stands beside the refusal. One tap sends the word and it turns into "Noted, we'll check it." The clock keeps running, so nothing opens and the keyboard stays up.
+
+### Words we missed
+
+Decided on 2026-12-23. A missing word isn't a bug, and the bug form took the player out of the game to type it again. Wonderhop does this with one tap beside the refusal. Krillion has nothing there.
+
+| Approach | Trade-off |
+|---|---|
+| Fill in the bug form for them | No new backend, but it still leaves the game and mixes words with bugs |
+| Save every refused word | Catches more, but most are typos, and nobody chose to send them |
+| **One tap, saved and counted** | Chosen. It needs a table and a route in `apps/api` |
+
+- What is sent is the word, the question's id and the day. Nothing about the player goes with it.
+- The same word for the same question raises a count, so the words most people miss come first.
+- We don't promise points. Days that have been played can't change, so a good word counts from later days on.
+- The bug form is still where the credits page sends other mistakes.
 
 ## The world
 
@@ -194,7 +209,7 @@ A script prints each list's size, its longest and shortest names and any odd len
 
 ## Build
 
-- One static Astro site with one React island and no backend. The address is `bruhs.io/longidude`, and `longidude-bruhs.localhost` in development. It must not move after launch, or streaks are lost.
+- One static Astro site with one React island. Its only backend is the route in `apps/api` that takes words we missed. The address is `bruhs.io/longidude`, and `longidude-bruhs.localhost` in development. It must not move after launch, or streaks are lost.
 - One file per day, so tomorrow isn't in the page.
 - A save keeps the rounds of every voyage, finished or not, under `bruhs:longidude`. The map, the streak and the farthest are all worked out from those. An answer is saved before the raft moves.
 - The game is dark only.

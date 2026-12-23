@@ -9,6 +9,8 @@ const FLOOD = { kind: 'token bucket', rate: 20, period: MINUTE, capacity: 40 } a
 export const rateLimiter = new RateLimiter(components.rateLimiter, {
   waitlistJoin: FLOOD,
   bugReport: FLOOD,
+  // One tap in a game everyone plays the same day of, so it gets more room than a form.
+  longidudeMiss: { kind: 'token bucket', rate: 60, period: MINUTE, capacity: 120 },
   waitlistLeave: FLOOD,
   anonymousSignIn: FLOOD,
   waitlistConfirm: FLOOD,

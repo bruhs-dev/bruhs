@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { dateOf, dayNumber } from "../game/calendar.ts";
 import { GOALS, NAMES, type Way, WAYS, bearing, courseOn, degreesOf, landOf, questionsOn } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
+import { sendMiss } from "../game/misses.ts";
 import type { Questions } from "../game/question.ts";
 import { read } from "../game/read.ts";
 import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
@@ -19,6 +20,9 @@ import Start from "./Start.tsx";
 import Told from "./Told.tsx";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** Where a word we may have missed goes: the API running on this computer in development, and otherwise the live one. */
+const MISSES = `${import.meta.env.DEV ? "http://127.0.0.1:3211" : "https://earnest-wren-707.convex.site"}/longidude/misses`;
 
 /** `?day=3` opens any day while the game is being built. */
 function today(): number {
@@ -66,6 +70,8 @@ const holdFocus = (event: { preventDefault: () => void }) => event.preventDefaul
  * raft moves, so leaving part way can't undo it.
  */
 type Phase = "start" | "ask" | "sail" | "told" | "over";
+/** What the game says about a word it didn't take. `missed` is the word, if it may be a fair answer that the list lacks. */
+type Note = { text: string; missed?: string | undefined; sent?: "sending" | "yes" | "no" | undefined };
 /** Milliseconds from setting out to everything being in its place. The clock waits for it. `global.css` keeps to it too. */
 const SETTING = 700;
 
@@ -83,7 +89,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const [index, setIndex] = useState(0);
 	const [ranOut, setRanOut] = useState(false);
 	const [text, setText] = useState("");
-	const [note, setNote] = useState<{ text: string; missing?: boolean }>({ text: "" });
+	const [note, setNote] = useState<Note>({ text: "" });
 	const [land, setLand] = useState({ name: "", key: 0 });
 	/** Setting out one way, and what was on the screen before. */
 	const [setting, setSetting] = useState<{ way: Way; from: Phase } | null>(null);
@@ -105,6 +111,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const arrivedAt = useRef(0);
 	/** How much sea is drawn under the frame, and the height of the frame that was for. */
 	const drawn = useRef({ below: 0, height: 0 });
+	/** Words already sent for us to check, so typing one again doesn't ask again. */
+	const noted = useRef(new Set<string>());
 	/** False once a save fails, when what is in memory is ahead of what is stored. */
 	const readable = useRef(true);
 	/** What the scene calls back with. It is set up once, and these change with every render. */
@@ -348,11 +356,24 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		const reading = read(question, text);
 		if (reading.kind === "empty") return;
 		if (reading.kind === "lay") return settle(reading.name);
-		setNote({ text: reading.text, missing: reading.missing });
+		const missed = reading.missing ? text.trim() : undefined;
+		setNote({ text: reading.text, missed, sent: missed && noted.current.has(`${question.id} ${missed.toLowerCase()}`) ? "yes" : undefined });
 		if (reading.sinks) {
 			voyage.current?.refuse();
 			setText("");
 		}
+	};
+
+	/** The player says a word we refused is right. The clock is running, so it takes one tap and typing goes on. */
+	const contest = async (word: string) => {
+		if (!question) return;
+		input.current?.focus({ preventScroll: true });
+		// By the time it's sent there may be another word's note up, or none.
+		const mark = (sent: Note["sent"]) => setNote((now) => (now.missed === word ? { ...now, sent } : now));
+		mark("sending");
+		const saved = await sendMiss(MISSES, { question: question.id, word, day: play.day });
+		if (saved) noted.current.add(`${question.id} ${word.toLowerCase()}`);
+		mark(saved ? "yes" : "no");
 	};
 
 	useCountdown(
@@ -491,14 +512,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 										{note.text && (
 											<p className="note">
 												{note.text}
-												{note.missing && (
-													<>
-														{" "}
-														<a href={`https://report.bruhs.dev/longidude?version=${play.day}`} target="_blank" rel="noreferrer">
-															Did we miss one?
-														</a>
-													</>
-												)}
+												{note.missed && <Missed sent={note.sent} onSend={() => void contest(note.missed ?? "")} />}
 											</p>
 										)}
 										{!note.text && typed > 0 && <p className="count" aria-hidden="true">{`${typed} ${typed === 1 ? "letter" : "letters"}`}</p>}
@@ -581,6 +595,20 @@ function Intro({ late }: { late: number | null }) {
 		<p>
 			<span>Going east, every letter is a sail.</span> <span>Going west, every letter is weight.</span>
 		</p>
+	);
+}
+
+/** Lets the player say that a word we refused is right, and then what came of it. */
+function Missed({ sent, onSend }: { sent: Note["sent"]; onSend: () => void }) {
+	if (sent === "yes") return " Noted, we'll check it.";
+	if (sent === "sending") return " Sending it.";
+	return (
+		<>
+			{sent === "no" && " That didn't send."}{" "}
+			<button type="button" onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={onSend}>
+				{sent === "no" ? "Try again" : "Did we miss one?"}
+			</button>
+		</>
 	);
 }
 

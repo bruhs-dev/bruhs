@@ -44,6 +44,16 @@ export default defineSchema({
     version: v.optional(v.string()),
     platform: v.optional(v.string()),
   }).index('by_project_attempt', ['project', 'attempt']),
+  // Words Longidude refused that players say are fair, counted for each question. Nothing about the player.
+  longidudeMisses: defineTable({
+    question: v.string(),
+    word: v.string(),
+    // The latest day it was missed on.
+    day: v.number(),
+    count: v.number(),
+  })
+    .index('by_question_word', ['question', 'word'])
+    .index('by_count', ['count']),
   outsideParties: defineTable({ invite: v.string(), members: v.number() }).index('by_invite', ['invite']),
   // Seven daily buckets per weekly row, instead of a query per member or day.
   outsideScores: defineTable({

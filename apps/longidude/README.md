@@ -1,6 +1,6 @@
 # Longidude
 
-A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone, with no account and no backend.
+A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone, with no account. It needs no backend to play; `apps/api` only takes the words players say we missed.
 
 The design and its reasons are in [`apps/longidude/docs/design.md`](docs/design.md).
 
@@ -60,6 +60,16 @@ node scripts/lists.ts states
 It prints the list's longest and shortest names, so mistakes stand out, and says which facts and spelling twists have enough answers to be a question. Pass no id to report on every list. If players could mix the new list up with another, add both to a row of `KIN` in `src/data/course.ts`, so a voyage never has the two.
 
 Mark a fact with `?` when people could argue about it. The name is then accepted and never shown or counted against another. When a fact is about the name and not the thing, such as "with berry in its name", give it a `named` pattern, so only the names that match it answer. Put names that must never be read as a slip for something else in `apart`.
+
+## Words players say we missed
+
+"Did we miss one?" beside a refused word sends it to `POST /longidude/misses` in [`apps/api`](../api/README.md#words-longidude-refused). To see the ones sent three times or more, most first:
+
+```bash
+cd apps/api && CONVEX_DEPLOYMENT=prod:earnest-wren-707 npx convex run --prod longidude:missed '{"atLeast":3}'
+```
+
+Add the good ones to their lists as above, then delete their rows in the Convex dashboard. In development the button sends to the API on this computer, so run `CONVEX_AGENT_MODE=anonymous pnpm dev:api` to try it.
 
 ## Deploying
 
