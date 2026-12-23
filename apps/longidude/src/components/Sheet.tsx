@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import Shut from "./Shut.tsx";
 
-/** A panel over the game. Escape, a tap outside it and its Close button all shut it. It opens with the focus on itself, so nothing in it looks chosen. */
-export default function Sheet({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
+/** A panel over the game. Escape, a tap outside it and its cross all shut it. It opens with the focus on itself, so nothing in it looks chosen. */
+export default function Sheet({ title, className = "", open, onClose, children }: { title: string; className?: string; open: boolean; onClose: () => void; children: ReactNode }) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const id = useId();
 
@@ -14,13 +15,11 @@ export default function Sheet({ title, open, onClose, children }: { title: strin
 	}, [open]);
 
 	return (
-		<dialog ref={dialog} className="plank" tabIndex={-1} aria-labelledby={id} closedby="any" onClose={onClose}>
+		<dialog ref={dialog} className={`plank ${className}`} tabIndex={-1} aria-labelledby={id} closedby="any" onClose={onClose}>
 			<form method="dialog">
 				<header>
 					<h2 id={id}>{title}</h2>
-					<button type="submit" className="key dark">
-						Close
-					</button>
+					<Shut type="submit" />
 				</header>
 				{children}
 			</form>

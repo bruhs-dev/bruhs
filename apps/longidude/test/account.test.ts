@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { REFRESH_TOKEN_STORAGE_KEY } from "@convex-dev/auth/browser";
 import * as api from "bruhs-accounts/longidude";
 import { lists } from "../src/data/lists/index.ts";
-import { OWNER, SESSION, type Store, bringBack, inApp, meet, ownerOf, putAside, setOwner, syncs, wanted } from "../src/game/account.ts";
+import { OWNER, type Row, SESSION, type Store, bringBack, daysOf, inApp, meet, ownerOf, putAside, returned, rowsOf, send, setOwner, syncs, wanted } from "../src/game/account.ts";
 import * as calendar from "../src/game/calendar.ts";
 import * as lands from "../src/game/lands.ts";
 import type { Save } from "../src/game/save.ts";
@@ -108,4 +108,48 @@ test("the game and the accounts API agree on what a day holds", () => {
 	assert.equal(api.BEST, lands.BEST);
 	for (let day = 1; day <= 20; day++) assert.equal(api.questionsOn(day), lands.questionsOn(day), `day ${day}`);
 	for (const list of Object.values(lists)) for (const { names } of list.entries) for (const { name } of names) assert.ok(name.length <= api.LONGEST, name);
+});
+
+test("days go to the account as rows and come back the same", () => {
+	const days: Days = { 2: played(3), 10: { ...played(1, 2), late: ["east"] } };
+	assert.deepEqual(rowsOf(days).map(({ day }) => day), [2, 10]);
+	assert.deepEqual(daysOf(rowsOf(days)), days);
+	assert.deepEqual(daysOf([]), {});
+});
+
+test("coming back from Google is told apart from any other visit", () => {
+	assert.equal(returned("?convexAuthCode=x"), true);
+	assert.equal(returned("?convexAuthError=access_denied"), true);
+	assert.equal(returned("?day=3"), false);
+});
+
+/** An account that takes days as the real one does: all of a call, or none of it if any day in it is bad. */
+function account(...bad: number[]) {
+	const [calls, saved]: [number[], number[]] = [[], []];
+	const save = async (rows: Row[]) => {
+		calls.push(rows.length);
+		if (rows.some(({ day }) => bad.includes(day))) throw Object.assign(new Error("refused"), { data: { code: "INVALID" } });
+		saved.push(...rows.map(({ day }) => day));
+	};
+	return { calls, saved, save };
+}
+const many = (count: number): Days => Object.fromEntries(Array.from({ length: count }, (_, at) => [at + 1, played(1)]));
+
+test("days are sent at most 400 to a call", async () => {
+	const { calls, save } = account();
+	assert.deepEqual(await send(many(900), save), []);
+	assert.deepEqual(calls, [400, 400, 100]);
+});
+
+test("a day the account won't take doesn't hold back the others", async () => {
+	const { saved, save } = account(3, 7);
+	assert.deepEqual(await send(many(10), save), ["3", "7"]);
+	assert.deepEqual(saved.sort((a, b) => a - b), [1, 2, 4, 5, 6, 8, 9, 10]);
+});
+
+test("any other failure stops the sending", async () => {
+	let calls = 0;
+	const down = async () => { calls += 1; throw new Error("no connection"); };
+	await assert.rejects(send(many(900), down), /no connection/);
+	assert.equal(calls, 1);
 });

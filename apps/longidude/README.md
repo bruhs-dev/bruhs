@@ -89,7 +89,12 @@ A "player" is a browser, so one person on a phone and a laptop is two. Anyone ca
 
 A player who signs in has their voyages on every device. The browser's own save is still the one the game plays from, and the account has a second copy. `src/game/account.ts` works out whose voyages a browser has, and `bruhs-accounts/longidude` how two copies are joined. [The design](../accounts/docs/design.md) has the rules and the reasons.
 
-The button is there only when the page is built with `PUBLIC_ACCOUNTS_URL`. Without it, or for somebody who isn't signed in, none of the sign-in code loads.
+The button is there only when the page is built with `PUBLIC_ACCOUNTS_URL`. Without it, or for somebody who isn't signed in, none of the sign-in code loads. To see it in development, start the accounts backend and give the game its address, which is `CONVEX_URL` in `apps/accounts/.env.local`:
+
+```bash
+CONVEX_AGENT_MODE=anonymous pnpm dev:accounts
+PUBLIC_ACCOUNTS_URL=http://127.0.0.1:3212 pnpm dev:longidude
+```
 
 ## Deploying
 

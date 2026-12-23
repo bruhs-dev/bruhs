@@ -32,5 +32,9 @@ export default defineConfig({
   compressHTML: true,
   devToolbar: { enabled: false },
   integrations: [react()],
-  vite: { plugins: [tailwindcss(), fontsInDev] },
+  vite: {
+    plugins: [tailwindcss(), fontsInDev],
+    // Only the account panel needs these. Found when it first opens, they would reload the page in development.
+    optimizeDeps: { include: ['convex/react', 'convex/server', '@convex-dev/auth/react', '@convex-dev/auth/methods/google/react', '@convex-dev/auth/methods/oauth/react'] },
+  },
 });

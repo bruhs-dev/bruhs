@@ -1,0 +1,26 @@
+/* The account panel. It comes with the panel's own code, so nobody else loads it.
+   None of it is in a layer: named here first, a layer would go under the theme's own and take the game's styles with it. */
+
+/* Google's own lettering and G, which its rules for the button ask for. The font has only the letters of "Continue with Google". */
+@font-face {
+  font-family: "Google Sans Longidude";
+  src: url("../fonts/google-sans-continue.woff2") format("woff2");
+  font-weight: 500;
+}
+
+.account { width: min(440px, calc(100% - 24px)); }
+.account .words { display: grid; gap: 16px; outline: none; }
+.account p { text-wrap: pretty; overflow-wrap: anywhere; }
+.account .bad { font-weight: 700; color: var(--color-lychee-300); }
+.account .small { font-size: 14px; color: var(--color-rambutan-200); }
+.account a, .account .quiet { text-decoration: underline; text-underline-offset: 3px; }
+.account .small a { display: inline-block; margin: -12px -6px; padding: 12px 6px; }
+.account .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.account .choices .key { flex: 1 0 auto; min-height: 50px; }
+.account .choices .key:has(+ .quiet) { flex-grow: 0; }
+.account .key.away { background: var(--color-lychee-400); box-shadow: inset 0 3px 0 var(--color-lychee-200), inset 0 -5px 0 var(--color-lychee-600), 0 0 0 3px var(--ink); }
+.account .quiet { min-height: 44px; margin-inline: auto -8px; padding: 0 8px; font-size: 15px; cursor: pointer; }
+.account .google { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; font: 500 16px/20px "Google Sans Longidude", sans-serif; color: #1f1f1f; background: #fff; box-shadow: inset 0 0 0 1px #747775; cursor: pointer; } /* bruhs-theme-ignore: Google's own colors, which its rules ask for */
+.account .google:active { background: var(--color-rambutan-100); }
+.account :disabled { cursor: progress; opacity: 0.6; }
+.account :is(button, a):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }

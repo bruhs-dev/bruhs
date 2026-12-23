@@ -174,6 +174,9 @@
   .key:disabled { cursor: progress; color: var(--color-longan-700); }
   .key.dark { min-height: 44px; padding: 0 12px; font-size: 18px; color: var(--color-rambutan-50); background: var(--ink); box-shadow: inset 0 0 0 2px var(--color-longan-600); }
   .key.dark:active { background: var(--color-longan-800); }
+  /* The cross that shuts a panel. Its pixels are two of the screen's, like the lettering's. */
+  .key.shut { display: grid; place-content: center; flex: none; width: 44px; padding: 0; }
+  .key.shut svg { width: calc(16px * var(--big, 1)); }
   .key.west { background: var(--color-dragonfruit-400); box-shadow: inset 0 3px 0 var(--color-dragonfruit-200), inset 0 -5px 0 var(--color-dragonfruit-600), 0 0 0 3px var(--ink); }
 
   /* The buttons for the two ways lie over the rafts in the scene. `Game.tsx` says how big the scene's pixels are and which
@@ -330,6 +333,8 @@
   .globe > :not(canvas) { position: relative; pointer-events: none; text-shadow: var(--line); }
   .globe button { pointer-events: auto; text-shadow: none; }
   .globe header { display: flex; justify-content: space-between; align-items: start; padding: 14px 16px 0; }
+  .globe header > div { display: flex; gap: 8px; }
+  .globe .key.shut { width: calc(48px * var(--big, 1)); }
   .globe h2 { font: 700 calc(32px * var(--big, 1))/1 var(--font-pixel); }
   .globe .key { min-height: calc(48px * var(--big, 1)); font-size: calc(18px * var(--big, 1)); }
   .globe .stage p { position: absolute; inset: var(--middle, 50%) 0 auto; max-width: calc(110px * var(--big, 1)); margin-inline: auto; translate: 0 -50%; text-align: center; font-size: calc(14px * var(--big, 1)); line-height: 1.3; text-wrap: balance; }

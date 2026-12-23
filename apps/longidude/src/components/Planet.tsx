@@ -4,6 +4,7 @@ import { type Save, farthest, sailed } from "../game/save.ts";
 import type { Planet as Globe } from "../world/planet.ts";
 import { grown, pixel } from "../world/size.ts";
 import { useFrames } from "./hooks.ts";
+import Shut from "./Shut.tsx";
 
 /** How far each way has ever got, in degrees. */
 export const reach = ({ days }: Save): Far => ({ east: farthest(days, "east"), west: farthest(days, "west") });
@@ -12,8 +13,8 @@ const laps = (degrees: number): string => {
 	return times === 0 ? "sailed in all" : times === 1 ? "sailed, once round the world" : `sailed, ${times} times round the world`;
 };
 
-/** The map: a planet to turn, with every land where it stands on it. */
-export default function Planet({ open, onClose, save }: { open: boolean; onClose: () => void; save: Save }) {
+/** The map: a planet to turn, with every land where it stands on it. The way into the player's account is here too, if there is one. */
+export default function Planet({ open, onClose, save, account }: { open: boolean; onClose: () => void; save: Save; account?: { signedIn: boolean; onOpen: () => void } | undefined }) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const stage = useRef<HTMLDivElement>(null);
@@ -128,9 +129,14 @@ export default function Planet({ open, onClose, save }: { open: boolean; onClose
 			<canvas ref={canvas} aria-hidden="true" onPointerDown={hold} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop} onLostPointerCapture={drop} />
 			<header>
 				<h2 id="map">Map</h2>
-				<button type="button" className="key dark" onClick={() => dialog.current?.close()}>
-					Close
-				</button>
+				<div>
+					{account && (
+						<button type="button" className="key dark" onClick={account.onOpen}>
+							{account.signedIn ? "Account" : "Sign in"}
+						</button>
+					)}
+					<Shut onClick={() => dialog.current?.close()} />
+				</div>
 			</header>
 			<div ref={stage} className="stage">
 				<p>

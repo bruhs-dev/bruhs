@@ -1,3 +1,4 @@
+import type { Days } from "bruhs-accounts/longidude";
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { dateOf, dayNumber } from "../game/calendar.ts";
@@ -8,7 +9,7 @@ import { sendMiss } from "../game/misses.ts";
 import type { Questions } from "../game/question.ts";
 import { read } from "../game/read.ts";
 import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
-import { KEY, type Save, counts, emptySave, keep, movedOn, playOf, readSave, streak } from "../game/save.ts";
+import { KEY, type Save, counts, emptySave, keep, movedOn, playOf, readSave, streak, takeIn } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { type Drawn, drawnFor, floats, grown, pixel } from "../world/size.ts";
 import { hatOn } from "../world/secrets.ts";
@@ -22,6 +23,8 @@ import Planet, { reach } from "./Planet.tsx";
 import Rafts from "./Rafts.tsx";
 import Start from "./Start.tsx";
 import Told from "./Told.tsx";
+import Sheet from "./Sheet.tsx";
+import { useAccount } from "./useAccount.ts";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -115,6 +118,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	/** Setting out one way, and what was on the screen before. */
 	const [setting, setSetting] = useState<{ way: Way; from: Phase } | null>(null);
 	const [sheet, setSheet] = useState<"map" | "past" | null>(null);
+	const account = useAccount(scene !== "loading", useCallback(() => setSheet("map"), []));
 	const room = useRoom();
 	const tomorrow = useTomorrow();
 
@@ -153,9 +157,11 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const sailed = pointsOf(play.rounds.slice(0, phase === "sail" ? index : questionsOn(play.day)));
 	const far = degreesOf(sailed, play.day);
 
+	/** The save as it is in the browser now, or in memory once that's ahead of it. */
+	const current = () => (readable.current ? loadSave() : save);
 	/** Changes the save as it is in the browser now, since another tab may have written to it. */
 	const store = (change: (now: Save) => Save): Save => {
-		const now = readable.current ? loadSave() : save;
+		const now = current();
 		const changed = change(now);
 		setSave(changed);
 		if (changed === now) return changed;
@@ -242,6 +248,14 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		if (phase === "start" || gone || (further && phase !== "over")) void open(late ? day : today(), changed);
 		else setSave(changed);
 	};
+
+	/** Joins an account's voyages to the ones here. It's called often, and does nothing at all when there's nothing new. */
+	const take = (days: Days) => {
+		const now = current();
+		if (takeIn(now, days) !== now) catchUp(store((then) => takeIn(then, days)));
+	};
+	/** Takes every voyage out of this browser. */
+	const clear = () => void open(today(), store((now) => ({ ...now, days: {} })));
 
 	// A tab left open since yesterday. A voyage under way, or its result, stays until the player moves on.
 	useEffect(() => {
@@ -689,7 +703,24 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					</div>
 				)}
 			</div>
-			<Planet open={sheet === "map"} onClose={() => setSheet(null)} save={save} />
+			<Planet open={sheet === "map"} onClose={() => setSheet(null)} save={save} account={account.door} />
+			{account.Account && account.address && (
+				<account.Account
+					address={account.address}
+					open={account.open}
+					onClose={account.onClose}
+					save={save}
+					days={() => current().days}
+					onTake={take}
+					onClear={clear}
+					onSigned={account.onSigned}
+				/>
+			)}
+			{account.failed && (
+				<Sheet title="Account" open={account.open} onClose={account.onClose}>
+					<p role="alert">Couldn’t sign in. Try again.</p>
+				</Sheet>
+			)}
 			<Past
 				open={sheet === "past"}
 				onClose={() => setSheet(null)}
