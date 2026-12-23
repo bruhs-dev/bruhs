@@ -7,6 +7,10 @@ export type Noise =
 	/** A letter lands, one note higher than the last, so a long word climbs a tune. */
 	| { kind: "knock"; step: number }
 	| { kind: "splash" | "creak" | "pop" | "hop" | "thunder" }
+	/** Something in the scenery answers a finger, or turns up. */
+	| { kind: "stone" | "latch" | "chirp" | "spout" | "whale" }
+	/** Something that rings: a buoy low down, and crystals higher up. */
+	| { kind: "bell"; step: number }
 	/** A finger on the water. `across` is how far over the picture it is and `near` how far down the sea, both from 0 to 1. */
 	| { kind: "plip"; across: number; near: number }
 	/** The raft gets there. `well` is the rating, from 0 for driftwood to 4 for a rocket. */
@@ -46,6 +50,18 @@ export function notes(noise: Noise): Note[] {
 			return [{ pitch: 420, to: 140, long: 0.09, loud: 0.12 }, { at: 0.03, pitch: 3200, long: 0.3, loud: 0.05, wave: "hiss" }];
 		case "hop":
 			return [{ pitch: 280, to: 560, long: 0.13, loud: 0.1 }];
+		case "stone":
+			return [{ pitch: 95, to: 60, long: 0.7, loud: 0.5, wave: "hiss", soft: 0.05 }, { pitch: 70, to: 52, long: 0.5, loud: 0.1, wave: "triangle" }];
+		case "latch":
+			return [{ pitch: 1400, long: 0.03, loud: 0.07, wave: "hiss" }, { at: 0.05, pitch: 260, to: 390, long: 0.24, loud: 0.035, wave: "sawtooth" }, { at: 0.42, pitch: 520, to: 780, long: 0.1, loud: 0.07 }, { at: 0.55, pitch: 780, to: 660, long: 0.12, loud: 0.06 }];
+		case "chirp":
+			return [0, 0.09, 0.2].map((at, i) => ({ at, pitch: 2300 + i * 260, to: 3000 + i * 200, long: 0.07, loud: 0.04 }));
+		case "spout":
+			return [{ pitch: 1700, to: 700, long: 1.3, loud: 0.14, wave: "hiss", soft: 0.05 }];
+		case "whale":
+			return [{ pitch: 150, to: 230, long: 1.3, loud: 0.12, soft: 0.3 }, { at: 1.2, pitch: 235, to: 120, long: 1.6, loud: 0.12, soft: 0.2 }, { pitch: 300, to: 460, long: 1.3, loud: 0.025, soft: 0.3 }];
+		case "bell":
+			return [{ pitch: note(noise.step), long: 1.4, loud: 0.07 }, { pitch: note(noise.step) * 2.76, long: 0.5, loud: 0.025 }];
 		case "thunder":
 			// A moment after the flash.
 			return [{ at: 0.4, pitch: 900, to: 160, long: 0.6, loud: 0.45, wave: "hiss" }, { at: 0.45, pitch: 130, to: 45, long: 2.6, loud: 2.4, wave: "hiss", soft: 0.06 }, { at: 1.1, pitch: 85, to: 40, long: 2.2, loud: 1.6, wave: "hiss", soft: 0.3 }];

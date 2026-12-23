@@ -1,6 +1,7 @@
 /** What stands on the lands: huts, palms, pines, pagodas, mushrooms. */
 import { GRASS, line } from "./art.ts";
 import { col, type Ctx, dot, hash, inks, tone } from "./ink.ts";
+import { mark } from "./marks.ts";
 
 export const DUNE = inks("persimmon-700", "persimmon-600+durian-600", "durian-600", "durian-500", "durian-400", "durian-300", "durian-100");
 export const RED = inks("lychee-950", "persimmon-900+lychee-900", "persimmon-800", "persimmon-700", "persimmon-600", "persimmon-500", "persimmon-300");
@@ -63,6 +64,7 @@ export function hut(g: Ctx, x: number, base: number, scale = 1, door = "bruh-bas
 		dot(g, x - z(10) + dx, base - r + y, d > r - 1.5 ? col("persimmon-950") : (dx + 60) % 7 === 0 ? col(`${door === "bruh-base" ? "durian" : door.split("-")[0]}-600`) : col(door));
 	}
 	dot(g, x - z(10) + 5, base - r, col("persimmon-950"), 2, 2);
+	mark(g, { kind: "door", x: x - z(10), y: base - r, r, foot: base - 1, tall: r * 2 - 2, half: (up) => Math.sqrt(Math.max(0, (r - 1.5) ** 2 - (up + 1.5 - r) ** 2)), ink: door === "bruh-base" ? "durian-600" : door });
 	dot(g, x - half + z(5), base - 1, col("persimmon-900"), half * 2 - z(10), 1);
 	// A small round window up in the thatch.
 	dot(g, x - 3, base - wall - z(13), col("persimmon-950"), 7, 7);
@@ -155,6 +157,8 @@ export function igloo(g: Ctx, cx: number, base: number, r: number) {
 		for (let x = -half; x < half; x++) dot(g, cx + x, base - 1 - up, up % 7 === 0 || (x + 100 + (Math.floor(up / 7) % 2) * 6) % 12 === 0 ? col("blueberry-300") : col(x < half * 0.2 ? "rambutan-50" : x < half * 0.65 ? "blueberry-100" : "blueberry-200"));
 	}
 	for (let y = 0; y < 17; y++) { const half = Math.round(Math.sqrt(Math.max(0, 289 - y * y)) * 0.72); dot(g, cx - r - half + 12, base - 1 - y, col("blueberry-200"), half * 2, 1); dot(g, cx - r - half + 15, base - 1 - y, col("blueberry-900"), Math.max(0, half * 2 - 6), 1); }
+	const mouth = (up: number) => Math.round(Math.sqrt(Math.max(0, 289 - up * up)) * 0.72);
+	mark(g, { kind: "door", x: cx - r + 12, y: base - 8, r: 11, foot: base, tall: 16, half: (up) => Math.max(0, mouth(up) - 3), ink: "blueberry-200" });
 }
 
 export function mushroom(g: Ctx, cx: number, base: number, tall: number, r: number, c: string, seed: number) {
@@ -164,6 +168,7 @@ export function mushroom(g: Ctx, cx: number, base: number, tall: number, r: numb
 		for (let x = -wide; x < wide; x++) dot(g, cx + lean + x, base - 1 - up, col(x < -wide * 0.3 ? "blueberry-100" : x < wide * 0.4 ? "mangosteen-200" : "mangosteen-400"));
 	}
 	const [x0, y0] = [cx + Math.round(Math.sin(2 + seed) * 4), base - tall];
+	mark(g, { kind: "glow", x: x0, y: y0 - r * 0.35, r: r * 0.9, ink: `${c}-400`, hard: false });
 	for (let up = -4; up < r * 0.78; up++) {
 		const half = Math.round(r * Math.sqrt(Math.max(0, 1 - (Math.max(0, up) / (r * 0.78)) ** 2))) - (up < 0 ? -up * 3 : 0);
 		for (let x = -half; x < half; x++) {
@@ -175,6 +180,7 @@ export function mushroom(g: Ctx, cx: number, base: number, tall: number, r: numb
 }
 
 export function crystals(g: Ctx, cx: number, base: number, seed: number, c: string, scale = 1) {
+	mark(g, { kind: "glow", x: cx, y: base - 28 * scale, r: 26 * scale, ink: `${c}-400`, hard: true });
 	for (const [dx, tall, wide, lean] of [[-20, 38, 8, -0.32], [16, 50, 9, 0.24], [-6, 74, 11, -0.06], [28, 26, 6, 0.42], [6, 34, 8, 0.1]] as const) for (let up = 0; up < tall * scale; up++) {
 		const left = tall * scale - up;
 		const half = Math.min(wide * scale, left * 0.7) / 2;

@@ -147,6 +147,18 @@ The game's own lettering is Pixelify Sans Bold with B, C, G and e redrawn, becau
 
 Each land grows the fruit it's named after, on the plant that really bears it: pandan on stilt-rooted screw pines, dragonfruit on a trailing cactus, persimmons on bare branches, blueberries on low bushes under snow. The same fruit lies on the ground, some of it cut open, and drifts past in the water. The last shore has one of each. The fruit is drawn in `src/world/fruit.ts`, and a new land needs its fruit there first.
 
+Each land also has its own shape of tree, its own shoreline and its own clouds, so none of them is another land in new colors. The sky changes over in under a second once the raft crosses a border, and never rests half way between two lands.
+
+### Things nobody is told about
+
+They are there to be found, so no screen mentions them. None says anything about whether an answer is right.
+
+- **Something jumps** in every land every 5 to 11 seconds, and each land has its own: a clownfish in Pandan Bay, a penguin at Blueberry Ice, a fish on fire at the volcano. It keeps clear of the raft. Touched in the air, it goes up again, higher each time.
+- **The scenery answers a finger.** Fruit drops, bounces and floats off until the next voyage. Doors open and a Bruh in another color looks out. Stone heads open their eyes, the volcano erupts, the lighthouse turns its beam, mushrooms glow and let go of spores, crystals and buoys ring, birds scatter and clouds rain.
+- **Animals come when they're typed.** "Turtle", "whale", "seagull" and others show up a moment after the typing stops, once each a question, whatever the question is.
+- **A whale** comes up on about one voyage in 50.
+- **The Bruh wears a hat** on December 20 to 26, December 31 and January 1, and October 29 to 31. The link card and the shared picture never have one.
+
 ## Sound
 
 Everything is made in code, so there are no files to load or license. `src/world/notes.ts` has the sounds and `ambience.ts` the lands.
@@ -156,6 +168,7 @@ Everything is made in code, so there are no files to load or license. `src/world
 - **The clock** ticks for the last 5 seconds, and a low note says time ran out.
 - **Each land** has its own water, air and creatures, well under everything else. They fade into each other as the raft sails. Thunder follows its lightning.
 - **The water** drips when it's touched: a slap, a bubble that shoots up in pitch, and a drop or two falling back in. Near water is deeper, and no two drops are the same size.
+- **The scenery** has a sound for each thing that answers a finger. What jumps by itself is silent.
 - **The end** is a tune that is longer the farther the voyage got.
 
 There is no music, which would fight the letters, and buttons make no sound. A hidden page is silent.
@@ -240,7 +253,7 @@ A script prints each list's size, its longest and shortest names and any odd len
 
 **The scene and the theme's rules.** The theme says nothing loops but progress. The scene is the game itself, so it is a deliberate exception. Everything around it follows the theme. The scene slows down when nothing is going on, and stops when the tab is hidden.
 
-**Reduced motion.** The water holds still, letters are there at once, and the raft slides without skips, sparks or shakes. Setting out goes straight to the question.
+**Reduced motion.** The water holds still, letters are there at once, and the raft slides without skips, sparks or shakes. Setting out goes straight to the question. Nothing jumps, flies or falls. Doors, stone heads, mushrooms and crystals still answer a finger, because they stay where they are.
 
 **Speed.** 60 frames a second on a mid-range phone. Nothing is read back from the graphics chip while the raft is moving.
 

@@ -206,8 +206,8 @@ export function signed(text: string) {
 	return (board = { text, w, h, data: new Uint32Array(k.getImageData(0, 0, w, h).data.buffer) });
 }
 /** A buoy every hundred points, with how far round the world it is. */
-export function buoy(k: Ctx, x: number, y: number, text: string, clock: number) {
-	const tip = Math.round(Math.sin(clock * 1.2 + x) * 1.2);
+export function buoy(k: Ctx, x: number, y: number, text: string, clock: number, rock = 0) {
+	const tip = Math.round(Math.sin(clock * 1.2 + x) * 1.2 + rock);
 	const w = text.length * 7 + 5;
 	for (let up = 0; up < 11; up++) { const half = up < 7 ? 7 : 7 - (up - 6) * 1.3; const white = up > 3 && up < 7; dot(k, x - half, y - up, col(white ? "rambutan-50" : "lychee-500"), Math.round(half * 1.3), 1); dot(k, x - half + Math.round(half * 1.3), y - up, col(white ? "rambutan-300" : "lychee-700"), Math.round(half * 0.7), 1); }
 	dot(k, x - 1, y - 24, col("longan-950"), 3, 14);

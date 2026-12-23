@@ -1,7 +1,5 @@
 /** The parts the lands are drawn from. Light always comes from the upper left, shading is in clean patches rather than speckle, and edges turned away from the light get a dark line. */
 import { bayer, clamp, col, type Ctx, dot, hash, inks, mix, sheet } from "./ink.ts";
-import type { LandName } from "../game/lands.ts";
-import { bunch, hang } from "./fruit.ts";
 
 /** How far a place reaches above and below its walking line, and past each side. */
 export const [UP, DOWN, SIDE] = [186, 14, 14];
@@ -43,29 +41,6 @@ export function leaves(w: number, h: number, balls: [number, number, number][], 
 	}
 	edge(g, ramp[0]!);
 	return c;
-}
-/** A round tree with a land's fruit in it. Small fruit hangs in bunches. */
-export function tree(g: Ctx, x: number, base: number, seed: number, name: LandName, scale = 1, ramp = GRASS) {
-	const s = (v: number) => Math.round(v * scale);
-	const [w, h] = [s(54), s(54)];
-	// A trunk that flares into the ground and forks into the crown.
-	for (let y = s(22); y < h; y++) {
-		const down = (y - s(22)) / (h - s(22));
-		const wide = Math.max(3, s(4 + down ** 5 * 7));
-		const lean = Math.round(Math.sin(down * 2.6 + seed) * 2 * scale);
-		for (let i = 0; i < wide; i++) {
-			const u = i / wide;
-			dot(g, x - (wide >> 1) + lean + i, base - h + y, col(u < 0.2 ? "persimmon-500" : u < 0.55 ? ((y + i * 3) % 9 === 0 ? "persimmon-900" : "persimmon-700") : u < 0.82 ? "persimmon-900" : "persimmon-950"));
-		}
-	}
-	for (const side of [-1, 1]) for (let i = 0; i < s(13); i++) dot(g, x + side * (i * 0.8 + 1), base - h + s(35) - i, col(side < 0 ? "persimmon-700" : "persimmon-900"), Math.max(2, s(3)), 2);
-	const balls = ([[13, 26, 11], [41, 25, 11], [27, 30, 11], [19, 15, 12], [35, 14, 11], [27, 20, 13]] as const).map(([a, b, r]) => [a * scale, b * scale, r * scale] as [number, number, number]);
-	g.drawImage(leaves(w, s(44), balls, ramp, seed), x - (w >> 1), base - h);
-	for (const [i, [fx, fy]] of ([[11, 22], [27, 9], [43, 20], [24, 26], [36, 31], [15, 33]] as const).entries()) {
-		const [ox, oy] = [x - (w >> 1) + s(fx), base - h + s(fy)];
-		if (name === "lychee" || name === "longan") bunch(g, name, ox, oy, seed + i, 3 + (i % 2));
-		else hang(g, name, ox, oy);
-	}
 }
 export function bush(g: Ctx, x: number, base: number, r: number, seed: number, ramp = GRASS) {
 	const [w, h] = [r * 5, Math.round(r * 2.3)];
@@ -130,32 +105,6 @@ export function rock(g: Ctx, cx: number, half: number, tall: number, seed: numbe
 		}
 	}
 }
-/** The ground walked on: turf hanging over earth, then sand or stones going down into the water. */
-export function ground(g: Ctx, w: number, seed: number, open: boolean, { turf = GRASS, beach = SAND, soil = inks("persimmon-700", "persimmon-800", "persimmon-950"), stone = STONE, stony = false }: { turf?: string[]; beach?: string[]; soil?: string[]; stone?: string[]; stony?: boolean }) {
-	const left = open ? -SIDE : 0;
-	for (let x = left - SIDE; x < w + SIDE; x++) {
-		const out = Math.max(open ? -99 : -x, x - w + 1);
-		const fringe = 3 + Math.round(Math.abs(Math.sin(x * 0.45 + Math.sin(x * 0.13 + seed) * 2)) * 2.4 + patch(x / 13, 0, seed) * 1.6);
-		const shore = 7 + Math.round(patch(x / 17, 2, seed) * 2.4);
-		for (let y = 0; y < DOWN; y++) {
-			const spread = y < 6 ? -Math.round((6 - y) * 0.4) : Math.round((y - 6) ** 1.3 + patch(y / 3, x > w / 2 ? 9 : 0, seed) * 2);
-			if (out > spread) continue;
-			let c: string;
-			if (y < fringe && out < 1) c = turf[y === 0 ? 6 : y === 1 ? 5 : y === fringe - 1 ? 3 : 4]!;
-			else if (y >= shore - Math.max(0, out + 5) * 0.5) {
-				if (stony) {
-					const cell = Math.floor((x + (y >> 2) * 3) / 7);
-					const lift = hash(cell, y >> 2);
-					c = flat(stone, 0.28 + lift * 0.4 + (y % 4 === 0 ? 0.18 : y % 4 === 3 ? -0.22 : 0) + ((x + (y >> 2) * 3) % 7 === 0 ? -0.2 : 0));
-				} else c = y > DOWN - 4 ? beach[0]! : y === DOWN - 4 ? beach[1]! : beach[Math.min(beach.length - 1, y - shore < 1 ? 1 : patch(x / 12, y / 3, seed) > 0.5 ? 3 : 2)]!;
-			} else c = y === fringe ? soil[2]! : hash(Math.floor((x + y * 2) / 6), (y >> 1) + seed) > 0.82 ? soil[0]! : soil[patch(x / 9, y / 2, seed) > 0.62 ? 2 : 1]!;
-			dot(g, x + SIDE, line + y, c);
-		}
-		if (out < -1 && hash(x, seed + 5) > 0.7) { const tall = 1 + Math.floor(hash(x, seed) * 2.6); dot(g, x + SIDE, line - tall, turf[x % 3 ? 5 : 6]!, 1, tall); }
-		if (turf === GRASS && out < -4 && hash(x, seed + 8) > 0.95) { const c = ["rambutan", "dragonfruit", "durian"][Math.floor(hash(x, 2) * 3)]!; dot(g, x + SIDE, line - 3, turf[3]!, 1, 3); dot(g, x + SIDE - 1, line - 4, col(`${c}-${c === "rambutan" ? 50 : 300}`), 3, 1); dot(g, x + SIDE, line - 5, col(`${c}-100`), 1, 1); }
-	}
-}
-
 /* ---------------------------------------------------------------- far away */
 export const FAR = { w: 560, h: 96 };
 export interface Range { seed: number; many: number; tall: number; steep: number; /** Shoulders like dunes instead of straight sides. */ round?: boolean; snow?: number; crater?: number; floor?: number }
@@ -233,25 +182,6 @@ export function slabs(seed: number, [lit, body, shade, haze]: string[], tall: nu
 			}
 		}
 		x += wide + 10 + Math.floor(hash(i, seed + 4) * 34);
-	}
-	return c;
-}
-/** A heaped cloud. Every tone is the whole heap again, a little smaller and nearer the light, so edges stay scalloped. */
-export function cloud(w: number, h: number, seed: number, ramp: string[]) {
-	const [c, g] = sheet(w, h);
-	const floor = h - 3;
-	const puffs: [number, number, number][] = [];
-	const row = (many: number, from: number, to: number, y: number, r: number) => { for (let i = 0; i < many; i++) { const u = (i + 0.5) / many; puffs.push([w * mix(from, to, u) + (hash(i, seed) - 0.5) * 5, y - Math.sin(u * Math.PI) * h * 0.1, r * (0.72 + Math.sin(u * Math.PI) * 0.3 + hash(seed, i + many) * 0.26)]); } };
-	const lean = (hash(seed, 9) - 0.5) * 0.24;
-	row(Math.round(w / 11), 0.07, 0.93, floor - h * 0.1, h * 0.17);
-	row(Math.max(3, Math.round(w / 17)), 0.2 + lean, 0.78 + lean, floor - h * 0.34, h * 0.21);
-	row(2 + (seed % 2), 0.32 + lean, 0.62 + lean, floor - h * 0.56, h * 0.2);
-	const full = (x: number, y: number) => y <= floor && puffs.some(([a, b, r]) => Math.hypot(x - a, y - b) <= r);
-	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-		if (!full(x, y)) continue;
-		let tone = 0;
-		for (const [n, [dx, dy, s]] of ([[1, 2, 0.97], [2, 5, 0.9], [3.5, 8, 0.84], [5, 12, 0.76]] as const).entries()) if (puffs.some(([a, b, r]) => Math.hypot(x - a + dx * 0.7, y - b + dy * 0.62) <= r * s)) tone = n + 1;
-		dot(g, x, y, ramp[tone]!);
 	}
 	return c;
 }

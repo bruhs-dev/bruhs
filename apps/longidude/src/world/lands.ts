@@ -4,20 +4,22 @@ import { type LandName, NAMES } from "../game/lands.ts";
 import { clamp, col, type Ctx, dot, hash, inks } from "./ink.ts";
 import { berryBush, bunch, dragonfruitPlant, fallen, pandanClump, pandanTree, persimmonTree } from "./fruit.ts";
 import { ASH, cactus, crystals, DUNE, fence, house, hut, ICE, igloo, mushroom, palm, pine, PLUM, pyramid, RED, ROSE, SNOW } from "./props.ts";
-import { bush, GRASS, hill, patch, line, range, rock, SAND, skyline, slabs, tree, UP } from "./art.ts";
+import { bush, GRASS, hill, patch, line, range, rock, SAND, skyline, slabs, UP } from "./art.ts";
+import { mark } from "./marks.ts";
 import { falls, type Land, make, once, type Stage, windows } from "./place.ts";
+import { tree } from "./trees.ts";
 import { WEST } from "./west.ts";
 
 export type { Afloat, Land, Look, Place, Stage } from "./place.ts";
 
 const NIGHT = inks("mangosteen-950", "pandan-950+mangosteen-900", "pandan-900+blueberry-900", "pandan-800+blueberry-800", "pandan-700+blueberry-700", "pandan-600+blueberry-600", "pandan-400+blueberry-400");
 const SINGED = inks("longan-950", "pandan-950", "pandan-900", "pandan-800", "pandan-700", "pandan-600", "pandan-500");
-const PINK = { turf: ROSE };
-const SANDY = { turf: DUNE, beach: SAND };
-const COLD = { turf: SNOW, beach: ICE.slice(3), soil: inks("blueberry-300", "blueberry-400", "blueberry-500"), stone: ICE };
-const CLAY = { turf: RED, beach: RED.slice(3), soil: inks("persimmon-800", "persimmon-900", "lychee-950") };
-const BURNT = { turf: ASH, beach: ASH.slice(1, 5), soil: inks("lychee-800", "longan-900", "longan-950"), stone: ASH, stony: true };
-const DUSK = { turf: PLUM, beach: PLUM.slice(2, 6), soil: inks("mangosteen-800", "mangosteen-900", "mangosteen-950") };
+const PINK = { turf: ROSE, shore: "quay", stone: inks("mangosteen-950", "mangosteen-900", "mangosteen-800+dragonfruit-900", "mangosteen-700+dragonfruit-800", "mangosteen-600+dragonfruit-600", "mangosteen-500+dragonfruit-400", "dragonfruit-300") } as const;
+const SANDY = { turf: DUNE, beach: SAND, shore: "dune" } as const;
+const COLD = { shore: "floe", turf: SNOW, beach: ICE.slice(3), soil: inks("blueberry-300", "blueberry-400", "blueberry-500"), stone: ICE } as const;
+const CLAY = { shore: "ledge", turf: RED, beach: RED.slice(3), soil: inks("persimmon-800", "persimmon-900", "lychee-950") } as const;
+const BURNT = { shore: "basalt", turf: ASH, beach: ASH.slice(1, 5), soil: inks("lychee-800", "longan-900", "longan-950"), stone: ASH } as const;
+const DUSK = { shore: "shelf", turf: PLUM, beach: PLUM.slice(2, 6), soil: inks("mangosteen-800", "mangosteen-900", "mangosteen-950") } as const;
 
 /** A flat-topped rock in bands, with a way through it if there's a hole. */
 function mesa(g: Ctx, cx: number, half: number, tall: number, seed: number, hole = 0) {
@@ -54,6 +56,7 @@ function volcano(g: Ctx, cx: number, half: number, tall: number, seed: number) {
 	}
 	dot(g, cx - 15, line - tall - 1, col("persimmon-500"), 31, 2);
 	dot(g, cx - 12, line - tall - 2, col("durian-200"), 24, 2);
+	mark(g, { kind: "crater", x: cx, y: line - tall, r: 26 });
 }
 /** A run of lava. Bright clots creep down through a darker skin. */
 function lava({ k, light, spray, clock }: Stage, path: (down: number) => number, top: number, long: number, wide: number) {
@@ -125,6 +128,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sea: ["blueberry-200", "blueberry-300", "blueberry-400", "blueberry-500", "blueberry-600", "blueberry-700"],
 			water: ["blueberry-50", "blueberry-600", "blueberry-200+pandan-200", "blueberry-400+pandan-300", "blueberry-50"],
 			cloud: ["blueberry-300", "blueberry-200", "blueberry-100", "blueberry-50", "rambutan-50"],
+			clouds: "heaps",
 			sun: ["durian-100", "rambutan-50"], high: 0.8, stars: 0,
 		}, ambient: [1.02, 1, 0.97], dark: 0, afloat: "lily", birds: true,
 		air: [{ kind: "drift", inks: ["pandan-300", "pandan-400", "durian-300"], rate: 1.3, wind: 20, fall: 15, life: 12 }],
@@ -135,7 +139,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 		places: [
 			() => make(200, (g, at) => { hill(g, at(112), 74, 15, 4, SAND.concat(col("durian-100")), true); palm(g, at(104), line - 9, 104, -20, 4); pandanTree(g, at(150), line - 6, 62, 6); pandanClump(g, at(48), line + 1, 20, 7, true); fallen(g, "pandan", at(118), line - 8); }, { seed: 4 }),
 			() => make(226, (g, at) => { hill(g, at(126), 90, 40, 5); pandanTree(g, at(66), line - 18, 74, 8); tree(g, at(182), line - 22, 5, "pandan", 1.35); tree(g, at(128), line - 6, 6, "pandan", 1.95); fence(g, at(158), line + 1, 45); pandanClump(g, at(94), line + 1, 22, 2, true); pandanClump(g, at(36), line + 1, 16, 5); }, { seed: 5 }),
-			() => make(220, (g, at) => { rock(g, at(82), 40, 78, 10); rock(g, at(134), 56, 146, 6); pandanTree(g, at(194), line + 1, 72, 6); pandanClump(g, at(46), line + 1, 22, 6, true); }, { seed: 6, stony: true }, (s) => falls(s, s.x + 122, s.y - 112, s.y + 8, 19)),
+			() => make(220, (g, at) => { rock(g, at(82), 40, 78, 10); rock(g, at(134), 56, 146, 6); pandanTree(g, at(194), line + 1, 72, 6); pandanClump(g, at(46), line + 1, 22, 6, true); }, { seed: 6 }, (s) => falls(s, s.x + 122, s.y - 112, s.y + 8, 19)),
 		],
 	},
 	durian: {
@@ -144,9 +148,10 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sea: ["durian-200+pandan-200", "pandan-300+blueberry-200", "pandan-400+blueberry-300", "pandan-500+blueberry-500", "pandan-600+blueberry-600", "pandan-700+blueberry-700"],
 			water: ["durian-50", "pandan-700+blueberry-600", "durian-200+pandan-200", "pandan-300+blueberry-200", "durian-50"],
 			cloud: ["durian-400", "durian-300", "durian-200", "durian-100", "rambutan-50"],
+			clouds: "streaks",
 			sun: ["durian-50", "rambutan-50"], high: 1, stars: 0,
 		}, ambient: [0.98, 0.9, 0.76], dark: 0, afloat: "barrel", birds: true,
-		air: [{ kind: "drift", inks: ["durian-200", "durian-300", "persimmon-200"], rate: 44, wind: 78, fall: 20, life: 9 }],
+		air: [{ kind: "drift", inks: ["durian-400", "durian-500", "persimmon-300"], rate: 30, wind: 92, fall: 9, life: 9, low: 74 }],
 		far: () => [
 			range({ seed: 2, many: 6, tall: 74, steep: 0.55, round: true, floor: 14 }, inks("durian-200", "durian-200", "durian-300+persimmon-200", "durian-100")),
 			range({ seed: 7, many: 7, tall: 46, steep: 0.5, round: true, floor: 9 }, inks("durian-300", "durian-400", "durian-500+persimmon-400", "durian-200")),
@@ -163,6 +168,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sea: ["dragonfruit-300", "dragonfruit-400+mangosteen-400", "dragonfruit-600+mangosteen-600", "mangosteen-700", "mangosteen-800", "mangosteen-900"],
 			water: ["dragonfruit-200", "mangosteen-900", "dragonfruit-400+mangosteen-400", "dragonfruit-700+mangosteen-600", "persimmon-100"],
 			cloud: ["mangosteen-600", "dragonfruit-500", "dragonfruit-400", "dragonfruit-300", "persimmon-200"],
+			clouds: "banks",
 			sun: ["persimmon-200", "durian-100"], high: 0.1, stars: 0.5,
 		}, ambient: [0.66, 0.54, 0.74], dark: 0.75, afloat: "lantern",
 		air: [{ kind: "drift", inks: ["dragonfruit-200", "dragonfruit-300", "dragonfruit-100", "dragonfruit-400"], rate: 17, wind: 17, fall: 17, life: 13 }],
@@ -182,6 +188,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sea: ["blueberry-100", "blueberry-300+pandan-200", "blueberry-500+pandan-500", "blueberry-700", "blueberry-800", "blueberry-900"],
 			water: ["rambutan-50", "blueberry-800", "blueberry-200", "blueberry-400", "rambutan-50"],
 			cloud: ["blueberry-500", "blueberry-400", "blueberry-300", "blueberry-200", "blueberry-50"],
+			clouds: "lens",
 			sun: ["blueberry-100", "rambutan-50"], high: 0.25, stars: 0.8,
 		}, ambient: [0.9, 0.96, 1.05], dark: 0.25, afloat: "floe", aurora: inks("pandan-300", "pandan-400+blueberry-400", "blueberry-500", "mangosteen-500"),
 		air: [{ kind: "drift", inks: ["rambutan-50", "rambutan-50", "blueberry-100"], rate: 84, wind: 12, fall: 21, life: 13 }],
@@ -190,9 +197,9 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			range({ seed: 6, many: 9, tall: 52, steep: 1, snow: 17, floor: 5 }, inks("blueberry-200", "blueberry-400", "blueberry-600", "blueberry-100")),
 		],
 		places: [
-			() => make(222, (g, at) => { rock(g, at(152), 56, 92, 3, SNOW, ICE, 1.6); rock(g, at(80), 42, 48, 7, SNOW, ICE, 1.4); berryBush(g, at(112), line + 1, 25, 24, 3); berryBush(g, at(22), line + 1, 19, 18, 6); }, { ...COLD, stony: true, seed: 4 }),
+			() => make(222, (g, at) => { rock(g, at(152), 56, 92, 3, SNOW, ICE, 1.6); rock(g, at(80), 42, 48, 7, SNOW, ICE, 1.4); berryBush(g, at(112), line + 1, 25, 24, 3); berryBush(g, at(22), line + 1, 19, 18, 6); }, { ...COLD, seed: 4 }),
 			() => make(238, (g, at) => { hill(g, at(150), 82, 26, 6, SNOW, true); pine(g, at(120), line - 18, 58); pine(g, at(154), line - 24, 80); pine(g, at(186), line - 14, 50); igloo(g, at(62), line, 27); berryBush(g, at(122), line - 2, 26, 26, 4); berryBush(g, at(208), line + 1, 22, 20, 8); }, { ...COLD, seed: 6 }, (s) => s.light(s.x + 42, s.y - 7, 15, 0.6, col("persimmon-500"))),
-			() => make(230, (g, at) => { rock(g, at(76), 38, 116, 9, SNOW, ICE, 1.6); rock(g, at(146), 62, 64, 5, SNOW, ICE, 1.5); pine(g, at(214), line, 40); berryBush(g, at(108), line + 1, 25, 25, 5); berryBush(g, at(188), line + 1, 20, 18, 2); }, { ...COLD, stony: true, seed: 9 }),
+			() => make(230, (g, at) => { rock(g, at(76), 38, 116, 9, SNOW, ICE, 1.6); rock(g, at(146), 62, 64, 5, SNOW, ICE, 1.5); pine(g, at(214), line, 40); berryBush(g, at(108), line + 1, 25, 25, 5); berryBush(g, at(188), line + 1, 20, 18, 2); }, { ...COLD, seed: 9 }),
 		],
 	},
 	persimmon: {
@@ -201,6 +208,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sea: ["persimmon-200", "persimmon-300+dragonfruit-300", "persimmon-500+mangosteen-500", "mangosteen-600+persimmon-700", "mangosteen-700+blueberry-800", "mangosteen-800+blueberry-900"],
 			water: ["persimmon-100", "mangosteen-800", "persimmon-300", "persimmon-500+mangosteen-400", "durian-100"],
 			cloud: ["lychee-500+mangosteen-500", "persimmon-500", "persimmon-400", "persimmon-200", "durian-100"],
+			clouds: "streaks",
 			sun: ["durian-200", "durian-50"], high: 0.35, stars: 0,
 		}, ambient: [1, 0.88, 0.84], dark: 0.1, afloat: "log", birds: true,
 		air: [{ kind: "drift", inks: ["persimmon-200", "durian-200"], rate: 6, wind: 42, fall: 9, life: 12 }],
@@ -216,7 +224,8 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sky: ["longan-950", "longan-950+lychee-950", "lychee-950", "lychee-900", "lychee-800", "lychee-600", "lychee-500+persimmon-500", "persimmon-400"],
 			sea: ["persimmon-400+lychee-500", "lychee-600", "lychee-800", "lychee-900+mangosteen-900", "lychee-950+mangosteen-950", "longan-950+mangosteen-950"],
 			water: ["persimmon-300", "lychee-950", "lychee-600", "lychee-800", "durian-300"],
-			cloud: ["longan-900", "longan-800+lychee-900", "longan-700+lychee-800", "longan-600+lychee-600", "lychee-400"],
+			cloud: ["longan-950", "longan-900+lychee-950", "longan-800+lychee-900", "longan-700+lychee-800", "longan-600+lychee-600"],
+			clouds: "ash",
 			sun: ["persimmon-300", "durian-200"], high: 0, stars: 0.2,
 		}, ambient: [0.86, 0.62, 0.62], dark: 0.8, afloat: "crust",
 		air: [{ kind: "drift", inks: ["longan-500", "longan-600", "rambutan-500"], rate: 24, wind: -8, fall: 14, life: 15 }, { kind: "mote", inks: ["persimmon-400", "durian-300", "lychee-400"], rate: 5, wind: 7, fall: 0, life: 5, rise: 21 }],
@@ -235,7 +244,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 					// The fire took the leaves and left the lychees.
 					for (const [n, h, dx] of [[0, 0.45, -14], [1, 0.62, 14], [2, 0.86, -7]] as const) bunch(g, "lychee", at(x) + dx + 2, line - 20 - t * h - 3, n + x, 4);
 				}
-			}, { ...BURNT, stony: false, seed: 6 }, (s) => { glows(s, [[78, -10, 30, "persimmon"], [140, -12, 26, "lychee"]]); s.spray(s.x + 78, s.y - 20, "ember", 5); s.spray(s.x + 140, s.y - 20, "ember", 5); }),
+			}, { ...BURNT, seed: 6 }, (s) => { glows(s, [[78, -10, 30, "persimmon"], [140, -12, 26, "lychee"]]); s.spray(s.x + 78, s.y - 20, "ember", 5); s.spray(s.x + 140, s.y - 20, "ember", 5); }),
 		],
 	},
 	mangosteen: {
@@ -244,6 +253,7 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			sea: ["blueberry-500+mangosteen-500", "mangosteen-700+blueberry-700", "mangosteen-800+blueberry-800", "mangosteen-900+blueberry-900", "mangosteen-950", "mangosteen-950+blueberry-950"],
 			water: ["pandan-300+blueberry-300", "mangosteen-950", "blueberry-500+pandan-500", "mangosteen-700+blueberry-600", "blueberry-200"],
 			cloud: ["mangosteen-900", "mangosteen-800", "mangosteen-700", "mangosteen-600", "mangosteen-400"],
+			clouds: "rags",
 			sun: ["mangosteen-100", "rambutan-50"], high: 1, stars: 1,
 		}, ambient: [0.58, 0.56, 0.86], dark: 1, afloat: "jelly",
 		air: [{ kind: "mote", inks: ["pandan-300", "pandan-200", "blueberry-200", "durian-200"], rate: 4, wind: 0, fall: 0, life: 8, rise: 5 }],

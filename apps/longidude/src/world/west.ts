@@ -2,11 +2,13 @@
 import { CUTS } from "@bruhs/theme/brand";
 import { bruhGeometry } from "@bruhs/theme/logo";
 import { NAMES } from "../game/lands.ts";
-import { FAR, GRASS, hill, leaves, line, patch, range, rock, slabs, tree } from "./art.ts";
+import { FAR, GRASS, hill, leaves, line, patch, range, rock, slabs } from "./art.ts";
 import { bunch, fallen, hang } from "./fruit.ts";
 import { bayer, clamp, col, type Ctx, dot, hash, inks, sheet } from "./ink.ts";
 import { falls, type Land, make, windows } from "./place.ts";
 import { fence, hut } from "./props.ts";
+import { mark } from "./marks.ts";
+import { tree } from "./trees.ts";
 
 type WestName = "rambutan" | "longan" | "jackfruit" | "coconut" | "starfruit";
 
@@ -19,11 +21,11 @@ const SLATE = inks("longan-950+blueberry-950", "blueberry-950+rambutan-900", "bl
 const LILAC = inks("mangosteen-900", "mangosteen-700+blueberry-700", "mangosteen-500+pandan-600", "mangosteen-400+pandan-500", "pandan-400+blueberry-300", "pandan-300+blueberry-200", "pandan-200+dragonfruit-100");
 const LOOSE = inks("mangosteen-900", "mangosteen-800", "mangosteen-700", "mangosteen-600", "mangosteen-500", "mangosteen-400", "mangosteen-200");
 
-const SHOAL = { turf: GRASS, beach: SHELL };
-const LITTER = { turf: AUTUMN, beach: AUTUMN.slice(3), soil: inks("longan-700", "longan-800", "longan-950") };
-const OVERGROWN = { turf: JUNGLE, beach: WORN.slice(2, 6), soil: inks("longan-700", "longan-800", "longan-950"), stone: WORN, stony: true };
-const SOAKED = { turf: WET, beach: inks("rambutan-700", "persimmon-400+rambutan-600", "persimmon-300+rambutan-500", "persimmon-200+rambutan-400"), soil: inks("rambutan-800", "rambutan-900", "longan-950") };
-const PALE = { turf: LILAC, beach: LOOSE.slice(3), soil: inks("mangosteen-600", "mangosteen-700", "mangosteen-900") };
+const SHOAL = { turf: GRASS, beach: SHELL, bare: 24 };
+const LITTER = { shore: "roots", turf: AUTUMN, beach: AUTUMN.slice(3), soil: inks("longan-950", "persimmon-900+longan-800", "persimmon-950+longan-900") } as const;
+const OVERGROWN = { shore: "ruin", turf: JUNGLE, beach: WORN.slice(2, 6), soil: inks("longan-700", "longan-800", "longan-950"), stone: WORN } as const;
+const SOAKED = { shore: "mud", turf: WET, beach: inks("rambutan-700", "persimmon-400+rambutan-600", "persimmon-300+rambutan-500", "persimmon-200+rambutan-400"), soil: inks("rambutan-800", "rambutan-900", "longan-950") } as const;
+const PALE = { shore: "islets", turf: LILAC, beach: LOOSE.slice(3), soil: inks("mangosteen-600", "mangosteen-700", "mangosteen-900") } as const;
 
 /* ---------------------------------------------------------------- the reef */
 /** A branching coral, thick and round at its tips. */
@@ -57,6 +59,8 @@ function lighthouse(g: Ctx, cx: number, base: number, tall: number) {
 	// The door is the Bruh's size, and so is the walk round the lamp.
 	for (let up = 0; up < 22; up++) { const half = up < 13 ? 8 : Math.round(8 * Math.sqrt(1 - ((up - 13) / 9) ** 2)); dot(g, cx - half - 1, base - 1 - up, col("persimmon-950"), half * 2 + 2, 1); if (up < 21 && half > 1) dot(g, cx - half + 1, base - 1 - up, col("persimmon-600"), half * 2 - 2, 1); }
 	dot(g, cx + 4, base - 11, col("durian-300"), 2, 2);
+	mark(g, { kind: "door", x: cx, y: base - 11, r: 10, foot: base, tall: 21, half: (up) => (up < 13 ? 7 : 7 * Math.sqrt(1 - ((up - 13) / 9) ** 2)), ink: "persimmon-800" });
+	mark(g, { kind: "lamp", x: cx, y: base - tall - 11, r: 16 });
 	for (const up of [0.42, 0.68]) { dot(g, cx - 4, base - tall * up - 4, col("longan-950"), 6, 9); dot(g, cx - 3, base - tall * up - 3, col("blueberry-400"), 4, 7); dot(g, cx - 3, base - tall * up - 3, col("blueberry-200"), 2, 3); }
 	const top = base - tall;
 	dot(g, cx - 15, top - 3, col("longan-900"), 30, 3); dot(g, cx - 15, top - 3, col("rambutan-500"), 30, 1);
@@ -97,6 +101,7 @@ function elder(g: Ctx, x: number, base: number, tall: number, half: number, seed
 function roundDoor(g: Ctx, x: number, base: number) {
 	for (let y = -11; y < 11; y++) for (let dx = -11; dx < 11; dx++) { const d = Math.hypot(dx + 0.5, y + 0.5); if (d <= 11) dot(g, x + dx, base - 11 + y, col(d > 9.5 ? "longan-950" : (dx + 60) % 6 === 0 ? "pandan-900" : dx < 0 ? "pandan-600" : "pandan-700")); }
 	dot(g, x + 4, base - 11, col("durian-300"), 2, 2);
+	mark(g, { kind: "door", x, y: base - 11, r: 11, foot: base - 1, tall: 20, half: (up) => Math.sqrt(Math.max(0, 9.5 ** 2 - (up + 1.5 - 11) ** 2)), ink: "pandan-800" });
 }
 function porthole(g: Ctx, x: number, y: number) {
 	dot(g, x - 5, y - 4, col("longan-950"), 10, 9); dot(g, x - 4, y - 5, col("longan-950"), 8, 11);
@@ -154,10 +159,11 @@ function idol(g: Ctx, cx: number, base: number, half: number, tall: number, seed
 		dot(g, x, y, col("longan-950"), w, thick);
 		// Light catches the lip under a cut.
 		dot(g, x, y + thick, col("rambutan-200"), w, 1);
+		return { x, y, w };
 	};
 	const face = faces[turn];
-	slit(face.leftEye, CUTS.small.eyeRx);
-	slit(face.rightEye, CUTS.small.eyeRx);
+	const eyes = [face.leftEye, face.rightEye].map((eye) => slit(eye, CUTS.small.eyeRx));
+	mark(g, { kind: "head", x: cx, y: cy, r: half, eyes, thick });
 	slit(face.mouth, CUTS.small.mouthRx);
 	// Vines come down its sides, clear of its face.
 	for (const [i, u] of [-0.8, 0.9, -0.92].entries()) for (let d = 0, long = tall * (0.3 + hash(i, seed) * 0.3); d < long; d++) { const x = cx + u * half + Math.sin(d * 0.22 + i) * 1.6; dot(g, x, base - top(Math.round(u * half)) + d, JUNGLE[2]!, 2, 1); if (d % 5 === i) dot(g, x - 2, base - top(Math.round(u * half)) + d, JUNGLE[5]!, 5, 2); }
@@ -285,6 +291,7 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 			sea: ["pandan-200+blueberry-100", "pandan-300+blueberry-200", "pandan-400+blueberry-300", "pandan-500+blueberry-400", "pandan-600+blueberry-600", "blueberry-700"],
 			water: ["rambutan-50", "pandan-700+blueberry-600", "durian-100+pandan-200", "pandan-300+blueberry-200", "rambutan-50"],
 			cloud: ["blueberry-300", "persimmon-200+blueberry-200", "persimmon-100", "durian-50", "rambutan-50"],
+			clouds: "puffs",
 			sun: ["durian-100", "rambutan-50"], high: 0.9, stars: 0,
 		}, ambient: [1.03, 1.01, 0.98], dark: 0, afloat: "turtle", birds: true,
 		air: [{ kind: "drift", inks: ["pandan-300", "lychee-300", "rambutan-50"], rate: 1.1, wind: 16, fall: 14, life: 12 }],
@@ -304,6 +311,7 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 			sea: ["durian-200+persimmon-200", "persimmon-400+durian-400", "persimmon-600+pandan-600", "longan-600+pandan-700", "longan-700+pandan-800", "longan-800+pandan-900"],
 			water: ["durian-100", "longan-800", "durian-300+persimmon-300", "persimmon-500+longan-500", "durian-50"],
 			cloud: ["persimmon-600+longan-500", "persimmon-400", "persimmon-300", "durian-200", "durian-50"],
+			clouds: "heaps",
 			sun: ["durian-200", "durian-50"], high: 0.3, stars: 0,
 		}, ambient: [0.97, 0.87, 0.76], dark: 0.25, afloat: "leaf", birds: true,
 		air: [{ kind: "drift", inks: ["durian-400", "persimmon-500", "persimmon-600", "lychee-600"], rate: 12, wind: 14, fall: 16, life: 13 }],
@@ -328,6 +336,7 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 			sea: ["pandan-200+durian-200", "pandan-400+durian-400", "pandan-500+blueberry-500", "pandan-600+blueberry-600", "pandan-800", "pandan-900"],
 			water: ["pandan-50", "pandan-900", "pandan-300+durian-300", "pandan-500", "durian-50"],
 			cloud: ["pandan-500+blueberry-400", "pandan-300+blueberry-300", "pandan-200+blueberry-200", "pandan-100", "durian-50"],
+			clouds: "mist",
 			sun: ["durian-100", "durian-50"], high: 0.6, stars: 0,
 		}, ambient: [0.9, 0.97, 0.86], dark: 0.15, afloat: "lotus", birds: true,
 		air: [{ kind: "mote", inks: ["durian-200", "pandan-200"], rate: 3, wind: 4, fall: 0, life: 9, rise: 4 }, { kind: "drift", inks: ["pandan-400", "pandan-600"], rate: 2, wind: 12, fall: 13, life: 12 }],
@@ -347,6 +356,7 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 			sea: ["blueberry-400+rambutan-400", "blueberry-600+rambutan-600", "blueberry-800+rambutan-700", "blueberry-900+rambutan-800", "blueberry-950+rambutan-900", "blueberry-950"],
 			water: ["blueberry-100", "blueberry-950", "blueberry-400+rambutan-500", "blueberry-600+rambutan-600", "rambutan-100"],
 			cloud: ["longan-950+blueberry-950", "blueberry-950+rambutan-900", "blueberry-900+rambutan-900", "blueberry-900+rambutan-800", "blueberry-800+rambutan-700"],
+			clouds: "storm",
 			sun: ["blueberry-700+rambutan-600", "blueberry-700+rambutan-600"], high: 0.7, stars: 0,
 		}, ambient: [0.72, 0.78, 0.92], dark: 0.6, afloat: "plank", storm: true,
 		air: [{ kind: "rain", inks: ["blueberry-300", "blueberry-400", "blueberry-200"], rate: 26, wind: 60, fall: 300, life: 1 }],
@@ -357,7 +367,7 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 		places: [
 			() => make(230, (g, at) => { hill(g, at(120), 96, 18, 5, WET); windPalm(g, at(58), line - 8, 82, 30, 3); windPalm(g, at(96), line - 14, 108, 40, 5); hut(g, at(186), line - 1, 1.1, "persimmon-800"); for (const [x, up, open] of [[128, 17, false], [140, 16, true], [150, 14, false]] as const) fallen(g, "coconut", at(x), line - up + 2, open); }, { ...SOAKED, seed: 5 }, (s) => windows(s, [[200, -20]])),
 			() => make(262, (g, at) => { hill(g, at(136), 112, 9, 3, WET); wreck(g, at(130), line - 4); windPalm(g, at(30), line + 1, 70, 26, 8); crates(g, at(208), line + 1); fallen(g, "coconut", at(56), line + 1); fallen(g, "coconut", at(240), line + 1, true); }, { ...SOAKED, seed: 7 }, (s) => s.light(s.x + 122, s.y - 22, 22, 0.55 + Math.sin(s.clock * 7) * 0.05, col("persimmon-400"))),
-			() => make(236, (g, at) => { rock(g, at(64), 40, 128, 4, WET, SLATE, 1.5); rock(g, at(112), 30, 70, 9, WET, SLATE, 1.4); windPalm(g, at(148), line + 1, 92, 36, 2); crates(g, at(196), line + 1); fallen(g, "coconut", at(180), line + 1); }, { ...SOAKED, stone: SLATE, stony: true, seed: 8 }, (s) => falls(s, s.x + 74, s.y - 96, s.y + 8, 9)),
+			() => make(236, (g, at) => { rock(g, at(64), 40, 128, 4, WET, SLATE, 1.5); rock(g, at(112), 30, 70, 9, WET, SLATE, 1.4); windPalm(g, at(148), line + 1, 92, 36, 2); crates(g, at(196), line + 1); fallen(g, "coconut", at(180), line + 1); }, { ...SOAKED, stone: SLATE, seed: 8 }, (s) => falls(s, s.x + 74, s.y - 96, s.y + 8, 9)),
 		],
 	},
 	starfruit: {
@@ -366,6 +376,7 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 			sea: ["dragonfruit-200+persimmon-200", "dragonfruit-300+mangosteen-300", "mangosteen-400+blueberry-400", "mangosteen-600+blueberry-600", "mangosteen-700+blueberry-800", "mangosteen-900+blueberry-900"],
 			water: ["durian-100", "mangosteen-900", "dragonfruit-300+mangosteen-300", "mangosteen-500+blueberry-500", "durian-50"],
 			cloud: ["mangosteen-500+blueberry-500", "mangosteen-400+dragonfruit-400", "dragonfruit-300", "dragonfruit-200", "persimmon-100"],
+			clouds: "towers",
 			sun: ["durian-200", "durian-50"], high: 0.05, stars: 0.7,
 		}, ambient: [0.96, 0.89, 1.0], dark: 0.45, afloat: "star", birds: true,
 		air: [{ kind: "mote", inks: ["durian-200", "durian-300", "rambutan-50"], rate: 5, wind: 3, fall: 0, life: 7, rise: 6 }],
@@ -374,14 +385,14 @@ export const WEST: Record<WestName, Omit<Land, "fruit">> = {
 			adriftFar(12, inks("mangosteen-500+blueberry-500", "mangosteen-600+blueberry-600", "mangosteen-800", "pandan-300+blueberry-300"), 6, 34),
 		],
 		places: [
-			() => make(230, (g, at) => { hill(g, at(120), 88, 12, 4, LILAC); loose(g, at(86), 66, 52, 38, 3); tree(g, at(70), line - 65, 4, "starfruit", 1.5, LILAC); loose(g, at(180), 100, 30, 26, 7); tree(g, at(180), line - 99, 6, "starfruit", 1, LILAC); tree(g, at(186), line - 6, 2, "starfruit", 1, LILAC); fallen(g, "starfruit", at(112), line - 64, true); fallen(g, "starfruit", at(24), line + 1); }, { ...PALE, seed: 5 }, (s) => falls(s, s.x + 118, s.y - 62, s.y - 8, 9)),
-			() => make(248, (g, at) => { hill(g, at(70), 60, 10, 8, LILAC); loose(g, at(128), 78, 74, 50, 5); hut(g, at(146), line - 77, 1); tree(g, at(84), line - 77, 8, "starfruit", 1.45, LILAC); loose(g, at(34), 42, 22, 20, 9); tree(g, at(34), line - 41, 3, "starfruit", 0.8, LILAC); loose(g, at(222), 40, 20, 18, 4); fallen(g, "starfruit", at(222), line - 38, true); fallen(g, "starfruit", at(184), line - 76); }, { ...PALE, seed: 7 }, (s) => { falls(s, s.x + 60, s.y - 72, s.y - 6, 8); s.light(s.x + 162, s.y - 96, 20, 0.45, col("durian-400")); }),
+			() => make(230, (g, at) => { hill(g, at(192), 28, 9, 4, LILAC); loose(g, at(86), 66, 52, 38, 3); tree(g, at(70), line - 65, 4, "starfruit", 1.5, LILAC); loose(g, at(180), 100, 30, 26, 7); tree(g, at(180), line - 99, 6, "starfruit", 1, LILAC); tree(g, at(186), line - 6, 2, "starfruit", 1, LILAC); fallen(g, "starfruit", at(112), line - 64, true); fallen(g, "starfruit", at(24), line + 1); }, { ...PALE, bits: [[158, 226], [8, 42]], seed: 5 }, (s) => falls(s, s.x + 118, s.y - 62, s.y + 9, 9)),
+			() => make(248, (g, at) => { loose(g, at(128), 78, 74, 50, 5); hut(g, at(146), line - 77, 1); tree(g, at(84), line - 77, 8, "starfruit", 1.45, LILAC); loose(g, at(34), 42, 22, 20, 9); tree(g, at(34), line - 41, 3, "starfruit", 0.8, LILAC); loose(g, at(222), 40, 20, 18, 4); fallen(g, "starfruit", at(222), line - 38, true); fallen(g, "starfruit", at(184), line - 76); }, { ...PALE, bits: [[96, 118], [128, 184]], seed: 7 }, (s) => { falls(s, s.x + 60, s.y - 72, s.y + 9, 8); s.light(s.x + 162, s.y - 96, 20, 0.45, col("durian-400")); }),
 			() => make(236, (g, at) => {
-				hill(g, at(150), 78, 14, 3, LILAC);
+				hill(g, at(150), 26, 8, 3, LILAC);
 				// Steps, for anyone who can jump.
 				for (const [n, [x, up, half]] of ([[40, 28, 24], [94, 58, 25], [146, 90, 28], [198, 122, 26]] as const).entries()) { loose(g, at(x), up, half, half * 0.9, n + 11); tree(g, at(x) + (n % 2 ? -4 : 4), line - up + 1, n + 3, "starfruit", 0.85 + (n % 2) * 0.12, LILAC); }
 				fallen(g, "starfruit", at(56), line - 26); fallen(g, "starfruit", at(158), line - 88, true); fallen(g, "starfruit", at(76), line + 1, true);
-			}, { ...PALE, seed: 9 }, (s) => falls(s, s.x + 212, s.y - 117, s.y + 6, 7)),
+			}, { ...PALE, bits: [[58, 94], [118, 182]], seed: 9 }, (s) => falls(s, s.x + 212, s.y - 117, s.y + 9, 7)),
 		],
 	},
 };

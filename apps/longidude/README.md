@@ -24,9 +24,11 @@ In development, `?day=3` opens any day.
 | `src/world` | The scene, the picture to share and the sounds |
 | `src/components` | The screens |
 
-`src/world/voyage.ts` runs the scene. `art.ts`, `props.ts`, `lands.ts`, `west.ts`, `rigging.ts` and `sky.ts` draw what is in it, `matter.ts` and `ripples.ts` move the loose pixels and the water, and `screen.ts` puts it all together under the lights. `ink.ts` needs the theme's colors before any art loads, so the page passes them in.
+`src/world/voyage.ts` runs the scene. `art.ts`, `props.ts`, `lands.ts`, `west.ts`, `rigging.ts` and `sky.ts` draw what is in it, `trees.ts`, `shores.ts`, `clouds.ts` and `fruit.ts` have a kind for each land, `matter.ts` and `ripples.ts` move the loose pixels and the water, and `screen.ts` puts it all together under the lights. `ink.ts` needs the theme's colors before any art loads, so the page passes them in.
 
-`planet.ts` draws the map from the small lands in `minis.ts`, `dock.ts` the jetty, the moored rafts and the jump onto one, `words.ts` the crate and the lantern under them, `crates.ts` a past day's crate, `boats.ts` an icon for each rating, and `picture.ts` the picture to share. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
+`life.ts` runs whatever moves by itself or answers a finger. `jumpers.ts` draws what jumps and the whale, `marks.ts` records what can be touched as a place draws itself, `pokes.ts` draws what it does then, and `secrets.ts` has the words that call an animal and the days with a hat.
+
+`planet.ts` draws the map from the small lands in `minis.ts`, `dock.ts` the jetty, the moored rafts and the jump onto one, `words.ts` the crate and the lantern under them, `crates.ts` a past day's crate, `boats.ts` an icon for each rating, and `picture.ts` the picture to share. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its tree in `trees.ts`, what jumps there in `jumpers.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
 
 The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 

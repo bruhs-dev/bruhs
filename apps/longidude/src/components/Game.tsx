@@ -10,6 +10,7 @@ import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game
 import { KEY, type Save, counts, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { type Drawn, drawnFor, floats, grown, pixel } from "../world/size.ts";
+import { hatOn } from "../world/secrets.ts";
 import { lift } from "../world/veil.ts";
 import type { Stage } from "../world/dock.ts";
 import type { Voyage } from "../world/voyage.ts";
@@ -195,6 +196,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					seen: (on) => heard.current.seen(on),
 				});
 				made.dock(moorings(saved, opened.current));
+				made.wear(hatOn(new Date()));
 				made.sound.on = !saved.muted;
 				voyage.current = made;
 				setScene("ready");

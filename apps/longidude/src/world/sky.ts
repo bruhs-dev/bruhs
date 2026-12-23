@@ -1,14 +1,36 @@
 /** The sky, its clouds and the far shores. The palette moves from one land's to the next in steps, each drawn ahead of time so there's nothing to work out while the raft is moving. */
 import { bayer, blend, clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
-import { cloud, FAR, patch } from "./art.ts";
+import { FAR, patch } from "./art.ts";
+import { type Cloud, cloudsOf, ROUND, wisp } from "./clouds.ts";
 import type { Land, Look } from "./lands.ts";
 import { pack } from "./matter.ts";
 
 const STEPS = 5;
 /** Far shores part of the way gone, which both ways round can share. */
 const thinned = new WeakMap<HTMLCanvasElement, HTMLCanvasElement[]>();
-const CLOUDS = [0, 1, 2, 3, 4, 5].map((i) => ({ w: 64 + Math.floor(hash(i + 2) * 74), h: 30 + Math.floor(hash(i, 9) * 18), x: i * 118 + hash(i) * 40, y: hash(i, 4) }));
-interface Set { sky: HTMLCanvasElement; clouds: HTMLCanvasElement[]; wisps: HTMLCanvasElement; disc: HTMLCanvasElement; sun: string[]; sea: string[]; water: string[]; high: number; stars: number; ambient: [number, number, number]; dark: number }
+/** What's left of a picture part of the way gone: its pixels go in the order of the grid they're dithered on. */
+function thin(art: HTMLCanvasElement, strong: number) {
+	if (strong >= 6) return art;
+	const kept = thinned.get(art) ?? [];
+	thinned.set(art, kept);
+	if (kept[strong]) return kept[strong];
+	const [grid, g] = sheet(4, 4);
+	for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (bayer(x, y) <= strong / 6) dot(g, x, y, col("longan-950"));
+	const [c, k] = sheet(art.width, art.height);
+	k.fillStyle = k.createPattern(grid, "repeat")!;
+	k.fillRect(0, 0, c.width, c.height);
+	k.globalCompositeOperation = "source-in";
+	k.drawImage(art, 0, 0);
+	return (kept[strong] = c);
+}
+const skies = new Map<Land["fruit"], Cloud[]>();
+/** A land's own clouds, drawn once however often it's sailed past. */
+const cloudsOver = (land: Land) => {
+	let over = skies.get(land.fruit);
+	if (!over) skies.set(land.fruit, (over = cloudsOf(land.look.clouds, land.name.length, land.look.cloud.map(col))));
+	return over;
+};
+interface Set { sky: HTMLCanvasElement; clouds: Cloud[]; wisps: HTMLCanvasElement; disc: HTMLCanvasElement; sun: string[]; sea: string[]; water: string[]; high: number; stars: number; ambient: [number, number, number]; dark: number }
 
 /** Bands of color from top to bottom, with a dithered edge between each and the next. */
 function bands(w: number, h: number, ramp: string[], lean: number) {
@@ -33,6 +55,9 @@ export class Skies {
 	#fars: (readonly [HTMLCanvasElement, HTMLCanvasElement])[];
 	readonly lands: Land[];
 	now!: Set;
+	#over: { x: number; y: number; w: number; h: number }[] = [];
+	/** The nearest cloud at a spot on the screen. */
+	cloud(x: number, y: number) { return this.#over.findLast((each) => x > each.x && x < each.x + each.w && y > each.y && y < each.y + each.h) ?? null; }
 	/** Where the sun stands on the screen. */
 	sun = 0;
 	constructor(lands: Land[]) {
@@ -54,7 +79,7 @@ export class Skies {
 		}
 		// Then the far shores as they look half gone, a few at a time.
 		const land = Math.floor(from);
-		for (const art of this.#fars.slice(land, land + 3).flat()) for (let strong = 1; strong < 6; strong++) if (!thinned.get(art)?.[strong]) { this.#thin(art, strong); return true; }
+		for (const art of this.#fars.slice(land, land + 3).flat()) for (let strong = 1; strong < 6; strong++) if (!thinned.get(art)?.[strong]) { thin(art, strong); return true; }
 		for (const step of this.#sets.keys()) if (step < first - 1) this.#sets.delete(step);
 		return false;
 	}
@@ -83,13 +108,12 @@ export class Skies {
 		// Long thin cloud low down, in the sky's own next tones.
 		const [wisps, k] = sheet(640, 46);
 		for (let y = 0; y < 46; y++) for (let x = 0; x < 640; x++) {
-			const round = (s: number) => patch(((x + 640) % 640) / s, y / 4.6, 3);
 			const near = clamp(Math.min(x, 639 - x) / 40);
-			const v = round(46) * 0.7 + round(17) * 0.3 - Math.abs(y - 26) / 74 - (1 - near) * 0.4;
+			const v = wisp(x, y, 46) * 0.7 + wisp(x, y, 17) * 0.3 - Math.abs(y - 26) / 74 - (1 - near) * 0.4;
 			if (v > 0.52) dot(k, x, y, v > 0.6 ? blend(sky[7]!, puffs[4]!, 0.5) : blend(sky[6]!, puffs[3]!, 0.4));
 		}
 		return {
-			sky: bands(this.#w, this.#h, sky, 0.9), clouds: CLOUDS.map(({ w, h }, n) => cloud(w, h, n + 3, puffs)), wisps, disc, sun, sea: ramp("sea"), water: ramp("water"),
+			sky: bands(this.#w, this.#h, sky, 0.9), clouds: [[one, 1 - t], [two, t]].flatMap(([land, strong]) => { const left = Math.round((strong as number) * 6); return left ? cloudsOver(land as Land).map((each) => ({ ...each, art: thin(each.art, left) })) : []; }), wisps, disc, sun, sea: ramp("sea"), water: ramp("water"),
 			high: mix(a.high, b.high, t), stars: mix(a.stars, b.stars, t), ambient: [0, 1, 2].map((n) => mix(one.ambient[n]!, two.ambient[n]!, t)) as [number, number, number], dark: mix(one.dark, two.dark, t),
 		};
 	}
@@ -124,29 +148,22 @@ export class Skies {
 		g.drawImage(now.disc, 0, 0, 64, show, this.sun - 32, sy - 32, 64, show);
 		const slide = camera * way;
 		for (let x = -(((Math.round(slide * 0.03 - clock * 0.4) % 640) + 640) % 640); x < w; x += 640) g.drawImage(now.wisps, x, horizon - 74);
-		for (const [i, puff] of CLOUDS.entries()) {
-			const near = 0.05 + (puff.w / 138) * 0.05;
+		this.#over = [];
+		for (const [i, { art, x: from, y }] of now.clouds.entries()) {
+			const near = 0.05 + (art.width / 138) * 0.05;
+			const top = Math.round(headroom + y * Math.max(4, horizon - headroom - 96));
 			// The same clouds come round again on a view wider than their loop.
-			for (let x = ((((puff.x - slide * near + clock * (1 + i * 0.3)) % 760) + 760) % 760) - 140; x < w; x += 760)
-				g.drawImage(now.clouds[i]!, Math.round(x), Math.round(headroom + puff.y * Math.max(4, horizon - headroom - 96)));
+			for (let x = ((((from - slide * near + clock * (1 + (i % 6) * 0.3)) % ROUND) + ROUND) % ROUND) - 240; x < w; x += ROUND) {
+				g.drawImage(art, Math.round(x), top);
+				this.#over.push({ x: Math.round(x), y: top, w: art.width, h: art.height });
+			}
 		}
 		// Two far shores to a land, the farther one slower. Each is centered when the raft is in the middle of it.
 		for (const [layer, pace] of [[0, 0.27], [1, 0.42]] as const) for (const [i, art] of this.#fars.entries()) {
 			const middle = (starts[i]! + (starts[i + 1] ?? starts[i]! + 900)) / 2;
 			const x = Math.round(w / 2 + (middle - camera - w / 2) * pace * way - FAR.w / 2);
 			const strong = Math.round((1 - Math.abs(at - i)) * 6);
-			if (strong > 0 && x < w && x > -FAR.w) g.drawImage(this.#thin(art[layer], strong), x, horizon - FAR.h + 1);
+			if (strong > 0 && x < w && x > -FAR.w) g.drawImage(thin(art[layer], strong), x, horizon - FAR.h + 1);
 		}
-	}
-	/** A far shore with some of its pixels missing, for coming and going between lands. */
-	#thin(art: HTMLCanvasElement, strong: number) {
-		if (strong >= 6) return art;
-		const kept = thinned.get(art) ?? [];
-		thinned.set(art, kept);
-		if (kept[strong]) return kept[strong];
-		const [c, k] = sheet(FAR.w, FAR.h);
-		k.drawImage(art, 0, 0);
-		for (let y = 0; y < FAR.h; y++) for (let x = 0; x < FAR.w; x++) if (bayer(x, y) > strong / 6) k.clearRect(x, y, 1, 1);
-		return (kept[strong] = c);
 	}
 }

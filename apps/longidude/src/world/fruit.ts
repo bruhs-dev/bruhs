@@ -1,6 +1,7 @@
 /** The fruit each land is named after, and what it grows on. A fruit is about half as tall as the Bruh. */
 import type { LandName } from "../game/lands.ts";
 import { bayer, clamp, col, type Ctx, dot, hash, inks, sheet } from "./ink.ts";
+import { hung } from "./marks.ts";
 
 /** Each fruit in pixels. `k` is its outline, 1 to 5 its ramp from dark to light, and the rest are named below. */
 const DRAWN: Record<LandName, { ramp: string[]; rows: string[]; cut: string[] }> = {
@@ -57,10 +58,10 @@ const DRAWN: Record<LandName, { ramp: string[]; rows: string[]; cut: string[] }>
 		rows: ["...kkkk...", ".kk4544kk.", ".k554443k.", "k5544k433k", "k54k444k3k", "k44443332k", "k44433332k", ".k433322k.", ".kk3322kk.", "...kkkk..."],
 		cut: ["..kkkkkk..", ".kwwwwwwk.", "kwwvvvvwwk", "kwvvvvvvwk", "kkwwwwwwkk", "k44444433k", ".k433332k.", "..kkkkkk.."],
 	},
-	// Ribbed from the side. Cut across, it's a star.
+	// Three ribs from the side, with a point to each. Cut across, it's a star.
 	starfruit: {
-		ramp: ["durian-800", "persimmon-600+pandan-500", "persimmon-500+durian-500", "persimmon-400+durian-400", "durian-300"],
-		rows: ["....ss.....", "...kkkk....", "..k5354k...", ".k543453k..", ".k5434532k.", "k54345342k.", ".k5434532k.", ".k543453k..", "..k43453k..", "...k343k...", "....kkk...."],
+		ramp: ["durian-800+pandan-800", "durian-600+pandan-500", "bruh-base+persimmon-400", "bruh-base", "bruh-base+durian-300"],
+		rows: [".....s.....", "...kkkkk...", "..k42524k..", ".k4425243k.", ".k5425243k.", "k544254233k", "k544254233k", ".k5425243k.", ".k5425233k.", "..k42523k..", "..k4k5k3k..", "..k4k4k3k..", "...k.k.k..."],
 		cut: [".....k.....", "....k5k....", "....k5k....", "kkkk545kkkk", ".k5554555k.", "..k44k44k..", "..k55455k..", ".k554k455k.", ".k54k.k45k.", "k5kk...kk5k", "kk.......kk"],
 	},
 	mangosteen: {
@@ -87,9 +88,9 @@ export function fruit(name: LandName, open = false): HTMLCanvasElement {
 	return art;
 }
 /** Hangs one with its stem at `x`, `y`. */
-export const hang = (g: Ctx, name: LandName, x: number, y: number) => { const art = fruit(name); g.drawImage(art, Math.round(x - art.width / 2), Math.round(y)); };
+export const hang = (g: Ctx, name: LandName, x: number, y: number) => { const art = fruit(name); if (hung(g, name, x, y + art.height / 2)) g.drawImage(art, Math.round(x - art.width / 2), Math.round(y)); };
 /** One that has dropped, settled a little into the ground. */
-export const fallen = (g: Ctx, name: LandName, x: number, base: number, open = false) => { const art = fruit(name, open); g.drawImage(art, Math.round(x - art.width / 2), Math.round(base - art.height)); };
+export const fallen = (g: Ctx, name: LandName, x: number, base: number, open = false) => { const art = fruit(name, open); if (hung(g, name, x, base - art.height / 2)) g.drawImage(art, Math.round(x - art.width / 2), Math.round(base - art.height)); };
 /** Small fruit grows in bunches. */
 export function bunch(g: Ctx, name: LandName, x: number, y: number, seed: number, many = 4) {
 	const { width: w, height: h } = fruit(name);

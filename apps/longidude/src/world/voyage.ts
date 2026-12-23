@@ -9,8 +9,10 @@ import { finish, home, LANDS, type Place, type Stage } from "./lands.ts";
 import { Heap, Kind, Matter, pack, type World } from "./matter.ts";
 import { adrift, type Art, B, buoy, DECK, flag, float, lampPost, type Letter, mainsail, mast, sailed, SEAT, signed, tiled } from "./rigging.ts";
 import { bobbing } from "./fruit.ts";
+import { Life, type View } from "./life.ts";
 import { Ripples } from "./ripples.ts";
 import { type Light, Screen } from "./screen.ts";
+import { type Hat, wear, WHALES } from "./secrets.ts";
 import { floats, pixel } from "./size.ts";
 import { Skies } from "./sky.ts";
 import { Sound } from "./sound.ts";
@@ -34,6 +36,8 @@ export interface Voyage {
 	/** Sets out one way, with the raft this many points along and nothing on it. `course` is what a perfect voyage comes
 	 * to that day. */
 	lay(way: Way, points: number, course: number): void;
+	/** Puts a hat on the Bruh, or takes it off. */
+	wear(hat: Hat | null): void;
 	/** Goes to the jetty in Pandan Bay, with a raft for each way and how far along its voyage is. */
 	dock(rafts: Record<Way, Berth>): void;
 	/** Fills the sails of one moored raft, or of neither. */
@@ -78,6 +82,8 @@ const legAt = (x: number) => Math.max(0, STARTS.findLastIndex((start) => x >= st
 const WOODS = ["lychee", "durian", "dragonfruit", "pandan", "persimmon", "mangosteen"];
 const MOST = 36;
 const TALL = 34;
+/** Seconds one land takes to turn into the next. */
+const TURN = 0.9;
 /** Milliseconds the scene keeps its full pace after something happens. After that only the sea moves. */
 const AWAKE = 3000;
 /** Milliseconds the graphics chip can be gone before the game carries on without a picture. */
@@ -100,6 +106,8 @@ interface Block extends Letter {
 interface Spot extends Place {
 	x: number;
 	heap: Heap;
+	/** Which of its columns stand in the water, where foam gathers. */
+	foot: Uint8Array;
 }
 /** Motion written as a script. Each yields until its next beat: a time to wait, or something to come true. */
 type Beat = number | (() => boolean);
@@ -109,20 +117,21 @@ const [NEAR, NEAR_LIT, BEHIND, BEHIND_LIT, THIN] = [255, 200, 150, 100, 50];
 /** Quick off the mark, long to settle. */
 const ease = (t: number) => (t < 0.3 ? (t / 0.3) ** 2 * 0.3 : 0.3 + 0.7 * (1 - (1 - (t - 0.3) / 0.7) ** 2));
 
-const tops = new WeakMap<HTMLCanvasElement, Float32Array>();
+const tops = new WeakMap<HTMLCanvasElement, { top: Float32Array; foot: Uint8Array }>();
 /** A place, and the highest thing in each of its columns, where whatever falls comes to rest. */
 function settle(x: number, place: Place): Spot {
 	const wide = place.w + SIDE * 2;
 	const heap = new Heap(wide);
-	let top = tops.get(place.art);
-	if (!top) {
-		top = new Float32Array(wide).fill(-1);
+	let shape = tops.get(place.art);
+	if (!shape) {
+		const [top, foot] = [new Float32Array(wide).fill(-1), new Uint8Array(wide)];
 		const { data } = place.art.getContext("2d")!.getImageData(0, 0, wide, UP + DOWN);
 		for (let i = 0; i < wide; i++) for (let y = 0; y < UP + DOWN; y++) if (data[(y * wide + i) * 4 + 3]) { top[i] = Math.max(-1, UP - y + DECK); break; }
-		tops.set(place.art, top);
+		for (let i = 0; i < wide; i++) foot[i] = Number([8, 10, 12].some((y) => data[((UP + y) * wide + i) * 4 + 3]));
+		tops.set(place.art, (shape = { top, foot }));
 	}
-	heap.base.set(top);
-	return { x, ...place, heap };
+	heap.base.set(shape.top);
+	return { x, ...place, heap, foot: shape.foot };
 }
 
 export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): Voyage {
@@ -182,11 +191,12 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	const deck = (n: number) => SEAT + n * B;
 	/** Letters read left to right whichever way the raft is going. */
 	const seat = (i: number, n: number) => SEAT + (way > 0 ? i : n - 1 - i) * B;
-	/** Where the voyage stands, counted in lands, moving on over the last stretch before each border. */
-	const stand = (x: number) => {
-		const at = legAt(x);
-		const next = STARTS[at + 1];
-		return at + (next ? clamp((x - next + 250) / 250) : 0);
+	/** Which land is all around, counted from the first. It changes over once the raft has crossed a border, and never stops
+	 * half way, so wherever an answer leaves the raft there's one sky over it and not two. */
+	let around = 0;
+	const turnTo = (dt: number) => {
+		const to = legAt(raft.x);
+		around = calm || Math.abs(to - around) < 0.01 ? to : around + Math.sign(to - around) * Math.min(Math.abs(to - around), (dt / TURN) * Math.max(1, Math.abs(to - around)));
 	};
 
 	/** The rafts at the jetty, while the day hasn't been set out on. */
@@ -221,6 +231,10 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const order = ORDER[to].map((name) => LANDS[name]);
 		skies = skiesOf(to);
 		coming = prepare(east ? "west" : "east");
+		for (const spot of spots) spot.regrow();
+		life.clear();
+		rung.clear();
+		whaling = !still && Math.random() < 1 / WHALES;
 		const first = home();
 		spots = [settle(-first.w + 26, first)];
 		for (const [i, { places }] of order.entries()) {
@@ -245,7 +259,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		camera = raft.x - Math.min(W * 0.3, 150);
 		skies.fit(W, horizon);
 		// Things move before they're next drawn, and a splash takes its colors from the sky.
-		skies.stand(stand(raft.x));
+		around = legAt(raft.x);
+		skies.stand(around);
 		warm();
 	}
 	function dock(rafts: Record<Way, Berth>) {
@@ -284,6 +299,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		[phase, tag, aim, me.face] = ["ask", "", null, "look"];
 		for (const b of blocks) b.old = true;
 		run(scatter());
+		life.ask(clock, whaling);
+		whaling = false;
 		wake();
 	}
 	let warming = 0;
@@ -293,7 +310,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	function warm() {
 		clearTimeout(warming);
 		if (still) return;
-		if (skies.ahead(stand(raft.x))) warming = window.setTimeout(warm, 60);
+		if (skies.ahead(around)) warming = window.setTimeout(warm, 60);
 		else if (coming && phase !== "sail") {
 			if (coming.next().done) coming = null;
 			warming = window.setTimeout(warm, 30);
@@ -599,21 +616,34 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	/** A letter as it looks now, and its pixels. */
 	const look = (b: Block): Art => (way > 0 ? sailed(b) : tiled(b));
 
-	const birds = [0, 1, 2].map((i) => ({ x: i * 130, y: hash(i, 3), s: 9 + i * 4 }));
 	/** Lightning: when the last of it struck, when the next will, and where. Seldom, and far enough apart to be easy on the eyes. */
 	const bolt = { at: -9, next: 3, x: 0, seed: 0 };
-	const fish = { t: -1, x: 0, next: 4 };
+	let hat: Hat | null = null;
+	/** When each buoy was last knocked. */
+	const rung = new Map<number, number>();
+	/** Whether this voyage is one of the few with a whale in it. */
+	let whaling = false;
+	const life = new Life({
+		push: (x, y, much, wide = 1) => ripples.push(x, y, much, wide),
+		play: (noises) => sound.play(noises),
+		put: (x, y, ink, behind) => put(x, y, ink, behind ? BEHIND : NEAR),
+		light: (x, y, r, power, ink) => lights.push({ x, y, r, power, ink }),
+		burst: (x, y, cloth) => sparkle(way > 0 ? x + at : W - x + at, S - y, 16, cloth),
+	});
+	const view = (): View => ({ w: W, deep, line: S, shore: F, horizon, head: headroom, at, way, clock, calm, raft: moored ? null : [X(raft.x, raft.w), X(raft.x, raft.w) + raft.w], water: [skies.now.water[0]!, skies.now.sea[1]!, skies.now.water[1]!].map(pack) });
 
+	/** How far over a buoy that has been knocked leans. */
+	const rocking = (n: number) => { const t = clock - (rung.get(n) ?? -9); return t < 3 && !calm ? Math.sin(t * 13) * 5 * Math.exp(-t * 1.5) : 0; };
+	const topped = (x: number, feet: number, squash: number) => { if (hat) wear(L, hat, x, Math.round(feet - R * 2 * (1 - squash)), calm ? 0 : Math.sin(clock * 2.2) * 0.8 + clamp(raft.speed / 160, 0, 3)); };
 	let lights: Light[] = [];
 	function draw() {
 		at = Math.round(camera + kick);
 		const time = calm ? 0 : clock;
-		const where_ = stand(raft.x);
-		skies.stand(where_);
-		sound.around(ORDER[way > 0 ? "east" : "west"], where_);
+		skies.stand(around);
+		sound.around(ORDER[way > 0 ? "east" : "west"], around);
 		const { now: sky } = skies;
-		const here = skies.lands[Math.round(clamp(where_, 0, 6))]!;
-		skies.draw(G, time, at, way, headroom, STARTS, where_);
+		const here = skies.lands[Math.round(around)]!;
+		skies.draw(G, time, at, way, headroom, STARTS, around);
 		if (time - bolt.at < 0.22 && time > bolt.at) for (let y = 0, x = bolt.x * W; y < horizon - 6; y++) {
 			x += (hash(y >> 2, bolt.seed) - 0.5) * 3.4;
 			dot(G, x - 1, y, col("blueberry-300"), 3, 1);
@@ -623,6 +653,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		}
 		lights = [];
 		loose.fill(0);
+		const seen = view();
 		/* the islands */
 		K.clearRect(0, 0, W, H);
 		const near = spots.filter((s) => s.x - at < W + SIDE && s.x + s.w - at > -SIDE);
@@ -631,24 +662,22 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			for (const s of near) {
 				const sx = Math.round(s.x - at);
 				K.drawImage(s.art, 0, 0, s.w + SIDE * 2, UP + DOWN, sx - SIDE, F - DECK - UP, s.w + SIDE * 2, UP + DOWN);
-				s.live?.({ k: K, x: sx, y: F - DECK, clock: time, light: glowing(true), spray: (x, y, kind, often) => {
+				const stage: Stage = { k: K, x: sx, y: F - DECK, clock: time, light: glowing(true), spray: (x, y, kind, often) => {
 					if (calm || Math.random() > often * step) return;
 					const [a, up] = [x + at + (Math.random() - 0.5) * 8, F - y];
 					if (kind === "smoke") matter.add(Kind.smoke, a, up, 3, 17 + Math.random() * 6, pack(col(sky.dark > 0.6 ? "longan-500" : "rambutan-100")), 4.4, 1, 3);
 					else if (kind === "mist") { matter.add(Kind.drop, a, up, (Math.random() - 0.5) * 60, 30 + Math.random() * 42, pack(col("rambutan-50")), 1, 1); if (Math.random() > 0.8) ripples.push(way > 0 ? x : W - x, F + 3, 0.12, 2); }
+					else if (kind === "dust") matter.add(Kind.drop, a, up, (Math.random() - 0.5) * 26, 0, pack(col(Math.random() > 0.5 ? "rambutan-300" : "rambutan-500")), 1.2, 1);
+					else if (kind === "spore") matter.add(Kind.mote, a, up, (Math.random() - 0.5) * 20, 14 + Math.random() * 18, pack(col(Math.random() > 0.5 ? "pandan-200" : "blueberry-200")), 2.4, 1);
+					else if (kind === "glint") matter.add(Kind.spark, a, up, (Math.random() - 0.5) * 60, 40 + Math.random() * 50, pack(col(Math.random() > 0.5 ? "rambutan-50" : "blueberry-200")), 0.9, 1);
 					else matter.add(Kind.spark, a, up, (Math.random() - 0.5) * 50, 50 + Math.random() * 65, pack(col(Math.random() > 0.5 ? "durian-300" : "persimmon-400")), 1.4, 1);
-				} });
+				} };
+				s.live?.(stage);
+				life.place(stage, s, clock);
 			}
 		});
-		for (let n = 1; n <= 6; n++) if (Math.abs(n * THIRTY - at - W / 2) < W / 2 + 30) buoy(K, X(n * THIRTY), F + 6 + Math.round(swell(n * THIRTY)), `${n * 30}°`, clock);
-		if (here.birds && !calm) for (const [i, b] of birds.entries()) {
-			const x = ((((b.x + clock * b.s - at * 0.3) % (W + 160)) + W + 160) % (W + 160)) - 40;
-			const [bx, by] = [Math.round(way > 0 ? x : W - x), Math.round(headroom + 24 + b.y * 40 + Math.sin(clock * 0.8 + i * 2) * 5)];
-			const flap = Math.floor(clock * 6 + i) % 8;
-			const wing = flap === 1 ? -2 : flap === 2 ? 1 : flap === 3 ? -1 : 0;
-			for (const side of [-1, 1]) { dot(K, bx + side * 2 - (side < 0 ? 1 : 0), by - 1 + (wing > 0 ? 1 : 0), col("longan-900"), 2, 1); dot(K, bx + side * 4 - (side < 0 ? 1 : 0), by - 1 + wing, col("longan-900"), 2, 1); }
-			dot(K, bx - 1, by, col("longan-900"), 3, 1);
-		}
+		for (let n = 1; n <= 6; n++) if (Math.abs(n * THIRTY - at - W / 2) < W / 2 + 30) buoy(K, X(n * THIRTY), F + 6 + Math.round(swell(n * THIRTY)), `${n * 30}°`, clock, rocking(n));
+		life.behind(K, seen, here.birds ?? false);
 		/* the raft, the word and the Bruh */
 		L.clearRect(0, 0, W, H);
 		const foot = S - DECK - ride(0);
@@ -663,6 +692,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			if (west) L.setTransform(-1, 0, 0, 1, W, 0);
 			const blink = hash(Math.floor(clock * 6)) > 0.955;
 			bruh(L, col, Math.round(x), Math.round(S - DECK - up - me.up - (jump ? moored[jump.way].y * jump.t : 0)), { face: jump && jump.t > 0.3 ? "joy" : blink ? "shut" : "calm", squash: jump ? squash : me.squash + (me.up ? 0 : Math.sin(clock * 2.6) * 0.022), turn: 0 });
+			topped(Math.round(x), Math.round(S - DECK - up - me.up - (jump ? moored[jump.way].y * jump.t : 0)), jump ? squash : me.squash);
 			L.restore();
 		} else for (let i = chain.n - 1; i > 0; i--) L.drawImage(float(B), X(raft.x + SEAT + (i - 1) * B, B), S - DECK - ride(i));
 		if (!moored) facing(L, () => {
@@ -672,6 +702,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			if (sky.dark > 0.3) lampPost(L, rx + 1, foot);
 			const face: Face = me.face === "look" ? "calm" : me.face;
 			bruh(L, col, rx + 12 - Math.round(me.lean), Math.round(foot - me.up), { face: hash(Math.floor(clock * 6)) > 0.955 && face === "calm" ? "shut" : face, squash: me.squash + (me.up ? 0 : Math.sin(clock * 2.6) * 0.022), turn: me.turn });
+			topped(rx + 12 - Math.round(me.lean), Math.round(foot - me.up), me.squash);
 		});
 		if (sky.dark > 0.3) lights.push({ x: X(raft.x + 1), y: foot - 19, r: 40, power: sky.dark * 0.26 + Math.sin(clock * 9) * 0.02, ink: col("durian-400") });
 		// What's under the waterline is under water, so a heavy raft shows less of itself.
@@ -710,12 +741,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			if (y < H - 10 && run % 2) bobbing(L, here.fruit, sx, rides, Math.abs(run), clock);
 			else if (y < H - 10) adrift(L, here.afloat, sx, rides, run, clock, glowing(false));
 		}
-		if (fish.t >= 0) {
-			const t = fish.t / 0.75;
-			const [fx, fy] = [X(fish.x + t * 26), Math.round(S + 16 - Math.sin(t * Math.PI) * 27)];
-			const nose = Math.cos(t * Math.PI);
-			for (let i = 0; i < 9; i++) { const thick = [1, 2, 4, 5, 5, 4, 2, 3, 4][i]!; const yy = fy - Math.round((4 - i) * nose * 0.7); dot(L, fx + (4 - i) * way, yy - (thick >> 1), col(i === 1 ? "longan-950" : i > 6 ? "persimmon-600" : "persimmon-400"), 1, thick); dot(L, fx + (4 - i) * way, yy + Math.max(0, (thick >> 1) - 1), col("persimmon-200")); }
-		}
+		life.front(L, seen, sky.dark);
 		/* loose pixels: what has settled, then what's in the air */
 		for (const s of near) for (let i = 0; i < s.heap.n; i++) for (let k = 0; k < s.heap.tall[i]!; k++) put(X(s.x - SIDE + i, 1), F - s.heap.base[i]! - k - 1, s.heap.ink(i, k), BEHIND);
 		// What has settled moves with whatever it settled on.
@@ -745,7 +771,12 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const foam = pack(sky.water[0]!);
 		const lap = Math.floor(time * 3);
 		const wash = (x: number, w: number, y: number, how: number) => { for (let i = -3; i < w + 3; i++) if (hash((x + i) >> 2, lap) > 0.34) put(x + i, y + (hash((x + i) >> 2, lap >> 1) > 0.5 ? 1 : 0), foam, how); };
-		for (const s of near) wash(X(s.x, s.w), s.w, F + 3, BEHIND);
+		for (const s of near) for (let i = 0; i < s.foot.length; i++) {
+			if (!s.foot[i]) continue;
+			const from = i;
+			while (s.foot[i + 1]) i++;
+			wash(X(s.x - SIDE + from, i - from + 1), i - from + 1, F + 3, BEHIND);
+		}
 		if (moored) for (const { from, to } of [berth("west", W), berth("east", W)]) wash(from, to - from, S + 3, NEAR);
 		else if (raft.lift < 2) wash(X(raft.x, raft.w), raft.w, S + 3, NEAR);
 		for (const air of here.air) if (air.kind === "rain") for (let i = 0; i < (air.rate * W) / 100; i++) {
@@ -809,7 +840,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	let owed = 0;
 	let beat = 0;
 	function simulate(dt: number) {
-		const here = skies.lands[Math.round(clamp(stand(raft.x), 0, 6))]!;
+		const here = skies.lands[Math.round(around)]!;
 		if (here.storm && !calm && clock > bolt.next) {
 			Object.assign(bolt, { at: clock, next: clock + 5 + Math.random() * 7, x: 0.12 + Math.random() * 0.76, seed: Math.floor(Math.random() * 999) });
 			flash = Math.max(flash, 0.24);
@@ -830,7 +861,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 				const ink = pack(col(air.inks[Math.floor(Math.random() * air.inks.length)]!));
 				if (air.kind === "mote") matter.add(Kind.mote, camera + Math.random() * W, Math.random() * 60, air.wind, air.rise ?? 0, ink, air.life * (0.6 + Math.random() * 0.6), plane, Math.random() > 0.75 ? 2 : 1);
 				// Some comes in on the wind from the side, the rest from above.
-				else matter.add(Kind.drift, camera - air.wind * 2 + Math.random() * (W + Math.abs(air.wind) * 2 + raft.speed * 1.5), 50 + Math.random() * (S - 50), air.wind, -air.fall, ink, air.life, plane);
+				else matter.add(Kind.drift, camera - air.wind * 2 + Math.random() * (W + Math.abs(air.wind) * 2 + raft.speed * 1.5), air.low ? 6 + Math.random() * air.low : 50 + Math.random() * (S - 50), air.wind, -air.fall, ink, air.life, plane);
 			}
 		}
 		matter.step(dt, clock, world);
@@ -901,11 +932,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			// A row of sails stands highest in the middle, like a tall ship.
 			if (!b.old) b.tall += (standing(b.i, chain.n - 1) - b.tall) * Math.min(1, dt * 14);
 		}
-		/* now and then a fish */
-		if (!calm && phase !== "sail") {
-			if (fish.t < 0) { fish.next -= dt; if (fish.next < 0) { [fish.t, fish.next] = [0, 7 + Math.random() * 9]; fish.x = camera + W * (0.12 + Math.random() * 0.7); splash(fish.x, 0.5); } }
-		}
-		if (fish.t >= 0) { fish.t += dt; if (fish.t > 0.75) { fish.t = -1; splash(fish.x + 26, 0.6); } }
+		life.step(dt, view(), here.fruit, phase !== "sail" && !still);
 	}
 
 	let last = performance.now();
@@ -965,6 +992,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			jump.t += (dt * 1000) / LEAP;
 			if (jump.t >= 1) aboard();
 		}
+		turnTo(dt);
 		simulate(dt);
 		// With speed the raft runs ahead a little, and settles back when it stops.
 		const target = clock < holds && phase !== "sail" ? camera : (aim ?? rest());
@@ -976,7 +1004,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		ripples.slide((Math.round(camera + kick) - was) * way);
 	}
 
-	// Touch the water and it ripples. Touch the Bruh and it hops. Touch anywhere under way and it gets there sooner.
+	// Touch the water and it ripples. Touch the Bruh and it hops. Most of what else there is does something too. Touch anywhere under way and it gets there sooner.
 	const touch = (event: PointerEvent) => {
 		event.preventDefault();
 		sound.start();
@@ -989,6 +1017,15 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		if (Math.abs(moored ? x - W / 2 : along - raft.x - 12) < 16 && Math.abs(y - S + 22) < 20) {
 			sound.play([{ kind: "hop" }]);
 			return hop(13);
+		}
+		if (phase !== "sail") {
+			for (let n = 1; n <= 6; n++) if (Math.abs(X(n * THIRTY) - x) < 15 && y > F - 34 && y < F + 10) {
+				rung.set(n, clock);
+				ripples.push(X(n * THIRTY), F + 7, 0.9, 3);
+				return sound.play([{ kind: "bell", step: n - 1 }]);
+			}
+			const near = spots.filter((s) => s.x - at < W + SIDE && s.x + s.w - at > -SIDE);
+			if (life.touch(x, y, view(), near, skies.cloud(x, y), skies.lands[Math.round(around)]!.birds ?? false)) return;
 		}
 		if (y < horizon) return;
 		ripples.push(x, y, 1.4, 1);
@@ -1047,6 +1084,10 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			draw();
 			onto.getContext("2d")?.drawImage(canvas, 0, 0);
 		},
+		wear(on) {
+			hat = on;
+			wake();
+		},
 		dock(rafts) {
 			dock(rafts);
 			wake();
@@ -1074,6 +1115,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		type(text) {
 			me.face = "look";
 			type(text);
+			if (!jump) life.hear(text, clock);
 			wake();
 		},
 		refuse() {
@@ -1088,6 +1130,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			aboard();
 			type(name);
 			[phase, hurried] = ["sail", false];
+			life.leave();
 			run(sail(points));
 			wake();
 		},
