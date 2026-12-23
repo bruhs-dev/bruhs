@@ -44,7 +44,7 @@ jobs:
           import json, os, pathlib
           work = pathlib.Path(os.environ['RUNNER_TEMP'])
           source = json.loads((work / 'source-run.json').read_text())
-          assert source['workflowName'] == 'ci' and source['event'] == 'push', 'Choose a push run of ci.yml.'
+          assert source['workflowName'] == 'pith' and source['event'] == 'push', 'Choose a push run of pith.yml.'
           assert source['headBranch'] == 'main' and source['status'] == 'completed', 'Choose a completed main-branch run.'
           assert any(job['name'] == 'pith-macos' and job['conclusion'] == 'success' for job in source['jobs']), 'The app packaging job must have passed.'
           artifacts = json.loads((work / 'source-artifacts.json').read_text())['artifacts']
@@ -76,7 +76,7 @@ jobs:
         run: |
           xcrun swiftc -parse-as-library -swift-version 6 -warnings-as-errors apps/storage/tests/graphics-control.swift -o "$RUNNER_TEMP/graphics-control"
           xcrun swiftc -parse-as-library -swift-version 6 -warnings-as-errors apps/storage/tests/icon-control.swift -o "$RUNNER_TEMP/icon-control"
-      # Native diagnostics reuse the ten-minute deadline from ci.yml's packaged-app smoke gate.
+      # Native diagnostics reuse the ten-minute deadline from pith.yml's packaged-app smoke gate.
       - name: Verify standalone Canvas rendering
         timeout-minutes: 10
         run: '"$RUNNER_TEMP/graphics-control" "$RUNNER_TEMP/graphics-control.json" > "$RUNNER_TEMP/graphics-control.log" 2>&1'
