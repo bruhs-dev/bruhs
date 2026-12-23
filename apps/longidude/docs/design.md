@@ -150,13 +150,14 @@ A second button makes a picture from the scene where the voyage ended, with a bl
 Each list is one file with: the word for one of its things, the names, other names for each, which of those are abbreviations, a link to the source, the date it was checked, common wrong answers and why, the facts that hold for each name, and which names most people would know. The well-known names choose the better answer shown after a question.
 
 - Lists start from a public source such as Wikipedia or Wikidata. The builder reads each one against its source, adds what is missing, removes junk and marks the well-known names. The owner looks over the lists before launch, not before the first version is done.
-- Only names people would say. "Johnstone River satinash fruit" goes. A question whose longest answer is over 20 letters is used only if that answer is well known, and no more than once a week.
+- Only names people would say. "Johnstone River satinash fruit" goes.
 - Choose categories people know by heart and whose lists can be close to complete: animals, fruits, vegetables, countries, capital cities, dog breeds, birds, dinosaurs, sports, instruments, chemical elements, bones, gemstones, flowers, car makes, languages, pasta shapes, dances.
 - Facts must be clear-cut, with a source, and marked for every name on the list. If people could argue about it, as with whether a chicken can fly, that fact isn't used, or both answers are accepted. Each fact has its own short line for a name that misses it.
 - A question needs eight answers that people know, four different lengths, and a known answer worth at least 75 points.
-- Cars, cheeses, dinosaurs, elements and languages are harder. A voyage has at most two of them.
-- A twist asked one way isn't asked the other way for five days. No question comes back within the days that are loaded.
-- 14 days are 168 questions, which is about what 16 lists can give. 30 days need more lists.
+- Cars, cheeses, dances, dinosaurs, elements, gods, languages, pasta and spices are harder. A voyage has at most two of them, and a day's two voyages never both open on one.
+- A twist asked one way isn't asked the other way for five days. Apart from the opening ones, no question comes back within the days that are loaded.
+- A fact about the name, such as having "fish" in it, holds only for the name that's typed. Names of people's own faiths, such as Jesus and Allah, are neither answers nor read as a slip for one.
+- There are 34 lists and 34 days. A day opens with one whole list each way, and a list can open the same way again after 30 days.
 
 A script prints each list's size, its longest and shortest names and any odd lengths, so mistakes stand out. Days are written out in a file, so a person can read and change them.
 
@@ -177,9 +178,10 @@ A script prints each list's size, its longest and shortest names and any odd len
 
 **Without seeing the scene.** The canvas is hidden from screen readers. The question, points and results are text and are announced. The whole game works from a keyboard.
 
+**Credits.** Every source is on a page of its own, linked from the start screen, with its licence and what was taken. Nothing in the lists comes from a source that bars commercial use or that would have the lists given away.
+
 ## Before launch
 
-- More lists, and 30 days.
 - A trial with a few real people, and a real phone.
 - Lands of its own for the way west.
 - The launch date, serving under `bruhs.io/longidude`, and the person's OK to deploy.

@@ -120,9 +120,9 @@ export default list({
 		*Einsteinium | made person
 		Fermium | made person
 		Mendelevium | made person
-		*Nobelium | made person
+		Nobelium | made person
 		Lawrencium | made person
-		*Rutherfordium | made person
+		Rutherfordium | made person
 		Dubnium | made place
 		Seaborgium | made person
 		Bohrium | made person

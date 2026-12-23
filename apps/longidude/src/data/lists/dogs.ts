@@ -4,7 +4,11 @@ export default list({
 	id: "dogs",
 	one: "dog breed",
 	source: [
-		"https://www.akc.org/public-education/resources/general-tips-information/dog-breeds-sorted-groups/",
+		"https://en.wikipedia.org/wiki/Category:Scent_hounds",
+		"https://en.wikipedia.org/wiki/Category:Sighthounds",
+		"https://en.wikipedia.org/wiki/Category:Herding_dogs",
+		"https://en.wikipedia.org/wiki/Category:Toy_dogs",
+		"https://en.wikipedia.org/wiki/Category:Terriers",
 		"https://en.wikipedia.org/wiki/Category:FCI_breeds",
 		"https://en.wikipedia.org/wiki/List_of_dog_breeds",
 		"https://en.wikipedia.org/wiki/List_of_dog_breeds_originating_from_England",
@@ -13,10 +17,10 @@ export default list({
 	],
 	checked: "2026-12-22",
 	facts: {
-		hound: { ask: "dog breed in the hound group", miss: "That one isn't in the hound group." },
+		hound: { ask: "dog breed that is a hound", miss: "That one isn't a hound." },
 		terrier: { ask: "dog breed that is a terrier", miss: "That one isn't a terrier." },
-		herding: { ask: "dog breed in the herding group", miss: "That one isn't in the herding group." },
-		toy: { ask: "dog breed in the toy group", miss: "That one isn't in the toy group." },
+		herding: { ask: "dog breed that is a herding dog", miss: "That one isn't a herding dog." },
+		toy: { ask: "dog breed that is a toy dog", miss: "That one isn't a toy dog." },
 		germany: { ask: "dog breed from Germany", miss: "That one isn't from Germany." },
 		britain: { ask: "dog breed from Britain", miss: "That one isn't from Britain." },
 	},
@@ -59,7 +63,7 @@ export default list({
 		Austrian Black and Tan Hound | hound
 		Azawakh | hound
 		Barbet = French Water Dog
-		Basenji | hound
+		Basenji | hound?
 		Basset Artésien Normand | hound
 		Basset Bleu de Gascogne | hound
 		Basset Fauve de Bretagne = Fawn Brittany Basset | hound
@@ -94,7 +98,7 @@ export default list({
 		*Border Collie | herding britain
 		Border Terrier | terrier britain
 		Borzoi = Russian Wolfhound | hound
-		*Boston Terrier | terrier?
+		*Boston Terrier | terrier? toy?
 		Bouvier des Ardennes | herding
 		Bouvier des Flandres = Bouvier | herding
 		*Boxer | germany
@@ -176,7 +180,7 @@ export default list({
 		Finnish Spitz | hound?
 		Flat-Coated Retriever | britain
 		*Fox Terrier | terrier britain
-		*French Bulldog = *Frenchie
+		*French Bulldog = *Frenchie | toy?
 		French Spaniel
 		Galgo Español = Spanish Greyhound, Galgo | hound
 		German Hound = Deutsche Bracke | germany hound
@@ -237,7 +241,7 @@ export default list({
 		Kintamani
 		Kishu Ken = Kishu
 		Kokoni | toy?
-		Kombai
+		Kombai | hound?
 		Komondor | herding?
 		Kooikerhondje = Nederlandse Kooikerhondje, Kooiker
 		Koolie = Australian Koolie | herding
@@ -252,7 +256,7 @@ export default list({
 		Lapponian Herder | herding
 		Large Münsterländer | germany
 		Leonberger | germany
-		Lhasa Apso = Lhasa
+		Lhasa Apso = Lhasa | toy?
 		Löwchen = Little Lion Dog | toy? germany?
 		Lucas Terrier | terrier britain
 		*Maltese = Maltese Terrier, Maltese Dog | toy
@@ -321,13 +325,13 @@ export default list({
 		Pyrenean Mastiff
 		Pyrenean Shepherd = Pyrenean Sheepdog | herding
 		Rafeiro do Alentejo
-		Rajapalayam
+		Rajapalayam | hound?
 		Rat Terrier | terrier
 		Redbone Coonhound = Redbone | hound
 		*Rhodesian Ridgeback = Ridgeback | hound
 		Romanian Carpathian Shepherd = Carpathian Shepherd Dog | herding?
 		Romanian Mioritic Shepherd Dog = Romanian Mioritic Shepherd, Mioritic | herding?
-		*Rottweiler = *Rottie, Rott | germany
+		*Rottweiler = *Rottie, Rott | germany herding?
 		Rough Collie = *Collie | herding britain
 		Russell Terrier | terrier britain?
 		Russian Toy = Russian Toy Terrier, Russkiy Toy | toy
@@ -380,11 +384,11 @@ export default list({
 		Tamaskan = Tamaskan Dog
 		Teddy Roosevelt Terrier | terrier
 		Tenterfield Terrier | terrier
-		Texas Blue Lacy = Blue Lacy | herding?
+		Texas Blue Lacy = Blue Lacy | herding? hound?
 		Thai Bangkaew Dog = Thai Bangkaew
 		Thai Ridgeback | hound?
 		Tibetan Mastiff
-		Tibetan Spaniel
+		Tibetan Spaniel | toy?
 		Tibetan Terrier | terrier? herding?
 		Tornjak
 		Tosa Inu = Tosa, Japanese Mastiff
@@ -418,7 +422,7 @@ export default list({
 	wrong: [
 		{
 			say: ["Labradoodle", "Goldendoodle", "Cockapoo", "Cockerpoo", "Cavapoo", "Cavoodle", "Maltipoo", "Puggle", "Schnoodle", "Bernedoodle", "Sheepadoodle", "Aussiedoodle", "Pomsky", "Chiweenie", "Chorkie", "Morkie", "Yorkipoo", "Jackapoo", "Shihpoo", "Jug", "Lurcher", "Sprocker", "Springador", "Sprollie", "Borador", "Poochon", "Doodle"],
-			why: "That one is a cross, not a kennel club breed.",
+			why: "That one is a cross, not a breed.",
 		},
 		{ say: ["Mutt", "Mongrel", "Crossbreed", "Mixed breed", "Heinz 57"], why: "That means a dog of mixed breeds." },
 		{

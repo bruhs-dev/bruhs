@@ -7,7 +7,7 @@ export default list({
 		"https://en.wikipedia.org/wiki/List_of_national_capitals",
 		"https://en.wikipedia.org/wiki/List_of_countries_with_multiple_capitals",
 		"https://en.wikipedia.org/wiki/List_of_countries_whose_capital_is_not_their_largest_city",
-		"https://unstats.un.org/unsd/methodology/m49/overview/",
+		"https://www.geonames.org/",
 		"https://en.wikipedia.org/wiki/Landlocked_country",
 	],
 	checked: "2026-12-22",
@@ -23,7 +23,7 @@ export default list({
 		Abidjan | africa?
 		*Abu Dhabi | asia small
 		Abuja | africa small
-		Accra | africa
+		Accra | africa small?
 		*Addis Ababa | africa dry
 		Aden | asia? small?
 		*Algiers | africa
@@ -110,7 +110,7 @@ export default list({
 		Kingstown | americas
 		Kinshasa | africa
 		*Kuala Lumpur = ~KL | asia
-		*Kuwait City | asia
+		*Kuwait City | asia small?
 		*Kyiv = *Kiev | europe
 		*La Paz | americas dry small
 		Libreville | africa
@@ -198,7 +198,7 @@ export default list({
 		St John's = Saint John's | americas
 		*Stockholm | europe
 		Sucre | americas dry small
-		Suva
+		Suva | small?
 		São Tomé | africa
 		*Taipei | asia small?
 		*Tallinn | europe

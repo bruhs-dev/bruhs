@@ -1,5 +1,5 @@
 /** Writes more days that keep the rules, to paste into `src/data/days.ts`. Usage: node scripts/days.ts [how many] [seed] */
-import { type Day, HARD, MOST_HARD, flaw } from "../src/data/course.ts";
+import { AGAIN, type Day, HARD, MOST_HARD, flaw } from "../src/data/course.ts";
 import { days } from "../src/data/days.ts";
 import { initial } from "../src/data/list.ts";
 import { lists } from "../src/data/lists/index.ts";
@@ -23,17 +23,19 @@ const all = Object.values(lists).flatMap((list) => {
 	const letters = [...new Set(list.entries.flatMap(({ names }) => names.map(({ name }) => initial(name))))].filter((letter) => /[A-Z]/.test(letter));
 	return ["", ...Object.keys(list.facts), ...letters].flatMap((twist) => ["long", "short"].map((way) => `${way} ${list.id} ${twist}`.trim()));
 });
-const fine = all.filter((id) => !used.has(id) && flaw(id, lists) === null).map((id) => ({ id, ...parse(id) }));
+const fine = all.map((id) => ({ id, ...parse(id) })).filter(({ id, twist }) => (!twist || !used.has(id)) && flaw(id, lists) === null);
 
 const made: Day[] = [];
-function voyage(way: "long" | "short", taken: Set<string>): string[] | null {
+function voyage(way: "long" | "short", taken: Set<string>, opener?: string): string[] | null {
 	const so = [...days, ...made];
 	const last = new Set((way === "long" ? so.at(-1)?.east : so.at(-1)?.west)?.map((id) => parse(id).list));
 	const lately = new Set(so.slice(-REST).flatMap(({ east, west }) => [...east, ...west]).map((id) => id.replace(/^\w+ /, "")));
+	const opened = new Set(so.slice(-(AGAIN - 1)).map((day) => (way === "long" ? day.east[0] : day.west[0])));
 	const fits = (kind: Kind) =>
-		// Things everyone can name open a voyage until those have run out.
-		(kind === "open" ? shuffle(fine).sort((a, b) => Number(HARD.has(a.list)) - Number(HARD.has(b.list))) : shuffle(fine)).find(({ id, list, twist }) => {
-			return id.startsWith(way) && !used.has(id) && kindOf(twist) === kind && !taken.has(list) && !last.has(list) && !(HARD.has(list) && hard >= MOST_HARD) && !lately.has(id.replace(/^\w+ /, ""));
+		shuffle(fine).find(({ id, list, twist }) => {
+			// Both voyages of a day never open on a list fewer people know.
+			if (kind === "open" && HARD.has(list) && opener && HARD.has(opener)) return false;
+			return id.startsWith(way) && (kind === "open" ? !opened.has(id) : !used.has(id)) && kindOf(twist) === kind && !taken.has(list) && !last.has(list) && !(HARD.has(list) && hard >= MOST_HARD) && !lately.has(id.replace(/^\w+ /, ""));
 		});
 	const row: string[] = [];
 	let hard = 0;
@@ -50,7 +52,7 @@ function voyage(way: "long" | "short", taken: Set<string>): string[] | null {
 for (let tries = 1; made.length < many && tries < 600; tries++) {
 	const taken = new Set<string>();
 	const east = voyage("long", taken);
-	const west = east && voyage("short", taken);
+	const west = east && voyage("short", taken, parse(east[0] as string).list);
 	if (east && west) {
 		made.push({ east, west });
 		for (const id of [...east, ...west]) used.add(id);

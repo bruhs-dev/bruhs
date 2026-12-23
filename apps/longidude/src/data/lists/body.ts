@@ -125,7 +125,7 @@ export default list({
 		Hypothalamus | head inside
 		Hippocampus | head inside pair?
 		Amygdala | head inside pair?
-		Pituitary gland = Pituitary | head inside
+		*Pituitary gland = Pituitary | head inside
 		Pineal gland | head inside
 		Medulla oblongata = Medulla | head inside
 		Pons | head inside
@@ -150,7 +150,7 @@ export default list({
 		Jugular vein = *Jugular | inside
 		Carotid artery = Carotid | inside pair?
 		Sternocleidomastoid | inside? pair
-		Lymph node = Lymph gland | inside
+		*Lymph node = Lymph gland | inside
 
 		*Shoulder | arm? pair
 		*Armpit = Underarm, Axilla | arm? pair
@@ -170,7 +170,7 @@ export default list({
 		Atrium = Atria | inside pair
 		Ventricle | inside pair?
 		Heart valve | inside
-		Aorta | inside
+		*Aorta | inside
 		Vena cava | inside pair?
 		Coronary artery | inside pair?
 		Pulmonary artery | inside pair?
@@ -203,7 +203,7 @@ export default list({
 		*Pancreas | inside
 		*Spleen | inside
 		*Kidney | inside pair
-		Adrenal gland | inside pair
+		*Adrenal gland | inside pair
 		*Bladder = Urinary bladder | inside
 		Ureter | inside pair
 		Urethra | inside
@@ -220,7 +220,7 @@ export default list({
 		Anus
 		Bile duct | inside
 		*Hip | leg? pair
-		Pelvis | inside bone?
+		*Pelvis | inside bone?
 		Hip bone | inside bone pair
 		Ilium | inside bone? pair
 		Ischium = Sit bone | inside bone? pair

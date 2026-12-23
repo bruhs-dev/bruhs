@@ -27,9 +27,9 @@ const checked = new WeakMap<Question, { answers: Checked; misses: Checked }>();
 function checksFor(question: Question): { answers: Checked; misses: Checked } {
 	const before = checked.get(question);
 	if (before) return before;
-	const { answers, misses, wrong, filler } = question;
-	const others = misses.flatMap((answer) => [answer.name, ...(answer.also ?? [])]);
-	const made = { answers: { answers, wrong, filler, others }, misses: { answers: misses, filler } };
+	const { answers, misses, wrong, filler, apart } = question;
+	const others = [...apart, ...misses.flatMap((answer) => [answer.name, ...(answer.also ?? [])])];
+	const made = { answers: { answers, wrong, filler, others }, misses: { answers: misses, filler, others: apart } };
 	checked.set(question, made);
 	return made;
 }

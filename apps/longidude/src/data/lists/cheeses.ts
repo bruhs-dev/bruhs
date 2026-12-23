@@ -266,7 +266,7 @@ export default list({
 		Bitto | italy ewe?
 		Formaggio di fossa | italy ewe?
 		Grana Padano = Grana | italy
-		Provolone | italy
+		*Provolone | italy
 		Provola | italy
 		Scamorza | italy
 		Caciocavallo | italy ewe?
@@ -454,9 +454,9 @@ export default list({
 		Curd cheese = Cheese curds, Curds
 		Farmer's cheese = Farmer cheese
 		Pot cheese
-		Blue cheese = Bleu cheese | blue
+		*Blue cheese = Bleu cheese | blue
 		*American cheese = Kraft Singles
-		Processed cheese = Cheese slices
+		*Processed cheese = Cheese slices
 		*String cheese = Cheestrings, Cheese strings
 		Smoked cheese
 		*Monterey Jack = *Jack

@@ -115,7 +115,7 @@ export default list({
 		Crown prince squash | fruit
 		Cucamelon = Mouse melon | fruit
 		*Cucumber | fruit
-		Curly kale | leafy cabbage
+		*Curly kale | leafy cabbage
 		Cush-cush yam | underground
 		Daikon = Mooli, White radish, Japanese radish, Daikon radish | underground cabbage
 		Dandelion = Dandelion greens, Dandelion leaves | leafy

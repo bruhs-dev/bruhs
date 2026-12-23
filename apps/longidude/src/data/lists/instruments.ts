@@ -20,7 +20,7 @@ export default list({
 	},
 	names: `
 		*Violin | strings orchestra
-		Fiddle | strings orchestra?
+		*Fiddle | strings orchestra?
 		Hardanger fiddle | strings
 		Electric violin | strings
 		Baroque violin | strings
@@ -178,7 +178,7 @@ export default list({
 		Dulcitone | hit? keys
 		*Keyboard = Electric keyboard, Electronic keyboard | keys
 		*Organ | keys orchestra?
-		Pipe organ = Church organ | keys orchestra?
+		*Pipe organ = Church organ | keys orchestra?
 		Electric organ = Electronic organ | keys
 		Hammond organ = Hammond | keys
 		Theatre organ = Theater organ, Cinema organ | keys
@@ -284,7 +284,7 @@ export default list({
 		Khene | blow
 		Hulusi | blow
 		Jug | blow
-		Conch shell = Conch | blow brass?
+		*Conch shell = Conch | blow brass?
 		Shofar | blow brass?
 		Didgeridoo = Didjeridu, Didge | blow brass?
 		Alphorn = Alpine horn, Alpenhorn | blow brass?

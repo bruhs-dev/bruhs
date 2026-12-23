@@ -51,6 +51,7 @@ export function question(id: string, lists: Record<string, List>): Question {
 		miss: fact?.miss ?? null,
 		letter,
 		wrong: list.wrong ?? [],
+		apart: list.apart ?? [],
 		filler: list.filler ?? [],
 		counts,
 		known: [...new Set([best(usable.flat()), ...known])],

@@ -1,5 +1,6 @@
 /** Reports on lists, so mistakes stand out. Usage: node scripts/lists.ts [list id]... */
 import { readdirSync } from "node:fs";
+import { flaw } from "../src/data/course.ts";
 import { type List, fitting, initial, weakness } from "../src/data/list.ts";
 import { size } from "../src/game/letters.ts";
 import { fold } from "../src/game/match.ts";
@@ -29,16 +30,26 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith(".ts") && 
 	console.log(`  shortest: ${show(byLength.slice(0, 8))}`);
 	console.log(`  longest: ${show(byLength.slice(-8).reverse())}`);
 
-	for (const [fact, { ask }] of Object.entries(list.facts)) {
+	/** What keeps a question out of the days, each way. */
+	const ways = (twist = "") =>
+		["long", "short"].flatMap((way) => {
+			const why = flaw(`${way} ${list.id} ${twist}`.trim(), { [list.id]: list });
+			return why ? [`${way === "long" ? "most" : "fewest"} letters can't be asked: ${why}`] : [];
+		}).map((why) => `\n    ${why}`).join("");
+	console.log(`  the whole list${ways() || " works both ways"}`);
+	for (const [fact, { ask, named }] of Object.entries(list.facts)) {
+		for (const { names, facts } of list.entries) {
+			if (named && facts.has(fact) && !names.some(({ name }) => named.test(name))) (bad++, console.log(`  ERROR ${names[0].name} is marked ${fact}, but its name isn't`));
+		}
 		const fits = fitting(list, fact);
 		const sure = fits.filter((entry) => !entry.maybe.has(fact)).flatMap((entry) => entry.names).filter((name) => name.known && !name.short);
 		sure.sort((a, b) => size(a.name) - size(b.name));
 		const weak = weakness(list, fact);
 		if (weak) bad++;
-		console.log(`  ${weak ? `ERROR ${weak}` : "ok"} ${fact}, "${ask}": ${fits.length} answers, best known ${show([...sure.slice(0, 1), ...sure.slice(-1)])}`);
+		console.log(`  ${weak ? `ERROR ${weak}` : "ok"} ${fact}, "${ask}": ${fits.length} answers, best known ${show([...sure.slice(0, 1), ...sure.slice(-1)])}${weak ? "" : ways(fact)}`);
 	}
-	const initials = [...new Set(every.map(({ name }) => initial(name)))].sort();
-	console.log(`  letters that work: ${initials.filter((letter) => /[A-Z]/.test(letter) && !weakness(list, letter)).join(" ")}`);
+	const letters = [...new Set(every.map(({ name }) => initial(name)))].sort();
+	console.log(`  letters that work: ${letters.filter((letter) => /[A-Z]/.test(letter) && !ways(letter)).join(" ")}`);
 }
 if (bad > 0) {
 	console.log(`\n${bad} to fix`);

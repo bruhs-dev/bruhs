@@ -19,11 +19,15 @@ export interface ListSource {
 	source: string[];
 	/** The day the list was last checked against its sources. */
 	checked: string;
-	/** `ask` reads after "Name a" or "Name an", as in "animal that can fly". `miss` answers a real one that isn't, as in "That one can't fly." */
-	facts: Record<string, { ask: string; miss: string }>;
+	/** `ask` reads after "Name a" or "Name an", as in "animal that can fly". `miss` answers a real one that isn't, as in "That one can't fly."
+	 * `named` is for a fact about the name and not the thing, such as having "fish" in it: only the names it matches answer.
+	 */
+	facts: Record<string, { ask: string; miss: string; named?: RegExp }>;
 	names: string;
 	/** Likely wrong answers for the whole list, and why. */
 	wrong?: { say: string[]; why: string }[];
+	/** Names that are neither answers nor mistakes to explain, and must never be read as a slip for something on the list. */
+	apart?: string[];
 	/** Words a player may add or leave off, such as "cheese" in "cheddar cheese". */
 	filler?: string[];
 }
@@ -72,15 +76,17 @@ export function list({ names, ...rest }: ListSource): List {
 export const initial = (name: string): string => (fold(name.replace(/^the\s+(?=\S)/i, ""))[0] ?? "").toUpperCase();
 
 /** The names that answer a question about this list. `twist` is a fact, a capital letter, or nothing. */
-export function fitting({ entries }: List, twist?: string): Entry[] {
+export function fitting({ entries, facts }: List, twist?: string): Entry[] {
 	if (!twist) return entries;
-	if (/^[A-Z]$/.test(twist)) {
-		return entries.flatMap((entry) => {
-			const [first, ...rest] = entry.names.filter(({ name }) => initial(name) === twist);
+	const only = (from: Entry[], fits: (name: string) => boolean) =>
+		from.flatMap((entry) => {
+			const [first, ...rest] = entry.names.filter(({ name }) => fits(name));
 			return first ? [{ ...entry, names: [first, ...rest] as [Name, ...Name[]] }] : [];
 		});
-	}
-	return entries.filter((entry) => entry.facts.has(twist) || entry.maybe.has(twist));
+	if (/^[A-Z]$/.test(twist)) return only(entries, (name) => initial(name) === twist);
+	const right = entries.filter((entry) => entry.facts.has(twist) || entry.maybe.has(twist));
+	const named = facts[twist]?.named;
+	return named ? only(right, (name) => named.test(name)) : right;
 }
 
 /** Why a twist doesn't make a good question, or null when it does. */

@@ -59,7 +59,7 @@ export default list({
 		*Latvian | europe
 		*Lithuanian | europe
 		Luxembourgish = Letzeburgesch, Luxemburgish | europe
-		Macedonian | europe script
+		*Macedonian | europe script
 		*Maltese | europe
 		Montenegrin | europe script?
 		*Norwegian = Bokmål, Nynorsk | europe
@@ -78,7 +78,7 @@ export default list({
 		*Ukrainian | europe script
 		*Welsh = Cymraeg | europe?
 		*Scottish Gaelic = Scots Gaelic, *Gaelic | europe?
-		Scots = Lowland Scots, Ulster Scots | europe?
+		*Scots = Lowland Scots, Ulster Scots | europe?
 		Manx = Manx Gaelic | europe? dead?
 		Cornish | dead?
 		Breton

@@ -94,7 +94,7 @@ export default list({
 		Oldsmobile | usa person
 		Plymouth | usa
 		Mercury | usa
-		Saturn | usa
+		*Saturn | usa
 		Geo | usa
 		Eagle | usa
 		Merkur | usa? germany?
@@ -152,7 +152,7 @@ export default list({
 		Glickenhaus = Scuderia Cameron Glickenhaus | usa person
 		Rossion | usa person?
 		Rivian | usa
-		Lucid | usa
+		*Lucid | usa
 		Fisker | usa person
 		Karma | usa
 		Faraday Future = Faraday | usa person?
@@ -340,7 +340,7 @@ export default list({
 		Elfin
 		*Hyundai
 		*Kia
-		Genesis
+		*Genesis
 		Daewoo
 		SsangYong = ~KGM, KG Mobility
 		Proton

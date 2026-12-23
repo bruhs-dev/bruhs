@@ -143,6 +143,7 @@
   .game .note { padding: 6px 10px; font-size: 15px; line-height: 1.4; text-wrap: pretty; background: var(--ink); }
   .game .note a, .game .by a { text-decoration: underline; text-underline-offset: 3px; }
   .game .count { padding: 0 10px; font: 700 22px/36px var(--font-pixel); background: var(--ink); }
+  .game .by a + a { margin-inline-start: 12px; }
   .game .by { font-size: 15px; justify-self: center; padding: 2px 10px; background: var(--ink); }
   .game .copy { display: grid; gap: 4px; padding: 8px 12px; font-size: 15px; background: var(--ink); }
   .game .copy textarea { padding: 8px; border: 2px solid var(--color-durian-200); font-size: 16px; resize: none; }
@@ -237,6 +238,20 @@
   .plank .ways li > span { padding: 0 10px; font-size: 14px; line-height: 1.35; color: var(--color-mangosteen-300); }
   .plank .ways canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   .plank strong { position: absolute; inset: auto auto 0 0; padding: 2px 7px 4px; font: 700 15px/1.1 var(--font-pixel); background: var(--ink); }
+
+  /* Where the lists come from. */
+  .credits { --ink: var(--color-longan-950); display: grid; gap: 28px; max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: 32px 16px 48px; font-size: 16px; line-height: 1.5; color: var(--color-rambutan-50); }
+  .credits h1 { font: 700 48px/1 var(--font-pixel); }
+  .credits h2 { margin-bottom: 6px; font: 700 24px/1.15 var(--font-pixel); color: var(--color-durian-200); text-wrap: balance; }
+  .credits a:not(.key) { text-decoration: underline; text-underline-offset: 3px; }
+  .credits a:focus-visible, .credits summary:focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 2px; }
+  .credits .key { display: grid; place-content: center; color: var(--ink); }
+  .credits summary { padding-block: 8px; cursor: pointer; }
+  .credits details p { margin-bottom: 12px; font-size: 14px; overflow-wrap: anywhere; color: var(--color-rambutan-200); }
+  .credits dl { display: grid; gap: 16px; }
+  .credits dt { font-weight: 700; }
+  .credits dt::first-letter { text-transform: uppercase; }
+  .credits dd a { display: inline-block; padding-block: 4px; }
 
   /* The past days, a month at a time. Each has its fruit, over how far it got west and east. */
   .month :is(.week, ol) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }

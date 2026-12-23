@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HARD, MOST_HARD, flaw } from "../src/data/course.ts";
+import { AGAIN, HARD, MOST_HARD, flaw } from "../src/data/course.ts";
+import { creditFor } from "../src/data/credits.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
 import { parse, question } from "../src/data/question.ts";
@@ -14,7 +15,8 @@ const all = days.flatMap(({ east, west }) => [...east, ...west]);
 test("no list has a name twice, and every list says where it came from", () => {
 	for (const [id, list] of Object.entries(lists)) {
 		assert.equal(list.id, id);
-		assert.ok(list.source.length > 0 && list.source.every((url) => url.startsWith("https://")), id);
+		assert.ok(list.source.length > 0, id);
+		for (const url of list.source) assert.ok(creditFor(url), `${id} cites ${url}, which has no entry in credits.ts`);
 		assert.match(list.checked, /^\d{4}-\d\d-\d\d$/);
 		const seen = new Set<string>();
 		for (const { name } of list.entries.flatMap((entry) => entry.names)) {
@@ -25,13 +27,20 @@ test("no list has a name twice, and every list says where it came from", () => {
 	}
 });
 
-test("there are 14 days from at least 12 lists", () => {
-	assert.ok(days.length >= 14);
-	assert.ok(new Set(all.map((id) => parse(id).list)).size >= 12);
+test("there are 30 days or more, and they use every list", () => {
+	assert.ok(days.length >= 30);
+	assert.deepEqual([...new Set(all.map((id) => parse(id).list))].sort(), Object.keys(lists).sort());
 });
 
-test("nothing is asked twice, and every question is worth asking", () => {
-	assert.equal(new Set(all).size, all.length);
+test("a list opens a voyage again only after a while, nothing else is asked twice, and every question is worth asking", () => {
+	const last = new Map<string, number>();
+	days.forEach(({ east, west }, at) => {
+		for (const id of [...east, ...west]) {
+			const before = last.get(id);
+			if (before !== undefined) assert.ok(!parse(id).twist && at - before >= AGAIN, `${id} is on day ${before + 1} and day ${at + 1}`);
+			last.set(id, at);
+		}
+	});
 	for (const id of all) assert.equal(flaw(id, lists), null, id);
 });
 
@@ -77,6 +86,25 @@ test("every name on the days' lists is read back as itself, and misses are refus
 			const reading = read(asked, name);
 			if (!asked.long && short.has(name)) assert.equal(reading.kind, "say", `${id}: ${name}`);
 			else assert.ok(reading.kind === "lay" && reading.name === name, `${id}: ${name} read as ${JSON.stringify(reading)}`);
+		}
+	}
+});
+
+test("a name set apart is never read as a slip for one on the list", () => {
+	for (const [id, { apart = [] }] of Object.entries(lists)) {
+		for (const name of apart) assert.equal(read(question(`short ${id}`, lists), name).kind, "say", `${id}: ${name}`);
+	}
+});
+
+test("a fact about a name holds for the name that's typed", () => {
+	const kind = (id: string, typed: string) => read(question(id, lists), typed).kind;
+	assert.equal(kind("short fish word", "Siamese fighting fish"), "lay");
+	assert.equal(kind("short fish word", "Betta"), "say");
+	assert.equal(kind("long trees color", "California redwood"), "lay");
+	assert.equal(kind("long trees color", "Giant sequoia"), "say");
+	for (const list of Object.values(lists)) {
+		for (const [fact, { named }] of Object.entries(list.facts)) {
+			if (named) for (const { names, facts } of list.entries) assert.ok(!facts.has(fact) || names.some(({ name }) => named.test(name)), `${list.id} ${fact}: ${names[0].name}`);
 		}
 	}
 });

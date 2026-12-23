@@ -443,7 +443,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 								</Key>
 							</div>
 							<p className="by">
-								by <a href="https://bruhs.dev">bruhs</a>
+								by <a href="https://bruhs.dev">bruhs</a>{" "}
+								<a href={`${base}/credits`}>Credits</a>
 							</p>
 						</>
 					)}

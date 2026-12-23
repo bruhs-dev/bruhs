@@ -133,7 +133,7 @@ export default list({
 		Hair net | head
 		Hair clip = Hair slide, Barrette, Hairpin | head
 		Scrunchie = Hair tie, Hair bobble | head?
-		Mask = Face mask | head?
+		*Mask = Face mask | head?
 		*Glasses = Eyeglasses, Spectacles, Specs | head?
 		*Sunglasses = Shades | head?
 		Goggles = Swimming goggles, Ski goggles | head?
@@ -158,7 +158,7 @@ export default list({
 		Deck shoe = Boat shoe | feet
 		Court shoe = Pump | feet
 		*High heel = Heel, High-heeled shoe | feet
-		Stiletto = Stiletto heel | feet
+		*Stiletto = Stiletto heel | feet
 		Kitten heel | feet
 		Wedge = Wedge heel | feet
 		Platform shoe = Platform | feet
@@ -215,7 +215,7 @@ export default list({
 		Flipper = Swim fin | feet
 		*Sock | feet
 		Ankle sock = Trainer sock | feet
-		Knee sock = Knee-high sock, Knee-high | feet
+		*Knee sock = Knee-high sock, Knee-high | feet
 		Bed sock | feet
 		Football sock = Sports sock, Tube sock | feet
 		Toe sock | feet
@@ -277,7 +277,7 @@ export default list({
 		*Dungarees = *Overalls, Bib overalls | legs
 		*Skirt
 		*Miniskirt = Mini
-		Maxi skirt = Long skirt
+		*Maxi skirt = Long skirt
 		Midi skirt
 		Pencil skirt
 		Pleated skirt
@@ -298,13 +298,13 @@ export default list({
 		*Ball gown = Gown | sleeves?
 		Cocktail dress | sleeves?
 		Party dress | sleeves?
-		Prom dress | sleeves?
-		Little black dress = ~LBD | sleeves?
+		*Prom dress | sleeves?
+		*Little black dress = ~LBD | sleeves?
 		Bridesmaid dress | sleeves?
 		Summer dress | sleeves?
 		Sundress
 		Maxi dress | sleeves?
-		Minidress | sleeves?
+		*Minidress | sleeves?
 		Shirt dress | sleeves
 		Sweater dress = Jumper dress | sleeves
 		Wrap dress | sleeves?
@@ -374,7 +374,7 @@ export default list({
 		Shrug | sleeves
 		Bolero = Bolero jacket | sleeves?
 		*Waistcoat
-		Corset = Basque, Bustier | under
+		*Corset = Basque, Bustier | under
 		Bodice | sleeves?
 
 		*Suit = Lounge suit, Business suit, Three-piece suit | legs? sleeves
@@ -395,7 +395,7 @@ export default list({
 		Varsity jacket = Letterman jacket | sleeves
 		Tracksuit top = Track jacket | sleeves
 		*Raincoat = Mackintosh, Mac, Rain jacket, Waterproof jacket, Slicker | sleeves
-		Trench coat | sleeves
+		*Trench coat | sleeves
 		Anorak = Cagoule, Kagoul | sleeves
 		*Parka | sleeves
 		Windbreaker = Windcheater, Windproof jacket | sleeves
@@ -416,8 +416,8 @@ export default list({
 		Gilet = Body warmer, Puffer vest
 		*Life jacket = Life vest, Buoyancy aid
 		Hi-vis vest = High-vis vest, Safety vest, Hi-vis jacket, High-visibility jacket | sleeves?
-		Bulletproof vest = Flak jacket, Body armour, Body armor, Stab vest
-		Straitjacket = Straightjacket | sleeves
+		*Bulletproof vest = Flak jacket, Body armour, Body armor, Stab vest
+		*Straitjacket = Straightjacket | sleeves
 		*Cape
 		*Cloak
 		*Poncho
@@ -484,7 +484,7 @@ export default list({
 		Shapewear = Spanx | legs? under
 		Suspender belt = Garter belt | under
 		Garter | under?
-		Lingerie | under
+		*Lingerie | under
 		Teddy | under
 		Negligee | sleeves? under?
 		Babydoll | under?
@@ -495,7 +495,7 @@ export default list({
 		Chemise | sleeves? under
 		*Swimsuit = *Bathing suit, Swimming costume, One-piece swimsuit, One-piece, Cossie, Bathers
 		*Bikini
-		Bikini top
+		*Bikini top
 		Bikini bottoms
 		Tankini
 		Monokini

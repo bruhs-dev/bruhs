@@ -5,10 +5,9 @@ export default list({
 	one: "country",
 	source: [
 		"https://en.wikipedia.org/wiki/Member_states_of_the_United_Nations",
-		"https://unstats.un.org/unsd/methodology/m49/overview/",
+		"https://www.geonames.org/",
 		"https://en.wikipedia.org/wiki/Landlocked_country",
 		"https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders",
-		"https://github.com/mledoze/countries",
 	],
 	checked: "2026-12-22",
 	facts: {
@@ -21,7 +20,7 @@ export default list({
 	},
 	names: `
 		*Afghanistan | asia dry
-		Albania | europe
+		*Albania | europe
 		*Algeria | africa
 		Andorra | europe dry
 		Angola | africa
@@ -209,7 +208,7 @@ export default list({
 		*United Kingdom = *Britain, *Great Britain, ~UK | europe
 		*United States of America = *United States, *America, ~USA, ~US | americas
 		*Uruguay | americas
-		Uzbekistan | asia dry
+		*Uzbekistan | asia dry
 		Vanuatu | island
 		*Vatican City = Vatican, Holy See, Vatican City State | europe dry
 		*Venezuela | americas

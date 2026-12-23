@@ -49,7 +49,7 @@ export default list({
 		Anhinga = Darter | bird fly
 		Anoa | horns
 		Anole
-		Ant | insect fly?
+		*Ant | insect fly?
 		*Anteater
 		Antechinus | marsupial
 		*Antelope | horns
@@ -57,7 +57,7 @@ export default list({
 		*Ape
 		Aphid = Greenfly | insect fly?
 		Arapaima
-		Arctic fox
+		*Arctic fox
 		Arctic hare
 		Arctic tern | bird fly sea?
 		Arctic wolf
@@ -109,12 +109,12 @@ export default list({
 		*Bear
 		Bearded dragon
 		*Beaver
-		Bedbug | insect
+		*Bedbug | insect
 		*Bee | insect fly
 		Bee-eater | bird fly
 		*Beetle | insect fly
 		Beluga whale = *Beluga, White whale | sea
-		Bengal tiger
+		*Bengal tiger
 		Betta = Siamese fighting fish, Fighting fish
 		Bettong | marsupial
 		Bharal = Blue sheep | horns
@@ -131,7 +131,7 @@ export default list({
 		Black ant | insect fly?
 		*Black bear = American black bear
 		Black grouse | bird fly
-		Black mamba
+		*Black mamba
 		*Black panther = *Panther
 		Black racer
 		Black rat
@@ -235,7 +235,7 @@ export default list({
 		California sea lion | sea
 		*Camel
 		Camel spider = Sun spider
-		Canada goose | bird fly
+		*Canada goose | bird fly
 		*Canary | bird fly
 		Cane toad
 		Canvasback | bird fly
@@ -257,7 +257,7 @@ export default list({
 		Catbird | bird fly
 		*Caterpillar | insect
 		*Catfish | sea?
-		Cattle | horns?
+		*Cattle | horns?
 		Cattle egret | bird fly
 		*Centipede
 		Chaffinch | bird fly
@@ -421,7 +421,7 @@ export default list({
 		Electric eel
 		Electric ray | sea
 		*Elephant
-		Elephant seal | sea
+		*Elephant seal | sea
 		Elephant shrew = Sengi
 		*Elk = Wapiti | horns
 		Emperor moth | insect fly
@@ -515,7 +515,7 @@ export default list({
 		Giant otter
 		Giant Pacific octopus | sea
 		Giant salamander
-		Giant squid | sea
+		*Giant squid | sea
 		Giant tortoise = Galápagos tortoise
 		Giant weta | insect
 		*Gibbon
@@ -576,7 +576,7 @@ export default list({
 		Grey seal = Gray seal | sea
 		*Grey squirrel = *Gray squirrel
 		Grey whale = Gray whale | sea
-		Grey wolf = Gray wolf, Timber wolf
+		*Grey wolf = Gray wolf, Timber wolf
 		Greylag goose | bird fly
 		Griffon vulture | bird fly
 		*Grizzly bear = *Grizzly
@@ -644,7 +644,7 @@ export default list({
 		Hog
 		Hognose snake
 		Homing pigeon | bird fly
-		Honey badger = Ratel
+		*Honey badger = Ratel
 		Honey possum | marsupial
 		*Honeybee | insect fly
 		Honeycreeper | bird fly
@@ -656,7 +656,7 @@ export default list({
 		*Hornbill | bird fly
 		Horned lizard = Horned toad, Horny toad | horns?
 		Horned viper | horns?
-		Hornet | insect fly
+		*Hornet | insect fly
 		*Horse
 		*Horsefly | insect fly
 		Horseshoe bat | fly
@@ -667,7 +667,7 @@ export default list({
 		House spider
 		Hoverfly | insect fly
 		Howler monkey
-		Human = Human being, Person
+		*Human = Human being, Person
 		Humboldt penguin | bird sea?
 		*Hummingbird | bird fly
 		*Ruby-throated hummingbird | bird fly
@@ -918,7 +918,7 @@ export default list({
 		Nighthawk | bird fly
 		*Nightingale | bird fly
 		Nightjar | bird fly
-		Nile crocodile
+		*Nile crocodile
 		Nilgai | horns
 		Noctule | fly
 		Noddy | bird fly sea?
@@ -1069,7 +1069,7 @@ export default list({
 		Red admiral | insect fly
 		Red ant | insect fly?
 		*Red deer | horns
-		Red fox
+		*Red fox
 		Red grouse | bird fly
 		Red kangaroo | marsupial
 		Red kite | bird fly
@@ -1136,7 +1136,7 @@ export default list({
 		Saki = Saki monkey
 		*Salamander
 		*Salmon | sea?
-		Saltwater crocodile = Saltie | sea?
+		*Saltwater crocodile = Saltie | sea?
 		Sambar = Sambar deer | horns
 		Sand cat
 		Sand dollar | sea
@@ -1205,11 +1205,11 @@ export default list({
 		Shrike | bird fly
 		*Shrimp | sea
 		Siamang
-		Siberian tiger
+		*Siberian tiger
 		Sidewinder
 		Sifaka
 		Sika deer | horns
-		Silkworm | insect
+		*Silkworm | insect
 		Silverback = Silverback gorilla
 		Silverfish | insect
 		Siskin | bird fly
@@ -1239,7 +1239,7 @@ export default list({
 		Snipe | bird fly
 		Snow crab | sea
 		Snow goose | bird fly
-		Snow leopard
+		*Snow leopard
 		Snowshoe hare
 		*Snowy owl | bird fly
 		Snub-nosed monkey
@@ -1263,7 +1263,7 @@ export default list({
 		Spitting cobra
 		*Sponge = Sea sponge | sea
 		Spoonbill | bird fly
-		Spotted hyena = Laughing hyena
+		*Spotted hyena = Laughing hyena
 		Sprat | sea
 		*Springbok | horns
 		Springtail
@@ -1345,10 +1345,10 @@ export default list({
 		Tiger beetle | insect fly
 		Tiger prawn | sea
 		Tiger salamander
-		Tiger shark | sea
+		*Tiger shark | sea
 		Tiger snake
 		Tigon
-		Tigress
+		*Tigress
 		Tilapia
 		Tilefish | sea
 		Tinamou | bird fly
@@ -1416,7 +1416,7 @@ export default list({
 		Warthog
 		*Wasp | insect fly
 		Water boatman | insect fly?
-		Water buffalo | horns
+		*Water buffalo | horns
 		Water bug = Giant water bug | insect fly?
 		Water deer = Chinese water deer
 		Water dragon
@@ -1438,7 +1438,7 @@ export default list({
 		Weka | bird
 		Weta | insect
 		*Whale | sea
-		Whale shark | sea
+		*Whale shark | sea
 		Wheatear | bird fly
 		Whelk | sea
 		Whimbrel | bird fly
@@ -1448,7 +1448,7 @@ export default list({
 		Whippoorwill | bird fly
 		Whirligig beetle | insect fly
 		White lion
-		White rhinoceros = White rhino | horns
+		*White rhinoceros = White rhino | horns
 		White stork | bird fly
 		White tiger
 		Whitefly | insect fly
@@ -1471,7 +1471,7 @@ export default list({
 		*Wolf
 		Wolf spider
 		Wolffish | sea
-		Wolverine
+		*Wolverine
 		*Wombat | marsupial
 		Wood ant | insect fly?
 		Wood duck | bird fly

@@ -25,7 +25,7 @@ export default list({
 		*American football = Gridiron, Gridiron football | ball summer?
 		Canadian football | ball
 		Arena football | ball
-		Flag football | ball summer?
+		*Flag football | ball summer?
 		Touch football | ball
 		*Australian rules football = Aussie rules, Aussie rules football, Australian football, Footy, ~AFL | ball summer?
 		Gaelic football | ball summer?
@@ -207,7 +207,7 @@ export default list({
 		Long-distance running = Distance running | summer
 		Cross-country running = *Cross country | summer
 		*Marathon = Marathon running | summer
-		Half marathon
+		*Half marathon
 		Ultramarathon = Ultra running, Ultramarathon running
 		Trail running
 		Fell running = Hill running
@@ -218,7 +218,7 @@ export default list({
 		Steeplechase = Steeplechasing | summer
 		Race walking = Speed walking | summer
 		Walking = Power walking | summer?
-		Hiking = Rambling, Trekking, Hillwalking
+		*Hiking = Rambling, Trekking, Hillwalking
 		*Long jump = Long jumping | summer
 		*High jump = High jumping | summer
 		*Triple jump = Triple jumping, Hop skip and jump | summer
@@ -263,18 +263,18 @@ export default list({
 		Water aerobics = Aqua aerobics, Aquarobics | water
 		*Cheerleading
 		Baton twirling
-		Dancing = Dance
+		*Dancing = Dance
 		Ballroom dancing = Dancesport, Ballroom, Ballroom dance
-		Breakdancing = Breaking, B-boying | summer
+		*Breakdancing = Breaking, B-boying | summer
 		Pole dancing = Pole sports, Pole dance
 		Skipping = Jump rope, Rope skipping, Rope jumping
 		Double Dutch
-		Yoga
+		*Yoga
 		Calisthenics = Street workout
 		CrossFit
 		*Weightlifting = Olympic weightlifting | summer
-		Powerlifting
-		Bodybuilding
+		*Powerlifting
+		*Bodybuilding
 		Strongman = Strength athletics
 		Arm wrestling | fight?
 		Wood chopping = Lumberjacking
@@ -291,7 +291,7 @@ export default list({
 		*Wrestling | summer fight
 		Greco-Roman wrestling | summer fight
 		Freestyle wrestling | summer fight
-		Professional wrestling = Pro wrestling | fight
+		*Professional wrestling = Pro wrestling | fight
 		Mud wrestling | fight
 		*Sumo = *Sumo wrestling | summer? fight
 		*Judo | summer fight
@@ -303,7 +303,7 @@ export default list({
 		*Martial arts | summer? fight
 		*Kung fu | fight
 		Wushu | summer? fight?
-		Tai chi | fight?
+		*Tai chi | fight?
 		Aikido | fight?
 		Hapkido | fight
 		Krav Maga | fight
@@ -326,7 +326,7 @@ export default list({
 		Wheelchair fencing | summer? fight
 		Sword fighting = Swordsmanship | summer? fight
 		Jousting | fight
-		Bullfighting | fight?
+		*Bullfighting | fight?
 
 		*Swimming | summer water
 		Backstroke | summer water
@@ -348,7 +348,7 @@ export default list({
 		Bog snorkelling = Bog snorkeling | water
 		Spearfishing | water
 		Finswimming | water
-		Underwater rugby | water
+		Underwater rugby | water ball
 		Lifesaving = Lifeguarding, Surf lifesaving | summer? water
 		*Surfing | summer water
 		Bodyboarding = Boogie boarding | water
@@ -394,7 +394,7 @@ export default list({
 		Ice fishing | snow water?
 
 		*Skiing = Snow skiing | snow
-		Alpine skiing = Downhill skiing, Downhill | snow
+		*Alpine skiing = Downhill skiing, Downhill | snow
 		Cross-country skiing = Nordic skiing | snow
 		Freestyle skiing | snow
 		Backcountry skiing | snow
@@ -429,7 +429,7 @@ export default list({
 		*Ice skating = Skating | summer? snow
 		*Figure skating | summer snow
 		Pair skating = Pairs skating | summer snow
-		Ice dancing = Ice dance | snow
+		*Ice dancing = Ice dance | snow
 		Synchronized skating = Synchronised skating | snow
 		*Speed skating | snow
 		Short track speed skating = Short track | snow
@@ -477,7 +477,7 @@ export default list({
 		Touring car racing
 		Sports car racing
 		Endurance racing
-		Rallying = Rally driving, Rally racing, Rally
+		*Rallying = Rally driving, Rally racing, Rally
 		Rallycross
 		Autocross
 		Hillclimbing = Hill climb
@@ -513,7 +513,7 @@ export default list({
 		Wingsuit flying
 		*Bungee jumping = Bungee
 		*Hang gliding
-		Paragliding
+		*Paragliding
 		Paramotoring = Powered paragliding
 		Gliding | summer?
 		Hot air ballooning = Ballooning | summer?
@@ -537,7 +537,7 @@ export default list({
 		Clay pigeon shooting = Clay shooting, Trap shooting, Skeet shooting, Skeet | summer
 		Pistol shooting | summer
 		Rifle shooting | summer
-		Hunting
+		*Hunting
 		Fox hunting
 		Falconry
 

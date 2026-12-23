@@ -12,8 +12,10 @@ export interface Day {
 const WORTH = 75;
 const KNOWN = 8;
 /** Lists fewer people know by heart. A voyage has at most two of these. */
-export const HARD: ReadonlySet<string> = new Set(["cars", "cheeses", "dinosaurs", "elements", "languages"]);
+export const HARD: ReadonlySet<string> = new Set(["cars", "cheeses", "dances", "dinosaurs", "elements", "gods", "languages", "pasta", "spices"]);
 export const MOST_HARD = 2;
+/** A list can open a voyage the same way again after this many days. Every other question is asked once. */
+export const AGAIN = 30;
 
 /** Why a question doesn't make a good round, or null when it does. */
 export function flaw(id: string, lists: Record<string, List>): string | null {

@@ -1,0 +1,61 @@
+---
+import { CREDITS, articleOf, articles } from "../data/credits.ts";
+import { lists } from "../data/lists/index.ts";
+import Page from "../layouts/Page.astro";
+
+const home = import.meta.env.BASE_URL;
+const pages = articles(lists);
+---
+
+<Page title="Longidude credits" description="Where Longidude’s lists of answers come from." path="credits">
+	<main class="credits">
+		<h1>Credits</h1>
+		<p>
+			We put Longidude’s lists together from public sources, then edited, corrected and marked them for the game. Mistakes are ours, so <a href="https://report.bruhs.dev/longidude">tell us about any you find</a>. Nobody named here has endorsed the game.
+		</p>
+		{
+			CREDITS.map(({ name, by, at, licence, terms, used, notice }) => (
+				<section>
+					<h2>
+						<a href={at}>{name}</a>
+					</h2>
+					{by && <p>By {by}.</p>}
+					<p>{used}</p>
+					<p>
+						Used under <a href={terms}>{licence}</a>.
+					</p>
+					{notice && (
+						<details>
+							<summary>Read its notice</summary>
+							{notice.split("\n\n").map((part) => (
+								<p>{part}</p>
+							))}
+						</details>
+					)}
+				</section>
+			))
+		}
+		<section>
+			<h2>Wikipedia articles</h2>
+			<dl>
+				{
+					pages.map(({ id, pages }) => (
+						<div>
+							<dt>{id}</dt>
+							{pages.map((url) => (
+								<dd>
+									<a href={url}>{articleOf(url)}</a>
+								</dd>
+							))}
+						</div>
+					))
+				}
+			</dl>
+		</section>
+		<section>
+			<h2>Names and brands</h2>
+			<p>Film titles, product names and brand names belong to their owners. The game uses them only to name the things themselves.</p>
+		</section>
+		<a class="key" href={home}>Back to the game</a>
+	</main>
+</Page>

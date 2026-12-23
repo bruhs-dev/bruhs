@@ -14,7 +14,7 @@ export default list({
 		stone: { ask: "fruit with a stone in the middle", miss: "That one has no stone." },
 		citrus: { ask: "citrus fruit", miss: "That one isn't a citrus fruit." },
 		tree: { ask: "fruit that grows on a tree", miss: "That one doesn't grow on a tree." },
-		berry: { ask: "fruit with berry in its name", miss: "That one has no berry in its name." },
+		berry: { ask: "fruit with berry in its name", miss: "That one has no berry in its name.", named: /berry/i },
 		melon: { ask: "fruit that is a kind of melon", miss: "That one isn't a melon." },
 	},
 	names: `
@@ -242,7 +242,7 @@ export default list({
 		*Persimmon = *Sharon fruit, Kaki, Fuyu, Hachiya, Fuyu persimmon | tree
 		*Pineapple = Ananas
 		Pineberry | berry
-		Pink grapefruit | citrus tree
+		*Pink grapefruit | citrus tree
 		*Plantain | tree?
 		*Plum | stone tree
 		Plumcot | stone tree

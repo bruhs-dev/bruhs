@@ -19,6 +19,8 @@ export interface Question {
 	letter: string | null;
 	wrong: { say: string[]; why: string }[];
 	filler: string[];
+	/** Names that aren't on the list and must never be read as a slip for one that is. */
+	apart: string[];
 	/** How many things on the list have a best name this long: `counts[4]` is how many have four letters. */
 	counts: number[];
 	/** Names worth showing afterwards: the best of all, then the best name of each thing people know. */
