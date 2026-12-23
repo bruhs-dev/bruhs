@@ -124,7 +124,12 @@ jobs:
         # The README's desktop smoke test: real windows, the bundled scanner and WKWebView, and a live map of a folder
         # of its own, which needs a file of 1 MB or more.
         timeout-minutes: 10
+        env:
+          # Metal doesn't know the virtual GPU of GitHub's Intel Macs, and quits any app that draws a SwiftUI Canvas there
+          # (actions/runner-images#15251). This logs it instead. The app people get never has it set.
+          MTL_ERROR_MODE: ${{ matrix.architecture == 'x86_64' && 'nslog' || '' }}
         run: |
+          [ -n "$MTL_ERROR_MODE" ] || unset MTL_ERROR_MODE
           fixture="$RUNNER_TEMP/fixture"
           mkdir -p "$fixture/sub/deeper" "$fixture/other"
           echo hi > "$fixture/readme.txt"
