@@ -5,11 +5,19 @@ packages:
 # pnpm 11+ no longer reads the `pnpm` field of package.json: https://pnpm.io/package_json
 overrides:
   "@vercel/routing-utils>path-to-regexp": 6.3.0
-  # glob <=14.0.1 has GHSA-3g3m-2fjr-6pw4 and minimatch <11.0.1 has GHSA-g3hv-75wg-m249.
-  # @vercel/nft and Expo's CLI and fingerprint (SDK 58, latest) still ask for glob ^13 and
-  # minimatch ^10. The patched majors keep the same API and still ship require() exports.
-  "glob@13": 14.0.3
-  "minimatch@10": 11.0.4
+  # The packages below still ask for a major with open advisories. Each patched major was checked
+  # with the package that uses it. Drop a line once `pnpm why` shows nothing asks for the old one.
+  # Expo's CLI and fingerprint (SDK 58) ask for glob ^13 and minimatch ^10.
+  "glob@13": 14.0.9
+  "minimatch@10": 11.0.21
+  # @vercel/nft loads @mapbox/node-pre-gyp to find a prebuilt binary; nothing here unpacks a tar with it.
+  "tar@7": 8.1.12
+  # svgo, which Astro brings, and react-native-svg's CSS half, which Outside doesn't import.
+  # css-select 7 brings the patched domutils.
+  css-select: 7.0.0
+  css-what: 8.1.0
+  # Expo's config plugins read Xcode projects through simple-plist, which has no newer version.
+  "plist@3": 5.2.2
 
 # pnpm 11+ fails the install on unreviewed dependency build scripts: https://pnpm.io/settings/build
 # sharp and @biomejs/biome ship prebuilt binaries and have no install scripts.
@@ -20,3 +28,10 @@ allowBuilds:
   "@parcel/watcher": false
   # Prints a funding banner.
   core-js: false
+
+# astro2tsx, which `astro check` runs on, uses @emnapi/runtime without asking for it, so it can be
+# handed the 2.0 beta that rolldown brings and stop working. It has to match its @emnapi/core.
+packageExtensions:
+  "@astrojs/astro2tsx@0.1.3":
+    dependencies:
+      "@emnapi/runtime": 1.11.3

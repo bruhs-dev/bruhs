@@ -7,7 +7,7 @@ let package = Package(
     products: [.executable(name: "Pith", targets: ["Pith"])],
     // Sparkle installs updates, so it moves only when a release deliberately takes a new version.
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1"),
         // The theme's native half, beside Pith in this repository.
         .package(path: "../../../packages/swift"),
     ],

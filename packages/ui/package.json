@@ -1,7 +1,7 @@
 {
   "name": "@bruhs/theme",
   "version": "0.10.0",
-  "description": "Bruhs design system \u2014 fruit-named OKLCH colors, Monaspace all-mono typography, warm-dark neutrals, no drop shadows. Framework-agnostic tokens + patterns; works with Tailwind v4 or as a precompiled CSS bundle.",
+  "description": "Bruhs design system — fruit-named OKLCH colors, Monaspace all-mono typography, warm-dark neutrals, no drop shadows. Framework-agnostic tokens + patterns; works with Tailwind v4 or as a precompiled CSS bundle.",
   "type": "module",
   "license": "MIT",
   "author": "Bryant Le <bryantleft@gmail.com> (https://bnle.me)",
@@ -70,15 +70,15 @@
   "devDependencies": {
     "@phosphor-icons/core": "2.1.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@tailwindcss/cli": "^4.3.4",
-    "@types/node": "26.6.6",
-    "satori": "^0.63.2",
-    "tailwindcss": "^4.3.4",
-    "typescript": "^7.0.2"
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "26.6.12",
+    "satori": "^0.67.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "satori": "^0.63.2"
+    "satori": "^0.63.2 || ^0.67.1"
   },
   "peerDependenciesMeta": {
     "@resvg/resvg-js": {

@@ -66,7 +66,7 @@ export function AdventureTabBar({
             <PlatformPressable
               {...webProps}
               key={route.key}
-              ref={(element) => {
+              ref={(element: unknown) => {
                 buttons.current[route.key] =
                   typeof HTMLElement !== 'undefined' && element instanceof HTMLElement ? element : null;
               }}

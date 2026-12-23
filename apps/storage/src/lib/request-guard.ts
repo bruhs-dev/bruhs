@@ -78,8 +78,7 @@ export type TrashTargetRejection =
   | "protected_path";
 
 export type TrashTarget =
-  | { ok: true; path: string }
-  | { ok: false; reason: TrashTargetRejection };
+  { ok: true; path: string } | { ok: false; reason: TrashTargetRejection };
 
 export interface TrashScope {
   /** Root of the last completed scan, or `null` if there hasn't been one. */

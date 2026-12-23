@@ -1320,19 +1320,9 @@ export const ADVENTURER_CHANCE = 1 / 2_000;
 // --- world ---------------------------------------------------------------------------
 
 export type Biome =
-  | 'town'
-  | 'forest'
-  | 'hills'
-  | 'lake'
-  | 'dunes'
-  | 'marsh'
-  | 'peak'
-  | 'bay'
-  | 'grove'
-  | 'crater';
+  'town' | 'forest' | 'hills' | 'lake' | 'dunes' | 'marsh' | 'peak' | 'bay' | 'grove' | 'crater';
 export type LocationRequirement =
-  | Readonly<{ type: 'skill'; skill: SkillId; level: number }>
-  | Readonly<{ type: 'quest'; quest: string }>;
+  Readonly<{ type: 'skill'; skill: SkillId; level: number }> | Readonly<{ type: 'quest'; quest: string }>;
 export type Place = Readonly<{
   id: string;
   name: string;

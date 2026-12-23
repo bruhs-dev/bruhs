@@ -53,11 +53,7 @@ export interface VolumeNode extends NodeBase {
 }
 
 export type TreeNode =
-  | DirNode
-  | FileNode
-  | AggregateNode
-  | UnreadableNode
-  | VolumeNode;
+  DirNode | FileNode | AggregateNode | UnreadableNode | VolumeNode;
 
 export interface FileEntry {
   name: string;

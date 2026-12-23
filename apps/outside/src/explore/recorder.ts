@@ -16,8 +16,7 @@ export type LocationState =
   | Readonly<{ status: 'weak'; accuracy: number }>
   | Readonly<{ status: 'error'; message: string; settings: boolean }>;
 export type SaveState =
-  | Readonly<{ status: 'saved' | 'saving' }>
-  | Readonly<{ status: 'error'; message: string }>;
+  Readonly<{ status: 'saved' | 'saving' }> | Readonly<{ status: 'error'; message: string }>;
 export type ExplorerState = Readonly<{
   loading: 'loading' | 'ready' | 'error';
   loadError: string | null;
@@ -27,8 +26,7 @@ export type ExplorerState = Readonly<{
 }>;
 export type Subscription = Readonly<{ remove: () => void }>;
 export type LocationPermission =
-  | Readonly<{ status: 'granted' | 'prompt' }>
-  | Readonly<{ status: 'denied'; canAskAgain: boolean }>;
+  Readonly<{ status: 'granted' | 'prompt' }> | Readonly<{ status: 'denied'; canAskAgain: boolean }>;
 export type LocationFailure = 'permission' | 'unavailable';
 export type LocationAvailability = 'available' | 'disabled' | 'unsupported';
 export type RecorderPorts = Readonly<{

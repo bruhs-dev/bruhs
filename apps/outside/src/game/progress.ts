@@ -14,8 +14,7 @@ import {
 import { createSession, playSession, reduceSession, type Session, type SessionAction } from './session.ts';
 
 export type Loading =
-  | Readonly<{ status: 'loading' | 'ready' }>
-  | Readonly<{ status: 'error'; failure: LoadFailure }>;
+  Readonly<{ status: 'loading' | 'ready' }> | Readonly<{ status: 'error'; failure: LoadFailure }>;
 
 export type ProgressState = Readonly<{
   session: Session;

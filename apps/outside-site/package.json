@@ -20,9 +20,9 @@
     "@astrojs/check": "0.9.12",
     "@bruhs/theme": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
-    "@tailwindcss/vite": "4.3.4",
-    "astro": "7.4.5",
-    "tailwindcss": "4.3.4",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.3",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   }
 }

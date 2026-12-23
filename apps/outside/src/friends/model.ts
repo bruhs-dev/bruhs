@@ -21,14 +21,7 @@ export type PartyMember = Readonly<{
 export type RaceWeek = Readonly<{ start: string; end: string; next: number }>;
 // `network` is a lost connection; `unknown` is anything else, such as a server bug, and is logged.
 export type PartyError =
-  | 'network'
-  | 'invite'
-  | 'membership'
-  | 'full'
-  | 'busy'
-  | 'session'
-  | 'data'
-  | 'unknown';
+  'network' | 'invite' | 'membership' | 'full' | 'busy' | 'session' | 'data' | 'unknown';
 export type PartyResult<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; error: PartyError }>;
 
 function object(value: unknown): value is Record<string, unknown> {

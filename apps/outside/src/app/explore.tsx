@@ -20,8 +20,7 @@ import { color, easeOut, layout, motion, radius, space } from '../theme/theme';
 const MIN_MAP_SIZE = 260;
 
 type MapLoadState =
-  | Readonly<{ status: 'loading' | 'ready' }>
-  | Readonly<{ status: 'error'; hasLoaded: boolean }>;
+  Readonly<{ status: 'loading' | 'ready' }> | Readonly<{ status: 'error'; hasLoaded: boolean }>;
 
 function WalkStats({ walk, stamps }: Readonly<{ walk: Walk | null; stamps: number }>): React.JSX.Element {
   const [now, setNow] = useState(Date.now);

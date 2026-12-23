@@ -4,12 +4,7 @@ import type { PartyResult, RaceWeek } from './model.ts';
 
 // Why sharing failed: only `submit` and `unknown` can succeed on a plain retry.
 export type SharingFailure =
-  | 'unavailable'
-  | 'update-required'
-  | 'source-changed'
-  | 'invalid-total'
-  | 'submit'
-  | 'unknown';
+  'unavailable' | 'update-required' | 'source-changed' | 'invalid-total' | 'submit' | 'unknown';
 export type SharingState =
   | Readonly<{ status: 'idle' | 'syncing' | 'shared' | 'preview' | 'paused' | 'no-data' | 'permission' }>
   | Readonly<{ status: 'error'; reason: SharingFailure }>;

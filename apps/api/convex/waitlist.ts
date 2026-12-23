@@ -18,12 +18,7 @@ const RESEND_COOLDOWN = 10 * MINUTE;
 
 export type WaitlistAction = 'join' | 'leave' | 'confirm';
 export type WaitlistReply =
-  | 'joined'
-  | 'left'
-  | 'confirmed'
-  | 'invalid_email'
-  | 'invalid_link'
-  | 'rate_limited';
+  'joined' | 'left' | 'confirmed' | 'invalid_email' | 'invalid_link' | 'rate_limited';
 
 // Lowercased and trimmed, so "Moss@Example.com " and "moss@example.com" are one signup.
 export function normalizeEmail(raw: string): string | null {

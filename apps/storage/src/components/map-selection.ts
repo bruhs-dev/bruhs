@@ -55,8 +55,7 @@ export function tileInDirection(
 
 /** What an arrow key does: make an item the selection, or, with Shift, add one to it. */
 export type ArrowStep =
-  | { readonly select: TreeNode }
-  | { readonly add: TreeNode };
+  { readonly select: TreeNode } | { readonly add: TreeNode };
 
 /**
  * What an arrow key does among the open folder's own `tiles`, from `from`, the item picked last, or from nowhere when
