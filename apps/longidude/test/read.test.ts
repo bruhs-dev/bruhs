@@ -195,6 +195,7 @@ test("a word that only resembles a short name isn't called a misspelling", () =>
 		return reading.kind === "say" ? reading.text : reading.kind;
 	};
 	assert.equal(says("toaster"), "Not on our list.");
-	assert.equal(says("gurafe"), "So close. Check the spelling.");
+	assert.equal(says("gurafe"), "lay");
+	assert.equal(says("gurfe"), "So close. Check the spelling.");
 	assert.equal(says("chimpansey"), "lay");
 });

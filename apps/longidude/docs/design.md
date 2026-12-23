@@ -82,6 +82,25 @@ The checker started as Name Three's (`match.ts`: spelling, accents, other names,
 - The start of a longer name gets "Say the whole name.", so half a name never scores as all of it.
 - After an answer that isn't on the list, "Did we miss one?" stands beside the refusal. One tap sends the word and it turns into "Noted, we'll check it." The clock keeps running, so nothing opens and the keyboard stays up.
 
+### Misspellings
+
+Decided on 2026-12-23. `src/game/slip.ts` prices each slip by how likely people are to make it, and `match.ts` decides what the total means.
+
+- A wrong vowel, a doubled letter, two letters swapped and another spelling of the same sound ("ph" for "f") are cheap. A wrong consonant is dear, and a wrong first letter nearly twice as dear, unless it sounds the same.
+- Longer words are forgiven more. Each word of a name has to be near on its own, so "red squirrel" isn't "grey squirrel".
+- Between two answers as near, the well-known one is meant. If both are, the game says "So close. Check the spelling."
+- A number is never a slip. A misspelled plural is read as its singular.
+
+It replaced a flat count of wrong letters. The costs were fitted to half of a set of real misspellings, from Wikipedia's redirects and Birkbeck's and Norvig's collections, and measured on the other half:
+
+| | Before | After |
+|---|---|---|
+| Misspellings read as the right answer, of 6,855 | 61.0% | 65.7% |
+| Misspellings read as a wrong answer | 1.5% | 1.3% |
+| Real things taken off a list and read as another, of 23,591 | 7.4% | 4.0% |
+
+Many of the misspellings are by young or struggling spellers and are past reading, such as "sumerk" for "stomach". First names aren't in the last row. So many are one letter from another that 39% are still read as a neighbor when they're missing, so that list has to be complete.
+
 ### Words we missed
 
 Decided on 2026-12-23. A missing word isn't a bug, and the bug form took the player out of the game to type it again. Wonderhop does this with one tap beside the refusal. Krillion has nothing there.

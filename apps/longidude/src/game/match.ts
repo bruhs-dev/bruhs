@@ -1,3 +1,5 @@
+import { type Off, type Spelled, off } from "./slip.ts";
+
 /** One right answer. `also` holds every other name a fair player might type for it. */
 export interface Answer {
 	name: string;
@@ -15,6 +17,8 @@ export interface Checked {
 	others?: string[];
 	/** Words a player may add or leave off, such as "cheese" in "cheddar cheese". */
 	filler?: string[];
+	/** Names most people would know. Between two answers as near to what was typed, theirs is the one that was meant. */
+	known?: string[];
 }
 
 export type Verdict =
@@ -24,7 +28,8 @@ export type Verdict =
 	| { kind: "part" }
 	| { kind: "unclear"; ask: string }
 	| { kind: "close" }
-	| { kind: "wrong"; why: string | null }
+	/** `real` when it is a real thing of the same kind that isn't an answer, spelled right. */
+	| { kind: "wrong"; why: string | null; real?: boolean }
 	| { kind: "empty" };
 
 const folded = new Map<string, string>();
@@ -54,59 +59,17 @@ function words(folded: string, filler: Set<string>): string[] {
 	return kept.length > 0 ? kept : all;
 }
 
-/** How a name sounds, roughly, so "Neptoon" and "Neptune" come out the same. */
-export function sound(key: string): string {
-	return key
-		.replace(/ight/g, "ite")
-		.replace(/ph/g, "f")
-		.replace(/ck|q/g, "k")
-		.replace(/c(?=[eiy])/g, "s")
-		.replace(/c(?!h)/g, "k")
-		.replace(/z/g, "s")
-		.replace(/ey|ee|ea|ie/g, "i")
-		.replace(/ai|ay/g, "a")
-		.replace(/oo|ou|ew/g, "u")
-		.replace(/y/g, "i")
-		.replace(/(.)\1+/g, "$1")
-		.replace(/(?<=..)e$/, "");
-}
-
-/** Edit distance where swapping two neighboring letters counts as one edit. */
-export function distance(a: string, b: string): number {
-	let before: number[] = [];
-	let last = Array.from({ length: b.length + 1 }, (_, i) => i);
-	for (let i = 1; i <= a.length; i++) {
-		const row = [i];
-		for (let j = 1; j <= b.length; j++) {
-			const same = a[i - 1] === b[j - 1];
-			let best = Math.min(last[j]! + 1, row[j - 1]! + 1, last[j - 1]! + (same ? 0 : 1));
-			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-				best = Math.min(best, before[j - 2]! + 1);
-			}
-			row.push(best);
-		}
-		before = last;
-		last = row;
-	}
-	return last[b.length]!;
-}
-
-/** Edits forgiven in a name of this length. Short names are too easy to turn into each other. */
-function allowed(length: number): number {
-	if (length <= 3) return 0;
-	if (length <= 7) return 1;
-	if (length <= 12) return 2;
-	return 3;
-}
+/** How much nearer an answer has to be than the next one, or it could be either. */
+const CLEAR = 0.3;
+/** What being well known is worth. It has to be at least `CLEAR`, to settle a tie. */
+const KNOWN = 0.31;
 
 const ALWAYS_FILLER = ["the", "a", "an", "and", "of", "um", "obviously", "maybe", "probably"];
 
-interface Name {
+interface Name extends Spelled {
 	answer: Answer;
 	name: string;
-	key: string;
-	words: string[];
-	sound: string;
+	known: boolean;
 }
 interface Prepared {
 	split: (text: string) => string[];
@@ -114,7 +77,7 @@ interface Prepared {
 	/** By every way of typing it in full: as written, then without filler. */
 	exact: Map<string, Name>;
 	/** Right names of other kinds and known wrong answers: never read as a typo of an answer. */
-	decoys: { key: string; sound: string }[];
+	decoys: Spelled[];
 	others: Set<string>;
 }
 /** A name folded and run together, with every word kept. */
@@ -127,15 +90,19 @@ function prepare(question: Checked): Prepared {
 	if (before) return before;
 	const filler = new Set([...ALWAYS_FILLER, ...(question.filler ?? [])]);
 	const split = (text: string) => words(fold(text), filler);
-	const key = (text: string) => split(text).join("");
-	const names = question.answers.flatMap((answer) =>
-		[answer.name, ...(answer.also ?? [])].map((name): Name => ({ answer, name, key: key(name), words: split(name), sound: sound(key(name)) })),
-	);
+	const spelled = (text: string): Spelled => ({ words: split(text), key: split(text).join("") });
+	const known = new Set(question.known);
+	const names = question.answers.flatMap((answer) => {
+		const all = [answer.name, ...(answer.also ?? [])];
+		const isKnown = all.some((name) => known.has(name));
+		return all.map((name): Name => ({ answer, name, known: isKnown, ...spelled(name) }));
+	});
 	const exact = new Map(names.map((name) => [whole(name.name), name]));
 	for (const name of names) if (!exact.has(name.key)) exact.set(name.key, name);
-	const others = new Set((question.others ?? []).map(key).filter((other) => !exact.has(other)));
-	const wrong = [...(question.wrong ?? []), ...(question.unclear ?? [])].flatMap((entry) => entry.say.map(key));
-	const decoys = [...others, ...wrong.filter((decoy) => !exact.has(decoy))].map((decoy) => ({ key: decoy, sound: sound(decoy) }));
+	const apart = (texts: string[]) => texts.map(spelled).filter(({ key }) => !exact.has(key));
+	const real = apart(question.others ?? []);
+	const others = new Set(real.map(({ key }) => key));
+	const decoys = [...real, ...apart([...(question.wrong ?? []), ...(question.unclear ?? [])].flatMap(({ say }) => say))];
 	const made = { split, names, exact, decoys, others };
 	ready.set(question, made);
 	return made;
@@ -161,34 +128,29 @@ export function check(question: Checked, typed: string): Verdict {
 	if (unclear) return { kind: "unclear", ask: unclear.ask };
 	const wrong = question.wrong?.find((entry) => entry.say.some(isSaid));
 	if (wrong) return { kind: "wrong", why: wrong.why };
-	if (others.has(said)) return { kind: "wrong", why: null };
+	if (others.has(said)) return { kind: "wrong", why: null, real: true };
 
 	// The start of a long name. It isn't worth the whole of it.
 	const start = `${spoken.join(" ")} `;
 	if (spoken.length >= 2 && names.some((name) => name.words.length > spoken.length && `${name.words.join(" ")} `.startsWith(start))) return { kind: "part" };
 
-	const near = (from: Name[]) => from.map((name) => ({ ...name, off: distance(said, name.key) })).sort((a, b) => a.off - b.off);
-	const typo = ({ answer, name }: Name): Verdict => ({ kind: "right", answer, name, typo: true });
-
-	// Only a word that means nothing else here can be a typo.
-	const heard = sound(said);
-	if (heard.length >= 3 && !decoys.some((decoy) => decoy.sound === heard)) {
-		const alike = near(names.filter((name) => name.sound === heard));
-		if (alike[0] && new Set(alike.map((name) => name.answer)).size === 1) return typo(alike[0]);
+	const typing = { key: said, words: spoken };
+	const near = names.flatMap((name): (Name & Off)[] => {
+		const far = off(typing, name);
+		return far ? [{ ...name, ...far }] : [];
+	});
+	if (near.length === 0) return { kind: "wrong", why: null };
+	// Only a word that means nothing else here can be a slip.
+	const decoy = Math.min(...decoys.map((other) => off(typing, other)?.cost ?? Infinity));
+	const worth = ({ cost, known }: Name & Off) => cost - (known ? KNOWN : 0);
+	const [best, ...rest] = near.filter(({ past }) => past <= 0).sort((a, b) => worth(a) - worth(b));
+	if (best) {
+		if (decoy <= best.cost) return { kind: "wrong", why: null };
+		const rival = rest.find(({ answer }) => answer !== best.answer);
+		return !rival || worth(rival) - worth(best) >= CLEAR ? { kind: "right", answer: best.answer, name: best.name, typo: true } : { kind: "close" };
 	}
-
-	// Names too long or short to be a typo of this one aren't worth measuring.
-	const reach = allowed(said.length) + 1;
-	const isNear = ({ key }: { key: string }) => Math.abs(key.length - said.length) <= reach;
-	const [best, ...rest] = near(names.filter(isNear));
-	if (!best) return { kind: "wrong", why: null };
-	const rival = rest.find((name) => name.answer !== best.answer);
-	const decoy = Math.min(Number.POSITIVE_INFINITY, ...decoys.filter(isNear).map(({ key }) => distance(said, key)));
-	if (decoy <= best.off) return { kind: "wrong", why: null };
-	const limit = allowed(Math.min(said.length, best.key.length));
-	if (best.off <= limit) return !rival || rival.off > best.off ? typo(best) : { kind: "close" };
 	// One slip past forgiving. A short name has to start the same, or "toaster" is told it's nearly "oyster".
-	const alike = best.key.length >= 8 || (best.key.length >= 5 && best.key[0] === said[0]);
-	if (best.off <= limit + 1 && alike) return { kind: "close" };
+	const { cost, key } = near.reduce((a, b) => (b.cost < a.cost ? b : a));
+	if (decoy > cost && (key.length >= 8 || (key.length >= 5 && key[0] === said[0]))) return { kind: "close" };
 	return { kind: "wrong", why: null };
 }

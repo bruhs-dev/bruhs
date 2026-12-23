@@ -27,9 +27,9 @@ const checked = new WeakMap<Question, { answers: Checked; misses: Checked }>();
 function checksFor(question: Question): { answers: Checked; misses: Checked } {
 	const before = checked.get(question);
 	if (before) return before;
-	const { answers, misses, wrong, filler, apart } = question;
+	const { answers, misses, wrong, filler, apart, known } = question;
 	const others = [...apart, ...misses.flatMap((answer) => [answer.name, ...(answer.also ?? [])])];
-	const made = { answers: { answers, wrong, filler, others }, misses: { answers: misses, filler, others: apart } };
+	const made = { answers: { answers, wrong, filler, others, known }, misses: { answers: misses, filler, others: apart } };
 	checked.set(question, made);
 	return made;
 }
@@ -62,6 +62,13 @@ export function read(question: Question, typed: string): Reading {
 	}
 
 	if (first.kind === "right") return lay(first.name, true);
+	// "Donkies" is a slip for "donkeys". "Danvers" is a real place, and not a lot of Denvers.
+	if (first.kind === "close" || (first.kind === "wrong" && !first.real)) {
+		for (const what of plurals) {
+			const one = check(answers, what);
+			if (one.kind === "right") return lay(one.name, true);
+		}
+	}
 	if (first.kind === "unclear") return say(first.ask);
 	if (first.kind === "part") return say("Say the whole name.", { missing: true });
 	if (first.kind === "close") return say("So close. Check the spelling.", { missing: true });
