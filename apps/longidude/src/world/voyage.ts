@@ -29,6 +29,8 @@ export interface Voyage {
 	/** Sets out one way, with the raft this many points along and nothing on it. `course` is what a perfect voyage comes
 	 * to that day. */
 	lay(way: Way, points: number, course: number): void;
+	/** Puts the picture as it is now onto another canvas, the same size and in the same place. */
+	copy(onto: HTMLCanvasElement): void;
 	/** A question begins, and the last word goes to pieces. `turn` counts the questions, for the letters' colors. */
 	ask(turn: number): void;
 	type(text: string): void;
@@ -174,12 +176,30 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		return at + (next ? clamp((x - next + 250) / 250) : 0);
 	};
 
+	const kept: Partial<Record<Way, Skies>> = {};
+	const skiesOf = (to: Way) => (kept[to] ??= new Skies(ORDER[to].map((name) => LANDS[name])));
+	/** Draws what the other way is made of, a piece at a time, so setting out on it doesn't stop to. */
+	function* prepare(to: Way): Generator<undefined, void> {
+		for (const name of ORDER[to]) {
+			LANDS[name].far();
+			yield;
+			for (const place of LANDS[name].places) { settle(0, place()); yield; }
+		}
+		const other = skiesOf(to);
+		yield;
+		other.fit(W, horizon);
+		other.stand(0);
+	}
+	let coming: Generator<undefined, void> | null = null;
+
 	function lay(east: boolean, from: number, course: number) {
 		point = HALF / course;
 		way = east ? 1 : -1;
 		phase = "rest";
-		const order = ORDER[east ? "east" : "west"].map((name) => LANDS[name]);
-		skies = new Skies(order);
+		const to: Way = east ? "east" : "west";
+		const order = ORDER[to].map((name) => LANDS[name]);
+		skies = skiesOf(to);
+		coming = prepare(east ? "west" : "east");
 		const first = home();
 		spots = [settle(-first.w + 26, first)];
 		for (const [i, { places }] of order.entries()) {
@@ -211,7 +231,12 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	/** Draws the skies still to come, one at a time, while the player is thinking. */
 	function warm() {
 		clearTimeout(warming);
-		if (!still && skies.ahead(stand(raft.x))) warming = window.setTimeout(warm, 60);
+		if (still) return;
+		if (skies.ahead(stand(raft.x))) warming = window.setTimeout(warm, 60);
+		else if (coming && phase !== "sail") {
+			if (coming.next().done) coming = null;
+			warming = window.setTimeout(warm, 30);
+		}
 	}
 
 	const running: { script: Script; until: Beat }[] = [];
@@ -903,6 +928,12 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		lay(to, points, course) {
 			lay(to === "east", points, course);
 			wake();
+		},
+		copy(onto) {
+			[onto.width, onto.height, onto.style.width, onto.style.height] = [W, H, canvas.style.width, canvas.style.height];
+			// Straight after it's drawn, while the graphics chip still has it.
+			draw();
+			onto.getContext("2d")?.drawImage(canvas, 0, 0);
 		},
 		ask(next) {
 			turn = next;

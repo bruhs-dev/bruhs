@@ -143,12 +143,14 @@ The shared bruhs card and face say nothing about a game, so Longidude draws its 
 
 ## Screens
 
-1. **Start.** The Bruh on its raft, and one line on how the two ways differ. The controls are part of the picture: WEST is four weights under one sail and EAST is a sail for each letter, drawn from what the game itself uses. Under each is its goal, or the question it has got to. A finished voyage furls its sails, shows how far it got and opens its result again. The map is a small planet with the player's own progress, and the past days are a crate of fruit, from day 2. The day and the streak stand between them.
+1. **Start.** The Bruh on its raft, and a line on each of the two ways. The controls are part of the picture: WEST is four weights under one sail and EAST is a sail for each letter, drawn from what the game itself uses. Under each is its goal, or the question it has got to. A finished voyage furls its sails, shows how far it got and opens its result again. The map is a small planet with the player's own progress, and the past days are a crate of fruit, from day 2. The day and the streak stand between them.
 2. **Question.** The question, the goal, the points, a pip for each question, the clock, the scene, the answer box and Skip.
 3. **Under way.** The scene, and where the raft is. Enter or a tap gets there sooner.
 4. **Result.** The rating, the points, how many on the list beat it, and one answer people know for each rating.
 5. **End.** The points, how far it got, the player's answers, the streak, Share, Picture, Map, and the other voyage.
 6. **Past days.** The calendar. Picking a day opens its own start screen, with a button back to today.
+
+**Setting out** takes 0.7 seconds. The raft that was pressed sails off its own side, the rest of the start screen slips under, and the old picture comes apart in pixels the way the raft is heading, with the new one behind it. The question and the answer box come in after them. The answer box has the focus from the press on, so a phone's keyboard comes up and typing works at once, and the clock waits until everything is in its place.
 
 **The raft sits just above the controls**, with a strip of water between that's wide enough for a reflection. When a taller card opens, the picture slides up so the raft stays in view.
 
@@ -199,7 +201,7 @@ A script prints each list's size, its longest and shortest names and any odd len
 
 **The scene and the theme's rules.** The theme says nothing loops but progress. The scene is the game itself, so it is a deliberate exception. Everything around it follows the theme. The scene slows down when nothing is going on, and stops when the tab is hidden.
 
-**Reduced motion.** The water holds still, letters are there at once, and the raft slides without skips, sparks or shakes.
+**Reduced motion.** The water holds still, letters are there at once, and the raft slides without skips, sparks or shakes. Setting out goes straight to the question.
 
 **Speed.** 60 frames a second on a mid-range phone. Nothing is read back from the graphics chip while the raft is moving.
 

@@ -23,6 +23,8 @@ interface Props {
 	/** A past day is open. */
 	late: boolean;
 	past: boolean;
+	/** The way that has just been set out on. Its raft sails off and everything else goes. */
+	going: Way | null;
 	onSail: (way: Way) => void;
 	onToday: () => void;
 	onMap: () => void;
@@ -37,7 +39,7 @@ function saying(way: Way, rounds: readonly Round[], day: number): { does: string
 }
 
 /** The start screen's controls, all of them part of the picture: a raft for each way, the planet and a crate of fruit. */
-export default function Start({ day, rounds, far, sails, ready, covered, note, late, past, onSail, onToday, onMap, onPast }: Props) {
+export default function Start({ day, rounds, far, sails, ready, covered, note, late, past, going, onSail, onToday, onMap, onPast }: Props) {
 	const words = useRef<Partial<Record<Way, HTMLCanvasElement | null>>>({});
 	const globe = useRef<HTMLCanvasElement>(null);
 	const box = useRef<HTMLCanvasElement>(null);
@@ -82,7 +84,7 @@ export default function Start({ day, rounds, far, sails, ready, covered, note, l
 			const k = words.current[way]?.getContext("2d", { willReadFrequently: true });
 			if (!k) continue;
 			const air = airs.current[way];
-			air.wind += ((near.current === way ? 1 : 0.25) - air.wind) * Math.min(1, step * 7);
+			air.wind += (((going ?? near.current) === way ? 1 : 0.25) - air.wind) * Math.min(1, step * 7);
 			air.sink *= 1 - Math.min(1, step * 5);
 			art?.word(k, way, clock, { ...air, furled: isFinished(rounds[way], day) });
 		}
@@ -102,6 +104,7 @@ export default function Start({ day, rounds, far, sails, ready, covered, note, l
 							<button
 								key={way}
 								type="button"
+								data-going={going === way || undefined}
 								disabled={!ready}
 								onClick={() => onSail(way)}
 								onPointerEnter={blow(true)}

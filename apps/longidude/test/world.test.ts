@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { Heap, Kind, Matter, type World } from "../src/world/matter.ts";
 import { Ripples } from "../src/world/ripples.ts";
 import { grown, pixel } from "../src/world/size.ts";
+import { gone } from "../src/world/veil.ts";
 
 /** A sea with one flat raft on it, from 0 to 20 across and 10 high. */
 function sea(): { world: World; heap: Heap } {
@@ -65,4 +66,19 @@ test("the scene fills any window without the raft getting lost in it", () => {
 		assert.ok(Math.abs(px * ratio - Math.round(px * ratio)) < 1e-9);
 	}
 	assert.deepEqual([1.5, 2, 2.5, 4].map(grown), [1, 1, 1.25, 2]);
+});
+
+test("the old picture is all there when setting out and all gone at the end, and a block that's gone stays gone", () => {
+	for (const along of [0, 0.25, 0.5, 0.75, 1]) {
+		for (let x = 0; x < 4; x++) {
+			for (let y = 0; y < 4; y++) {
+				const over = Array.from({ length: 21 }, (_, i) => gone(along, x, y, i / 20));
+				assert.equal(over[0], false);
+				assert.equal(over[20], true);
+				assert.equal(over.indexOf(true), over.lastIndexOf(false) + 1);
+			}
+		}
+	}
+	// What's behind the raft goes first.
+	assert.ok(gone(0, 1, 1, 0.4) && !gone(1, 1, 1, 0.4));
 });

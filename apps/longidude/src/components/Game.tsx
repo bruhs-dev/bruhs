@@ -9,6 +9,7 @@ import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game
 import { KEY, type Save, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { grown, pixel } from "../world/size.ts";
+import { lift } from "../world/veil.ts";
 import type { Voyage } from "../world/voyage.ts";
 import { useCountdown, useRoom, useTomorrow } from "./hooks.ts";
 import Over from "./Over.tsx";
@@ -65,6 +66,8 @@ const holdFocus = (event: { preventDefault: () => void }) => event.preventDefaul
  * raft moves, so leaving part way can't undo it.
  */
 type Phase = "start" | "ask" | "sail" | "told" | "over";
+/** Milliseconds from setting out to everything being in its place. The clock waits for it. `global.css` keeps to it too. */
+const SETTING = 700;
 
 /** `total` is how many days there are games for. */
 export default function Game({ inks, total }: { inks: Record<string, string>; total: number }) {
@@ -82,11 +85,14 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const [text, setText] = useState("");
 	const [note, setNote] = useState<{ text: string; missing?: boolean }>({ text: "" });
 	const [land, setLand] = useState({ name: "", key: 0 });
+	/** Setting out one way, and what was on the screen before. */
+	const [setting, setSetting] = useState<{ way: Way; from: Phase } | null>(null);
 	const [sheet, setSheet] = useState<"map" | "past" | null>(null);
 	const room = useRoom();
 	const tomorrow = useTomorrow();
 
 	const canvas = useRef<HTMLCanvasElement>(null);
+	const veil = useRef<HTMLCanvasElement>(null);
 	const voyage = useRef<Voyage | null>(null);
 	const box = useRef<HTMLDivElement>(null);
 	const head = useRef<HTMLElement>(null);
@@ -234,8 +240,10 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			if (by > below) sea.fit({ ...size, below: (below = spare(by)) });
 			drawn.current = { below, height: size.height };
 			// It slides, unless the window itself has changed.
-			paper.toggleAttribute("data-slides", same);
-			paper.style.translate = `0 ${-by}px`;
+			for (const each of [paper, veil.current]) {
+				each?.toggleAttribute("data-slides", same);
+				if (each) each.style.translate = `0 ${-by}px`;
+			}
 		};
 		const watch = new ResizeObserver(fit);
 		for (const part of [frame, top, bottom]) if (part) watch.observe(part);
@@ -262,11 +270,25 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const begin = (to: Way) => {
 		const points = pointsOf(playOf(save, play.day, to).rounds);
 		voyage.current?.sound.start();
+		if (veil.current && voyage.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			voyage.current.copy(veil.current);
+			setSetting({ way: to, from: phase });
+		}
 		voyage.current?.lay(to, points, courseOn(play.day));
 		if (isFinished(playOf(save, play.day, to).rounds, play.day)) return finish(to, false);
 		setLand(({ key }) => ({ name: NAMES[landOf(to, degreesOf(points, play.day))], key: key + 1 }));
 		ask(to, playOf(save, play.day, to).rounds.length);
 	};
+
+	useEffect(() => {
+		if (!setting || !veil.current) return;
+		const stop = lift(veil.current, setting.way, SETTING);
+		const timer = setTimeout(() => setSetting(null), SETTING);
+		return () => {
+			clearTimeout(timer);
+			stop();
+		};
+	}, [setting]);
 
 	const finish = (to: Way, cheer: boolean) => {
 		flushSync(() => {
@@ -334,7 +356,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	};
 
 	useCountdown(
-		phase === "ask" && question ? `${play.day} ${question.id}` : null,
+		phase === "ask" && question && !setting ? `${play.day} ${question.id}` : null,
 		SECONDS,
 		(left) => {
 			bar.current?.style.setProperty("--left", String(left / SECONDS));
@@ -378,20 +400,17 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		<div className="game" data-phase={phase} data-short={height < 560 || undefined} data-tiny={height < 330 || undefined} style={room ? { height: room.height, transform: `translateY(${room.top}px)` } : undefined}>
 			<div ref={box} className="frame">
 				<canvas ref={canvas} aria-hidden="true" />
+				<canvas ref={veil} className="veil" width={0} height={0} aria-hidden="true" />
 
-				<header ref={head} className="hud">
+				{setting?.from === "start" && phase !== "start" && (
+					<div className="hud" data-start data-leaving aria-hidden="true">
+						<h1>{late ? `Day ${day}` : "Longidude"}</h1>
+						<Intro late={late ? day : null} />
+					</div>
+				)}
+				<header ref={head} className="hud" data-start={phase === "start" || undefined} data-enter={(setting && phase !== "start") || undefined}>
 					<h1 id="question">{phase === "start" ? (late ? `Day ${day}` : "Longidude") : phase === "over" ? NAMES[landOf(way, far)] : question?.title}</h1>
-					{phase === "start" && (
-						<p>
-							{late && day !== null ? (
-								`${dateOf(day).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}. Your streak stays as it is.`
-							) : (
-								<>
-									<span>Going east, every letter is a sail.</span> <span>Going west, every letter is weight.</span>
-								</>
-							)}
-						</p>
-					)}
+					{phase === "start" && <Intro late={late ? day : null} />}
 					{/* While the raft is under way the scene writes this itself, many times a second. */}
 					{under && (
 						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined}>
@@ -432,111 +451,113 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					{phase === "ask" && question ? `Question ${index + 1} of ${questionsOn(play.day)}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late ? `Day ${day}` : ""}
 				</p>
 
-				<div ref={foot} className="foot">
-					{phase === "start" && (
-						<>
-							{scene === "none" && <p className="note">This browser can't draw the sea because WebGL is off. You can still play.</p>}
-							{loaded.state === "none" && <p className="note">There's no game for this day.</p>}
-							{loaded.state === "failed" && (
-								<>
-									<p className="note">{`${late ? `Day ${day}` : "Today's game"} didn't load. Check your connection.`}</p>
-									<Key onClick={() => void open(late && day !== null ? day : today())}>Try again</Key>
-								</>
-							)}
-							<Start
-								day={play.day}
-								rounds={{ east: playOf(save, play.day, "east").rounds, west: playOf(save, play.day, "west").rounds }}
-								far={reach(save)}
-								sails={loaded.state === "ready" || loaded.state === "loading"}
-								ready={ready}
-								covered={sheet === "map"}
-								note={done ? `Next voyages in ${tomorrow}` : day === null ? "" : run > 0 ? `Day ${day}, streak ${run}` : `Day ${day}`}
-								late={late}
-								past={day !== null && (late || day > 1)}
-								onSail={begin}
-								onToday={() => void open(today())}
-								onMap={() => setSheet("map")}
-								onPast={() => setSheet("past")}
-							/>
-							<p className="by">
-								by <a href="https://bruhs.dev">bruhs</a>{" "}
-								<a href={`${base}/credits`}>Credits</a>
-							</p>
-						</>
-					)}
-
-					{phase === "ask" && question && (
-						<>
-							<div className="line">
-								<div role="status">
-									{note.text && (
-										<p className="note">
-											{note.text}
-											{note.missing && (
-												<>
-													{" "}
-													<a href={`https://report.bruhs.dev/longidude?version=${play.day}`} target="_blank" rel="noreferrer">
-														Did we miss one?
-													</a>
-												</>
-											)}
-										</p>
-									)}
-									{!note.text && typed > 0 && <p className="count" aria-hidden="true">{`${typed} ${typed === 1 ? "letter" : "letters"}`}</p>}
+				{(phase === "start" || setting?.from === "start") && (
+					<div ref={phase === "start" ? foot : undefined} className="foot" data-leaving={phase !== "start" || undefined} inert={phase !== "start"}>
+						{scene === "none" && <p className="note">This browser can't draw the sea because WebGL is off. You can still play.</p>}
+						{loaded.state === "none" && <p className="note">There's no game for this day.</p>}
+						{loaded.state === "failed" && (
+							<>
+								<p className="note">{`${late ? `Day ${day}` : "Today's game"} didn't load. Check your connection.`}</p>
+								<Key onClick={() => void open(late && day !== null ? day : today())}>Try again</Key>
+							</>
+						)}
+						<Start
+							day={play.day}
+							rounds={{ east: playOf(save, play.day, "east").rounds, west: playOf(save, play.day, "west").rounds }}
+							far={reach(save)}
+							sails={loaded.state === "ready" || loaded.state === "loading"}
+							ready={ready}
+							covered={sheet === "map"}
+							note={done ? `Next voyages in ${tomorrow}` : day === null ? "" : run > 0 ? `Day ${day}, streak ${run}` : `Day ${day}`}
+							late={late}
+							past={day !== null && (late || day > 1)}
+							going={phase === "start" ? null : (setting?.way ?? null)}
+							onSail={begin}
+							onToday={() => void open(today())}
+							onMap={() => setSheet("map")}
+							onPast={() => setSheet("past")}
+						/>
+						<p className="by">
+							by <a href="https://bruhs.dev">bruhs</a>{" "}
+							<a href={`${base}/credits`}>Credits</a>
+						</p>
+					</div>
+				)}
+				{phase !== "start" && (
+					<div ref={foot} className="foot" data-enter={setting !== null || undefined}>
+						{phase === "ask" && question && (
+							<>
+								<div className="line">
+									<div role="status">
+										{note.text && (
+											<p className="note">
+												{note.text}
+												{note.missing && (
+													<>
+														{" "}
+														<a href={`https://report.bruhs.dev/longidude?version=${play.day}`} target="_blank" rel="noreferrer">
+															Did we miss one?
+														</a>
+													</>
+												)}
+											</p>
+										)}
+										{!note.text && typed > 0 && <p className="count" aria-hidden="true">{`${typed} ${typed === 1 ? "letter" : "letters"}`}</p>}
+									</div>
+									<button type="button" className="key dark skip" onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={() => settle(null)}>
+										Skip
+									</button>
 								</div>
-								<button type="button" className="key dark skip" onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={() => settle(null)}>
-									Skip
-								</button>
-							</div>
-							<form onSubmit={submit}>
-								<input
-									ref={input}
-									name="answer"
-									aria-label="Your answer"
-									aria-describedby="question goal"
-									placeholder="Your answer"
-									value={text}
-									onChange={(event) => {
-										setText(event.target.value);
-										if (note.text) setNote({ text: "" });
-										voyage.current?.type(event.target.value);
-									}}
-									maxLength={80}
-									autoComplete="off"
-									autoCapitalize="off"
-									autoCorrect="off"
-									spellCheck={false}
-									enterKeyHint="go"
-								/>
-								<Key type="submit" onPointerDown={holdFocus} onMouseDown={holdFocus}>
-									Set sail
+								<form onSubmit={submit}>
+									<input
+										ref={input}
+										name="answer"
+										aria-label="Your answer"
+										aria-describedby="question goal"
+										placeholder="Your answer"
+										value={text}
+										onChange={(event) => {
+											setText(event.target.value);
+											if (note.text) setNote({ text: "" });
+											voyage.current?.type(event.target.value);
+										}}
+										maxLength={80}
+										autoComplete="off"
+										autoCapitalize="off"
+										autoCorrect="off"
+										spellCheck={false}
+										enterKeyHint="go"
+									/>
+									<Key type="submit" onPointerDown={holdFocus} onMouseDown={holdFocus}>
+										Set sail
+									</Key>
+								</form>
+							</>
+						)}
+
+						{phase === "told" && question && round && (
+							<>
+								<Told question={question} round={round} late={ranOut} />
+								<Key ref={next} onClick={goOn}>
+									{isFinished(play.rounds, play.day) ? "Finish" : "Next"}
 								</Key>
-							</form>
-						</>
-					)}
+							</>
+						)}
 
-					{phase === "told" && question && round && (
-						<>
-							<Told question={question} round={round} late={ranOut} />
-							<Key ref={next} onClick={goOn}>
-								{isFinished(play.rounds, play.day) ? "Finish" : "Next"}
-							</Key>
-						</>
-					)}
-
-					{phase === "over" && (
-						<>
-							<Over key={`${play.day} ${way}`} ref={result} play={play} save={save} late={late} address={`bruhs.io${base}`} onMap={() => setSheet("map")} onPast={() => setSheet("past")} />
-							{passed ? (
-								<Key onClick={() => void open(today())}>Play the new day</Key>
-							) : done || !ready ? (
-								<Key onClick={() => (late ? void open(today()) : setPhase("start"))}>{late ? "Back to today" : "Done"}</Key>
-							) : (
-								<Key className={other(way)} onClick={() => begin(other(way))}>{`${playOf(save, play.day, other(way)).rounds.length > 0 ? "Continue" : "Sail"} ${other(way)}`}</Key>
-							)}
-						</>
-					)}
-				</div>
+						{phase === "over" && (
+							<>
+								<Over key={`${play.day} ${way}`} ref={result} play={play} save={save} late={late} address={`bruhs.io${base}`} onMap={() => setSheet("map")} onPast={() => setSheet("past")} />
+								{passed ? (
+									<Key onClick={() => void open(today())}>Play the new day</Key>
+								) : done || !ready ? (
+									<Key onClick={() => (late ? void open(today()) : setPhase("start"))}>{late ? "Back to today" : "Done"}</Key>
+								) : (
+									<Key className={other(way)} onClick={() => begin(other(way))}>{`${playOf(save, play.day, other(way)).rounds.length > 0 ? "Continue" : "Sail"} ${other(way)}`}</Key>
+								)}
+							</>
+						)}
+					</div>
+				)}
 			</div>
 			<Planet open={sheet === "map"} onClose={() => setSheet(null)} save={save} />
 			<Past
@@ -551,6 +572,16 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				total={total}
 			/>
 		</div>
+	);
+}
+
+/** What the two ways are, or which day it is if that's in the past. */
+function Intro({ late }: { late: number | null }) {
+	if (late !== null) return <p>{`${dateOf(late).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}. Your streak stays as it is.`}</p>;
+	return (
+		<p>
+			<span>Going east, every letter is a sail.</span> <span>Going west, every letter is weight.</span>
+		</p>
 	);
 }
 
