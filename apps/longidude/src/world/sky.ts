@@ -31,6 +31,8 @@ const cloudsOver = (land: Land) => {
 	if (!over) skies.set(land.fruit, (over = cloudsOf(land.look.clouds, land.name.length, land.look.cloud.map(col))));
 	return over;
 };
+/** A cloud where it is on the screen. It stays the same one as it drifts, so whoever holds on to it can follow it. */
+export interface Over { x: number; y: number; w: number; h: number; art: HTMLCanvasElement }
 interface Set { sky: HTMLCanvasElement; clouds: Cloud[]; wisps: HTMLCanvasElement; disc: HTMLCanvasElement; sun: string[]; sea: string[]; water: string[]; high: number; stars: number; ambient: [number, number, number]; dark: number }
 
 /** Bands of color from top to bottom, with a dithered edge between each and the next. */
@@ -56,7 +58,8 @@ export class Skies {
 	#fars: (readonly [HTMLCanvasElement, HTMLCanvasElement])[];
 	readonly lands: Land[];
 	now!: Set;
-	#over: { x: number; y: number; w: number; h: number }[] = [];
+	#over: Over[] = [];
+	#drifting = new WeakMap<Cloud, Over[]>();
 	/** The nearest cloud at a spot on the screen. */
 	cloud(x: number, y: number) { return this.#over.findLast((each) => x > each.x && x < each.x + each.w && y > each.y && y < each.y + each.h) ?? null; }
 	/** Where the sun stands on the screen. */
@@ -150,13 +153,16 @@ export class Skies {
 		g.drawImage(now.disc, 0, 0, 64, show, this.sun - 32, sy - 32, 64, show);
 		for (let x = -(((Math.round(slide * 0.03 - clock * 0.4) % 640) + 640) % 640); x < w; x += 640) g.drawImage(now.wisps, x, horizon - 74);
 		this.#over = [];
-		for (const [i, { art, x: from, y }] of now.clouds.entries()) {
+		for (const [i, cloud] of now.clouds.entries()) {
+			const { art, x: from, y } = cloud;
+			const drifting = this.#drifting.get(cloud) ?? [];
+			this.#drifting.set(cloud, drifting);
 			const near = 0.05 + (art.width / 138) * 0.05;
 			const top = Math.round(headroom + y * Math.max(4, horizon - headroom - 96));
 			// The same clouds come round again on a view wider than their loop.
-			for (let x = ((((from - slide * near + clock * (1 + (i % 6) * 0.3)) % ROUND) + ROUND) % ROUND) - 240; x < w; x += ROUND) {
+			for (let n = 0, x = ((((from - slide * near + clock * (1 + (i % 6) * 0.3)) % ROUND) + ROUND) % ROUND) - 240; x < w; x += ROUND, n++) {
 				g.drawImage(art, Math.round(x), top);
-				this.#over.push({ x: Math.round(x), y: top, w: art.width, h: art.height });
+				this.#over.push(Object.assign((drifting[n] ??= { x: 0, y: 0, w: art.width, h: art.height, art }), { x: Math.round(x), y: top }));
 			}
 		}
 		// Two far shores to a land, the farther one slower. Each is centered when the raft is in the middle of it.

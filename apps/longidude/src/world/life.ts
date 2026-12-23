@@ -11,6 +11,8 @@ import type { Place, Stage } from "./place.ts";
 import { LASTS, react } from "./pokes.ts";
 import { DECK } from "./rigging.ts";
 import { type Guest, guestOf } from "./secrets.ts";
+import { LONG, pour, under } from "./shower.ts";
+import type { Over } from "./sky.ts";
 
 /** The picture as it stands. `line` is the raft's waterline, `shore` the islands' and `at` how far along the view begins. */
 export interface View {
@@ -44,7 +46,7 @@ const [BESIDE, BELOW] = [16, 46];
 /** Seconds it takes a player to have stopped typing. */
 const PAUSE = 0.45;
 const FLOCK = 7;
-const SHOWER = ["blueberry-50", "blueberry-300", "blueberry-500"].map((name) => pack(col(name)));
+const SHOWER = ["blueberry-100", "blueberry-600", "blueberry-500", "blueberry-400"].map((name) => pack(col(name)));
 
 function bird(k: Ctx, x: number, y: number, flap: number) {
 	const wing = flap === 1 ? -2 : flap === 2 ? 1 : flap === 3 ? -1 : 0;
@@ -61,8 +63,9 @@ export class Life {
 	#drops: Drop[] = [];
 	#fallen: Fallen[] = [];
 	#woken: { mark: Mark; x: number; since: number }[] = [];
-	#clouds: { x: number; y: number; w: number; left: number }[] = [];
-	#rain: { x: number; y: number; floor: number }[] = [];
+	#clouds: { over: Over; age: number }[] = [];
+	/** `top` is the cloud it came out of, which it isn't seen in front of, and `near` how close it is, from 0 to 1. */
+	#rain: { x: number; y: number; top: number; floor: number; near: number }[] = [];
 	#birds = [0, 1, 2].map((i) => ({ x: i * 130, y: hash(i, 3), s: 9 + i * 4 }));
 	/** When the birds were last frightened, and when a flock was last called. */
 	#fled = -99;
@@ -171,10 +174,22 @@ export class Life {
 		/* loose water */
 		for (const drop of this.#drops) { drop.vy += GRAVITY * dt; drop.x += drop.vx * dt; drop.y += drop.vy * dt; }
 		this.#drops = this.#drops.filter((drop) => drop.vy < 0 || drop.y < drop.floor);
-		for (const cloud of this.#clouds) { cloud.left -= dt; if (Math.random() < dt * 150) this.#rain.push({ x: cloud.x + (0.12 + Math.random() * 0.76) * cloud.w, y: cloud.y, floor: view.shore + 2 + Math.random() * 14 }); }
-		for (const drop of this.#rain) { drop.y += 210 * dt; if (drop.y > drop.floor) this.#to.push(drop.x, drop.floor, 0.16); }
+		for (const cloud of this.#clouds) {
+			cloud.age += dt;
+			const { over } = cloud;
+			// Every bit of the cloud rains as hard, so a big one has more to give.
+			const due = pour(cloud.age) * over.w * 3.6 * dt;
+			for (let n = Math.floor(due) + (Math.random() < due % 1 ? 1 : 0); n > 0; n--) {
+				const i = Math.floor(Math.random() * over.w);
+				const foot = under(over)[i]!;
+				if (foot < 0) continue;
+				const [top, near] = [over.y + foot, Math.random()];
+				this.#rain.push({ x: over.x + i, y: top + Math.random() * 4, top, floor: view.shore + 2 + near * 14, near });
+			}
+		}
+		for (const drop of this.#rain) { drop.y += (180 + drop.near * 110) * dt; if (drop.y > drop.floor) this.#to.push(drop.x, drop.floor, 0.16); }
 		this.#rain = this.#rain.filter((drop) => drop.y <= drop.floor);
-		this.#clouds = this.#clouds.filter(({ left }) => left > 0);
+		this.#clouds = this.#clouds.filter(({ age }) => age < LONG);
 		/* fruit on its way down: it bounces on the grass, rolls off the edge and floats */
 		for (const each of this.#fallen) {
 			if (each.afloat) { each.x += Math.sin(clock * 0.7 + each.vy) * dt * 2; continue; }
@@ -209,7 +224,7 @@ export class Life {
 			else { const art = fruit(each.name); k.drawImage(art, Math.round(x - art.width / 2), Math.round(shore - each.up - art.height)); }
 		}
 		if (calm) return;
-		for (const drop of this.#rain) for (let i = 0; i < 6; i++) this.#to.put(Math.round(drop.x), Math.round(drop.y) - i, SHOWER[i >> 1]!, true);
+		for (const { x, y, top, near } of this.#rain) for (let i = 0, long = Math.round(4 + near * 6); i < long; i++) if (Math.round(y) - i >= top) this.#to.put(x, Math.round(y) - i, SHOWER[Math.floor((i / long) * SHOWER.length)]!, true);
 		if (birds) for (const [i, b] of this.#birds.entries()) {
 			const [x, y, off] = this.#bird(b, i, view);
 			bird(k, x, y, Math.floor(clock * (off > 0.05 ? 13 : 6) + i) % (off > 0.05 ? 4 : 8));
@@ -244,7 +259,7 @@ export class Life {
 	}
 
 	/** A finger on the picture. True when something there answered, so the water doesn't. */
-	touch(x: number, y: number, view: View, spots: readonly Standing[], cloud: { x: number; y: number; w: number; h: number } | null, birds: boolean): boolean {
+	touch(x: number, y: number, view: View, spots: readonly Standing[], cloud: Over | null, birds: boolean): boolean {
 		const { calm, clock, line, shore } = view;
 		const leap = this.#leap;
 		if (leap) {
@@ -294,7 +309,10 @@ export class Life {
 			return true;
 		}
 		if (!cloud) return false;
-		this.#clouds.push({ x: cloud.x, y: cloud.y + cloud.h * 0.75, w: cloud.w, left: 2 });
+		// One that's raining already goes on for longer.
+		const raining = this.#clouds.find(({ over }) => over === cloud);
+		if (raining) raining.age = Math.min(raining.age, 0.45);
+		else this.#clouds.push({ over: cloud, age: 0 });
 		this.#to.play([{ kind: "plip", across: clamp(x / view.w), near: 0 }]);
 		return true;
 	}
