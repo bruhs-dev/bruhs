@@ -61,6 +61,13 @@ Always use `pnpm` for installing dependencies. This is a pnpm workspace with str
 - **`apps/api/`** - `bruhs-api`, the shared Convex backend
 - **`packages/ui/`** - Shared components, styles, and design tokens
 
+### Docs
+Docs sit beside what they describe: `apps/<app>/docs/` or `packages/<package>/docs/`. This overrides any skill's default, so nothing goes in `docs/superpowers/` or a top-level `docs/`.
+- One subject: `design.md`, `plan.md`, `rulings.md`, with mockups and prototypes in `sketches/`
+- Several subjects: a folder for each, such as `packages/ui/docs/colour-roles/`. `packages/ui/docs/overview.md` is the design system's whole direction
+- Several plans for one design: `plan-<part>.md`
+- No dates in file names. The date goes at the top of the document
+
 ### Technology Stack
 - **Astro 5** - Static site generator with React islands for interactivity
 - **TanStack Start** - Full-stack React framework with SSR (domains app)

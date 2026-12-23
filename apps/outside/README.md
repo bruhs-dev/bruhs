@@ -2,7 +2,7 @@
 
 A native iPhone and Android pixel-art step MMO built with Expo SDK 58, in the spirit of RuneScape and WalkScape. Real steps are the only input: they move your bruh around the fruitlands, pay for skilling actions, and level eight skills from 1 to 99. Gear, food buffs, chests and a 28-slot bag add WalkScape-style depth. The web version uses clearly labeled sample step history.
 
-The world tab shows a pixel diorama of your location, the current action and what you can do there. The map, skills, bag (inventory, gear, bank, store) and quests tabs cover travel, progression, items and story. Tap the bruh in the HUD for your character: outfits, stats, daily goal, step sync, party races and the optional GPS walk. The design is recorded in [`docs/superpowers/specs/2026-11-02-steps-mmo-design.md`](../../docs/superpowers/specs/2026-11-02-steps-mmo-design.md).
+The world tab shows a pixel diorama of your location, the current action and what you can do there. The map, skills, bag (inventory, gear, bank, store) and quests tabs cover travel, progression, items and story. Tap the bruh in the HUD for your character: outfits, stats, daily goal, step sync, party races and the optional GPS walk. The design is recorded in [`apps/outside/docs/design.md`](docs/design.md).
 
 From the monorepo root:
 

@@ -53,4 +53,4 @@ terminal in *System Settings → Privacy & Security → Full Disk Access*, then 
 
 The last scan result is cached to `~/Library/Caches/bruhs-storage/snapshot.json` so reopening
 the app is instant. Hit **Scan** to refresh. (Live FSEvents incremental updates are a planned
-Phase 2 — see `docs/superpowers/specs/2026-05-26-storage-profiler-design.md`.)
+Phase 2 — see `apps/storage/docs/storage-profiler.md`.)

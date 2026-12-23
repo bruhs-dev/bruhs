@@ -1653,7 +1653,7 @@ Nine hosted API scenario groups passed using synthetic totals and five disposabl
 
 ## 2026-11-03 — pixel MMO rebuild, and polish as a standing goal
 
-The game was rebuilt as a pixel-art step MMO (RuneScape and WalkScape inspired): see `docs/superpowers/specs/2026-11-02-steps-mmo-design.md` at the repo root. Entries above this one describe the earlier companion and trail game and are kept as history. Their spacing tokens, Monaspace type and screen names no longer apply. `AGENTS.md` now states the standing goal: keep polishing every session.
+The game was rebuilt as a pixel-art step MMO (RuneScape and WalkScape inspired): see `apps/outside/docs/design.md` at the repo root. Entries above this one describe the earlier companion and trail game and are kept as history. Their spacing tokens, Monaspace type and screen names no longer apply. `AGENTS.md` now states the standing goal: keep polishing every session.
 
 First polish pass. Browser checks ran at 320×640, 390×844 and 1280×800; there were no native-device checks.
 

@@ -11,8 +11,9 @@
  */
 
 @import "tailwindcss";
-/* Tailwind reads the package's own files for class names. A class only a test names has no place in the bundle. */
+/* Tailwind reads the package's own files for class names. A class only a test or a doc names has no place in the bundle. */
 @source not "../../tests";
+@source not "../../docs";
 @import "./index.css";
 /* The font rules again, with paths beside the bundle (./fonts/): the consumer serves dist/bruhs.css and dist/fonts/*
  * from one folder, which is also what jsDelivr does for an npm package. Generated: `bruhs-theme-tokens

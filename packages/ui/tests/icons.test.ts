@@ -38,7 +38,7 @@ test("no name ends in -fill, so the fill class can't be mistaken for a name", ()
 });
 
 test("the core list is the design's 47, each in the table, each with a symbol", () => {
-  const design: [string, string, string][] = JSON.parse(readFileSync(new URL("../../../docs/superpowers/specs/2026-11-25-fonts-and-icons/core-icons.json", import.meta.url), "utf8"));
+  const design: [string, string, string][] = JSON.parse(readFileSync(new URL("../docs/fonts-and-icons/sketches/core-icons.json", import.meta.url), "utf8"));
   assert.deepEqual(core, Object.fromEntries(design.map(([name, symbol]) => [name, symbol]).toSorted(([a], [b]) => a.localeCompare(b))));
   assert.equal(Object.keys(core).length, 47);
   for (const name of Object.keys(core)) assert.ok(name in phosphor, `${name} is not a Phosphor icon`);
