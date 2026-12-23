@@ -3,10 +3,11 @@ import { letters } from "../game/letters.ts";
 import { gradeOf, rate } from "../game/rules.ts";
 import { DOWN, SIDE, UP } from "./art.ts";
 import { bruh, type Face, R } from "./bruh.ts";
+import { bellied, berth, jetty, LEAP, leap, moor, type Moored, named, type Stage as Berth, standing } from "./dock.ts";
 import { clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
 import { finish, home, LANDS, type Place, type Stage } from "./lands.ts";
 import { Heap, Kind, Matter, pack, type World } from "./matter.ts";
-import { adrift, type Art, B, buoy, flag, float, lampPost, type Letter, mainsail, mast, sailed, SEAT, signed, tiled } from "./rigging.ts";
+import { adrift, type Art, B, buoy, DECK, flag, float, lampPost, type Letter, mainsail, mast, sailed, SEAT, signed, tiled } from "./rigging.ts";
 import { bobbing } from "./fruit.ts";
 import { Ripples } from "./ripples.ts";
 import { type Light, Screen } from "./screen.ts";
@@ -22,6 +23,10 @@ export interface Hooks {
 	entered(land: LandName): void;
 	/** It has got where the answer takes it. */
 	arrived(): void;
+	/** The Bruh has landed on the raft it was sent to, and the picture is about to change to the voyage's own. */
+	leaving?(): void;
+	/** Whether it can be seen: false once the browser has taken the graphics chip away and kept it, true when it's back. */
+	seen?(on: boolean): void;
 }
 /** The scene. The game tells it what happened, and it never holds the game up. */
 export interface Voyage {
@@ -29,6 +34,16 @@ export interface Voyage {
 	/** Sets out one way, with the raft this many points along and nothing on it. `course` is what a perfect voyage comes
 	 * to that day. */
 	lay(way: Way, points: number, course: number): void;
+	/** Goes to the jetty in Pandan Bay, with a raft for each way and how far along its voyage is. */
+	dock(rafts: Record<Way, Berth>): void;
+	/** Fills the sails of one moored raft, or of neither. */
+	blow(way: Way | null): void;
+	/** Presses a moored raft under. */
+	dip(way: Way): void;
+	/** Sends the Bruh from the jetty onto a raft. When it lands, that raft is laid as in `lay` and its question is asked. */
+	board(way: Way, points: number, course: number, turn: number): void;
+	/** Ends the jump now, if there is one. */
+	land(): void;
 	/** Puts the picture as it is now onto another canvas, the same size and in the same place. */
 	copy(onto: HTMLCanvasElement): void;
 	/** A question begins, and the last word goes to pieces. `turn` counts the questions, for the letters' colors. */
@@ -60,8 +75,6 @@ const THIRTY = HALF / 6;
 const STARTS = BORDERS.map((degrees) => Math.round((degrees * HALF) / 180));
 /** Which land is this far along. A border is where points put it, give or take a rounding. */
 const legAt = (x: number) => Math.max(0, STARTS.findLastIndex((start) => x >= start - 0.01));
-/** How high the deck is over the water. */
-const DECK = 11;
 const WOODS = ["lychee", "durian", "dragonfruit", "pandan", "persimmon", "mangosteen"];
 const MOST = 36;
 const TALL = 34;
@@ -71,6 +84,8 @@ const FOOT = 74;
 const BERTH = 190;
 /** Milliseconds the scene keeps its full pace after something happens. After that only the sea moves. */
 const AWAKE = 3000;
+/** Milliseconds the graphics chip can be gone before the game carries on without a picture. */
+const AWAY = 1000;
 
 interface Block extends Letter {
 	x: number;
@@ -152,6 +167,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	const matter = new Matter();
 	const pile = new Heap(SEAT + MOST * B);
 	let camera = -90;
+	/** The view stays where it is until then, while the picture before it comes apart in front. */
+	let holds = 0;
 	let kick = 0;
 	let aim: number | null = null;
 	let clock = 0;
@@ -176,6 +193,12 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		return at + (next ? clamp((x - next + 250) / 250) : 0);
 	};
 
+	/** The rafts at the jetty, while the day hasn't been set out on. */
+	let moored: Record<Way, Moored> | null = null;
+	let airing: Way | null = null;
+	/** The Bruh is in the air, `t` of the way there. What's typed meanwhile is for when it lands. */
+	let jump: { way: Way; t: number; points: number; course: number; turn: number; text: string; down: boolean } | null = null;
+
 	const kept: Partial<Record<Way, Skies>> = {};
 	const skiesOf = (to: Way) => (kept[to] ??= new Skies(ORDER[to].map((name) => LANDS[name])));
 	/** Draws what the other way is made of, a piece at a time, so setting out on it doesn't stop to. */
@@ -196,6 +219,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		point = HALF / course;
 		way = east ? 1 : -1;
 		phase = "rest";
+		clearTimeout(falling);
+		[moored, jump] = [null, null];
 		const to: Way = east ? "east" : "west";
 		const order = ORDER[to].map((name) => LANDS[name]);
 		skies = skiesOf(to);
@@ -218,7 +243,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		chain.n = 1;
 		chain.y.fill(0);
 		chain.v.fill(0);
-		[aim, tag, slow, flash, hurried] = [null, "", 0, 0, false];
+		[aim, tag, slow, flash, hurried, holds] = [null, "", 0, 0, false, 0];
 		Object.assign(me, { up: 0, vy: 0, face: "calm" });
 		Object.assign(raft, { x: from * point, w: deck(0), speed: 0, sail: 0, puff: 0, snap: 0, lift: 0, wind: 0, cloth: "rambutan" });
 		camera = raft.x - Math.min(W * 0.3, 150);
@@ -227,7 +252,47 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		skies.stand(stand(raft.x));
 		warm();
 	}
+	function dock(rafts: Record<Way, Berth>) {
+		lay(true, 0, HALF);
+		moored = { east: { stage: rafts.east, wind: 0.25, y: 0, v: 0 }, west: { stage: rafts.west, wind: 0.25, y: -3, v: 0 } };
+		[airing, camera] = [null, rest()];
+	}
+	/** The Bruh is down. Its raft is the voyage's from here on, in the same place on the screen, and its name is the last word. */
+	function aboard() {
+		if (!jump || !moored || jump.down) return;
+		const { points, course, text, turn: to, way: going } = jump;
+		const was = moored[going];
+		[jump.t, jump.down] = [1, true];
+		hooks.leaving?.();
+		lay(going === "east", points, course);
+		camera = raft.x - berth("east", W).seat;
+		holds = calm ? 0 : clock + 0.65;
+		chain.n = 5;
+		chain.y.fill(was.y);
+		chain.v.fill(was.v);
+		raft.w = deck(4);
+		for (const [i, letter] of named(going, was, clock).entries()) blocks.push({ ...letter, x: raft.x + seat(i, 4), y: DECK, vy: 0, state: "ride", i, born: -9, hit: -9, old: true, pv: 0, open: Number.POSITIVE_INFINITY });
+		if (going === "west") {
+			Object.assign(raft, { sail: 1, puff: bellied(was.wind, clock), cloth: "dragonfruit" });
+			run(furl(0.35));
+		}
+		chain.v[0]! -= calm ? 0 : 70;
+		me.vs = calm ? 0 : 5;
+		splash(raft.x + 12, 1.1);
+		sound.play([{ kind: "splash" }]);
+		ask(to);
+		if (text) type(text);
+	}
+	function ask(next: number) {
+		turn = next;
+		[phase, tag, aim, me.face] = ["ask", "", null, "look"];
+		for (const b of blocks) b.old = true;
+		run(scatter());
+		wake();
+	}
 	let warming = 0;
+	/** Lands the Bruh even if the scene has stopped being drawn. */
+	let falling = 0;
 	/** Draws the skies still to come, one at a time, while the player is thinking. */
 	function warm() {
 		clearTimeout(warming);
@@ -300,6 +365,10 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		raft.w = deck(n);
 	}
 	function type(text: string) {
+		if (jump) {
+			jump.text = text;
+			return;
+		}
 		const marks = letters(text).slice(0, 34);
 		for (const b of blocks.filter((x) => x.old)) crumble(b, 22);
 		const word = [...blocks];
@@ -432,11 +501,14 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		hooks.arrived();
 		warm();
 		awake = performance.now() + AWAKE;
-		const furl = clock;
-		yield 1.1;
-		// Unless the next answer is already hoisting it again.
+		yield* furl(1.1);
+	}
+	/** Takes the big sail in after a while, unless the next answer is already hoisting it again. */
+	function* furl(after: number): Script {
+		const from = clock;
+		yield after;
 		while (raft.sail > 0 && !away()) {
-			raft.sail = 1 - clamp((clock - furl - 1.1) / 0.3);
+			raft.sail = 1 - clamp((clock - from - after) / 0.3);
 			yield 0;
 		}
 	}
@@ -486,7 +558,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const low = tall - footroom - 14;
 		const s = Math.round(Math.max(tall - (BERTH * grown(px)) / px, Math.min(headroom + 74, low)));
 		if (w === W && h === H && s === S && canvas.width === W) return;
-		const same = w === W && s === S;
+		const same = w === W;
 		[W, H, S, deep] = [w, h, s, tall];
 		F = S - 24;
 		horizon = S - 50;
@@ -587,8 +659,19 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		L.clearRect(0, 0, W, H);
 		const foot = S - DECK - ride(0);
 		const rx = Math.round(raft.x - at);
-		for (let i = chain.n - 1; i > 0; i--) L.drawImage(float(B), X(raft.x + SEAT + (i - 1) * B, B), S - DECK - ride(i));
-		facing(L, () => {
+		if (moored) {
+			jetty(L, W, S, S - F - 5);
+			for (const to of ["west", "east"] as const) moor(L, to, W, S, moored[to], clock, calm);
+			// It turns to the raft it's going to, and ends up just where it sits on it.
+			const [west, middle] = [jump?.way === "west", Math.floor(W / 2)];
+			const { x, up, squash } = leap(jump?.t ?? 0, west ? W - 1 - middle : middle, berth("east", W).seat + 12);
+			L.save();
+			if (west) L.setTransform(-1, 0, 0, 1, W, 0);
+			const blink = hash(Math.floor(clock * 6)) > 0.955;
+			bruh(L, col, Math.round(x), Math.round(S - DECK - up - me.up - (jump ? moored[jump.way].y * jump.t : 0)), { face: jump && jump.t > 0.3 ? "joy" : blink ? "shut" : "calm", squash: jump ? squash : me.squash + (me.up ? 0 : Math.sin(clock * 2.6) * 0.022), turn: 0 });
+			L.restore();
+		} else for (let i = chain.n - 1; i > 0; i--) L.drawImage(float(B), X(raft.x + SEAT + (i - 1) * B, B), S - DECK - ride(i));
+		if (!moored) facing(L, () => {
 			L.drawImage(float(SEAT), rx, foot);
 			if (way > 0) flag(L, rx + SEAT - 5, foot, raft, clock, calm);
 			else mainsail(L, rx + SEAT - 6, foot, raft, clock, calm);
@@ -669,7 +752,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const lap = Math.floor(time * 3);
 		const wash = (x: number, w: number, y: number, how: number) => { for (let i = -3; i < w + 3; i++) if (hash((x + i) >> 2, lap) > 0.34) put(x + i, y + (hash((x + i) >> 2, lap >> 1) > 0.5 ? 1 : 0), foam, how); };
 		for (const s of near) wash(X(s.x, s.w), s.w, F + 3, BEHIND);
-		if (raft.lift < 2) wash(X(raft.x, raft.w), raft.w, S + 3, NEAR);
+		if (moored) for (const { from, to } of [berth("west", W), berth("east", W)]) wash(from, to - from, S + 3, NEAR);
+		else if (raft.lift < 2) wash(X(raft.x, raft.w), raft.w, S + 3, NEAR);
 		for (const air of here.air) if (air.kind === "rain") for (let i = 0; i < (air.rate * W) / 100; i++) {
 			const [fast, near_] = [air.fall * (0.8 + hash(i, 1) * 0.5), i % 3 === 0];
 			const tall = near_ ? deep : F + 14;
@@ -703,6 +787,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		from: 0,
 		to: 0,
 		under: (x, plane) => {
+			if (!plane && moored) return null;
 			if (!plane) { const i = Math.floor(x - raft.x); return i < 0 || i >= pile.n ? null : { heap: pile, i }; }
 			for (const s of spots) { const i = Math.floor(x - s.x + SIDE); if (i >= 0 && i < s.heap.n) return { heap: s.heap, i }; }
 			return null;
@@ -769,6 +854,13 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 				v[i] = (v[i]! + ((sit - y[i]!) * 95 + pull * 150) / 60) * 0.93;
 			}
 			for (let i = 0; i < n; i++) y[i] = clamp(y[i]! + v[i]! / 60, -13, 6);
+			if (moored) for (const to of ["west", "east"] as const) {
+				const each = moored[to];
+				const { from, seat: near } = berth(to, W);
+				// Weights sit lower than sails, as they do under way.
+				each.v = (each.v + ((swell(from + camera) + clamp(-ripples.at(near + 13, S + 2) * 2.2, -2.5, 2.5) - (to === "west" ? 3 : 0) - each.y) * 95) / 60) * 0.93;
+				each.y = clamp(each.y + each.v / 60, -9, 4);
+			}
 			if (!calm && beat % 40 === 0) push(raft.x + Math.random() * raft.w, 0.1, 2, S + 3);
 			if (raft.speed > 30 && raft.lift < 2) {
 				// A bow wave ahead, a wake behind, and wind that strips the letters.
@@ -794,8 +886,10 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			me.up += me.vy * dt;
 			if (me.up <= 0) {
 				[me.up, me.vs] = [0, clamp(-me.vy / 26, 0, 6)];
-				chain.v[0]! -= clamp(-me.vy / 2.4, 0, 60);
-				push(raft.x + 8, 0.5, 2);
+				if (!moored) {
+					chain.v[0]! -= clamp(-me.vy / 2.4, 0, 60);
+					push(raft.x + 8, 0.5, 2);
+				}
 			}
 		}
 		me.vs += (-me.squash * 260 - me.vs * 13) * dt;
@@ -804,13 +898,14 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		/* the sail fills, overshoots and settles */
 		raft.snap *= 1 - Math.min(1, dt * 7);
 		raft.puff += (raft.sail * (0.28 + clamp(raft.speed / 340) * 0.75 + raft.snap * 0.5) + Math.sin(clock * 2.2) * 0.05 - raft.puff) * Math.min(1, dt * 10);
+		if (moored) for (const to of ["west", "east"] as const) moored[to].wind += (((jump?.way ?? airing) === to ? 1 : 0.25) - moored[to].wind) * Math.min(1, dt * 7);
 		/* each letter's sail, once the wind has got to it */
 		if (way > 0) for (const b of blocks) {
 			const want = clock < b.open ? 0.7 + Math.sin(clock * 2 + b.i * 0.7) * 0.5 : raft.wind * (4.6 + clamp(raft.speed / 300) * 2.2) + Math.sin(clock * 7 + b.i * 0.9) * 0.5 * raft.wind + 0.6;
 			b.pv += ((want - b.puff) * 210 - b.pv * 13) * dt;
 			b.puff += b.pv * dt;
 			// A row of sails stands highest in the middle, like a tall ship.
-			if (!b.old) b.tall += (28 + 17 * Math.sin((Math.PI * (b.i + 0.5)) / Math.max(3, chain.n - 1)) - b.tall) * Math.min(1, dt * 14);
+			if (!b.old) b.tall += (standing(b.i, chain.n - 1) - b.tall) * Math.min(1, dt * 14);
 		}
 		/* now and then a fish */
 		if (!calm && phase !== "sail") {
@@ -832,7 +927,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		frame = requestAnimationFrame(tick);
 	}
 	/** Where the view settles. The raft sits a third of the way in, and a long one is moved along to fit. */
-	const rest = () => raft.x - Math.min(W * 0.3, 150) + clamp(raft.w - W * 0.62, 0, W * 0.22);
+	const rest = () => moored ? raft.x - berth("east", W).seat : raft.x - Math.min(W * 0.3, 150) + clamp(raft.w - W * 0.62, 0, W * 0.22);
 	function tick(time: number) {
 		frame = 0;
 		const busy = phase === "sail" || time < awake || (phase === "ask" && !calm);
@@ -872,9 +967,13 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			if (!calm) for (let i = 0; i < 5; i++) matter.add(Kind.drop, b.x + Math.random() * B, 1, (Math.random() - 0.5) * 60, 30 + Math.random() * 40, pack(skies.now.water[0]!), 1);
 			sound.play([{ kind: "knock", step: b.i }]);
 		}
+		if (jump) {
+			jump.t += (dt * 1000) / LEAP;
+			if (jump.t >= 1) aboard();
+		}
 		simulate(dt);
 		// With speed the raft runs ahead a little, and settles back when it stops.
-		const target = aim ?? rest();
+		const target = clock < holds && phase !== "sail" ? camera : (aim ?? rest());
 		const was = Math.round(camera + kick);
 		kick *= 1 - Math.min(1, dt * 9);
 		const least = raft.x - W * 0.42;
@@ -892,7 +991,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const box = canvas.getBoundingClientRect();
 		const [x, y] = [(event.clientX - box.x) / px, (event.clientY - box.y) / px];
 		const along = way > 0 ? x + at : W - x + at;
-		if (Math.abs(along - raft.x - 12) < 16 && Math.abs(y - S + 22) < 20) {
+		if (jump) return;
+		if (Math.abs(moored ? x - W / 2 : along - raft.x - 12) < 16 && Math.abs(y - S + 22) < 20) {
 			sound.play([{ kind: "hop" }]);
 			return hop(13);
 		}
@@ -909,13 +1009,29 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		wake();
 	};
 	// A phone may take the graphics chip away while the page is in the background, and gives it back afterwards.
+	let missing = 0;
+	const miss = () => {
+		// It's only given back to a page that's being looked at.
+		if (document.hidden) missing = window.setTimeout(miss, AWAY);
+		else hooks.seen?.(false);
+	};
 	const drop = (event: Event) => {
 		event.preventDefault();
 		lost = true;
+		clearTimeout(missing);
+		missing = window.setTimeout(miss, AWAY);
 	};
 	const restore = () => {
-		screen = new Screen(canvas);
+		clearTimeout(missing);
+		try {
+			screen = new Screen(canvas);
+		} catch (error) {
+			console.error(error);
+			hooks.seen?.(false);
+			return;
+		}
 		lost = false;
+		hooks.seen?.(true);
 		wake();
 	};
 	canvas.addEventListener("pointerdown", touch);
@@ -937,19 +1053,37 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			draw();
 			onto.getContext("2d")?.drawImage(canvas, 0, 0);
 		},
-		ask(next) {
-			turn = next;
-			[phase, tag, aim, me.face] = ["ask", "", null, "look"];
-			for (const b of blocks) b.old = true;
-			run(scatter());
+		dock(rafts) {
+			dock(rafts);
 			wake();
 		},
+		blow(to) {
+			airing = to;
+			if (moored) wake();
+		},
+		dip(to) {
+			if (moored) moored[to].v -= calm ? 0 : 60;
+			wake();
+		},
+		board(to, points, course, next) {
+			if (jump) return;
+			if (!moored) dock({ east: "new", west: "new" });
+			jump = { way: to, t: 0, points, course, turn: next, text: "", down: false };
+			[me.up, me.vy] = [0, 0];
+			if (calm) return aboard();
+			falling = window.setTimeout(aboard, LEAP + 400);
+			sound.play([{ kind: "hop" }]);
+			wake();
+		},
+		land: aboard,
+		ask,
 		type(text) {
 			me.face = "look";
 			type(text);
 			wake();
 		},
 		refuse() {
+			aboard();
 			for (const b of blocks.filter((x) => !x.old)) crumble(b);
 			reach(0);
 			[aim, me.face, kick] = [null, "fear", calm ? 0 : -4];
@@ -957,6 +1091,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			wake();
 		},
 		sail(name, points) {
+			aboard();
 			type(name);
 			[phase, hurried] = ["sail", false];
 			run(sail(points));
@@ -966,6 +1101,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			hurried = true;
 		},
 		pass() {
+			aboard();
 			type("");
 			[phase, me.face] = ["rest", "calm"];
 			warm();
@@ -991,6 +1127,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		destroy() {
 			cancelAnimationFrame(frame);
 			clearTimeout(warming);
+			clearTimeout(falling);
+			clearTimeout(missing);
 			frame = -1;
 			sound.destroy();
 			canvas.removeEventListener("pointerdown", touch);

@@ -69,7 +69,7 @@ export function readSave(text: string | null): Save {
 }
 
 /** A day counts for the streak once either voyage is finished, if it was played on the day. */
-const counts = (days: Save["days"], day: number): boolean => {
+export const counts = (days: Save["days"], day: number): boolean => {
 	const voyages = days[day];
 	return voyages !== undefined && WAYS.some((way) => isFinished(voyages[way], day) && !voyages.late?.includes(way));
 };

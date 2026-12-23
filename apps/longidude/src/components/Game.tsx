@@ -7,15 +7,17 @@ import { sendMiss } from "../game/misses.ts";
 import type { Questions } from "../game/question.ts";
 import { read } from "../game/read.ts";
 import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
-import { KEY, type Save, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
+import { KEY, type Save, counts, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { grown, pixel } from "../world/size.ts";
 import { lift } from "../world/veil.ts";
+import type { Stage } from "../world/dock.ts";
 import type { Voyage } from "../world/voyage.ts";
 import { useCountdown, useRoom, useTomorrow } from "./hooks.ts";
 import Over from "./Over.tsx";
 import Past from "./Past.tsx";
 import Planet, { reach } from "./Planet.tsx";
+import Rafts from "./Rafts.tsx";
 import Start from "./Start.tsx";
 import Told from "./Told.tsx";
 
@@ -62,6 +64,18 @@ const other = (way: Way): Way => (way === "east" ? "west" : "east");
 const wayToGo = (save: Save, day: number): Way =>
 	WAYS.find((way) => { const { rounds } = playOf(save, day, way); return rounds.length > 0 && !isFinished(rounds, day); }) ?? WAYS.find((way) => !isFinished(playOf(save, day, way).rounds, day)) ?? "east";
 
+/** How far along each way's raft is as it lies at the jetty. */
+const moorings = (save: Save, day: number): Record<Way, Stage> => {
+	const stage = (way: Way): Stage => {
+		const { rounds } = playOf(save, day, way);
+		return isFinished(rounds, day) ? "done" : rounds.length > 0 ? "begun" : "new";
+	};
+	return { east: stage("east"), west: stage("west") };
+};
+/** What a past day is called. */
+const dated = (day: number): string => dateOf(day).toLocaleDateString("en", { month: "long", day: "numeric", timeZone: "UTC" });
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** Keeps the answer box focused, and a phone's keyboard up, when a button is pressed. */
 const holdFocus = (event: { preventDefault: () => void }) => event.preventDefault();
 
@@ -72,7 +86,7 @@ const holdFocus = (event: { preventDefault: () => void }) => event.preventDefaul
 type Phase = "start" | "ask" | "sail" | "told" | "over";
 /** What the game says about a word it didn't take. `missed` is the word, if it may be a fair answer that the list lacks. */
 type Note = { text: string; missed?: string | undefined; sent?: "sending" | "yes" | "no" | undefined };
-/** Milliseconds from setting out to everything being in its place. The clock waits for it. `global.css` keeps to it too. */
+/** Milliseconds from setting out, once the Bruh is on its raft, to everything being in its place. The clock waits for it. `global.css` keeps to it too. */
 const SETTING = 700;
 
 /** `total` is how many days there are games for. */
@@ -110,6 +124,9 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const next = useRef<HTMLButtonElement>(null);
 	const result = useRef<HTMLElement>(null);
 	const arrivedAt = useRef(0);
+	/** What stops the old picture coming apart, and the wait for the new one to be in its place. */
+	const lifting = useRef<() => void>(() => {});
+	const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
 	/** How much sea is drawn under the frame, and the height of the frame that was for. */
 	const drawn = useRef({ below: 0, height: 0 });
 	/** Words already sent for us to check, so typing one again doesn't ask again. */
@@ -117,7 +134,9 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	/** False once a save fails, when what is in memory is ahead of what is stored. */
 	const readable = useRef(true);
 	/** What the scene calls back with. It is set up once, and these change with every render. */
-	const heard = useRef({ at: (_points: number) => {}, arrived: () => {} });
+	const heard = useRef({ at: (_points: number) => {}, arrived: () => {}, leaving: () => {}, seen: (_on: boolean) => {} });
+	/** The day that's open, for a scene that loads after another was picked. */
+	const opened = useRef(0);
 
 	const play = playOf(save, day ?? 1, way);
 	const questions = loaded.state === "ready" ? loaded.questions : null;
@@ -142,6 +161,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const open = useCallback(async (number: number) => {
 		const saved = loadSave();
 		const to = wayToGo(saved, number);
+		opened.current = number;
 		setSave(saved);
 		setDay(number);
 		setLate(number < today());
@@ -149,9 +169,12 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setNote({ text: "" });
 		setText("");
 		setWay(to);
+		clearTimeout(settling.current);
+		setSetting(null);
+		setHerald(({ key }) => ({ text: "", key }));
 		setPhase("start");
 		if (voyage.current) voyage.current.sound.on = !saved.muted;
-		voyage.current?.lay(to, pointsOf(playOf(saved, number, to).rounds), courseOn(number));
+		voyage.current?.dock(moorings(saved, number));
 		setLoaded(await loadDay(number));
 	}, []);
 
@@ -164,13 +187,14 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			.then(({ launch }) => {
 				if (gone || !canvas.current) return;
 				const saved = loadSave();
-				const to = wayToGo(saved, today());
 				const made = launch(canvas.current, {
 					at: (points) => heard.current.at(points),
 					entered: (name) => setHerald(({ key }) => ({ text: NAMES[name], key: key + 1 })),
 					arrived: () => heard.current.arrived(),
+					leaving: () => heard.current.leaving(),
+					seen: (on) => heard.current.seen(on),
 				});
-				made.lay(to, pointsOf(playOf(saved, today(), to).rounds), courseOn(today()));
+				made.dock(moorings(saved, opened.current));
 				made.sound.on = !saved.muted;
 				voyage.current = made;
 				setScene("ready");
@@ -182,6 +206,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			});
 		return () => {
 			gone = true;
+			clearTimeout(settling.current);
+			lifting.current();
 			voyage.current?.destroy();
 			voyage.current = null;
 		};
@@ -216,12 +242,11 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			const big = grown(pixel(frame.clientWidth, frame.clientHeight, devicePixelRatio || 1));
 			frame.toggleAttribute("data-big", big > 1);
 			frame.style.setProperty("--big", `${big}`);
-			// The rafts are drawn as big as there's room for under the one at sea, in whole screen pixels.
+			// The scene's own pixel, for the buttons over its rafts.
+			frame.style.setProperty("--px", `${pixel(frame.clientWidth, frame.clientHeight, devicePixelRatio || 1)}px`);
+			// What's drawn for the shelf comes out in whole screen pixels.
 			const step = big * (devicePixelRatio || 1);
-			const whole = (want: number) => `${Math.max(1, Math.floor(want * step)) / step}px`;
-			const [wide, high] = [frame.clientWidth / big, frame.clientHeight / big];
-			frame.style.setProperty("--raft", whole(Math.min(wide < 700 ? 2.5 : 3.5, (wide - 16) / 132, (high - 300) / 69)));
-			frame.style.setProperty("--dot", whole(high < 420 ? 1 : 1.5));
+			frame.style.setProperty("--dot", `${Math.max(1, Math.floor((frame.clientHeight / big < 420 ? 1 : 1.5) * step)) / step}px`);
 		};
 		const watch = new ResizeObserver(scale);
 		watch.observe(frame);
@@ -248,6 +273,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			const by = Math.round(Math.max(0, Math.min(covered, sea.waterline() - size.head - 90 * big)));
 			if (by > below) sea.fit({ ...size, below: (below = spare(by)) });
 			drawn.current = { below, height: size.height };
+			frame.style.setProperty("--afloat", `${sea.waterline() - by}px`);
 			// It slides, unless the window itself has changed.
 			for (const each of [paper, veil.current]) {
 				each?.toggleAttribute("data-slides", same);
@@ -260,7 +286,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		return () => watch.disconnect();
 	}, [phase, scene]);
 
-	const ask = (to: Way, at: number) => {
+	/** `set` tells the scene, which begins the question unless it's told otherwise. */
+	const ask = (to: Way, at: number, set = () => voyage.current?.ask(at)) => {
 		const first = questions?.[to][at];
 		if (!first) return;
 		// Focusing inside the press is what lets a phone bring up its keyboard.
@@ -273,31 +300,42 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			setPhase("ask");
 		});
 		input.current?.focus({ preventScroll: true });
-		voyage.current?.ask(at);
+		set();
 	};
+
+	/** Leaves the picture as it is now on top of the scene, to come apart the way it's heading while the next one goes in behind. */
+	const part = (to: Way) => {
+		lifting.current();
+		clearTimeout(settling.current);
+		settling.current = setTimeout(() => setSetting(null), SETTING);
+		if (!veil.current || !voyage.current || calm()) return;
+		voyage.current.copy(veil.current);
+		lifting.current = lift(veil.current, to, SETTING);
+	};
+	const call = (to: Way) => setHerald(({ key }) => ({ text: CALLS[to], key: key + 1, call: to }));
 
 	const begin = (to: Way) => {
-		const points = pointsOf(playOf(save, play.day, to).rounds);
-		voyage.current?.sound.start();
-		if (veil.current && voyage.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			voyage.current.copy(veil.current);
-			setSetting({ way: to, from: phase });
-		}
-		voyage.current?.lay(to, points, courseOn(play.day));
-		if (isFinished(playOf(save, play.day, to).rounds, play.day)) return finish(to, false);
-		setHerald(({ key }) => ({ text: CALLS[to], key: key + 1, call: to }));
-		ask(to, playOf(save, play.day, to).rounds.length);
+		if (phase !== "start" && phase !== "over") return;
+		const { rounds } = playOf(save, play.day, to);
+		const [points, course] = [pointsOf(rounds), courseOn(play.day)];
+		const [sea, done] = [voyage.current, isFinished(rounds, play.day)];
+		sea?.sound.start();
+		if (sea && !calm()) setSetting({ way: to, from: phase });
+		// From the jetty the Bruh jumps, and `leaving` has the rest once it's down.
+		if (sea && phase === "start" && !done) return ask(to, rounds.length, () => sea.board(to, points, course, rounds.length));
+		part(to);
+		sea?.lay(to, points, course);
+		if (done) return finish(to, false);
+		call(to);
+		ask(to, rounds.length);
 	};
 
-	useEffect(() => {
-		if (!setting || !veil.current) return;
-		const stop = lift(veil.current, setting.way, SETTING);
-		const timer = setTimeout(() => setSetting(null), SETTING);
-		return () => {
-			clearTimeout(timer);
-			stop();
-		};
-	}, [setting]);
+	/** Back to the jetty from a result. */
+	const home = () => {
+		part(way);
+		voyage.current?.dock(moorings(save, play.day));
+		setPhase("start");
+	};
 
 	const finish = (to: Way, cheer: boolean) => {
 		flushSync(() => {
@@ -312,6 +350,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	/** The question is over. With an answer the raft sets sail, and without one it stays where it is. */
 	const settle = (name: string | null, timeUp = false) => {
 		if (!question || phase !== "ask") return;
+		// Anything decided while the Bruh is still in the air waits for it to be down.
+		voyage.current?.land();
 		const played = answer(play, question, name);
 		store((now) => keep(now, played, late));
 		setText("");
@@ -319,7 +359,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setRanOut(timeUp);
 		setHerald(({ key }) => ({ text: "", key }));
 		const points = played.rounds.at(-1)?.points ?? 0;
-		if (name !== null && voyage.current) {
+		if (name !== null && voyage.current && scene === "ready") {
 			setPhase("sail");
 			voyage.current.sail(name, points);
 			return;
@@ -341,6 +381,23 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				if (where.current) where.current.textContent = `${NAMES[landOf(way, degreesOf(points, play.day))]}, ${bearing(way, degreesOf(points, play.day))}`;
 			},
 			arrived: arrive,
+			leaving: () => {
+				part(way);
+				call(way);
+			},
+			seen: (on) => {
+				if (on === (scene === "ready")) return;
+				setScene(on ? "ready" : "none");
+				// Nothing is left to bring the raft in.
+				if (!on && phase === "sail") arrive();
+				if (!on || phase === "start") return;
+				// The voyage went on without it, so it catches up.
+				voyage.current?.lay(way, pointsOf(play.rounds), courseOn(play.day));
+				if (phase === "ask") {
+					voyage.current?.ask(index);
+					voyage.current?.type(text);
+				}
+			},
 		};
 	});
 
@@ -417,6 +474,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const done = WAYS.every((each) => isFinished(playOf(save, play.day, each).rounds, play.day));
 	const ready = loaded.state === "ready" && scene !== "loading";
 	const under = phase === "ask" || phase === "sail" || phase === "told";
+	const rafts = loaded.state === "ready" || loaded.state === "loading";
 	const passed = day !== null && phase === "over" && !late && tomorrow !== "" && today() > day;
 
 	return (
@@ -427,16 +485,16 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 
 				{setting?.from === "start" && phase !== "start" && (
 					<div className="hud" data-start data-leaving aria-hidden="true">
-						<h1>{late ? `Day ${day}` : "Longidude"}</h1>
-						<Intro late={late ? day : null} />
+						<h1>{late && day !== null ? dated(day) : "Longidude"}</h1>
+						<Intro late={late} />
 					</div>
 				)}
-				<header ref={head} className="hud" data-start={phase === "start" || undefined} data-enter={(setting && phase !== "start") || undefined}>
-					<h1 id="question">{phase === "start" ? (late ? `Day ${day}` : "Longidude") : phase === "over" ? NAMES[landOf(way, far)] : question?.title}</h1>
-					{phase === "start" && <Intro late={late ? day : null} />}
+				<header ref={head} className="hud" data-start={phase === "start" || undefined} data-enter={setting && phase !== "start" ? setting.from : undefined}>
+					<h1 id="question">{phase === "start" ? (late && day !== null ? dated(day) : "Longidude") : phase === "over" ? NAMES[landOf(way, far)] : question?.title}</h1>
+					{phase === "start" && <Intro late={late} />}
 					{/* While the raft is under way the scene writes this itself, many times a second. */}
 					{under && (
-						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined} data-waits={(phase === "ask" && herald.call !== undefined) || undefined}>
+						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined} data-waits={(phase === "ask" && (herald.call !== undefined || setting?.from === "start")) || undefined}>
 							{phase === "ask" ? GOALS[way] : `${NAMES[landOf(way, far)]}, ${bearing(way, far)}`}
 						</p>
 					)}
@@ -470,31 +528,38 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				)}
 				{/* Focus is in the answer box, so a new question has to be read out. */}
 				<p role="status" className="sr-only">
-					{phase === "ask" && question ? `Question ${index + 1} of ${questionsOn(play.day)}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late ? `Day ${day}` : ""}
+					{phase === "ask" && question ? `Question ${index + 1} of ${questionsOn(play.day)}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late && day !== null ? dated(day) : ""}
 				</p>
 
+				{rafts && (phase === "start" || setting?.from === "start") && (
+					<Rafts
+						day={play.day}
+						rounds={{ east: playOf(save, play.day, "east").rounds, west: playOf(save, play.day, "west").rounds }}
+						ready={ready}
+						plain={scene === "none"}
+						leaving={phase !== "start"}
+						onSail={begin}
+						onBlow={(to) => voyage.current?.blow(to)}
+						onDip={(to) => voyage.current?.dip(to)}
+					/>
+				)}
 				{(phase === "start" || setting?.from === "start") && (
 					<div ref={phase === "start" ? foot : undefined} className="foot" data-leaving={phase !== "start" || undefined} inert={phase !== "start"}>
 						{scene === "none" && <p className="note">This browser can't draw the sea because WebGL is off. You can still play.</p>}
 						{loaded.state === "none" && <p className="note">There's no game for this day.</p>}
 						{loaded.state === "failed" && (
 							<>
-								<p className="note">{`${late ? `Day ${day}` : "Today's game"} didn't load. Check your connection.`}</p>
+								<p className="note">{`${late && day !== null ? dated(day) : "Today's game"} didn't load. Check your connection.`}</p>
 								<Key onClick={() => void open(late && day !== null ? day : today())}>Try again</Key>
 							</>
 						)}
 						<Start
-							day={play.day}
-							rounds={{ east: playOf(save, play.day, "east").rounds, west: playOf(save, play.day, "west").rounds }}
 							far={reach(save)}
-							sails={loaded.state === "ready" || loaded.state === "loading"}
-							ready={ready}
 							covered={sheet === "map"}
-							note={done ? `Next voyages in ${tomorrow}` : day === null ? "" : run > 0 ? `Day ${day}, streak ${run}` : `Day ${day}`}
 							late={late}
 							past={day !== null && (late || day > 1)}
-							going={phase === "start" ? null : (setting?.way ?? null)}
-							onSail={begin}
+							streak={run > 0 ? { days: run, lit: counts(save.days, play.day) } : null}
+							next={done ? `Next voyages in ${tomorrow}` : ""}
 							onToday={() => void open(today())}
 							onMap={() => setSheet("map")}
 							onPast={() => setSheet("past")}
@@ -506,7 +571,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					</div>
 				)}
 				{phase !== "start" && (
-					<div ref={foot} className="foot" data-enter={setting !== null || undefined}>
+					<div ref={foot} className="foot" data-enter={setting?.from}>
 						{phase === "ask" && question && (
 							<>
 								<div className="line">
@@ -580,7 +645,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 								{passed ? (
 									<Key onClick={() => void open(today())}>Play the new day</Key>
 								) : done || !ready ? (
-									<Key onClick={() => (late ? void open(today()) : setPhase("start"))}>{late ? "Back to today" : "Done"}</Key>
+									<Key onClick={() => (late ? void open(today()) : home())}>{late ? "Back to today" : "Done"}</Key>
 								) : (
 									<Key className={other(way)} onClick={() => begin(other(way))}>{`${playOf(save, play.day, other(way)).rounds.length > 0 ? "Continue" : "Sail"} ${other(way)}`}</Key>
 								)}
@@ -605,9 +670,9 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	);
 }
 
-/** What the two ways are, or which day it is if that's in the past. */
-function Intro({ late }: { late: number | null }) {
-	if (late !== null) return <p>{`${dateOf(late).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}. Your streak stays as it is.`}</p>;
+/** What the two ways are, or what a past day doesn't do. */
+function Intro({ late }: { late: boolean }) {
+	if (late) return <p>A past day, so your streak stays as it is.</p>;
 	return (
 		<p>
 			<span>Going east, every letter is a sail.</span> <span>Going west, every letter is weight.</span>

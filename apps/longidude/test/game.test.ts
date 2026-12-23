@@ -4,7 +4,7 @@ import { clock, dateOf, dayNumber, months, untilTomorrow } from "../src/game/cal
 import { NAMES, ORDER, SIXES, STARTS, bearing, courseOn, degreesOf, landOf, legOf } from "../src/game/lands.ts";
 import type { Question } from "../src/game/question.ts";
 import { type Play, type Round, answer, farOf, gradeOf, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
-import { type Save, bestStreak, emptySave, farthest, keep, playOf, readSave, sailed, streak } from "../src/game/save.ts";
+import { type Save, bestStreak, counts, emptySave, farthest, keep, playOf, readSave, sailed, streak } from "../src/game/save.ts";
 import { shareText } from "../src/game/share.ts";
 
 /** Ten things: two of three letters, five of four, two of six and one of nine. */
@@ -106,6 +106,12 @@ test("one finished voyage counts a day for the streak, and half of one doesn't",
 	assert.equal(streak({ ...done(3), 4: { east: six(9).slice(0, 5), west: [{ name: null, points: 0 }] } }, 5), 0);
 	assert.equal(bestStreak(done(1, 2, 3, 7, 8)), 3);
 	assert.equal(bestStreak({}), 0);
+});
+
+test("the lantern is dark until a voyage is finished today, and the streak still stands", () => {
+	assert.deepEqual([streak(done(3, 4), 5), counts(done(3, 4), 5)], [2, false]);
+	assert.deepEqual([streak(done(3, 4, 5), 5), counts(done(3, 4, 5), 5)], [3, true]);
+	assert.equal(counts({ 5: { east: six(20), west: [], late: ["east"] } }, 5), false);
 });
 
 test("missing a day never takes anything off the map", () => {

@@ -8,8 +8,10 @@ import type { Afloat, Stage } from "./lands.ts";
 export const B = 14;
 /** How long the first float is, where the Bruh sits. */
 export const SEAT = 27;
+/** How high the deck is over the water. */
+export const DECK = 11;
 /** What a letter looks like. */
-export interface Letter { mark: string; wood: string; /** Going east a letter is a sail: how full, how tall, and whether it has the rating's color yet. */ puff: number; tall: number; dyed: boolean }
+export interface Letter { mark: string; wood: string; /** Going east a letter is a sail: how full, how tall, and whether it has the rating's color yet. */ puff: number; tall: number; dyed: boolean; /** Dyed two steps darker, so its letter stands out on the start screen. */ deep?: boolean }
 export interface Rigged { /** From furled, 0, to set, 1. */ sail: number; puff: number; cloth: string; speed: number }
 
 export interface Art { art: HTMLCanvasElement; data: Uint32Array; w: number; h: number }
@@ -73,7 +75,7 @@ export function float(w: number) {
  * had without its mast, because a full sail hangs in front of the next one's. */
 export function sailed(b: Letter, cloth = false): Art {
 	const [full, tall] = [Math.round(clamp(b.puff, 0, 7)), Math.round(b.tall)];
-	const key = `${b.wood}${b.mark}${full}${tall}${b.dyed}${cloth}`;
+	const key = `${b.wood}${b.mark}${full}${tall}${b.dyed}${b.deep ?? false}${cloth}`;
 	const kept = tiles.get(key);
 	if (kept) return kept;
 	const w = 22;
@@ -82,8 +84,8 @@ export function sailed(b: Letter, cloth = false): Art {
 	if (!cloth) k.drawImage(mast(tall), 0, 0);
 	const rows = tall - 9;
 	const belly = (y: number) => full * Math.sin(Math.PI * (0.06 + 0.88 * (y / rows)));
-	const plain = b.dyed ? [100, 200, 300, 400, 500].map((n) => `${b.wood}-${n}`) : ["rambutan-50", "rambutan-50", "rambutan-100", "rambutan-200", "rambutan-300"];
 	const hem = [300, 400, 400, 500, 600].map((n) => `${b.wood}-${n}`);
+	const plain = b.deep ? hem : b.dyed ? [100, 200, 300, 400, 500].map((n) => `${b.wood}-${n}`) : ["rambutan-50", "rambutan-50", "rambutan-100", "rambutan-200", "rambutan-300"];
 	for (let y = 0; y < rows; y++) {
 		const from = Math.round(2 + belly(y) * 0.7);
 		// Cut a little wider at the foot than at the yard.

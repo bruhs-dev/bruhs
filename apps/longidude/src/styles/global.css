@@ -88,7 +88,7 @@
   .hud .time[data-low]::before { background: var(--color-lychee-400); }
   .game .hud[data-start] h1 { font-size: 40px; }
   /* It has the whole width, under the speaker and not beside it. */
-  .game .hud[data-start] > p { grid-column: 1 / -1; font-size: 18px; text-wrap: pretty; }
+  .game .hud[data-start] > p { grid-column: 1 / -1; font-size: 18px; text-wrap: balance; }
   /* A way to a line. The trees come up behind them, so the outline goes all the way round, corners too. */
   .game .hud[data-start] > p { text-shadow: 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink), 0 3px 0 var(--ink), 2px 5px 0 var(--ink), -2px 5px 0 var(--ink); }
   .game .hud[data-start] > p span { display: block; }
@@ -174,32 +174,35 @@
   .key.dark:active { background: var(--color-longan-800); }
   .key.west { background: var(--color-dragonfruit-400); box-shadow: inset 0 3px 0 var(--color-dragonfruit-200), inset 0 -5px 0 var(--color-dragonfruit-600), 0 0 0 3px var(--ink); }
 
-  /* The start screen's controls, which are part of the picture. `Game.tsx` sets how big their pixels are. */
-  .rafts { display: grid; grid-template-columns: 1fr 1fr; }
-  .rafts button { display: grid; justify-items: center; cursor: pointer; }
-  .rafts canvas { width: calc(66 * var(--raft)); height: calc(78 * var(--raft)); }
-  .rafts strong { display: grid; place-items: end center; height: calc(78 * var(--raft)); padding-bottom: calc(18 * var(--raft)); font: 700 28px/1 var(--font-pixel); text-shadow: var(--line); }
+  /* The buttons for the two ways lie over the rafts in the scene. `Game.tsx` says how big the scene's pixels are and which
+     line the rafts float on, and `dock.ts` how long a raft is, 83 of them, and how far apart the two lie, 34. */
+  .rafts { position: absolute; top: calc(var(--afloat, 60%) - 90 * var(--px)); left: 50%; translate: -50% 0; display: grid; grid-template-columns: repeat(2, calc(83 * var(--px))); gap: calc(34 * var(--px)); pointer-events: none; }
+  .rafts button { position: relative; height: calc(100 * var(--px)); pointer-events: auto; cursor: pointer; }
   .rafts button:disabled { cursor: progress; }
-  .rafts b { position: relative; margin-top: calc(-9 * var(--raft)); font: 700 18px/1.2 var(--font-pixel); text-shadow: var(--line); }
+  .rafts strong { font: 700 calc(28px * var(--big, 1))/1 var(--font-pixel); text-shadow: var(--line); }
+  .rafts b { position: absolute; inset: 100% -20px auto; font: 700 calc(18px * var(--big, 1))/1.2 var(--font-pixel); text-shadow: var(--line); text-wrap: balance; }
   .shelf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; min-height: 48px; font: 700 17px/1.2 var(--font-pixel); text-shadow: var(--line); }
-  .shelf > button:not(.key) { display: flex; align-items: center; gap: 4px; min-height: 48px; justify-self: start; cursor: pointer; }
+  .shelf > button:not(.key) { display: flex; align-items: center; gap: 2px; text-align: start; min-height: 48px; justify-self: start; cursor: pointer; }
   .shelf > button:last-child:not(:first-child, .key) { justify-self: end; }
+  .shelf canvas { flex: none; }
+  .shelf .middle { display: grid; justify-items: center; gap: 2px; }
   .shelf p { text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; }
+  .shelf .streak { display: flex; align-items: center; gap: 6px; font-size: 26px; line-height: 1; }
+  .shelf .streak canvas { width: calc(18 * var(--dot)); }
   .shelf .key { text-shadow: none; }
   .shelf [data-globe] { width: calc(64 * var(--dot)); margin: calc(-10 * var(--dot)) calc(-6 * var(--dot)) calc(-10 * var(--dot)) calc(-6 * var(--dot)); }
   .shelf [data-crate] { width: calc(34 * var(--dot)); }
-  :is(.rafts, .shelf) canvas { image-rendering: pixelated; }
+  .shelf canvas { image-rendering: pixelated; }
   .game :is(button, a):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
 
-  /* Setting out. The raft that was pressed sails off its own side, the rest slips under, and the question comes in after
-     them. It all has to be over in the time `Game.tsx` gives it. */
+  /* Setting out. What's under the rafts slips away while the Bruh jumps, and the question comes in as it lands. It all has
+     to be over in the time `Game.tsx` gives it once it's down. */
   .foot:is([data-leaving], [data-enter]) { overflow: visible; }
   @media (prefers-reduced-motion: no-preference) {
-    .hud[data-leaving], .foot[data-leaving] :is(.shelf, .by, .note, b, button:not([data-going])) { animation: slip var(--duration-fast) var(--ease-standard) forwards; }
-    .foot[data-leaving] [data-going] :is(canvas, strong) { animation: sail-off var(--duration-bloom) cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
-    .foot[data-leaving] [data-going]:first-child { --off: -1; }
-    .hud[data-enter] > :is(h1, p, .time), .hud[data-enter] :is(.pips, .score, .sound) { animation: come-in var(--duration-slow) var(--ease-entrance) 250ms backwards; --from: -14px; }
-    .foot[data-enter] > * { animation: come-in var(--duration-slow) var(--ease-entrance) 300ms backwards; --from: 20px; }
+    .hud[data-leaving], .rafts[data-leaving] b, .foot[data-leaving] > * { animation: slip var(--duration-fast) var(--ease-standard) forwards; }
+    .game[data-phase="ask"] [data-enter="start"] { --wait: 350ms; }
+    .hud[data-enter] > :is(h1, p, .time), .hud[data-enter] :is(.pips, .score, .sound) { animation: come-in var(--duration-slow) var(--ease-entrance) calc(var(--wait, 0ms) + 250ms) backwards; --from: -14px; }
+    .foot[data-enter] > * { animation: come-in var(--duration-slow) var(--ease-entrance) calc(var(--wait, 0ms) + 300ms) backwards; --from: 20px; }
   }
 
   /* What an answer was worth, and how a voyage went. */
@@ -417,7 +420,6 @@
 }
 
 @keyframes slip { to { opacity: 0; translate: 0 10px; } }
-@keyframes sail-off { 80% { opacity: 1; } to { opacity: 0; translate: calc(var(--off, 1) * min(100vw, 460px)) 0; } }
 @keyframes come-in { from { opacity: 0; translate: 0 var(--from); } }
 @keyframes herald {
   0% { visibility: visible; translate: 0 16px; }
