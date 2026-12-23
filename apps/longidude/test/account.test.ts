@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { REFRESH_TOKEN_STORAGE_KEY } from "@convex-dev/auth/browser";
+import * as api from "bruhs-accounts/longidude";
+import { lists } from "../src/data/lists/index.ts";
+import { OWNER, SESSION, type Store, bringBack, inApp, meet, ownerOf, putAside, setOwner, syncs, wanted } from "../src/game/account.ts";
+import * as calendar from "../src/game/calendar.ts";
+import * as lands from "../src/game/lands.ts";
+import type { Save } from "../src/game/save.ts";
+
+type Days = Save["days"];
+const played = (...points: number[]): Days[string] => ({ east: points.map((each) => ({ name: null, points: each })), west: [] });
+const mine: Days = { 1: played(1, 2), 2: played(3) };
+const theirs: Days = { 1: played(1, 2) };
+
+function shelf(kept: Record<string, string> = {}): Store & { kept: Map<string, string> } {
+	const map = new Map(Object.entries(kept));
+	return { kept: map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => void map.set(key, value), removeItem: (key) => void map.delete(key) };
+}
+const broken: Store = {
+	getItem: () => { throw new Error("blocked"); },
+	setItem: () => { throw new Error("full"); },
+	removeItem: () => { throw new Error("blocked"); },
+};
+
+test("signing in joins, asks or puts aside", () => {
+	assert.equal(meet("sam", "sam", mine, theirs), "join");
+	assert.equal(meet(null, "sam", mine, {}), "join");
+	assert.equal(meet(null, "sam", {}, theirs), "join");
+	assert.equal(meet(null, "sam", theirs, theirs), "join", "nothing new to add");
+	assert.equal(meet(null, "sam", mine, theirs), "ask");
+	assert.equal(meet("alex", "sam", mine, theirs), "aside");
+	assert.equal(meet("alex", "sam", mine, {}), "aside", "a new account doesn't get them either");
+	assert.equal(meet("alex", "sam", {}, theirs), "join", "nothing to put aside");
+});
+
+test("a tab that is still signed in stops once another has signed out", () => {
+	assert.equal(syncs("sam", "sam"), true);
+	assert.equal(syncs(null, "sam"), false);
+	assert.equal(syncs("alex", "sam"), false);
+	assert.equal(syncs("sam", null), false);
+	assert.equal(syncs(null, null), false);
+});
+
+test("the browser remembers whose voyages it has", () => {
+	const store = shelf();
+	assert.equal(ownerOf(store), null);
+	setOwner(store, "sam");
+	assert.equal(ownerOf(store), "sam");
+	setOwner(store, null);
+	assert.equal(ownerOf(store), null);
+	assert.equal(store.kept.size, 0);
+});
+
+test("voyages put aside come back once, to the account they belong to", () => {
+	const store = shelf();
+	putAside(store, "sam", { 1: played(1) });
+	putAside(store, "sam", { 1: played(1, 2), 2: played(3) });
+	assert.deepEqual(bringBack(store, "alex"), {});
+	assert.deepEqual(bringBack(store, "sam"), mine);
+	assert.deepEqual(bringBack(store, "sam"), {});
+	assert.equal(store.kept.size, 0);
+});
+
+test("damaged voyages that were put aside are none at all", () => {
+	assert.deepEqual(bringBack(shelf({ "bruhs:longidude:aside:sam": "{oh no" }), "sam"), {});
+});
+
+test("nothing breaks where storage is blocked or full", () => {
+	assert.equal(ownerOf(broken), null);
+	assert.equal(wanted(broken, ""), false);
+	assert.deepEqual(bringBack(broken, "sam"), {});
+	assert.doesNotThrow(() => setOwner(broken, "sam"));
+	assert.doesNotThrow(() => setOwner(broken, null));
+	assert.equal(putAside(broken, "sam", mine), false, "and it says so, so they aren't cleared away");
+	assert.equal(putAside(shelf(), "sam", mine), true);
+});
+
+test("the account is only loaded for somebody who has one or is coming back from Google", () => {
+	assert.equal(wanted(shelf(), ""), false);
+	assert.equal(wanted(shelf(), "?day=3"), false);
+	assert.equal(wanted(shelf({ [SESSION]: "token" }), ""), true);
+	assert.equal(wanted(shelf({ [OWNER]: "sam" }), ""), true);
+	assert.equal(wanted(shelf(), "?convexAuthCode=x"), true);
+	assert.equal(wanted(broken, "?convexAuthError=access_denied"), true);
+	assert.equal(SESSION, `${REFRESH_TOKEN_STORAGE_KEY}_bruhs`);
+});
+
+test("a browser inside another app is told apart from Safari and Chrome", () => {
+	const phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+	const android = "Mozilla/5.0 (Linux; Android 16; Pixel 9";
+	const inside = [
+		`${phone} Mobile/15E148 Instagram 400.0.0.0`,
+		`${phone} Mobile/15E148 [FBAN/FBIOS;FBAV/500.0]`,
+		`${phone} Mobile/15E148 musical_ly_39.0 BytedanceWebview`,
+		`${phone} Mobile/15E148 Snapchat/13.0`,
+		`${phone} Mobile/15E148 Safari Line/14.0.0`,
+		`${android}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0 Mobile Safari/537.36`,
+	];
+	for (const agent of inside) assert.equal(inApp(agent), true, agent);
+	assert.equal(inApp(`${phone} Version/19.1 Mobile/15E148 Safari/604.1`), false);
+	assert.equal(inApp(`${phone} CriOS/140.0 Mobile/15E148 Safari/604.1`), false);
+	assert.equal(inApp(`${android}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36`), false);
+});
+
+test("the game and the accounts API agree on what a day holds", () => {
+	assert.equal(api.FIRST_DAY, calendar.FIRST_DAY);
+	assert.equal(api.BEST, lands.BEST);
+	for (let day = 1; day <= 20; day++) assert.equal(api.questionsOn(day), lands.questionsOn(day), `day ${day}`);
+	for (const list of Object.values(lists)) for (const { names } of list.entries) for (const { name } of names) assert.ok(name.length <= api.LONGEST, name);
+});
