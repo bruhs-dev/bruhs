@@ -9,7 +9,7 @@ The design and its reasons are in [`apps/longidude/docs/design.md`](docs/design.
 ```bash
 pnpm dev:longidude              # longidude-bruhs.localhost
 PORTLESS=0 pnpm dev:longidude   # a plain port
-pnpm check:longidude            # types, theme lint, brand files, tests, build
+pnpm check:longidude            # types, theme lint, icons, tests, build
 ```
 
 In development, `?day=3` opens any day.
@@ -29,6 +29,8 @@ In development, `?day=3` opens any day.
 `planet.ts` draws the map from the small lands in `minis.ts`, and `words.ts` the rafts on the start screen. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
 
 The lettering in `src/fonts` is made by `python3 scripts/font.py`.
+
+`pnpm run brand` draws the tab and home screen icons and the manifest, and the check fails if they fall behind the Bruh or its raft. `pnpm run card` draws the picture beside a shared link by running the real scene in Chrome. The check doesn't cover that one, so draw it again when Pandan Bay or the sails change.
 
 ## Make the days
 

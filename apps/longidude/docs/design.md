@@ -125,6 +125,14 @@ There is no music, which would fight the letters, and buttons make no sound. A h
 
 Sound is off until the player turns it on, and the choice is remembered. The start screen puts a word under the speaker until then. Nothing in the game depends on hearing it.
 
+## Icons and the card
+
+The shared bruhs card and face say nothing about a game, so Longidude draws its own from its own art.
+
+- **The tab** has the Bruh on its raft at 16 pixels, with nothing behind it.
+- **The home screen** has the same with sea and sky.
+- **The card** beside a shared link is the raft in Pandan Bay with the game's name on its sails. It has no other words, since the title and description are shown with it.
+
 ## Progress
 
 **The map** is a planet, with every land standing on its rim where it really is: Pandan Bay at 0 degrees and Mangosteen Night at 180. A land the player has reached is in full color under its own sky, and any other is a dark shape. The far side counts as reached from either way. A dotted line shows the farthest voyage each way, with the raft at the farther of the two, and the middle says how many degrees have been sailed in all. Dragging, tapping a land, the West and East buttons and the arrow keys all turn it. The land at the top is named under it, or how far to go for one that hasn't been found.
