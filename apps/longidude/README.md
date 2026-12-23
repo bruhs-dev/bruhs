@@ -100,6 +100,7 @@ PUBLIC_ACCOUNTS_URL=http://127.0.0.1:3212 pnpm dev:longidude
 
 Live at https://bruhs.io/longidude since 2026-12-22, which is day 1. Vercel project `bnle/bruhs-longidude` builds every push to `main` that changes this app, `apps/accounts`, `packages/ui` or the lockfile, straight to production. The build tests and deploys `apps/accounts` first (`scripts/vercel-build.sh`), which needs `CONVEX_DEPLOY_KEY` for Production.
 
+- **Signing in** is on while the Vercel project has `PUBLIC_ACCOUNTS_URL` for Production, which is the backend's `.convex.cloud` address. To turn it off, take that out and redeploy. Voyages stay in players' browsers either way.
 - The build goes to `dist/longidude`, so the site serves the game under its own path. `vercel.json` sends `bruhs.io` itself to the game until there is a games hub.
 - It launched quietly: `vercel.json` sends `X-Robots-Tag: noindex`. Take that out when the game is announced.
 - The address, the save key `bruhs:longidude` and `FIRST_DAY` must not change, or players lose their streaks. Days that have been played must not change either. Later ones can.

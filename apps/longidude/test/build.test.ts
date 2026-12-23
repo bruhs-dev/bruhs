@@ -42,3 +42,11 @@ test("the live build stops before doing anything if the key is for another backe
 test("a preview only builds the page", () => {
 	assert.deepEqual(build({ VERCEL_ENV: "preview" }), { status: 0, ran: ["run build"] });
 });
+
+// Vercel builds on 1 and skips on 0.
+test("building the same commit again is somebody asking for it, such as after a setting has changed", () => {
+	const root = join(import.meta.dirname, "..");
+	const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+	const { status } = spawnSync("sh", ["scripts/vercel-ignore.sh"], { cwd: root, env: { PATH: process.env["PATH"], VERCEL_GIT_PREVIOUS_SHA: head } });
+	assert.equal(status, 1);
+});
