@@ -40,3 +40,5 @@ export const landOf = (way: Way, degrees: number): LandName => ORDER[way][legOf(
 export const degreesOf = (points: number, day: number): number => (points * 180) / courseOn(day);
 /** "101° east". The start is on the line, and is neither. */
 export const bearing = (way: Way, degrees: number): string => (Math.round(degrees) ? `${Math.round(degrees)}° ${way}` : "0°");
+/** The same for a voyage that's over, which had a way to go even if it never left. */
+export const headed = (way: Way, degrees: number): string => `${Math.round(degrees)}° ${way}`;

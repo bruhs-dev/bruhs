@@ -4,22 +4,29 @@ import type { Question } from "./question.ts";
 
 export const SECONDS = 30;
 
-export type RatingName = "perfect" | "excellent" | "great" | "ok" | "weak";
+export type RatingName = "rocket" | "speedboat" | "sailboat" | "canoe" | "driftwood";
 export interface Rating {
 	kind: RatingName;
 	name: string;
 	least: number;
 	/** The fruit it is colored with. */
 	fruit: string;
+	/** Its boat where the game's own can't go, in a message. */
+	emoji: string;
 }
+/** How far a word takes the raft, as something that goes about that far. */
 export const RATINGS: readonly Rating[] = [
-	{ kind: "perfect", name: "Perfect", least: 100, fruit: "durian" },
-	{ kind: "excellent", name: "Excellent", least: 80, fruit: "dragonfruit" },
-	{ kind: "great", name: "Great", least: 60, fruit: "blueberry" },
-	{ kind: "ok", name: "OK", least: 40, fruit: "pandan" },
-	{ kind: "weak", name: "Weak", least: 0, fruit: "rambutan" },
+	{ kind: "rocket", name: "Rocket", least: BEST, fruit: "durian", emoji: "🚀" },
+	{ kind: "speedboat", name: "Speedboat", least: 90, fruit: "dragonfruit", emoji: "🚤" },
+	{ kind: "sailboat", name: "Sailboat", least: 70, fruit: "blueberry", emoji: "⛵" },
+	{ kind: "canoe", name: "Canoe", least: 50, fruit: "pandan", emoji: "🛶" },
+	{ kind: "driftwood", name: "Driftwood", least: 0, fruit: "rambutan", emoji: "🪵" },
 ];
+/** What a question with no answer gets. It isn't a rating, and the raft doesn't move. Some fonts have a plain anchor, so this one asks for the emoji. */
+export const ANCHOR = { name: "Anchor", emoji: "⚓\u{FE0F}" } as const;
 export const rate = (points: number): Rating => RATINGS.find(({ least }) => points >= least) as Rating;
+/** How good an answer is as a number, from 0 for driftwood to 4 for a rocket. The scene and the sounds go by it. */
+export const gradeOf = (points: number): number => RATINGS.length - 1 - RATINGS.indexOf(rate(points));
 
 export interface Rank {
 	name: string;

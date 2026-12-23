@@ -56,11 +56,14 @@ Points are the share of the list that the answer beats or matches, from 1 to 99.
 
 | Points | Rating | Color |
 |---|---|---|
-| 100 | Perfect | durian |
-| 80 | Excellent | dragonfruit |
-| 60 | Great | blueberry |
-| 40 | OK | pandan |
-| Less | Weak | rambutan |
+| 100 | 🚀 Rocket | durian |
+| 90 | 🚤 Speedboat | dragonfruit |
+| 70 | ⛵ Sailboat | blueberry |
+| 50 | 🛶 Canoe | pandan |
+| Less | 🪵 Driftwood | rambutan |
+| No answer | ⚓ Anchor | mangosteen |
+
+Each rating is something that goes about as far as the word does. They replaced Perfect, Excellent, Great, OK and Weak, which are Wonderhop's names, and the cut-offs went up from 80, 60 and 40 because most fair answers going west were in the top two. The boats are drawn in `src/world/boats.ts`, and always stand beside the name.
 
 - Letters and digits count. Spaces, hyphens, apostrophes and a leading "the" don't.
 - You score the name you typed, spelled correctly. "USA" is 3 letters and "United States" is 12. A typo scores the name it was read as.
@@ -162,7 +165,7 @@ The shared bruhs card and face say nothing about a game, so Longidude draws its 
 2. **Question.** The question, the goal, the points, a pip for each question, the clock, the scene, the answer box and Skip.
 3. **Under way.** The scene, and where the raft is. Enter or a tap gets there sooner.
 4. **Result.** The rating, the points, how many on the list beat it, and one answer people know for each rating.
-5. **End.** The points, how far it got, the player's answers, the streak, Share, Picture, Map, and the other voyage.
+5. **End.** The points, how far it got, the player's answers, the streak, Share, Map, and the other voyage.
 6. **Past days.** The calendar. Picking a day opens its own start screen, with a button back to today.
 
 **Setting out** takes 0.7 seconds. The raft that was pressed sails off its own side, the rest of the start screen slips under, and the old picture comes apart in pixels the way the raft is heading, with the new one behind it. The question and the answer box come in after them. The answer box has the focus from the press on, so a phone's keyboard comes up and typing works at once, and the clock waits until everything is in its place.
@@ -175,16 +178,18 @@ The shared bruhs card and face say nothing about a game, so Longidude draws its 
 
 ## Sharing
 
-Text, copied or sent through the phone's share sheet. It gives ratings and never words, with a line for each voyage finished:
+Share on the end screen opens a panel with a picture, the text, and the ways to send them. On a phone, Share sends both together. On a computer the picture can be copied or saved. The text can be copied anywhere, and is enough by itself where there's no WebGL to draw the picture with.
+
+The text gives ratings and never words, with two lines for each voyage finished:
 
 ```
 Longidude 12
-94° east
-🟨🟪⬛🟦🟩🟫
+102° east, Persimmon Canyon
+🚤🚀⚓⛵🛶🪵⛵
 bruhs.io/longidude
 ```
 
-A second button makes a picture from the scene where the voyage ended, with a blank sail or block for each question in its rating's color. It goes through the phone's share sheet, or downloads where there isn't one.
+The picture is the scene where the voyage ended, tall enough to fill a phone's chat, under the land's name. The raft has a blank sail or block for each question in its rating's color, and the boats stand in a strip below. The design and what was left for later are in [`share/design.md`](share/design.md).
 
 ## Questions and lists
 

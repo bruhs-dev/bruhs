@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longidude: ratings and sharing</title>
+<style>
+/*FONTS*/
+:root { /*VARS*/ --ink: var(--longan-950); }
+* { box-sizing: border-box; margin: 0; }
+canvas { image-rendering: pixelated; }
+.page { display: grid; gap: 14px; font-family: Neon, monospace; color: var(--foreground); }
+h2 { font: 700 26px/1.1 Pixel, monospace; }
+h2:not(:first-child) { margin-top: 24px; }
+h3 { font: 700 19px/1.2 Pixel, monospace; }
+p { font-size: 15px; line-height: 1.5; max-width: 64ch; }
+.game { background: var(--ink); color: var(--rambutan-50); padding: 16px; border-radius: var(--radius); }
+.set { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 14px 8px; }
+.set div { display: grid; justify-items: center; gap: 6px; text-align: center; font: 700 18px/1.1 Pixel, monospace; }
+.set canvas { width: 64px; height: 64px; }
+.set [data-face] canvas { width: 78px; height: 78px; }
+.set small { font: 500 14px/1.3 Neon, monospace; color: var(--longan-300); }
+.set i { font: 22px/1 sans-serif; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.two > div { display: grid; gap: 8px; }
+.bubble { justify-self: start; max-width: 100%; padding: 12px 16px; border-radius: 18px 18px 18px 5px; background: var(--rambutan-800); color: var(--rambutan-50); font: 17px/1.45 system-ui, sans-serif; white-space: pre-line; }
+.bubble u { color: var(--blueberry-300); }
+.shot { max-width: 344px; }
+.card { background: var(--ink); color: var(--rambutan-50); box-shadow: 0 0 0 3px var(--blueberry-300); max-width: 344px; margin: 3px; }
+.card header { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--blueberry-300); color: var(--ink); font: 700 26px/1 Pixel, monospace; }
+.card header canvas { width: 48px; height: 48px; display: block; }
+.card header b { margin-left: auto; }
+.card p { padding: 10px 12px 6px; font-size: 14px; }
+.card ol { list-style: none; padding: 0 8px 10px; font-size: 14px; }
+.card li { display: grid; grid-template-columns: 24px 10ch 1fr auto; gap: 8px; align-items: center; padding: 3px 4px; }
+.card li canvas { width: 24px; height: 24px; display: block; }
+.card li[data-mine] { background: var(--blueberry-300); color: var(--ink); }
+.dim { color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="page">
+	<h2>Ratings</h2>
+	<h3>A. How far the word takes you</h3>
+	<div class="game set">
+		<div><span data-icon="rocket"></span>Rocket<small>100</small><i>🚀</i></div>
+		<div><span data-icon="speedboat"></span>Speedboat<small>90 to 99</small><i>🚤</i></div>
+		<div><span data-icon="sailboat"></span>Sailboat<small>70 to 89</small><i>⛵</i></div>
+		<div><span data-icon="canoe"></span>Canoe<small>50 to 69</small><i>🛶</i></div>
+		<div><span data-icon="driftwood"></span>Driftwood<small>1 to 49</small><i>🪵</i></div>
+		<div><span data-icon="anchor"></span>Anchor<small>No answer</small><i>⚓</i></div>
+	</div>
+	<h3>B. What the Bruh thinks of it</h3>
+	<div class="game set">
+		<div><span data-face="dude"></span>Dude!<small>100</small><i>😎</i></div>
+		<div><span data-face="whoa"></span>Whoa<small>90 to 99</small><i>😮</i></div>
+		<div><span data-face="nice"></span>Nice<small>70 to 89</small><i>😄</i></div>
+		<div><span data-face="meh"></span>Meh<small>50 to 69</small><i>😐</i></div>
+		<div><span data-face="bruh"></span>Bruh<small>1 to 49</small><i>😖</i></div>
+		<div><span data-face="zzz"></span>Asleep<small>No answer</small><i>😴</i></div>
+	</div>
+
+	<h2>In a chat</h2>
+	<div class="two">
+		<div><h3>Now</h3><div class="bubble">Longidude 12
+102° east
+🟪🟨⬛🟦🟩🟫🟦
+<u>bruhs.io/longidude</u></div></div>
+		<div><h3>With A</h3><div class="bubble">Longidude 12
+102° east, Persimmon Canyon
+🚤🚀⚓⛵🛶🪵⛵
+<u>bruhs.io/longidude</u></div></div>
+		<div><h3>With B</h3><div class="bubble">Longidude 12
+102° east, Persimmon Canyon
+😮😎😴😄😐😖😄
+<u>bruhs.io/longidude</u></div></div>
+	</div>
+
+	<h2>The picture</h2>
+	<div class="two">
+		<div><h3>Now</h3><div class="shot" data-now></div></div>
+		<div><h3>Proposed</h3><div class="shot" data-new></div></div>
+	</div>
+
+	<h2>After an answer</h2>
+	<div class="card">
+		<header><span data-icon="sailboat"></span>Sailboat<b>+71</b></header>
+		<p>Name an animal that can fly. 10 letters. 140 of 484 have more.</p>
+		<ol role="list">
+			<li><span data-icon="rocket"></span><span>Rocket</span><span>Ruby-throated hummingbird</span><span>23</span></li>
+			<li><span data-icon="speedboat"></span><span>Speedboat</span><span>Monarch butterfly</span><span>16</span></li>
+			<li data-mine><span data-icon="sailboat"></span><span>Sailboat</span><span>Kookaburra</span><span>10</span></li>
+			<li><span data-icon="canoe"></span><span>Canoe</span><span>Albatross</span><span>9</span></li>
+			<li><span data-icon="driftwood"></span><span>Driftwood</span><span>Owl</span><span>3</span></li>
+		</ol>
+	</div>
+</div>
+<script>globalThis.PALETTE = /*PALETTE*/{};</script>
+<script type="module">/*GAME*/</script>
+</body>
+</html>

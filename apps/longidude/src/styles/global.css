@@ -49,11 +49,11 @@
 
   /* What fruit a rating is: its fill, what goes on it, and the same fruit as text on the dark. */
   .game [data-kind] { --kind: var(--color-mangosteen-600); --on: var(--color-rambutan-50); --soft: var(--color-mangosteen-200); }
-  .game [data-kind="perfect"] { --kind: var(--color-durian-300); --on: var(--ink); --soft: var(--color-durian-300); }
-  .game [data-kind="excellent"] { --kind: var(--color-dragonfruit-400); --on: var(--ink); --soft: var(--color-dragonfruit-300); }
-  .game [data-kind="great"] { --kind: var(--color-blueberry-300); --on: var(--ink); --soft: var(--color-blueberry-300); }
-  .game [data-kind="ok"] { --kind: var(--color-pandan-400); --on: var(--ink); --soft: var(--color-pandan-300); }
-  .game [data-kind="weak"] { --kind: var(--color-rambutan-400); --on: var(--ink); --soft: var(--color-rambutan-300); }
+  .game [data-kind="rocket"] { --kind: var(--color-durian-300); --on: var(--ink); --soft: var(--color-durian-300); }
+  .game [data-kind="speedboat"] { --kind: var(--color-dragonfruit-400); --on: var(--ink); --soft: var(--color-dragonfruit-300); }
+  .game [data-kind="sailboat"] { --kind: var(--color-blueberry-300); --on: var(--ink); --soft: var(--color-blueberry-300); }
+  .game [data-kind="canoe"] { --kind: var(--color-pandan-400); --on: var(--ink); --soft: var(--color-pandan-300); }
+  .game [data-kind="driftwood"] { --kind: var(--color-rambutan-400); --on: var(--ink); --soft: var(--color-rambutan-300); }
   .game [data-kind="over"] { --kind: var(--color-durian-200); --on: var(--ink); }
 
   /* The question, where the raft is, and how it's going. */
@@ -153,8 +153,6 @@
   .game .by { margin-block: -8px -11px; font-size: 15px; justify-self: center; text-shadow: var(--line); }
   .game .by a { display: inline-block; min-width: 44px; padding: 11px 6px; line-height: 22px; text-align: center; }
   .game .by a:first-child { margin-inline-start: -6px; }
-  .game .copy { display: grid; gap: 4px; padding: 8px 12px; font-size: 15px; background: var(--ink); }
-  .game .copy textarea { padding: 8px; border: 2px solid var(--color-durian-200); font-size: 16px; resize: none; }
 
   .key {
     min-height: 50px;
@@ -186,7 +184,7 @@
   .shelf [data-globe] { width: calc(64 * var(--dot)); margin: calc(-10 * var(--dot)) calc(-6 * var(--dot)) calc(-10 * var(--dot)) calc(-6 * var(--dot)); }
   .shelf [data-crate] { width: calc(34 * var(--dot)); }
   :is(.rafts, .shelf) canvas { image-rendering: pixelated; }
-  .game :is(button, a, .copy textarea):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
+  .game :is(button, a):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
 
   /* Setting out. The raft that was pressed sails off its own side, the rest slips under, and the question comes in after
      them. It all has to be over in the time `Game.tsx` gives it. */
@@ -203,7 +201,6 @@
   .card { background: var(--ink); box-shadow: 0 0 0 3px var(--kind); outline: none; }
   .card header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     height: 46px;
     padding: 0 12px;
@@ -212,11 +209,14 @@
     background: var(--kind);
     box-shadow: inset 0 3px 0 --alpha(var(--color-rambutan-50) / 45%), inset 0 -4px 0 --alpha(var(--color-longan-950) / 20%);
   }
+  .boat { width: 16px; height: 16px; image-rendering: pixelated; }
+  .card header .boat { width: 32px; height: 32px; margin-inline-end: 8px; }
+  .card header span:last-child:not(:first-child) { margin-inline-start: auto; }
   .card p { padding: 8px 12px 4px; font-size: 15px; line-height: 1.4; text-wrap: pretty; }
   .card ol + p { padding: 0 12px 8px; }
   .card ol { padding: 0 8px 8px; font-size: 15px; line-height: 1.55; }
-  .card li { display: grid; grid-template-columns: 9ch minmax(0, 1fr) auto; gap: 8px; padding: 0 4px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-  .card li span:first-child { color: var(--soft); }
+  .card li { display: grid; grid-template-columns: 16px 9ch minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 4px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .card li .boat + span { color: var(--soft); }
   .card li span:last-child { color: var(--color-longan-300); }
   .card li[data-mine] { color: var(--on); background: var(--kind); }
   .card li[data-mine] span { color: inherit; }
@@ -339,6 +339,18 @@
   .plank p { font-size: 15px; line-height: 1.4; }
   .plank h3 { margin-bottom: 6px; font: 700 20px/1.1 var(--font-pixel); color: var(--color-durian-200); }
   .plank footer { position: sticky; bottom: -16px; display: grid; margin-bottom: -16px; padding-block: 4px 16px; background: var(--ink); }
+
+  /* A voyage as others will see it, and the ways to send it. */
+  .post { display: grid; gap: 12px; outline: none; }
+  .post > div { display: grid; align-content: start; gap: 12px; }
+  .post .shot { align-content: center; justify-items: center; justify-self: center; height: min(390px, 46dvh); max-width: 100%; aspect-ratio: 4 / 5; text-align: center; background: var(--color-longan-900); }
+  .post .shot[data-failed] { height: auto; aspect-ratio: auto; }
+  .post .shot img { width: 100%; height: 100%; }
+  .post .shot p { padding: 12px; text-wrap: balance; }
+  .post .message { padding: 8px 12px; white-space: pre-line; overflow-wrap: anywhere; user-select: text; background: var(--color-longan-900); }
+  .post .row { display: flex; flex-wrap: wrap; gap: 8px; padding: 3px; }
+  .post .key { flex: 1 0 auto; display: grid; place-content: center; min-height: 48px; }
+  @media (min-width: 700px) { .post { grid-template-columns: auto minmax(0, 1fr); } .post .row { flex-direction: column; } }
 
   /* Where the lists come from. */
   .credits { --ink: var(--color-longan-950); display: grid; gap: 28px; max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: 32px 16px 48px; font-size: 16px; line-height: 1.5; color: var(--color-rambutan-50); }

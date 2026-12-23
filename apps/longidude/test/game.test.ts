@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { clock, dateOf, dayNumber, months, untilTomorrow } from "../src/game/calendar.ts";
 import { NAMES, ORDER, SIXES, STARTS, bearing, courseOn, degreesOf, landOf, legOf } from "../src/game/lands.ts";
 import type { Question } from "../src/game/question.ts";
-import { type Play, type Round, answer, farOf, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
+import { type Play, type Round, answer, farOf, gradeOf, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
 import { type Save, bestStreak, emptySave, farthest, keep, playOf, readSave, sailed, streak } from "../src/game/save.ts";
 import { shareText } from "../src/game/share.ts";
 
@@ -38,12 +38,16 @@ test("points are the share of the list an answer beats or matches, and only the 
 });
 
 test("the ratings meet with no gaps", () => {
-	assert.deepEqual([100, 99, 80, 79, 60, 59, 40, 39, 1, 0].map((points) => rate(points).name), ["Perfect", "Excellent", "Excellent", "Great", "Great", "OK", "OK", "Weak", "Weak", "Weak"]);
+	assert.deepEqual([100, 99, 90, 89, 70, 69, 50, 49, 1, 0].map((points) => rate(points).name), ["Rocket", "Speedboat", "Speedboat", "Sailboat", "Sailboat", "Canoe", "Canoe", "Driftwood", "Driftwood", "Driftwood"]);
+});
+
+test("the scene makes as much of an answer as its rating does", () => {
+	assert.deepEqual([0, 49, 50, 69, 70, 89, 90, 99, 100].map(gradeOf), [0, 0, 1, 1, 2, 2, 3, 3, 4]);
 });
 
 test("the ladder has one answer to a rating, the best at the top and the player's own in its place", () => {
 	const rows = ladder(ask(true), "Wolf");
-	assert.deepEqual(rows.map(({ name, rating, mine }) => [rating.name, name, mine]), [["Perfect", "Crocodile", false], ["Excellent", "Donkey", false], ["Great", "Wolf", true], ["Weak", "Ape", false]]);
+	assert.deepEqual(rows.map(({ name, rating, mine }) => [rating.name, name, mine]), [["Rocket", "Crocodile", false], ["Speedboat", "Donkey", false], ["Sailboat", "Wolf", true], ["Driftwood", "Ape", false]]);
 	assert.deepEqual(ladder(ask(true), null).filter(({ mine }) => mine), []);
 	assert.deepEqual(ladder(ask(true), "Wolf"), rows);
 	assert.equal(standing(ask(true), "Crocodile"), "9 letters. Nothing on our list has more.");
@@ -58,9 +62,9 @@ test("six answers end a voyage of the first days, and a seventh changes nothing"
 	assert.equal(pointsOf(play.rounds), 350);
 	assert.equal(answer(play, ask(true), "Crocodile"), play);
 	const share = shareText(1, { east: play.rounds, west: [] }, "bruhs.io/longidude");
-	assert.equal(share, "Longidude 1\n105° east\n🟨🟪⬛🟦🟫🟦\nbruhs.io/longidude");
+	assert.equal(share, "Longidude 1\n105° east, Persimmon Canyon\n🚀🚤⚓️⛵🪵⛵\nbruhs.io/longidude");
 	assert.doesNotMatch(share, /croc|lion/i);
-	assert.equal(shareText(1, { east: play.rounds, west: six(0) }, "x").split("\n")[3], "0° west");
+	assert.deepEqual(shareText(1, { east: play.rounds, west: six(0) }, "x").split("\n").slice(1, 5), ["105° east, Persimmon Canyon", "🚀🚤⚓️⛵🪵⛵", "0° west, Pandan Bay", "⚓️⚓️⚓️⚓️⚓️⚓️"]);
 });
 
 test("every day after the first ones takes seven, and is worth as much of the way round", () => {
@@ -76,7 +80,7 @@ test("every day after the first ones takes seven, and is worth as much of the wa
 	assert.equal(farthest(save.days, "east"), 90);
 	assert.equal(sailed(save.days), 162);
 	assert.deepEqual(readSave(JSON.stringify(save)), save);
-	assert.equal(shareText(now, { east: all(7, 40), west: [] }, "x"), `Longidude ${now}\n72° east\n🟩🟩🟩🟩🟩🟩🟩\nx`);
+	assert.equal(shareText(now, { east: all(7, 40), west: [] }, "x"), `Longidude ${now}\n72° east, Blueberry Ice\n🪵🪵🪵🪵🪵🪵🪵\nx`);
 	// Seven answers on a day that had six is a damaged save.
 	assert.equal(readSave(JSON.stringify({ ...save, days: { [old]: { east: all(7, 50), west: [] } } })).days[old], undefined);
 });

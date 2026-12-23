@@ -9,7 +9,7 @@ export type Noise =
 	| { kind: "splash" | "creak" | "pop" | "hop" | "thunder" }
 	/** A finger on the water. `across` is how far over the picture it is and `near` how far down the sea, both from 0 to 1. */
 	| { kind: "plip"; across: number; near: number }
-	/** The raft gets there. `well` is the rating, from 0 for a weak answer to 4 for a perfect one. */
+	/** The raft gets there. `well` is the rating, from 0 for driftwood to 4 for a rocket. */
 	| { kind: "land"; well: number }
 	/** A second goes by, with this many left. */
 	| { kind: "tick"; left: number }

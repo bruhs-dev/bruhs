@@ -1,6 +1,6 @@
 import { type LandName, ORDER, STARTS as BORDERS, type Way } from "../game/lands.ts";
 import { letters } from "../game/letters.ts";
-import { RATINGS, rate } from "../game/rules.ts";
+import { gradeOf, rate } from "../game/rules.ts";
 import { DOWN, SIDE, UP } from "./art.ts";
 import { bruh, type Face, R } from "./bruh.ts";
 import { clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
@@ -319,6 +319,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	function* sail(points: number): Script {
 		const word = blocks.filter((b) => !b.old);
 		const rating = rate(points);
+		const grade = gradeOf(points);
 		const fair = points / 100;
 		raft.cloth = "rambutan";
 		aim = null;
@@ -367,7 +368,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		me.face = "look";
 		const [from, rest, t0] = [raft.x, start + go - raft.x, clock];
 		// A light raft skips like a stone, each skip shorter and lower than the one before. A heavy one plows.
-		const skips = way < 0 && !calm && points >= 40 ? Math.round(1 + fair * 6) : 0;
+		const skips = way < 0 && !calm && grade > 0 ? Math.round(1 + fair * 6) : 0;
 		const share = Array.from({ length: skips }, (_, i) => 0.8 ** i);
 		const whole = share.reduce((a, b) => a + b, 0);
 		let hit = 0;
@@ -412,9 +413,10 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		[raft.speed, raft.lift, raft.wind] = [0, 0, 0.12];
 		raft.cloth = rating.fruit;
 		if (way > 0) run(dye(word, rating.fruit));
-		me.face = points >= 40 ? "joy" : "calm";
-		sound.play([{ kind: "land", well: 4 - RATINGS.indexOf(rating) }]);
-		const well = points >= 100 ? 3 : points >= 80 ? 2 : points >= 60 ? 1 : 0;
+		me.face = grade > 0 ? "joy" : "calm";
+		sound.play([{ kind: "land", well: grade }]);
+		// How much of a fuss to make. It starts at a sailboat.
+		const well = Math.max(0, grade - 1);
 		kick = calm ? 0 : 3 + well * 2;
 		splash(raft.x + raft.w, 0.6 + well * 0.35, 30);
 		chain.v[chain.n - 1]! -= 40;
