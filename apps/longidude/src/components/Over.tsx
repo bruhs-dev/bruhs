@@ -12,6 +12,8 @@ interface Props {
 	/** It was played as a past day. */
 	late: boolean;
 	address: string;
+	/** The picture or the text has gone somewhere. */
+	onShared: () => void;
 	onMap: () => void;
 	onPast: () => void;
 	ref: Ref<HTMLElement>;
@@ -30,7 +32,7 @@ function summary({ day, way, rounds }: Play, save: Save): string {
 }
 
 /** How a voyage went, and what to do with it. */
-export default function Over({ play, save, late, address, onMap, onPast, ref }: Props) {
+export default function Over({ play, save, late, address, onShared, onMap, onPast, ref }: Props) {
 	const [sharing, setSharing] = useState(false);
 	const { day, way, rounds } = play;
 	const words = shareText(day, save.days[day] ?? { east: [], west: [], [way]: rounds }, address);
@@ -63,7 +65,7 @@ export default function Over({ play, save, late, address, onMap, onPast, ref }: 
 					{late ? "Past days" : "Map"}
 				</button>
 			</div>
-			<Share open={sharing} onClose={() => setSharing(false)} play={play} text={words} address={address} />
+			<Share open={sharing} onClose={() => setSharing(false)} play={play} text={words} address={address} onShared={onShared} />
 		</>
 	);
 }

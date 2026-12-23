@@ -108,3 +108,94 @@ describe('words Longidude refused', () => {
     expect(await t.query(internal.longidude.missed, { atLeast: 2 })).toHaveLength(1);
   });
 });
+
+const start = { kind: 'start', day: 3, way: 'east', late: false };
+const answered = {
+  ...start,
+  ...{ kind: 'answer', question: 'long animals fly', at: 0, points: 74, ranOut: false, player: 'new' },
+};
+
+function counting() {
+  const t = convexTest(schema, modules);
+  rateLimiter.register(t);
+  return {
+    t,
+    post: (counts: unknown, headers: Record<string, string> = {}) =>
+      t.fetch('/longidude/counts', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://bruhs.io',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          ...headers,
+        },
+        body: new URLSearchParams({
+          counts: typeof counts === 'string' ? counts : JSON.stringify(counts),
+        }).toString(),
+      }),
+    totals: () => t.query(internal.longidude.totals, { from: 1, to: 99 }),
+  };
+}
+
+describe('how Longidude is going', () => {
+  it('adds everyone up, and keeps no row for any one player', async () => {
+    const { post, totals } = counting();
+    const response = await post([start, answered, { ...start, kind: 'finish', percent: 100 }]);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://bruhs.io');
+    await post([start, { ...answered, points: 70, player: 'back' }, { ...start, kind: 'share' }]);
+    await post([{ ...answered, points: null, player: null }]);
+    await post([{ ...answered, points: null, ranOut: true, player: 'again' }]);
+    const { voyages, questions } = await totals();
+    expect(voyages).toHaveLength(1);
+    expect(voyages[0]).toMatchObject({
+      ...{ day: 3, way: 'east', late: false, started: 2, finished: 1, shared: 1 },
+      ...{ players: 3, fresh: 1, back: 1, scores: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] },
+    });
+    expect(questions).toHaveLength(1);
+    expect(questions[0]).toMatchObject({
+      ...{ day: 3, question: 'long animals fly', at: 0, skipped: 1, ranOut: 1, points: 144 },
+      scores: [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0],
+    });
+  });
+
+  it('keeps each day, each way and past days apart', async () => {
+    const { post, totals } = counting();
+    await post([start, { ...start, way: 'west' }, { ...start, late: true }, { ...start, day: 4 }]);
+    expect((await totals()).voyages).toHaveLength(4);
+  });
+
+  it('refuses all of it when any of it is wrong', async () => {
+    const { post, totals } = counting();
+    const wrongs: unknown[] = [
+      ...['', 'nope', '{}', '[]', '[null]'],
+      Array.from({ length: 41 }, () => start),
+      [start, { ...start, kind: 'other' }],
+      [{ ...start, day: 0 }],
+      [{ ...start, day: '3' }],
+      [{ ...start, way: 'north' }],
+      [{ ...start, late: 1 }],
+      [{ ...start, kind: 'finish', percent: 101 }],
+      [{ ...answered, points: 1.5 }],
+      [{ ...answered, points: -1 }],
+      [{ ...answered, at: 10 }],
+      [{ ...answered, question: 'long <script>' }],
+      [{ ...answered, player: 'bryan' }],
+      [{ ...answered, ranOut: undefined }],
+    ];
+    for (const wrong of wrongs) expect((await post(wrong)).status, JSON.stringify(wrong)).toBe(400);
+    expect((await post('x'.repeat(20_000))).status).toBe(413);
+    expect((await post([start], { Origin: 'https://example.com' })).status).toBe(403);
+    expect(await totals()).toEqual({ voyages: [], questions: [] });
+  });
+
+  it('takes as many at once as the game will send', async () => {
+    const { post } = counting();
+    const longest = {
+      ...answered,
+      question: `short ${'countries africa+'.repeat(4)}`,
+      way: 'west',
+      player: 'again',
+    };
+    expect((await post(Array.from({ length: 40 }, () => longest))).status).toBe(200);
+  });
+});

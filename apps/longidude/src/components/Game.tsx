@@ -1,6 +1,7 @@
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { dateOf, dayNumber } from "../game/calendar.ts";
+import { Tally, countsOf, playerOf } from "../game/counts.ts";
 import { CALLS, GOALS, NAMES, type Way, WAYS, bearing, courseOn, degreesOf, landOf, questionsOn } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
 import { sendMiss } from "../game/misses.ts";
@@ -24,8 +25,12 @@ import Told from "./Told.tsx";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-/** Where a word we may have missed goes: the API running on this computer in development, and otherwise the live one. */
-const MISSES = `${import.meta.env.DEV ? "http://127.0.0.1:3211" : "https://earnest-wren-707.convex.site"}/longidude/misses`;
+/** The API running on this computer in development, and otherwise the live one. */
+const API = `${import.meta.env.DEV ? "http://127.0.0.1:3211" : "https://earnest-wren-707.convex.site"}/longidude`;
+/** Where a word we may have missed goes. */
+const MISSES = `${API}/misses`;
+/** How voyages go, with nothing about who sailed them. A build being tried out anywhere but the real address isn't counted. */
+const COUNTS = import.meta.env.DEV || (typeof location !== "undefined" && location.hostname === "bruhs.io") ? `${API}/counts` : null;
 
 /** `?day=3` opens any day while the game is being built. */
 function today(): number {
@@ -132,6 +137,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const drawn = useRef<Drawn & { below: number }>({ width: 0, tall: 0, height: 0, below: 0 });
 	/** Words already sent for us to check, so typing one again doesn't ask again. */
 	const noted = useRef(new Set<string>());
+	const [tally] = useState(() => new Tally(COUNTS));
 	/** False once a save fails, when what is in memory is ahead of what is stored. */
 	const readable = useRef(true);
 	/** What the scene calls back with. It is set up once, and these change with every render. */
@@ -214,6 +220,18 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			voyage.current = null;
 		};
 	}, [inks, open]);
+
+	// A phone may never come back to a page that's been put away, so whatever has been counted goes then.
+	useEffect(() => {
+		const leave = () => { if (document.hidden) void tally.flush(); };
+		const gone = () => void tally.flush();
+		document.addEventListener("visibilitychange", leave);
+		window.addEventListener("pagehide", gone);
+		return () => {
+			document.removeEventListener("visibilitychange", leave);
+			window.removeEventListener("pagehide", gone);
+		};
+	}, [tally]);
 
 	// A tab left open since yesterday. A voyage under way, or its result, stays until the player moves on.
 	useEffect(() => {
@@ -329,6 +347,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		const [points, course] = [pointsOf(rounds), courseOn(play.day)];
 		const [sea, done] = [voyage.current, isFinished(rounds, play.day)];
 		sea?.sound.start();
+		if (rounds.length === 0) tally.add({ kind: "start", day: play.day, way: to, late });
 		if (sea && !calm()) setSetting({ way: to, from: phase });
 		// From the jetty the Bruh jumps, and `leaving` has the rest once it's down.
 		if (sea && phase === "start" && !done) return ask(to, rounds.length, () => sea.board(to, points, course, rounds.length));
@@ -362,6 +381,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		// Anything decided while the Bruh is still in the air waits for it to be down.
 		voyage.current?.land();
 		const played = answer(play, question, name);
+		tally.add(...countsOf(played, question.id, { late, ranOut: timeUp, player: playerOf(save.days, play.day, late) }));
+		if (isFinished(played.rounds, played.day)) void tally.flush();
 		store((now) => keep(now, played, late));
 		setText("");
 		setNote({ text: "" });
@@ -650,7 +671,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 
 						{phase === "over" && (
 							<>
-								<Over key={`${play.day} ${way}`} ref={result} play={play} save={save} late={late} address={`bruhs.io${base}`} onMap={() => setSheet("map")} onPast={() => setSheet("past")} />
+								<Over key={`${play.day} ${way}`} ref={result} play={play} save={save} late={late} address={`bruhs.io${base}`} onShared={() => tally.add({ kind: "share", day: play.day, way, late })} onMap={() => setSheet("map")} onPast={() => setSheet("past")} />
 								{passed ? (
 									<Key onClick={() => void open(today())}>Play the new day</Key>
 								) : done || !ready ? (

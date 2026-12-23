@@ -10,6 +10,8 @@ interface Props {
 	/** What goes with the picture, or on its own. */
 	text: string;
 	address: string;
+	/** The picture or the text has gone somewhere. */
+	onShared: () => void;
 }
 type Picture = { state: "making" } | { state: "failed" } | { state: "ready"; file: File; url: string };
 type Sent = "text" | "picture" | "no text" | "no picture" | null;
@@ -53,7 +55,7 @@ function usePicture({ day, way, rounds }: Play, address: string): Picture {
 }
 
 /** The voyage as a picture and as text, and the ways to send them. */
-export default function Share({ open, onClose, play, text, address }: Props) {
+export default function Share({ open, onClose, play, text, address, onShared }: Props) {
 	const top = useRef<HTMLDivElement>(null);
 	// A dialog goes to its first button that can be pressed, which in a small window is past the picture.
 	useEffect(() => {
@@ -63,12 +65,12 @@ export default function Share({ open, onClose, play, text, address }: Props) {
 	}, [open]);
 	return (
 		<Sheet title="Share" open={open} onClose={onClose}>
-			{open && <Panel ref={top} play={play} text={text} address={address} />}
+			{open && <Panel ref={top} play={play} text={text} address={address} onShared={onShared} />}
 		</Sheet>
 	);
 }
 
-function Panel({ play: now, text, address, ref }: Pick<Props, "play" | "text" | "address"> & { ref: Ref<HTMLDivElement> }) {
+function Panel({ play: now, text, address, onShared, ref }: Pick<Props, "play" | "text" | "address" | "onShared"> & { ref: Ref<HTMLDivElement> }) {
 	// A voyage that's over doesn't change, but a save from another tab makes it anew, which would draw it again.
 	const [play] = useState(now);
 	const picture = usePicture(play, address);
@@ -87,6 +89,7 @@ function Panel({ play: now, text, address, ref }: Pick<Props, "play" | "text" | 
 		try {
 			await navigator.clipboard.writeText(text);
 			setSent("text");
+			onShared();
 		} catch {
 			if (words.current) getSelection()?.selectAllChildren(words.current);
 			setSent("no text");
@@ -97,6 +100,7 @@ function Panel({ play: now, text, address, ref }: Pick<Props, "play" | "text" | 
 		try {
 			await navigator.clipboard.write([new ClipboardItem({ "image/png": ready.file })]);
 			setSent("picture");
+			onShared();
 		} catch {
 			setSent("no picture");
 		}
@@ -106,6 +110,7 @@ function Panel({ play: now, text, address, ref }: Pick<Props, "play" | "text" | 
 		const both = ready && { files: [ready.file], text };
 		try {
 			await navigator.share(both && navigator.canShare?.(both) ? both : { text });
+			onShared();
 		} catch (error) {
 			if (!stopped(error)) await copyText();
 		}
@@ -137,7 +142,7 @@ function Panel({ play: now, text, address, ref }: Pick<Props, "play" | "text" | 
 						{sent === "text" ? "Copied" : "Copy text"}
 					</button>
 					{!sends && ready && (
-						<a className="key dark" href={ready.url} download={ready.file.name}>
+						<a className="key dark" href={ready.url} download={ready.file.name} onClick={onShared}>
 							Save picture
 						</a>
 					)}

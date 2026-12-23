@@ -54,6 +54,31 @@ export default defineSchema({
   })
     .index('by_question_word', ['question', 'word'])
     .index('by_count', ['count']),
+  // How each Longidude voyage goes, all players added up. Past days that are played later are kept apart.
+  longidudeVoyages: defineTable({
+    day: v.number(),
+    way: v.union(v.literal('east'), v.literal('west')),
+    late: v.boolean(),
+    started: v.number(),
+    finished: v.number(),
+    shared: v.number(),
+    // Browsers that answered here first that day, how many had never played, and how many also played the day before.
+    players: v.number(),
+    fresh: v.number(),
+    back: v.number(),
+    // Finished voyages by tenths of a perfect one: 0 to 9%, 10 to 19% and so on, with 100% on its own at the end.
+    scores: v.array(v.number()),
+  }).index('by_day', ['day', 'way', 'late']),
+  // How each Longidude question goes. `scores` has the answers by their points, in tens like a voyage's.
+  longidudeQuestions: defineTable({
+    day: v.number(),
+    question: v.string(),
+    at: v.number(),
+    skipped: v.number(),
+    ranOut: v.number(),
+    points: v.number(),
+    scores: v.array(v.number()),
+  }).index('by_day', ['day', 'question']),
   outsideParties: defineTable({ invite: v.string(), members: v.number() }).index('by_invite', ['invite']),
   // Seven daily buckets per weekly row, instead of a query per member or day.
   outsideScores: defineTable({

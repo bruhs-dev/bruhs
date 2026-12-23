@@ -1,6 +1,6 @@
 # Longidude
 
-A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone, with no account. It needs no backend to play; `apps/api` only takes the words players say we missed.
+A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone, with no account. It needs no backend to play; `apps/api` only takes the words players say we missed and adds up how voyages go.
 
 The design and its reasons are in [`apps/longidude/docs/design.md`](docs/design.md).
 
@@ -72,6 +72,18 @@ cd apps/api && CONVEX_DEPLOYMENT=prod:earnest-wren-707 npx convex run --prod lon
 ```
 
 Add the good ones to their lists as above, then delete their rows in the Convex dashboard. In development the button sends to the API on this computer, so run `CONVEX_AGENT_MODE=anonymous pnpm dev:api` to try it.
+
+## How it's going
+
+The game counts voyages started, finished and shared, how each question is answered, and how many players are new or came back. It has no address for a build that's tried out anywhere but `bruhs.io`, so those aren't counted. In development they go to the API on this computer. To read them:
+
+```bash
+node scripts/counts.ts            # the last 7 days, and today's questions
+node scripts/counts.ts 12         # the 7 days up to day 12, and day 12's questions
+node scripts/counts.ts --local    # from the API on this computer
+```
+
+A "player" is a browser, so one person on a phone and a laptop is two. Anyone can send made-up counts with curl, so they say how things are going and are never a basis for a leaderboard.
 
 ## Deploying
 

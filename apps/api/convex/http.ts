@@ -1,7 +1,7 @@
 import { httpRouter } from 'convex/server';
 import { auth } from './auth';
 import { submit as submitBugReport } from './bugReports';
-import { submit as submitLongidudeMiss } from './longidude';
+import { submit as submitLongidudeMiss, tally as tallyLongidude } from './longidude';
 import { confirmSignup, preflight, submit, unsubscribe } from './waitlist';
 
 const http = httpRouter();
@@ -14,4 +14,5 @@ http.route({ path: '/waitlist/confirm', method: 'POST', handler: confirmSignup }
 http.route({ path: '/waitlist/confirm', method: 'OPTIONS', handler: preflight });
 http.route({ path: '/bug-reports', method: 'POST', handler: submitBugReport });
 http.route({ path: '/longidude/misses', method: 'POST', handler: submitLongidudeMiss });
+http.route({ path: '/longidude/counts', method: 'POST', handler: tallyLongidude });
 export default http;
