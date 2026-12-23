@@ -9,7 +9,7 @@ import { read } from "../game/read.ts";
 import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
 import { KEY, type Save, counts, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
-import { grown, pixel } from "../world/size.ts";
+import { type Drawn, drawnFor, floats, grown, pixel } from "../world/size.ts";
 import { lift } from "../world/veil.ts";
 import type { Stage } from "../world/dock.ts";
 import type { Voyage } from "../world/voyage.ts";
@@ -127,8 +127,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	/** What stops the old picture coming apart, and the wait for the new one to be in its place. */
 	const lifting = useRef<() => void>(() => {});
 	const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
-	/** How much sea is drawn under the frame, and the height of the frame that was for. */
-	const drawn = useRef({ below: 0, height: 0 });
+	/** The frame the picture was drawn for, and how much more sea there is under that. */
+	const drawn = useRef<Drawn & { below: number }>({ width: 0, tall: 0, height: 0, below: 0 });
 	/** Words already sent for us to check, so typing one again doesn't ask again. */
 	const noted = useRef(new Set<string>());
 	/** False once a save fails, when what is in memory is ahead of what is stored. */
@@ -262,19 +262,26 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			const sea = voyage.current;
 			if (!sea) return;
 			const was = drawn.current;
-			const big = grown(pixel(frame.clientWidth, frame.clientHeight, devicePixelRatio || 1));
-			const size = { width: frame.clientWidth, height: frame.clientHeight, head: (top?.offsetHeight ?? 0) * big };
-			const same = was.height === size.height;
+			const [width, height, ratio] = [frame.clientWidth, frame.clientHeight, devicePixelRatio || 1];
+			const px = pixel(width, height, ratio);
+			const big = grown(px);
+			const above = (top?.offsetHeight ?? 0) * big;
+			const tall = drawnFor(was, width, height, ratio, document.activeElement === input.current && input.current !== null);
+			const same = was.width === width && was.tall === tall;
+			const size = { width, height: tall, head: above };
 			// Changing the picture's size takes long enough to see, so there's always spare sea under it, and more is only added.
-			const spare = (by: number) => Math.max(by, Math.round(size.height * SPARE), same ? was.below : 0);
+			const spare = (by: number) => Math.max(by, Math.round(tall * SPARE), same ? was.below : 0);
 			let below = spare(0);
 			sea.fit({ ...size, below });
-			const covered = phase === "ask" || phase === "sail" ? 0 : sea.waterline() + CLEAR * big - (size.height - (bottom?.offsetHeight ?? 0) * big);
-			const by = Math.round(Math.max(0, Math.min(covered, sea.waterline() - size.head - 90 * big)));
-			if (by > below) sea.fit({ ...size, below: (below = spare(by)) });
-			drawn.current = { below, height: size.height };
+			// Where the raft floats in what a keyboard has left, and then over a card.
+			const line = tall === height ? sea.waterline() : floats(height, above, px) * px;
+			const covered = phase === "ask" || phase === "sail" ? 0 : line + CLEAR * big - (height - (bottom?.offsetHeight ?? 0) * big);
+			const by = Math.round(sea.waterline() - line + Math.max(0, Math.min(covered, line - above - 90 * big)));
+			if (by + height - tall > below) sea.fit({ ...size, below: (below = spare(by + height - tall)) });
+			drawn.current = { width, tall, height, below };
 			frame.style.setProperty("--afloat", `${sea.waterline() - by}px`);
-			// It slides, unless the window itself has changed.
+			frame.toggleAttribute("data-under", tall > height);
+			// It slides, unless it has been drawn again for another window.
 			for (const each of [paper, veil.current]) {
 				each?.toggleAttribute("data-slides", same);
 				if (each) each.style.translate = `0 ${-by}px`;
@@ -478,7 +485,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const passed = day !== null && phase === "over" && !late && tomorrow !== "" && today() > day;
 
 	return (
-		<div className="game" data-phase={phase} data-short={height < 560 || undefined} data-tiny={height < 330 || undefined} data-slim={height < 220 || undefined} style={room ? { height: room.height, transform: `translateY(${room.top}px)` } : undefined}>
+		<div className="game" data-phase={phase} data-short={height < 560 || undefined} data-tiny={height < 330 || undefined} data-slim={height < 220 || undefined} data-flat={height < 96 || undefined} style={room ? { height: room.height, transform: `translateY(${room.top}px)` } : undefined}>
 			<div ref={box} className="frame">
 				<canvas ref={canvas} aria-hidden="true" />
 				<canvas ref={veil} className="veil" width={0} height={0} aria-hidden="true" />

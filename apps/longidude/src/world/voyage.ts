@@ -11,7 +11,7 @@ import { adrift, type Art, B, buoy, DECK, flag, float, lampPost, type Letter, ma
 import { bobbing } from "./fruit.ts";
 import { Ripples } from "./ripples.ts";
 import { type Light, Screen } from "./screen.ts";
-import { grown, pixel } from "./size.ts";
+import { floats, pixel } from "./size.ts";
 import { Skies } from "./sky.ts";
 import { Sound } from "./sound.ts";
 
@@ -78,10 +78,6 @@ const legAt = (x: number) => Math.max(0, STARTS.findLastIndex((start) => x >= st
 const WOODS = ["lychee", "durian", "dragonfruit", "pandan", "persimmon", "mangosteen"];
 const MOST = 36;
 const TALL = 34;
-/** The part at the bottom that the answer box covers, in CSS pixels. */
-const FOOT = 74;
-/** How far above the bottom the raft sits, in CSS pixels, where there's room: the answer box, and some water over it. */
-const BERTH = 190;
 /** Milliseconds the scene keeps its full pace after something happens. After that only the sea moves. */
 const AWAKE = 3000;
 /** Milliseconds the graphics chip can be gone before the game carries on without a picture. */
@@ -175,7 +171,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	let slow = 0;
 	let flash = 0;
 	let tag = "";
-	let [W, H, px, headroom, footroom] = [260, 290, 1.5, 60, 80];
+	let [W, H, px, headroom] = [260, 290, 1.5, 60];
 	/** Rows down to the bottom of the frame. The sea is laid out over these, however much more of it is drawn below. */
 	let deep = 290;
 	/** Rows of the picture: the raft's waterline, the islands' and the horizon. */
@@ -554,9 +550,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const [w, tall] = [Math.ceil(width / px), Math.ceil(height / px)];
 		const h = tall + Math.ceil(below / px);
 		headroom = head / px;
-		footroom = (FOOT * grown(px)) / px;
-		const low = tall - footroom - 14;
-		const s = Math.round(Math.max(tall - (BERTH * grown(px)) / px, Math.min(headroom + 74, low)));
+		const s = floats(height, head, px);
 		if (w === W && h === H && s === S && canvas.width === W) return;
 		const same = w === W;
 		[W, H, S, deep] = [w, h, s, tall];
