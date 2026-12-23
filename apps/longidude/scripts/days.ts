@@ -1,73 +1,125 @@
-/** Writes more days that keep the rules, to paste into `src/data/days.ts`. Usage: node scripts/days.ts [how many] [seed] */
-import { AGAIN, type Day, HARD, type Kind, MAKEUP, MOST_HARD, flaw, kindOf } from "../src/data/course.ts";
+/**
+ * Fills `src/data/days.ts` up to a number of days. Days that are out, or about to be, are kept as they are, and every one
+ * after them is made again from the lists as they stand. Usage: node scripts/days.ts [days in all] [seed]
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { AGAIN, HARD, type Kind, MAKEUP, MOST_HARD, REST, areKin, flaw, kindOf } from "../src/data/course.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
+import { split } from "../src/data/list.ts";
 import { parse } from "../src/data/question.ts";
-import { SPELLINGS, spelling } from "../src/data/spelling.ts";
+import { SPELLINGS } from "../src/data/spelling.ts";
+import { dayNumber } from "../src/game/calendar.ts";
+import { SIXES } from "../src/game/lands.ts";
 
-const many = Number(process.argv[2] ?? 14);
+const total = Number(process.argv[2] ?? 365);
 /** A numbered start gives the same days each time, so a run can be repeated. */
-let seed = Number(process.argv[3] ?? days.length + 1);
+let seed = Number(process.argv[3] ?? 7);
 const random = () => {
 	seed = (seed * 48271) % 2147483647;
 	return seed / 2147483647;
 };
+/** One of them, by weight. */
+function draw<T>(all: readonly T[], weigh: (one: T) => number): T | undefined {
+	const weights = all.map(weigh);
+	let left = random() * weights.reduce((sum, weight) => sum + weight, 0);
+	return all.find((_, at) => (left -= weights[at] as number) < 0) ?? all.at(-1);
+}
 const shuffle = <T>(all: readonly T[]): T[] => all.map((one) => [random(), one] as const).sort(([a], [b]) => a - b).map(([, one]) => one);
 
-const used = new Set(days.flatMap(({ east, west }) => [...east, ...west]));
-/** Which sort of spelling twist, with the rare letters as a sort of their own so they come up more. */
-const sortOf = (twist = "") => (/^has-[JQXZ]$/.test(twist) ? "rare" : (spelling(twist)?.kind ?? ""));
-/** A twist asked one way isn't asked the other way until this many days later. */
-const REST = 5;
-const all = Object.values(lists).flatMap((list) =>
-	["", ...Object.keys(list.facts), ...SPELLINGS].flatMap((twist) => ["long", "short"].map((way) => `${way} ${list.id} ${twist}`.trim())),
-);
-const fine = all.map((id) => ({ id, ...parse(id) })).filter(({ id, twist }) => (!twist || !used.has(id)) && flaw(id, lists) === null);
+/** Somewhere it's already tomorrow, and a push takes a while to go out. */
+const kept = days.slice(0, Math.max(SIXES, dayNumber(new Date()) + 3));
 
-const made: Day[] = [];
-function voyage(way: "long" | "short", taken: Set<string>, other: readonly string[] = []): string[] | null {
-	const so = [...days, ...made];
-	const last = new Set((way === "long" ? so.at(-1)?.east : so.at(-1)?.west)?.map((id) => parse(id).list));
-	const lately = new Set(so.slice(-REST).flatMap(({ east, west }) => [...east, ...west]).map((id) => id.replace(/^\w+ /, "")));
-	const opened = new Set(so.slice(-(AGAIN - 1)).map((day) => (way === "long" ? day.east[0] : day.west[0])));
-	const opener = other[0] && parse(other[0]).list;
-	const asked = new Set(other.map((id) => parse(id).twist).filter((twist) => kindOf(twist) === "spelling").map((twist) => spelling(twist as string)?.kind));
-	/** Shuffled, but going by the sort of spelling first, or the few with a double letter would hardly come up. */
-	const turns = () => {
-		const order = shuffle(["end", "end", "has", "has", "rare", "no", "double", "same"]);
-		return shuffle(fine).sort((a, b) => order.indexOf(sortOf(a.twist)) - order.indexOf(sortOf(b.twist)));
-	};
-	const fits = (kind: Kind) =>
-		(kind === "spelling" ? turns() : shuffle(fine)).find(({ id, list, twist }) => {
-			// Both voyages of a day never open on a list fewer people know.
-			if (kind === "open" && HARD.has(list) && opener && HARD.has(opener)) return false;
-			// Nor do they have the same sort of spelling twist.
-			if (kind === "spelling" && asked.has(spelling(twist as string)?.kind)) return false;
-			return id.startsWith(way) && (kind === "open" ? !opened.has(id) : !used.has(id)) && kindOf(twist) === kind && !taken.has(list) && !last.has(list) && !(HARD.has(list) && hard >= MOST_HARD) && !lately.has(id.replace(/^\w+ /, ""));
-		});
-	const row: string[] = [];
-	let hard = 0;
+type Way = "long" | "short";
+interface Choice {
+	id: string;
+	way: Way;
+	list: string;
+	twist: string;
+	kind: Kind;
+	/** The sort of spelling, with the rare letters as one of their own so that they come up more. */
+	sort: string;
+}
+const choices: Choice[] = Object.values(lists).flatMap((list) => {
+	const facts = Object.keys(list.facts);
+	const twists = ["", ...facts, ...SPELLINGS, ...facts.flatMap((fact) => SPELLINGS.map((spelled) => `${fact}+${spelled}`))];
+	return twists.flatMap((twist) =>
+		(["long", "short"] as const).flatMap((way): Choice[] => {
+			const id = `${way} ${list.id} ${twist}`.trim();
+			if (flaw(id, lists)) return [];
+			const kind = kindOf(twist);
+			return [{ id, way, list: list.id, twist, kind, sort: kind === "spelling" && /^has-[JQXZ]$/.test(twist) ? "rare" : (split(twist).spelled?.kind ?? "") }];
+		}),
+	);
+});
+/** How often each sort of spelling is tried first. */
+const SORTS: Partial<Record<Kind, Record<string, number>>> = {
+	spelling: { end: 2, has: 2, rare: 2, no: 1, double: 1, same: 1 },
+	both: { start: 2, end: 1, has: 1 },
+};
+
+/** The day each question, each list with its twist, and each list was last asked. */
+const last = new Map<string, number>();
+const since = (key: string, day: number) => day - (last.get(key) ?? -400);
+const note = (day: number, id: string) => {
+	const { list, twist = "" } = parse(id);
+	for (const key of [id, `twist ${list} ${twist}`, `list ${list}`]) last.set(key, day);
+};
+for (const [day, { east, west }] of kept.entries()) for (const id of [...east, ...west]) note(day, id);
+
+function voyage(day: number, way: Way, other: readonly Choice[]): Choice[] | null {
+	const row: Choice[] = [];
 	for (const kind of MAKEUP) {
-		const next = fits(kind);
+		const fine = choices.filter(
+			(one) =>
+				one.way === way &&
+				one.kind === kind &&
+				since(one.id, day) >= AGAIN[kind] &&
+				(kind === "open" || since(`twist ${one.list} ${one.twist}`, day) >= REST) &&
+				// No list two days running.
+				since(`list ${one.list}`, day) > 1 &&
+				!other.some(({ list }) => list === one.list) &&
+				!row.some(({ list }) => areKin(list, one.list)) &&
+				// A day's two voyages have different sorts of spelling twist.
+				!(kind === "spelling" && other.some((theirs) => theirs.kind === kind && split(theirs.twist).spelled?.kind === split(one.twist).spelled?.kind)) &&
+				!(HARD.has(one.list) && row.filter(({ list }) => HARD.has(list)).length >= MOST_HARD),
+		);
+		const sorts = [...new Set(fine.map(({ sort }) => sort))];
+		const sort = draw(sorts, (name) => SORTS[kind]?.[name] ?? 1);
+		const from = fine.filter((one) => one.sort === sort);
+		// The longer a list has rested the likelier it is, and then whichever of its questions has waited longest.
+		const rested = (id: string) => (kind === "open" ? since(`${way} ${id}`, day) : since(`list ${id}`, day));
+		const list = draw([...new Set(from.map((one) => one.list))], (id) => Math.min(rested(id), 60) ** 3);
+		const next = shuffle(from.filter((one) => one.list === list)).sort((a, b) => since(b.id, day) - since(a.id, day))[0];
 		if (!next) return null;
-		taken.add(next.list);
-		if (HARD.has(next.list)) hard += 1;
-		row.push(next.id);
+		row.push(next);
 	}
 	// The open question comes first and the rest in any order.
-	return [row[0] as string, ...shuffle(row.slice(1))];
+	return [row[0] as Choice, ...shuffle(row.slice(1))];
 }
-for (let tries = 1; made.length < many && tries < 600; tries++) {
-	const taken = new Set<string>();
-	const east = voyage("long", taken);
-	const west = east && voyage("short", taken, east);
-	if (east && west) {
-		made.push({ east, west });
-		for (const id of [...east, ...west]) used.add(id);
-	} else if (tries % 40 === 0) {
-		// Painted into a corner. Take back a few days and go another way.
-		for (const { east, west } of made.splice(-4)) for (const id of [...east, ...west]) used.delete(id);
+
+const made = [...kept];
+while (made.length < total) {
+	const day = made.length;
+	let done = false;
+	for (let tries = 0; tries < 200 && !done; tries++) {
+		const east = voyage(day, "long", []);
+		const west = east && voyage(day, "short", east);
+		if (!east || !west) continue;
+		made.push({ east: east.map(({ id }) => id), west: west.map(({ id }) => id) });
+		for (const { id } of [...east, ...west]) note(day, id);
+		done = true;
+	}
+	if (!done) {
+		console.error(`Nothing fits day ${day + 1}. Try another seed, or fewer days.`);
+		process.exit(1);
 	}
 }
-for (const { east, west } of made) console.log(`\t{\n\t\teast: ${JSON.stringify(east).replaceAll(",", ", ")},\n\t\twest: ${JSON.stringify(west).replaceAll(",", ", ")},\n\t},`);
-console.error(`${made.length} days. ${fine.length} good questions were left to choose from.`);
+
+const file = new URL("../src/data/days.ts", import.meta.url);
+const top = readFileSync(file, "utf8").split("export const days")[0];
+const row = (ids: string[]) => `[${ids.map((id) => JSON.stringify(id)).join(", ")}]`;
+writeFileSync(file, `${top}export const days: Day[] = [\n${made.map(({ east, west }) => `\t{\n\t\teast: ${row(east)},\n\t\twest: ${row(west)},\n\t},\n`).join("")}];\n`);
+
+const count = (kind: Kind) => choices.filter((one) => one.kind === kind).length;
+console.log(`Kept ${kept.length} days and made ${made.length - kept.length}, from ${MAKEUP.filter((kind, at) => MAKEUP.indexOf(kind) === at).map((kind) => `${count(kind)} ${kind}`).join(", ")}.`);

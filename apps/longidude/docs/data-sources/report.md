@@ -2,7 +2,7 @@
 
 2026-12-22. The detailed notes behind this are in `notes/`.
 
-Done since, the same day: the three sources with unsuitable terms are replaced and their facts checked again, there is a credits page, underwater rugby is fixed, both star queues are reviewed, and a list can open a voyage again after 30 days. The text below and `familiarity.csv` are as they were before that.
+Done since, the same day: the three sources with unsuitable terms are replaced and their facts checked again, there is a credits page, underwater rugby is fixed, both star queues are reviewed, and a list can open a voyage again after 30 days. Later that day 16 lists were added, the first six in the order below among them, and questions were allowed to come back. The text below and `familiarity.csv` are as they were before that.
 
 **Use Wikidata to identify every entry, Wikipedia list pages to find missing names, and one specialist dataset per category to check facts.** Use a GPT-4 familiarity list and Wikimedia page views to judge how well known a name is. Nothing in that stack bars a paid pass. No question bank is worth importing: none has "Name an X" prompts with complete answers under a licence a paid game can use. The lists themselves are in good shape. The first jobs are to replace three sources with unsuitable terms, add a credits page, and review a short queue of doubtful marks before launch, while edits are still free. The tightest limit is not data: all 68 opening questions are already used, so under today's rules day 35 needs a new list.
 

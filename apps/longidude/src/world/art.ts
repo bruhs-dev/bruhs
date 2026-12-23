@@ -44,7 +44,7 @@ export function leaves(w: number, h: number, balls: [number, number, number][], 
 	edge(g, ramp[0]!);
 	return c;
 }
-/** A round tree with a land's fruit in it. Lychees hang in bunches. */
+/** A round tree with a land's fruit in it. Small fruit hangs in bunches. */
 export function tree(g: Ctx, x: number, base: number, seed: number, name: LandName, scale = 1, ramp = GRASS) {
 	const s = (v: number) => Math.round(v * scale);
 	const [w, h] = [s(54), s(54)];
@@ -63,7 +63,7 @@ export function tree(g: Ctx, x: number, base: number, seed: number, name: LandNa
 	g.drawImage(leaves(w, s(44), balls, ramp, seed), x - (w >> 1), base - h);
 	for (const [i, [fx, fy]] of ([[11, 22], [27, 9], [43, 20], [24, 26], [36, 31], [15, 33]] as const).entries()) {
 		const [ox, oy] = [x - (w >> 1) + s(fx), base - h + s(fy)];
-		if (name === "lychee") bunch(g, name, ox, oy, seed + i, 3 + (i % 2));
+		if (name === "lychee" || name === "longan") bunch(g, name, ox, oy, seed + i, 3 + (i % 2));
 		else hang(g, name, ox, oy);
 	}
 }

@@ -41,7 +41,7 @@ export function read(question: Question, typed: string): Reading {
 	const { answers, misses } = checksFor(question);
 	const lay = (name: string, typo: boolean): Reading =>
 		!question.long && question.short.includes(name) ? say("Write it out.", { sinks: true }) : { kind: "lay", name, typo };
-	const why = (name: string) => (question.lacks ? `${name} ${question.lacks}.` : (question.miss ?? "Not on our list."));
+	const why = (name: string) => (question.lacks && (!question.miss || question.near.includes(name)) ? `${name} ${question.lacks}.` : (question.miss ?? "Not on our list."));
 
 	const first = check(answers, text);
 	if (first.kind === "empty") return { kind: "empty" };

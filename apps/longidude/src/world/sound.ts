@@ -1,82 +1,216 @@
-/** Small sounds made in code. Each letter lands one note higher than the last, so a long word climbs a tune. */
+/** Plays the game's sounds. They are all made in code, so there is nothing to load. What they are is in `notes.ts` and `ambience.ts`. */
+import type { LandName } from "../game/lands.ts";
+import { AMBIENCE, shares } from "./ambience.ts";
+import { type Noise, type Note, notes, second } from "./notes.ts";
 
-export type Noise = { kind: "knock"; step: number } | { kind: "splash" | "creak" | "pop" | "end" };
+export type { Noise } from "./notes.ts";
 
-const SCALE = [0, 2, 4, 7, 9];
-const note = (step: number) => 262 * 2 ** ((12 * Math.floor(step / 5) + (SCALE[step % 5] as number)) / 12);
+/** The length of the noise everything is cut from. Any shorter and a wave can be heard coming round again. */
+const HISS = 5;
+/** How long a sound waits for the browser to let it be heard, in milliseconds. Later than this it's no longer about what was pressed. */
+const HOLD = 600;
 
 export class Sound {
 	#context: AudioContext | null = null;
+	#out: GainNode | null = null;
 	#hiss: AudioBuffer | null = null;
-	on = false;
+	#on = false;
+	#held: { noise: Noise; until: number }[] = [];
+	/** The lands that are playing now, each with its own volume. */
+	#lands = new Map<LandName, { gain: GainNode; stop: () => void; share: number }>();
+	#order: readonly LandName[] = [];
+	#at = 0;
+	#call: ReturnType<typeof setTimeout> | undefined;
+	#second = 0;
+
+	get on(): boolean {
+		return this.#on;
+	}
+	set on(on: boolean) {
+		this.#on = on;
+		if (!on) this.#rest();
+	}
 
 	/** Call this inside a press, or the browser won't let it make a sound. */
 	start(): void {
-		if (!this.on || typeof AudioContext === "undefined") return;
-		this.#context ??= new AudioContext();
+		if (!this.#on || typeof AudioContext === "undefined") return;
+		if (!this.#context) {
+			const context = new AudioContext();
+			this.#context = context;
+			this.#out = context.createGain();
+			this.#out.connect(context.destination);
+			context.onstatechange = () => this.#awake();
+			document.addEventListener("visibilitychange", this.#look);
+		}
 		// After a call an iPhone leaves it "interrupted", which has to be resumed too.
-		if (this.#context.state !== "running") void this.#context.resume();
+		if (this.#context.state !== "running") this.#context.resume().catch(() => {});
 	}
 
 	play(noises: readonly Noise[]): void {
 		const context = this.#context;
-		if (!this.on || !context || context.state !== "running") return;
-		noises.slice(0, 32).forEach((noise, at) => {
-			const when = context.currentTime + (noise.kind === "knock" ? at * 0.03 : 0);
-			switch (noise.kind) {
-				case "knock":
-					this.#tone(context, when, note(Math.min(noise.step, 19)), 0.13, 0.16, "triangle");
-					this.#rush(context, when, 1800, 0.02, 0.08);
-					break;
-				case "splash":
-					this.#rush(context, when, 900, 0.45, 0.16, 300);
-					break;
-				case "creak":
-					this.#tone(context, when, 150, 0.22, 0.05, "sawtooth", 105);
-					this.#rush(context, when + 0.1, 500, 0.6, 0.07, 220);
-					break;
-				case "pop":
-					this.#tone(context, when, 420, 0.09, 0.12, "sine", 140);
-					this.#rush(context, when + 0.03, 3200, 0.3, 0.05);
-					break;
-				case "end":
-					[0, 2, 4, 5, 7].forEach((step, k) => this.#tone(context, when + k * 0.11, note(step + 3), k === 4 ? 0.7 : 0.2, 0.13, "triangle"));
-			}
+		if (!this.#on || !context) return;
+		// The press that wakes the sound up also makes one, a moment before it can be heard.
+		if (context.state !== "running") {
+			const until = performance.now() + HOLD;
+			this.#held.push(...noises.map((noise) => ({ noise, until })));
+			this.#held.splice(0, this.#held.length - 32);
+			return;
+		}
+		noises.slice(0, 32).forEach((noise, i) => {
+			const pan = noise.kind === "plip" ? (noise.across - 0.5) * 1.2 : 0;
+			this.#sing(context, notes(noise), noise.kind === "knock" ? i * 0.03 : 0, 1, pan);
 		});
 	}
 
-	#fade(context: AudioContext, when: number, long: number, loud: number): GainNode {
+	/** The clock, said as often as you like. It ticks once for each of the last few seconds. */
+	count(left: number): void {
+		const { now, tick } = second(left, this.#second);
+		this.#second = now;
+		if (tick) this.play([{ kind: "tick", left: now }]);
+	}
+
+	/** Where the voyage stands, counted in lands. Each one fades into the next as the raft sails. */
+	around(order: readonly LandName[], at: number): void {
+		if (order === this.#order && Math.abs(at - this.#at) < 0.01) return;
+		[this.#order, this.#at] = [order, at];
+		this.#blend();
+	}
+
+	destroy(): void {
+		this.on = false;
+		document.removeEventListener("visibilitychange", this.#look);
+		void this.#context?.close();
+		this.#context = null;
+	}
+
+	/** A page nobody is looking at is quiet. */
+	#look = () => {
+		if (document.hidden) this.#rest();
+		else this.start();
+	};
+
+	#rest(): void {
+		clearTimeout(this.#call);
+		this.#held = [];
+		for (const { stop } of this.#lands.values()) stop();
+		this.#lands.clear();
+		if (this.#context?.state === "running") this.#context.suspend().catch(() => {});
+	}
+
+	#awake(): void {
+		if (this.#context?.state !== "running") {
+			clearTimeout(this.#call);
+			// Turned off and on again faster than it could go quiet.
+			if (this.#context?.state === "suspended" && !document.hidden) this.start();
+			return;
+		}
+		// It was turned off, or the page was left, before it had finished waking up.
+		if (!this.#on || document.hidden) return this.#rest();
+		const now = performance.now();
+		const held = this.#held.filter(({ until }) => until > now).map(({ noise }) => noise);
+		this.#held = [];
+		this.play(held);
+		this.#blend();
+		this.#wait();
+	}
+
+	#blend(): void {
+		const context = this.#context;
+		if (!this.#on || !context || context.state !== "running") return;
+		const heard = shares(this.#order, this.#at);
+		for (const [land, share] of heard) {
+			const bed = this.#lands.get(land) ?? this.#lay(context, land);
+			if (bed.share !== share) bed.gain.gain.setTargetAtTime(share, context.currentTime, 0.5);
+			bed.share = share;
+		}
+		for (const [land, bed] of this.#lands) if (!heard.has(land)) {
+			this.#lands.delete(land);
+			bed.gain.gain.setTargetAtTime(0, context.currentTime, 0.4);
+			setTimeout(bed.stop, 2500);
+		}
+	}
+
+	/** Starts a land's water and air, silent until `#blend` brings them up. */
+	#lay(context: AudioContext, land: LandName) {
 		const gain = context.createGain();
-		gain.gain.setValueAtTime(0.0001, when);
-		gain.gain.exponentialRampToValueAtTime(loud, when + 0.006);
-		gain.gain.exponentialRampToValueAtTime(0.0001, when + long);
-		gain.connect(context.destination);
-		return gain;
+		gain.gain.value = 0;
+		gain.connect(this.#out!);
+		const sources = AMBIENCE[land].beds.flatMap((bed, i) => {
+			const [source, filter, level, sway, depth] = [context.createBufferSource(), context.createBiquadFilter(), context.createGain(), context.createOscillator(), context.createGain()];
+			Object.assign(source, { buffer: this.#noise(context), loop: true });
+			filter.type = bed.filter;
+			filter.frequency.value = bed.pitch;
+			filter.Q.value = bed.narrow ?? 0.7;
+			level.gain.value = bed.loud * (1 - bed.depth / 2);
+			sway.frequency.value = 1 / bed.sway;
+			depth.gain.value = (bed.loud * bed.depth) / 2;
+			sway.connect(depth).connect(level.gain);
+			source.connect(filter).connect(level).connect(gain);
+			source.start(0, (i * 1.7) % HISS);
+			sway.start();
+			return [source, sway];
+		});
+		const made = { gain, share: 0, stop: () => { for (const source of sources) source.stop(); gain.disconnect(); } };
+		this.#lands.set(land, made);
+		return made;
 	}
 
-	#tone(context: AudioContext, when: number, pitch: number, long: number, loud: number, wave: OscillatorType, slide?: number): void {
-		const voice = context.createOscillator();
-		voice.type = wave;
-		voice.frequency.setValueAtTime(pitch, when);
-		if (slide) voice.frequency.exponentialRampToValueAtTime(slide, when + long);
-		voice.connect(this.#fade(context, when, long, loud));
-		voice.start(when);
-		voice.stop(when + long + 0.02);
+	/** Waits a while, and then something in the land the raft is in is heard. */
+	#wait(): void {
+		clearTimeout(this.#call);
+		const here = () => AMBIENCE[this.#order[Math.round(this.#at)] ?? "pandan"];
+		const [least, most] = here().every;
+		this.#call = setTimeout(() => {
+			const context = this.#context;
+			if (!context || context.state !== "running") return;
+			const { calls } = here();
+			const call = calls[Math.floor(Math.random() * calls.length)];
+			if (call) this.#sing(context, call, 0, 0.94 + Math.random() * 0.12, Math.random() * 1.4 - 0.7);
+			this.#wait();
+		}, (least + Math.random() * (most - least)) * 1000);
 	}
 
-	#rush(context: AudioContext, when: number, pitch: number, long: number, loud: number, slide?: number): void {
+	#sing(context: AudioContext, line: readonly Note[], late: number, tune: number, pan: number): void {
+		const side = context.createStereoPanner();
+		side.pan.value = pan;
+		side.connect(this.#out!);
+		for (const { at = 0, pitch, to, long, loud, wave = "sine", soft = 0.006 } of line) {
+			const when = context.currentTime + late + at;
+			const gain = context.createGain();
+			gain.gain.setValueAtTime(0.0001, when);
+			gain.gain.exponentialRampToValueAtTime(loud, when + soft);
+			gain.gain.exponentialRampToValueAtTime(0.0001, when + long);
+			gain.connect(side);
+			let voice: OscillatorNode | AudioBufferSourceNode;
+			let slide: AudioParam;
+			if (wave === "hiss") {
+				const filter = context.createBiquadFilter();
+				filter.type = "bandpass";
+				slide = filter.frequency;
+				voice = context.createBufferSource();
+				Object.assign(voice, { buffer: this.#noise(context), loop: true });
+				voice.connect(filter).connect(gain);
+			} else {
+				voice = context.createOscillator();
+				voice.type = wave;
+				slide = voice.frequency;
+				voice.connect(gain);
+			}
+			slide.setValueAtTime(pitch * tune, when);
+			if (to) slide.exponentialRampToValueAtTime(to * tune, when + long);
+			// Two splashes in a row are never quite the same.
+			if (voice instanceof AudioBufferSourceNode) voice.start(when, Math.random() * HISS);
+			else voice.start(when);
+			voice.stop(when + long + 0.02);
+		}
+	}
+
+	#noise(context: AudioContext): AudioBuffer {
 		if (!this.#hiss) {
-			this.#hiss = context.createBuffer(1, context.sampleRate, context.sampleRate);
+			this.#hiss = context.createBuffer(1, context.sampleRate * HISS, context.sampleRate);
 			const data = this.#hiss.getChannelData(0);
 			for (let at = 0; at < data.length; at++) data[at] = Math.random() * 2 - 1;
 		}
-		const [source, filter] = [context.createBufferSource(), context.createBiquadFilter()];
-		source.buffer = this.#hiss;
-		filter.type = "bandpass";
-		filter.frequency.setValueAtTime(pitch, when);
-		if (slide) filter.frequency.exponentialRampToValueAtTime(slide, when + long);
-		source.connect(filter).connect(this.#fade(context, when, long, loud));
-		source.start(when);
-		source.stop(when + long + 0.02);
+		return this.#hiss;
 	}
 }

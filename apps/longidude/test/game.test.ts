@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clock, dateOf, dayNumber, months, untilTomorrow } from "../src/game/calendar.ts";
-import { COURSE, NAMES, ORDER, STARTS, bearing, landOf, legOf } from "../src/game/lands.ts";
+import { NAMES, ORDER, SIXES, STARTS, bearing, courseOn, degreesOf, landOf, legOf } from "../src/game/lands.ts";
 import type { Question } from "../src/game/question.ts";
-import { type Play, type Round, answer, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
+import { type Play, type Round, answer, farOf, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
 import { type Save, bestStreak, emptySave, farthest, keep, playOf, readSave, sailed, streak } from "../src/game/save.ts";
 import { shareText } from "../src/game/share.ts";
 
@@ -51,27 +51,45 @@ test("the ladder has one answer to a rating, the best at the top and the player'
 	assert.equal(standing(ask(false), "Donkey"), "6 letters. 7 of 10 have fewer.");
 });
 
-test("six answers end a voyage, and a seventh changes nothing", () => {
+test("six answers end a voyage of the first days, and a seventh changes nothing", () => {
 	let play: Play = { day: 1, way: "east", rounds: [] };
 	for (const name of ["Crocodile", "Donkey", null, "Lion", "Ape", "Wolf"]) play = answer(play, ask(true), name);
-	assert.ok(isFinished(play.rounds));
+	assert.ok(isFinished(play.rounds, 1));
 	assert.equal(pointsOf(play.rounds), 350);
 	assert.equal(answer(play, ask(true), "Crocodile"), play);
-	const share = shareText(12, { east: play.rounds, west: [] }, "bruhs.io/longidude");
-	assert.equal(share, "Longidude 12\n105° east\n🟨🟪⬛🟦🟫🟦\nbruhs.io/longidude");
+	const share = shareText(1, { east: play.rounds, west: [] }, "bruhs.io/longidude");
+	assert.equal(share, "Longidude 1\n105° east\n🟨🟪⬛🟦🟫🟦\nbruhs.io/longidude");
 	assert.doesNotMatch(share, /croc|lion/i);
-	assert.equal(shareText(12, { east: play.rounds, west: six(0) }, "x").split("\n")[3], "0° west");
+	assert.equal(shareText(1, { east: play.rounds, west: six(0) }, "x").split("\n")[3], "0° west");
+});
+
+test("every day after the first ones takes seven, and is worth as much of the way round", () => {
+	const [old, now] = [SIXES, SIXES + 1];
+	const all = (many: number, points: number): Round[] => Array.from({ length: many }, () => ({ name: "Ox", points }));
+	assert.ok(isFinished(all(6, 50), old) && !isFinished(all(6, 50), now) && isFinished(all(7, 50), now));
+	assert.deepEqual([courseOn(old), courseOn(now)], [600, 700]);
+	assert.deepEqual([farOf(all(6, 100), old), farOf(all(7, 100), now)], [180, 180]);
+	// The first land after the bay begins at the same degree on both, and no point early.
+	for (const [day, points] of [[old, 60], [now, 70]] as const) assert.deepEqual([points - 1, points].map((sailed) => legOf(degreesOf(sailed, day))), [0, 1]);
+	const save: Save = { ...emptySave(), days: { [old]: { east: all(6, 50), west: [] }, [now]: { east: all(7, 40), west: [] } } };
+	assert.equal(streak(save.days, now), 2);
+	assert.equal(farthest(save.days, "east"), 90);
+	assert.equal(sailed(save.days), 162);
+	assert.deepEqual(readSave(JSON.stringify(save)), save);
+	assert.equal(shareText(now, { east: all(7, 40), west: [] }, "x"), `Longidude ${now}\n72° east\n🟩🟩🟩🟩🟩🟩🟩\nx`);
+	// Seven answers on a day that had six is a damaged save.
+	assert.equal(readSave(JSON.stringify({ ...save, days: { [old]: { east: all(7, 50), west: [] } } })).days[old], undefined);
 });
 
 test("the lands come in order, and a perfect voyage ends half way round the world", () => {
 	assert.equal(landOf("east", 0), "pandan");
-	assert.equal(legOf(59), 0);
-	assert.equal(landOf("east", 60), "durian");
-	assert.equal(landOf("west", 60), "persimmon");
-	assert.equal(landOf("west", COURSE), "mangosteen");
-	assert.equal(bearing("west", COURSE), "180° west");
+	assert.equal(legOf(17.9), 0);
+	assert.equal(landOf("east", 18), "durian");
+	assert.equal(landOf("west", 18), "rambutan");
+	assert.equal(landOf("west", 180), "mangosteen");
+	assert.equal(bearing("west", 180), "180° west");
 	assert.equal(bearing("east", 0), "0°");
-	for (const order of Object.values(ORDER)) assert.deepEqual([...order].sort(), Object.keys(NAMES).sort());
+	assert.deepEqual([...new Set(Object.values(ORDER).flat())].sort(), Object.keys(NAMES).sort());
 	assert.equal(STARTS.length, 7);
 });
 
@@ -88,10 +106,10 @@ test("one finished voyage counts a day for the streak, and half of one doesn't",
 
 test("missing a day never takes anything off the map", () => {
 	const days: Save["days"] = { 1: { east: six(90), west: six(40) }, 2: { east: six(80), west: [] }, 9: { east: six(30).slice(0, 2), west: [] } };
-	assert.equal(farthest(days, "east"), 90);
-	assert.equal(farthest(days, "east", 1), 80);
+	assert.equal(farthest(days, "east"), 27);
+	assert.equal(farthest(days, "east", 1), 24);
 	assert.equal(farthest(days, "west", 1), 0);
-	assert.equal(sailed(days), 240);
+	assert.equal(Math.round(sailed(days)), 71);
 });
 
 test("a damaged save is dropped piece by piece, never thrown on", () => {
@@ -105,7 +123,7 @@ test("a damaged save is dropped piece by piece, never thrown on", () => {
 
 test("a finished voyage stays finished, whatever an old tab does, and the two ways don't touch each other", () => {
 	const save = { ...emptySave(), days: done(1, 2, 3) };
-	assert.ok(isFinished(playOf(save, 2, "east").rounds));
+	assert.ok(isFinished(playOf(save, 2, "east").rounds, 2));
 	assert.equal(keep(save, { day: 2, way: "east", rounds: [{ name: null, points: 0 }] }), save);
 	const both = keep(save, { day: 2, way: "west", rounds: [{ name: "Ox", points: 100 }] });
 	assert.equal(playOf(both, 2, "west").rounds.length, 1);
@@ -120,8 +138,8 @@ test("a past day moves the map and never mends the streak", () => {
 	assert.deepEqual(filled.days[2]?.late, ["west"]);
 	assert.equal(streak(filled.days, 3), 1);
 	assert.equal(bestStreak(filled.days), 1);
-	assert.equal(farthest(filled.days, "west"), 80);
-	assert.equal(sailed(filled.days), sailed(missed.days) + 80);
+	assert.equal(farthest(filled.days, "west"), 24);
+	assert.equal(sailed(filled.days), sailed(missed.days) + 24);
 	// The other voyage of a day that was played in time takes nothing away from it.
 	const both = keep(filled, play(3, "west"), true);
 	assert.equal(streak(both.days, 3), 1);

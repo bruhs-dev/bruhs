@@ -42,7 +42,7 @@ Not in this version: payments, leaderboards, music, the hub. One paid pass for e
 
 ## A day
 
-Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has six questions. The first is wide open, as in "Name an animal", so everyone starts with something. Three name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". One is about the rest of the spelling, as in "Name an animal with a Q in its name". The twist keeps "hippopotamus" from working every time. The order after the first varies.
+Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has seven questions, or six on days 1 to 7, which were out before that changed. The first is wide open, as in "Name an animal", so everyone starts with something. Two name a fact, as in "Name an animal that can fly". Two name a first letter, as in "Name a fruit starting with P". One is about the rest of the spelling, as in "Name an animal with a Q in its name". One asks for both at once, as in "Name an animal that can fly, starting with C". The twist keeps "hippopotamus" from working every time. The order after the first varies.
 
 A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters".
 
@@ -52,7 +52,7 @@ A new day starts at the player's own midnight. A voyage still on the screen at m
 
 ### Scoring
 
-Points are the share of the list that the answer beats or matches, from 1 to 99. An answer that nothing on the list beats is worth 100. A voyage is out of 600.
+Points are the share of the list that the answer beats or matches, from 1 to 99. An answer that nothing on the list beats is worth 100. A voyage is out of 700, or 600 on days 1 to 7.
 
 | Points | Rating | Color |
 |---|---|---|
@@ -81,12 +81,20 @@ The checker started as Name Three's (`match.ts`: spelling, accents, other names,
 
 ## The world
 
-`sketches/7-voyage.html` is the reference. 600 points is 180 degrees, half way round. Seven lands stand along the way, each with its own shore, sky, light and weather. The first comes to an end after 60 points, so everyone sees a second one.
+`sketches/7-voyage.html` is the reference. A perfect voyage is 180 degrees, half way round. Seven lands stand along the way, each with its own shore, sky, light and weather. The first comes to an end after a tenth of the points, so everyone sees a second one.
 
 | Way | Lands in order |
 |---|---|
 | East | Pandan Bay, Durian Dunes, Dragonfruit Town, Blueberry Ice, Persimmon Canyon, Lychee Volcano, Mangosteen Night |
-| West | Pandan Bay, Persimmon Canyon, Blueberry Ice, Dragonfruit Town, Durian Dunes, Lychee Volcano, Mangosteen Night |
+| West | Pandan Bay, Rambutan Reef, Longan Woods, Jackfruit Ruins, Coconut Storm, Starfruit Sky, Mangosteen Night |
+
+The two ways share only the bay they start from and the far side, where they meet. The lands begin at 18, 45, 72, 99, 126 and 153 degrees. The scene's length is in degrees too, so it stays the same however many questions a day has.
+
+- **Rambutan Reef**: coral, clear shallows and a striped lighthouse
+- **Longan Woods**: a forest so old that people live in its trees, with leaves coming down
+- **Jackfruit Ruins**: great stone Bruhs, overgrown, with the logo's own face
+- **Coconut Storm**: rain, bent palms and a wreck. Lightning strikes at least five seconds apart, softly, and never with reduced motion
+- **Starfruit Sky**: islands that came loose and float over the sea at dusk
 
 - **Pixels.** Everything is drawn on one low grid, in theme colors, and shown at whole multiples of it. Light falls in dithered steps. Shade is in clean patches and never grain.
 - **Water** is a simulated surface. Whatever touches it makes rings, and it mirrors the sky, the shore and the raft. Highlights are few.
@@ -104,13 +112,22 @@ Each land grows the fruit it's named after, on the plant that really bears it: p
 
 ## Sound
 
-Small sounds, made in code, so there are no files to load or license: a knock for each letter, one note higher than the last, a splash, a creak, a pop and a short flourish at the end.
+Everything is made in code, so there are no files to load or license. `src/world/notes.ts` has the sounds and `ambience.ts` the lands.
 
-Sound is off until the player turns it on, and the choice is remembered. Nothing in the game depends on hearing it.
+- **Letters** knock, each one note higher than the last.
+- **Landing** says how good the answer was: a thud for a weak one, then one more note for each rating. A perfect one ends with gold ringing as it comes down.
+- **The clock** ticks for the last 5 seconds, and a low note says time ran out.
+- **Each land** has its own water, air and creatures, well under everything else. They fade into each other as the raft sails. Thunder follows its lightning.
+- **The water** plays when it's touched, low on the left and high on the right, in the letters' scale.
+- **The end** is a tune that is longer the farther the voyage got.
+
+There is no music, which would fight the letters, and buttons make no sound. A hidden page is silent.
+
+Sound is off until the player turns it on, and the choice is remembered. The start screen puts a word under the speaker until then. Nothing in the game depends on hearing it.
 
 ## Progress
 
-**The map** shows both ways round with the far side of the world at the top. Lands the player has reached are pictures, and the rest say how far to go. It gives the farthest each way, and every degree ever sailed, counted in times round the world.
+**The map** is a planet, with every land standing on its rim where it really is: Pandan Bay at 0 degrees and Mangosteen Night at 180. A land the player has reached is in full color under its own sky, and any other is a dark shape. The far side counts as reached from either way. A dotted line shows the farthest voyage each way, with the raft at the farther of the two, and the middle says how many degrees have been sailed in all. Dragging, tapping a land, the West and East buttons and the arrow keys all turn it. The land at the top is named under it, or how far to go for one that hasn't been found.
 
 **The streak** counts days in a row with at least one voyage finished. Missing a day resets it. The best streak and the map stay.
 
@@ -118,11 +135,11 @@ Sound is off until the player turns it on, and the choice is remembered. Nothing
 
 ## Screens
 
-1. **Start.** The Bruh on its raft, one line on how the two ways differ, Sail west, Sail east, the streak and the map. A voyage in progress says Continue. A finished one shows its points and opens its result again.
+1. **Start.** The Bruh on its raft, and one line on how the two ways differ. The controls are part of the picture: WEST is four weights under one sail and EAST is a sail for each letter, drawn from what the game itself uses. Under each is its goal, or the question it has got to. A finished voyage furls its sails, shows how far it got and opens its result again. The map is a small planet with the player's own progress, and the past days are a crate of fruit, from day 2. The day and the streak stand between them.
 2. **Question.** The question, the goal, the points, a pip for each question, the clock, the scene, the answer box and Skip.
 3. **Under way.** The scene, and where the raft is. Enter or a tap gets there sooner.
 4. **Result.** The rating, the points, how many on the list beat it, and one answer people know for each rating.
-5. **End.** The points, how far it got, the player's six answers, the streak, Share, Picture, Map, and the other voyage.
+5. **End.** The points, how far it got, the player's answers, the streak, Share, Picture, Map, and the other voyage.
 6. **Past days.** The calendar. Picking a day opens its own start screen, with a button back to today.
 
 **The raft sits just above the controls**, with a strip of water between that's wide enough for a reflection. When a taller card opens, the picture slides up so the raft stays in view.
@@ -154,12 +171,14 @@ Each list is one file with: the word for one of its things, the names, other nam
 - Only names people would say. "Johnstone River satinash fruit" goes.
 - Choose categories people know by heart and whose lists can be close to complete: animals, fruits, vegetables, countries, capital cities, dog breeds, birds, dinosaurs, sports, instruments, chemical elements, bones, gemstones, flowers, car makes, languages, pasta shapes, dances.
 - Facts must be clear-cut, with a source, and marked for every name on the list. If people could argue about it, as with whether a chicken can fly, that fact isn't used, or both answers are accepted. Each fact has its own short line for a name that misses it.
-- A question needs eight answers that people know, four different lengths, and a known answer worth at least 75 points.
-- Cars, cheeses, dances, dinosaurs, elements, gods, languages, pasta and spices are harder. A voyage has at most two of them, and a day's two voyages never both open on one.
-- A twist asked one way isn't asked the other way for five days. Apart from the opening ones, no question comes back within the days that are loaded.
-- Spelling twists need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Hunting for a J, Q, X or Z needs only six answers that people know. Harder lists don't get one, and a day's two voyages have different sorts.
+- A question needs 12 answers that people know, four different lengths, and a known answer worth at least 75 points. It was eight at first, and a quarter of the questions had fewer than 12. More lists let the hard ones go. It's also 56 characters or fewer, so it fits a phone.
+- Cars, cheeses, dances, dinosaurs, elements, gods, languages, pasta and spices are harder. A voyage has at most one of them, and never opens on one.
+- Lists that share answers, such as birds and animals, are never in one voyage. No list is asked two days running.
+- **Questions come back.** A year without repeats would take about 215 lists. A whole list rests 30 days, a fact 75, a first letter 90 and anything else 120, and what has waited longest goes first. Worldle does the same, with 100 days between repeats of a country. A twist asked one way isn't asked the other way for ten days.
+- A fact and a spelling go together only for first letters, last letters and a letter in the name. An answer that misses is told which of the two it missed.
+- Spelling twists need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Hunting for a J, Q, X or Z needs only eight answers that people know. Harder lists don't get one, and a day's two voyages have different sorts.
 - A fact about the name, such as having "fish" in it, holds only for the name that's typed. Names of people's own faiths, such as Jesus and Allah, are neither answers nor read as a slip for one.
-- There are 34 lists and 56 days. A day opens with one whole list each way, and a list can open the same way again after 30 days.
+- There are 50 lists and a year of days, picked by chance within these rules and the same for everyone. They are made ahead so they can be read over. When lists are added, only days that aren't out yet are made again.
 
 A script prints each list's size, its longest and shortest names and any odd lengths, so mistakes stand out. Days are written out in a file, so a person can read and change them.
 
@@ -185,5 +204,4 @@ A script prints each list's size, its longest and shortest names and any odd len
 ## Before launch
 
 - A trial with a few real people, and a real phone.
-- Lands of its own for the way west.
 - The launch date, serving under `bruhs.io/longidude`, and the person's OK to deploy.

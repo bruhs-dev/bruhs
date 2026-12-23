@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longidude: the planet</title>
+<style>
+/*FONTS*/
+:root { /*VARS*/ --ink: var(--longan-950); --line: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink); }
+* { box-sizing: border-box; margin: 0; }
+button { all: unset; box-sizing: border-box; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--durian-200); outline-offset: 2px; }
+canvas { image-rendering: pixelated; }
+.page { display: grid; gap: 14px; }
+.page > h2 { font: 700 26px/1.1 Pixel, monospace; color: var(--foreground); }
+.page > h2:not(:first-of-type) { margin-top: 22px; }
+.state { display: flex; flex-wrap: wrap; gap: 8px; }
+.state button { padding: 8px 12px; font: 500 14px/1.2 Neon, monospace; color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); }
+.state button[aria-pressed=true] { background: var(--foreground); color: var(--background); }
+
+.map { padding: 14px; background: var(--ink); color: var(--rambutan-50); font-family: Neon, monospace; display: grid; justify-items: center; }
+#planet { position: relative; width: 570px; max-width: 100%; aspect-ratio: 1; }
+#planet canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#planet canvas:active { cursor: grabbing; }
+#planet div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; text-shadow: var(--line); font: 700 44px/1 Pixel, monospace; color: var(--durian-200); }
+#planet small { display: block; margin-top: 6px; font: 500 16px/1.3 Neon, monospace; color: var(--rambutan-50); }
+.spin { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 8px; width: 100%; max-width: 480px; text-align: center; min-height: 60px; }
+.spin strong { display: block; font: 700 25px/1.1 Pixel, monospace; }
+.spin p { margin-top: 4px; font-size: 15px; line-height: 1.3; }
+.key { height: 48px; padding-bottom: 5px; display: grid; place-content: center; font: 700 19px/1 Pixel, monospace; color: var(--ink); background: var(--persimmon-400); box-shadow: inset 0 3px 0 var(--persimmon-200), inset 0 -5px 0 var(--persimmon-600); }
+.key.west { background: var(--dragonfruit-400); box-shadow: inset 0 3px 0 var(--dragonfruit-200), inset 0 -5px 0 var(--dragonfruit-600); }
+ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(208px, 1fr)); gap: 16px; color: var(--foreground); }
+li canvas { display: block; width: 208px; height: 224px; }
+li strong { display: block; margin-top: 8px; font: 700 20px/1.1 Pixel, monospace; }
+li p { margin-top: 4px; font: 400 14px/1.4 Neon, monospace; max-width: 208px; }
+</style>
+</head>
+<body>
+<div class="page">
+	<div class="state">
+		<button type="button" data-state="all" aria-pressed="true">Everything found</button>
+		<button type="button" data-state="later" aria-pressed="false">After a few weeks</button>
+		<button type="button" data-state="now" aria-pressed="false">Where you are now</button>
+	</div>
+	<div class="map">
+		<div id="planet"><canvas aria-label="The world, with Pandan Bay at 0°"></canvas><div><span id="total">9,240°</span><small>sailed in all</small></div></div>
+		<div class="spin">
+			<button type="button" class="key west" id="go-west">West</button>
+			<div role="status"><strong id="land"></strong><p id="way"></p></div>
+			<button type="button" class="key" id="go-east">East</button>
+		</div>
+	</div>
+	<h2>West's own five, in order</h2>
+	<ol>
+<li><button type="button" data-land-go="rambutan"><canvas data-land="rambutan" aria-hidden="true"></canvas><strong>Rambutan Reef</strong></button><p>Coral, clear shallows and a lighthouse</p></li>
+<li><button type="button" data-land-go="longan"><canvas data-land="longan" aria-hidden="true"></canvas><strong>Longan Woods</strong></button><p>A forest so old that people live in its trees</p></li>
+<li><button type="button" data-land-go="jackfruit"><canvas data-land="jackfruit" aria-hidden="true"></canvas><strong>Jackfruit Ruins</strong></button><p>Great stone Bruhs that nobody remembers carving</p></li>
+<li><button type="button" data-land-go="coconut"><canvas data-land="coconut" aria-hidden="true"></canvas><strong>Coconut Storm</strong></button><p>Rain, lightning and a ship that never got past</p></li>
+<li><button type="button" data-land-go="starfruit"><canvas data-land="starfruit" aria-hidden="true"></canvas><strong>Starfruit Sky</strong></button><p>Islands that came loose and float over the sea</p></li>
+	</ol>
+</div>
+<script>var PALETTE = /*PALETTE*/{};</script>
+<script type="module">/*GAME*/</script>
+</body>
+</html>

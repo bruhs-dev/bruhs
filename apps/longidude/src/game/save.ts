@@ -1,5 +1,5 @@
-import { WAYS, type Way } from "./lands.ts";
-import { BEST, type Play, QUESTIONS, type Round, isFinished, pointsOf } from "./rules.ts";
+import { BEST, WAYS, type Way, questionsOn } from "./lands.ts";
+import { type Play, type Round, farOf, isFinished } from "./rules.ts";
 
 /** `late` is any voyage that was played as a past day. It moves the map but not the streak. */
 export type Voyages = Record<Way, Round[]> & { late?: Way[] };
@@ -32,8 +32,8 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 const isPoints = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= BEST;
 
 /** A voyage's rounds, or none if any of them is damaged. */
-function readRounds(value: unknown): Round[] {
-	if (!Array.isArray(value) || value.length > QUESTIONS) return [];
+function readRounds(value: unknown, day: number): Round[] {
+	if (!Array.isArray(value) || value.length > questionsOn(day)) return [];
 	const rounds: Round[] = [];
 	for (const round of value) {
 		if (!isObject(round) || !isPoints(round["points"])) return [];
@@ -58,7 +58,7 @@ export function readSave(text: string | null): Save {
 	if (isObject(value["days"])) {
 		for (const [day, kept] of Object.entries(value["days"])) {
 			if (!/^\d+$/.test(day) || !isObject(kept)) continue;
-			const voyages: Voyages = { east: readRounds(kept["east"]), west: readRounds(kept["west"]) };
+			const voyages: Voyages = { east: readRounds(kept["east"], Number(day)), west: readRounds(kept["west"], Number(day)) };
 			const { late } = kept;
 			if (Array.isArray(late) && late.length > 0) voyages.late = WAYS.filter((way) => late.includes(way));
 			if (voyages.east.length + voyages.west.length > 0) days[day] = voyages;
@@ -68,23 +68,26 @@ export function readSave(text: string | null): Save {
 }
 
 /** A day counts for the streak once either voyage is finished, if it was played on the day. */
-const counts = (voyages: Voyages | undefined): boolean => voyages !== undefined && WAYS.some((way) => isFinished(voyages[way]) && !voyages.late?.includes(way));
+const counts = (days: Save["days"], day: number): boolean => {
+	const voyages = days[day];
+	return voyages !== undefined && WAYS.some((way) => isFinished(voyages[way], day) && !voyages.late?.includes(way));
+};
 
 /** Days in a row up to today. Today not being finished yet doesn't break it. */
 export function streak(days: Save["days"], today: number): number {
-	let day = counts(days[today]) ? today : today - 1;
+	let day = counts(days, today) ? today : today - 1;
 	let count = 0;
-	while (counts(days[day])) {
+	while (counts(days, day)) {
 		count += 1;
 		day -= 1;
 	}
 	return count;
 }
-export const bestStreak = (days: Save["days"]): number => Math.max(0, ...Object.keys(days).map((day) => (counts(days[day]) ? streak(days, Number(day)) : 0)));
+export const bestStreak = (days: Save["days"]): number => Math.max(0, ...Object.keys(days).map(Number).map((day) => (counts(days, day) ? streak(days, day) : 0)));
 
-/** The farthest any voyage has got one way, leaving out the day `except`. */
+/** The farthest any voyage has got one way, in degrees, leaving out the day `except`. */
 export const farthest = (days: Save["days"], way: Way, except?: number): number =>
-	Math.max(0, ...Object.entries(days).map(([day, voyages]) => (Number(day) === except ? 0 : pointsOf(voyages[way]))));
+	Math.max(0, ...Object.entries(days).map(([day, voyages]) => (Number(day) === except ? 0 : farOf(voyages[way], Number(day)))));
 
-/** Every point ever sailed, both ways. */
-export const sailed = (days: Save["days"]): number => Object.values(days).reduce((sum, { east, west }) => sum + pointsOf(east) + pointsOf(west), 0);
+/** Every degree ever sailed, both ways. */
+export const sailed = (days: Save["days"]): number => Object.entries(days).reduce((sum, [day, { east, west }]) => sum + farOf(east, Number(day)) + farOf(west, Number(day)), 0);

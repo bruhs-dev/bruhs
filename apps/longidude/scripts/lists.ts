@@ -50,6 +50,9 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith(".ts") && 
 		console.log(`  ${weak ? `ERROR ${weak}` : "ok"} ${fact}, "${ask}": ${fits.length} answers, best known ${show([...sure.slice(0, 1), ...sure.slice(-1)])}${weak ? "" : ways(fact)}`);
 	}
 	console.log(`  spellings that work: ${SPELLINGS.filter((twist) => !ways(twist)).join(" ")}`);
+	const works = (twist: string) => ["long", "short"].filter((way) => !flaw(`${way} ${list.id} ${twist}`, { [list.id]: list })).length;
+	const both = Object.keys(list.facts).map((fact) => `${fact} ${SPELLINGS.reduce((sum, spelled) => sum + works(`${fact}+${spelled}`), 0)}`);
+	console.log(`  questions with a fact and a spelling: ${both.join(", ")}`);
 }
 if (bad > 0) {
 	console.log(`\n${bad} to fix`);

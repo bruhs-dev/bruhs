@@ -233,6 +233,20 @@ export function adrift(L: Ctx, what: Afloat, x: number, y: number, n: number, cl
 	} else if (what === "crust") {
 		d(-11, -1, "longan-950", 22, 4); d(-9, -3, "longan-800", 17, 4); d(-8, -3, "longan-600", 9, 1); d(-5, -1, "persimmon-500", 7, 1); d(1, -2, "durian-300", 3, 1);
 		light(x, y, 26, 0.5 + Math.sin(clock * 2 + n) * 0.12, col("persimmon-500"));
+	} else if (what === "turtle") {
+		const row = Math.sin(clock * 2 + n) > 0 ? 1 : 0;
+		d(-9, 1 - row, "pandan-600", 4, 2); d(5, row, "pandan-600", 4, 2); d(-6, 0, "pandan-950", 13, 3); d(-5, -3, "pandan-800", 11, 4); d(-3, -4, "pandan-600", 7, 2); d(-4, -2, "durian-500", 3, 2); d(0, -3, "durian-500", 3, 2); d(4, -1, "durian-500", 2, 1); d(7, -3, "pandan-500", 4, 4); d(9, -2, "longan-950");
+	} else if (what === "leaf") {
+		d(-10, 0, "persimmon-800", 19, 2); d(-9, -1, "persimmon-600", 17, 2); d(-11, -3, "durian-500", 4, 3); d(6, -3, "durian-500", 5, 3); d(-7, -1, "durian-400", 13, 1); d(10, -4, "longan-800", 3, 2);
+	} else if (what === "lotus") {
+		d(-10, 0, "pandan-800", 20, 3); d(-9, -1, "pandan-500", 18, 2); d(-6, -4, "dragonfruit-200", 12, 3); d(-4, -7, "rambutan-50", 8, 5); d(-7, -5, "dragonfruit-100", 2, 2); d(5, -5, "dragonfruit-100", 2, 2); d(-1, -8, "dragonfruit-100", 2, 3); d(-2, -4, "durian-300", 4, 1);
+	} else if (what === "plank") {
+		d(-14, 0, "persimmon-950", 29, 3); d(-14, -1, "persimmon-800", 27, 2); d(-14, -2, "persimmon-600", 27, 1); d(-9, -5, "persimmon-700", 3, 5); d(4, -2, "longan-950", 1, 2);
+		if (n % 2) { d(-2, -8, "persimmon-700", 9, 7); d(-2, -8, "persimmon-500", 9, 1); d(-2, -5, "longan-900", 9, 1); }
+	} else if (what === "star") {
+		for (const [dy, w] of [[-8, 1], [-7, 1], [-6, 3], [-5, 11], [-4, 9], [-3, 7], [-2, 7], [-1, 9], [0, 3]] as const) d(-(w >> 1), dy, dy < -5 ? "durian-200" : dy < -2 ? "durian-300" : "durian-400", w, 1);
+		d(-1, -5, "rambutan-50", 2, 2);
+		light(x, y - 3, 28, 0.5 + Math.sin(clock * 1.7 + n) * 0.12, col("durian-300"));
 	} else {
 		const beat = Math.sin(clock * 2.2 + n) > 0 ? 1 : 0;
 		d(-5 - beat, 0, "blueberry-300", 10 + beat * 2, 4); d(-4, -2, "blueberry-200", 8, 3); d(-3, -2, "pandan-200", 4, 1); d(-4, 4, "blueberry-500", 1, 5 - beat); d(-1, 4, "blueberry-500", 1, 7 - beat); d(3, 4, "blueberry-500", 1, 4);

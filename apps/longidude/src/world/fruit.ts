@@ -35,6 +35,34 @@ const DRAWN: Record<LandName, { ramp: string[]; rows: string[]; cut: string[] }>
 		rows: ["...ss...", "..kkkk..", ".k4543k.", "k454343k", "k543432k", "k434323k", ".k3232k.", "..kkkk.."],
 		cut: ["..kkkkk..", ".kwwwwwk.", "kwwwwvvvk", "k4wwvvv2k", "k545434 k".replace(" ", "2"), "k4343322k", ".k33322k.", "..kkkkk.."],
 	},
+	// Hairy all over, red under green tips. Peeled, the top is bare and white.
+	rambutan: {
+		ramp: ["lychee-900", "lychee-700", "lychee-600", "lychee-500", "lychee-400"],
+		rows: ["..G.ss..G...", "G..kGGk..G..", ".Gk4G44kG...", "..k55G4G3kG.", "Gk5G4443G3k.", ".kG444G433kG", "Gk44G4443Gk.", ".kG443G332k.", "G.k43G332kG.", ".G.kG323k...", "..G.kkkk.G..", "....G..G...."],
+		cut: ["...kkkkk....", "..kwwwwwk...", ".kwwwwwvvk..", ".kwwwwvvvkG.", "GkG4wvw4Gk..", ".k54G4G43kG.", "Gk4G443G3k..", ".kG4G433Gk..", "G.k43G33k.G.", "...kkkkk...."],
+	},
+	// Its name means dragon's eye, and cut open it is one.
+	longan: {
+		ramp: ["persimmon-900", "persimmon-700+longan-600", "persimmon-600+longan-500", "persimmon-500+durian-500", "durian-300"],
+		rows: ["...ss...", "..kkkk..", ".k4443k.", "k554433k", "k544433k", "k444332k", ".k3322k.", "..kkkk.."],
+		cut: ["..kkkkk..", ".kwwwwwk.", "kwwwwwvvk", "kwwkkkwvk", "kwkk4kkvk", "kwwkkkvvk", "k4wwwvv2k", ".k44332k.", "..kkkkk.."],
+	},
+	jackfruit: {
+		ramp: ["pandan-900+durian-900", "pandan-700+durian-700", "durian-600+pandan-600", "durian-500+pandan-500", "durian-400"],
+		rows: ["......s......", "....kkskk....", "...k45354k...", "..k5453543k..", ".k454543432k.", ".k545454343k.", "k45454543432k", "k54545434323k", "k45454343232k", "k54543434323k", ".k454343232k.", ".k343432323k.", "..k3432321k..", "...kk232kk...", ".....kkk....."],
+		cut: ["....kkkkk....", "..kk44444kk..", ".k44rrrrr43k.", ".k4rYyrYyr3k.", "k44rYYrYYr43k", "k4rrrrwrrrr3k", "k4rYyrwrYyr3k", "k4rYYrwrYYr3k", "k44rrYyyrr43k", ".k4rrYYYrr3k.", ".k44rrrrr33k.", "..kk43333kk..", "....kkkkk...."],
+	},
+	coconut: {
+		ramp: ["persimmon-950", "persimmon-900", "persimmon-800+longan-700", "persimmon-700+longan-600", "persimmon-500+longan-500"],
+		rows: ["...kkkk...", ".kk4544kk.", ".k554443k.", "k5544k433k", "k54k444k3k", "k44443332k", "k44433332k", ".k433322k.", ".kk3322kk.", "...kkkk..."],
+		cut: ["..kkkkkk..", ".kwwwwwwk.", "kwwvvvvwwk", "kwvvvvvvwk", "kkwwwwwwkk", "k44444433k", ".k433332k.", "..kkkkkk.."],
+	},
+	// Ribbed from the side. Cut across, it's a star.
+	starfruit: {
+		ramp: ["durian-800", "persimmon-600+pandan-500", "persimmon-500+durian-500", "persimmon-400+durian-400", "durian-300"],
+		rows: ["....ss.....", "...kkkk....", "..k5354k...", ".k543453k..", ".k5434532k.", "k54345342k.", ".k5434532k.", ".k543453k..", "..k43453k..", "...k343k...", "....kkk...."],
+		cut: [".....k.....", "....k5k....", "....k5k....", "kkkk545kkkk", ".k5554555k.", "..k44k44k..", "..k55455k..", ".k554k455k.", ".k54k.k45k.", "k5kk...kk5k", "kk.......kk"],
+	},
 	mangosteen: {
 		ramp: ["mangosteen-950", "mangosteen-800+dragonfruit-900", "mangosteen-700+dragonfruit-800", "mangosteen-600+dragonfruit-600", "mangosteen-400"],
 		rows: ["....ss.....", ".gGGggGGg..", ".gGgGGgGgk.", "k4gg44gg33k", "k5544443332", "k5444433332", "k4444333322", "k4443333222", ".k33332222k", "..kk222kk..", "....kkk...."],

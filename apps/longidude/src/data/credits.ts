@@ -36,9 +36,51 @@ export const CREDITS: readonly Credit[] = [
 		terms: "https://creativecommons.org/publicdomain/zero/1.0/",
 		used: "Names and facts, checked against our own.",
 	},
-	{ name: "GeoNames", at: "https://www.geonames.org/", ...CC_BY, used: "Continents, borders and capitals. We chose which to use, and marked the ones people argue about." },
+	{ name: "GeoNames", at: "https://www.geonames.org/", ...CC_BY, used: "Names of cities, continents, borders and capitals. We chose which to use, and marked the ones people argue about." },
 	{ name: "Glottolog", by: "Harald Hammarström, Robert Forkel, Martin Haspelmath and Sebastian Bank", at: "https://glottolog.org", ...CC_BY, used: "Names and facts about languages. We chose which to use, and shortened them." },
 	{ name: "World Register of Marine Species", at: "https://www.marinespecies.org/", ...CC_BY, used: "Which animals live in the sea. We chose which to use." },
+	{
+		name: "O*NET 31.1 Database",
+		by: "the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA)",
+		at: "https://www.onetcenter.org/",
+		...CC_BY,
+		used: "Names of jobs. Bruhs has modified some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. O*NET® is a trademark of USDOL/ETA.",
+	},
+	{
+		name: "Baby names from Social Security card applications",
+		by: "the U.S. Social Security Administration",
+		at: "https://www.ssa.gov/",
+		licence: "CC0 1.0",
+		terms: "https://creativecommons.org/publicdomain/zero/1.0/",
+		used: "First names, and how often each has been given to girls and to boys. We chose which to use.",
+	},
+	{
+		name: "IOC World Bird List 15.2",
+		by: "Frank Gill, David Donsker and Pamela Rasmussen",
+		at: "https://www.worldbirdnames.org/",
+		licence: "CC BY 3.0",
+		terms: "https://creativecommons.org/licenses/by/3.0/",
+		used: "Names of birds and the families they belong to. We chose which to use, and shortened them.",
+	},
+	{
+		name: "Name Suggestion Index",
+		by: "its contributors",
+		at: "https://github.com/osmlab/name-suggestion-index",
+		licence: "BSD 3-Clause",
+		terms: "https://github.com/osmlab/name-suggestion-index/blob/main/LICENSE.md",
+		used: "Names of restaurant chains. We chose which to use.",
+		notice: `Copyright 2026, name-suggestion-index contributors
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`,
+	},
 	{
 		name: "ISO 639-3",
 		by: "SIL International",

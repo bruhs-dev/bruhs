@@ -80,6 +80,9 @@
   .hud .pips i[data-kind="now"] { background: var(--color-mangosteen-900); box-shadow: inset 0 0 0 2px var(--color-rambutan-50); }
   .hud .score { font-size: 24px; line-height: 1; color: var(--color-durian-200); }
   .hud .sound { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -10px 0 0; filter: drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink)) drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)); cursor: pointer; }
+  /* Sound begins off, so the start screen says what the speaker is for. */
+  .hud .sound:has(small) { width: auto; height: auto; padding: 10px 10px 6px; justify-items: end; gap: 2px; }
+  .hud .sound small { font-size: 16px; line-height: 1; color: var(--color-durian-200); text-shadow: none; }
   .hud .time { grid-column: 1 / -1; height: 6px; margin-top: 8px; background: --alpha(var(--color-longan-950) / 55%); }
   .hud .time::before { content: ""; display: block; height: 100%; width: calc(var(--left, 1) * 100%); background: var(--color-rambutan-50); }
   .hud .time[data-low]::before { background: var(--color-lychee-400); }
@@ -136,7 +139,7 @@
   .game .note a, .game .by a { text-decoration: underline; text-underline-offset: 3px; }
   .game .count { padding: 0 10px; font: 700 22px/36px var(--font-pixel); background: var(--ink); }
   .game .by a + a { margin-inline-start: 12px; }
-  .game .by { font-size: 15px; justify-self: center; padding: 2px 10px; background: var(--ink); }
+  .game .by { font-size: 15px; justify-self: center; text-shadow: var(--line); }
   .game .copy { display: grid; gap: 4px; padding: 8px 12px; font-size: 15px; background: var(--ink); }
   .game .copy textarea { padding: 8px; border: 2px solid var(--color-durian-200); font-size: 16px; resize: none; }
 
@@ -154,9 +157,22 @@
   .key.dark { min-height: 44px; padding: 0 12px; font-size: 18px; color: var(--color-rambutan-50); background: var(--ink); box-shadow: inset 0 0 0 2px var(--color-longan-600); }
   .key.dark:active { background: var(--color-longan-800); }
   .key.west { background: var(--color-dragonfruit-400); box-shadow: inset 0 3px 0 var(--color-dragonfruit-200), inset 0 -5px 0 var(--color-dragonfruit-600), 0 0 0 3px var(--ink); }
-  .foot .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 3px; }
-  .key.way { min-height: 86px; padding-inline: 8px; font-size: 24px; }
-  .key.way small { display: block; margin-top: 2px; font: 500 14px/1.3 var(--font-neon), var(--font-fallback); }
+
+  /* The start screen's controls, which are part of the picture. `Game.tsx` sets how big their pixels are. */
+  .rafts { display: grid; grid-template-columns: 1fr 1fr; }
+  .rafts button { display: grid; justify-items: center; cursor: pointer; }
+  .rafts canvas { width: calc(66 * var(--raft)); height: calc(78 * var(--raft)); }
+  .rafts strong { display: grid; place-items: end center; height: calc(78 * var(--raft)); padding-bottom: calc(18 * var(--raft)); font: 700 28px/1 var(--font-pixel); text-shadow: var(--line); }
+  .rafts button:disabled { cursor: progress; }
+  .rafts b { position: relative; margin-top: calc(-9 * var(--raft)); font: 700 18px/1.2 var(--font-pixel); text-shadow: var(--line); }
+  .shelf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; min-height: 48px; font: 700 17px/1.2 var(--font-pixel); text-shadow: var(--line); }
+  .shelf > button:not(.key) { display: flex; align-items: center; gap: 4px; min-height: 48px; justify-self: start; cursor: pointer; }
+  .shelf > button:last-child:not(:first-child, .key) { justify-self: end; }
+  .shelf p { text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; }
+  .shelf .key { text-shadow: none; }
+  .shelf [data-globe] { width: calc(64 * var(--dot)); margin: calc(-10 * var(--dot)) calc(-6 * var(--dot)) calc(-10 * var(--dot)) calc(-6 * var(--dot)); }
+  .shelf [data-crate] { width: calc(34 * var(--dot)); }
+  :is(.rafts, .shelf) canvas { image-rendering: pixelated; }
   .game :is(button, a, textarea):focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
 
   /* What an answer was worth, and how a voyage went. */
@@ -181,17 +197,10 @@
   .card li[data-mine] { color: var(--on); background: var(--kind); }
   .card li[data-mine] span { color: inherit; }
 
-  /* The narrowest phones can't fit three across, so the note goes above its buttons. */
-  @media (max-width: 359px) {
-    .foot .row > .note { flex-basis: 100%; }
-    .foot .row > .key.dark { padding-inline: 8px; font-size: 17px; }
-  }
-
   /* With a keyboard up, or a phone on its side, only what's needed stays. */
   .game[data-short] .card [data-extra] { display: none; }
   .game[data-short] .hud h1 { font-size: 22px; }
   .game[data-short][data-phase="start"] .hud h1 { font-size: 32px; }
-  .game[data-short] .key.way { min-height: 64px; font-size: 20px; }
   .game[data-short] .by { display: none; }
   .game[data-tiny] .hud > p:not([data-goal]) { display: none; }
   .game[data-tiny]:not([data-phase="start"]) .hud h1 { font-size: 18px; }
@@ -213,7 +222,49 @@
   .frame[data-big] .hud { right: auto; width: calc(100% / var(--big)); transform-origin: 0 0; }
   .frame[data-big] .foot { max-width: min(620px, 100% / var(--big)); max-height: calc(100% / var(--big)); transform-origin: 50% 100%; }
 
-  /* A panel over the game. The map has both ways round, with the far side of the world at the top. */
+  /* The map fills the window. It pulls back from the raft as it opens, and goes back in as it shuts. */
+  .globe {
+    --ink: var(--color-longan-950);
+    --line: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    color: var(--color-rambutan-50);
+    background: var(--ink);
+    /* Set here and not only while it's open, or the words would jump as it shuts. */
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .globe[open] { display: grid; }
+  .globe::backdrop { background: none; }
+  .globe > canvas { position: absolute; inset: 0 auto auto 0; max-width: none; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  .globe > canvas:active { cursor: grabbing; }
+  .globe > :not(canvas) { position: relative; pointer-events: none; text-shadow: var(--line); }
+  .globe button { pointer-events: auto; text-shadow: none; }
+  .globe header { display: flex; justify-content: space-between; align-items: start; padding: 14px 16px 0; }
+  .globe h2 { font: 700 calc(32px * var(--big, 1))/1 var(--font-pixel); }
+  .globe .key { min-height: calc(48px * var(--big, 1)); font-size: calc(18px * var(--big, 1)); }
+  .globe .stage p { position: absolute; inset: var(--middle, 50%) 0 auto; max-width: calc(110px * var(--big, 1)); margin-inline: auto; translate: 0 -50%; text-align: center; font-size: calc(14px * var(--big, 1)); line-height: 1.3; text-wrap: balance; }
+  /* Out of sight, but still read out. */
+  @media (max-height: 360px) { .globe .stage p { opacity: 0; } }
+  .globe .stage strong { display: block; font: 700 calc(30px * var(--big, 1))/1.1 var(--font-pixel); color: var(--color-durian-200); }
+  .globe footer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: min(100%, 520px * var(--big, 1)); margin-inline: auto; padding: 0 16px max(16px, env(safe-area-inset-bottom)); text-align: center; }
+  .globe footer strong { display: block; font: 700 calc(21px * var(--big, 1))/1.1 var(--font-pixel); }
+  .globe footer p { margin-top: 4px; font-size: calc(14px * var(--big, 1)); line-height: 1.3; text-wrap: balance; }
+  .globe button:focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .globe {
+      opacity: 0;
+      scale: 2.4;
+      transform-origin: 50% 25%;
+      transition: opacity var(--duration-slow) var(--ease-standard), scale var(--duration-slow) var(--ease-standard), display var(--duration-slow) allow-discrete, overlay var(--duration-slow) allow-discrete;
+    }
+    .globe[open] { opacity: 1; scale: 1; }
+    @starting-style { .globe[open] { opacity: 0; scale: 2.4; } }
+  }
+
+  /* A panel over the game. */
   .plank {
     width: min(560px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
@@ -227,14 +278,8 @@
   .plank form { display: grid; gap: 12px; }
   .plank h2 { font: 700 32px/1 var(--font-pixel); }
   .plank p { font-size: 15px; line-height: 1.4; }
-  .plank .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .plank h3 { margin-bottom: 6px; font: 700 20px/1.1 var(--font-pixel); color: var(--color-durian-200); }
   .plank footer { position: sticky; bottom: -16px; display: grid; margin-bottom: -16px; padding-block: 4px 16px; background: var(--ink); }
-  .plank .ways ol { display: grid; gap: 4px; }
-  .plank .ways li { position: relative; display: grid; align-items: center; height: 74px; background: var(--color-mangosteen-950); }
-  .plank .ways li > span { padding: 0 10px; font-size: 14px; line-height: 1.35; color: var(--color-mangosteen-300); }
-  .plank .ways canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-  .plank strong { position: absolute; inset: auto auto 0 0; padding: 2px 7px 4px; font: 700 15px/1.1 var(--font-pixel); background: var(--ink); }
 
   /* Where the lists come from. */
   .credits { --ink: var(--color-longan-950); display: grid; gap: 28px; max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: 32px 16px 48px; font-size: 16px; line-height: 1.5; color: var(--color-rambutan-50); }

@@ -1,5 +1,5 @@
 import { size } from "../game/letters.ts";
-import { spelling } from "./spelling.ts";
+import { type Spelling, spelling } from "./spelling.ts";
 
 /**
  * A list of one kind of thing, and the facts that hold for each. Every question comes from one of these.
@@ -72,34 +72,42 @@ export function list({ names, ...rest }: ListSource): List {
 	return { ...rest, entries };
 }
 
-/** The names that answer a question about this list. `twist` is a fact, a spelling, or nothing. */
+/** "fly" is a fact, "C" is a spelling, and "fly+C" is both. */
+export function split(twist = ""): { fact: string | undefined; spelled: Spelling | null } {
+	const [first = "", second] = twist.split("+");
+	const spelled = spelling(second ?? first);
+	return { fact: second !== undefined || !spelled ? first || undefined : undefined, spelled };
+}
+
+/** The names that answer a question about this list. `twist` is a fact, a spelling, both, or nothing. */
 export function fitting({ entries, facts }: List, twist?: string): Entry[] {
-	if (!twist) return entries;
+	const { fact, spelled } = split(twist);
 	const only = (from: Entry[], fits: (name: string) => boolean) =>
 		from.flatMap((entry) => {
 			const [first, ...rest] = entry.names.filter(({ name }) => fits(name));
 			return first ? [{ ...entry, names: [first, ...rest] as [Name, ...Name[]] }] : [];
 		});
-	const spelled = spelling(twist);
-	if (spelled) return only(entries, spelled.fits);
-	const right = entries.filter((entry) => entry.facts.has(twist) || entry.maybe.has(twist));
-	const named = facts[twist]?.named;
-	return named ? only(right, (name) => named.test(name)) : right;
+	const right = fact ? entries.filter((entry) => entry.facts.has(fact) || entry.maybe.has(fact)) : entries;
+	const named = fact ? facts[fact]?.named : undefined;
+	const meant = named ? only(right, (name) => named.test(name)) : right;
+	return spelled ? only(meant, spelled.fits) : meant;
 }
 
-/** A spelling twist that this share of a list fits or more isn't much of a twist. */
+/** A spelling twist that this share of the names fit or more isn't much of a twist. */
 const COMMON = 1 / 3;
 
 /** Why a twist doesn't make a good question, or null when it does. */
 export function weakness(source: List, twist?: string): string | null {
-	const spelled = spelling(twist ?? "");
-	const unsure = spelled && source.entries.flatMap(({ names }) => names).find(({ name }) => spelled.unsure(name));
+	const { fact, spelled } = split(twist);
+	const sureOf = (entries: Entry[]) => entries.filter((entry) => !fact || !entry.maybe.has(fact));
+	const from = fitting(source, fact);
+	const unsure = spelled && from.flatMap(({ names }) => names).find(({ name }) => spelled.unsure(name));
 	if (unsure) return `${unsure.name} could go either way`;
-	const sure = fitting(source, twist).filter((entry) => !twist || !entry.maybe.has(twist));
+	const sure = sureOf(fitting(source, twist));
 	const known = sure.filter((entry) => entry.names.some((name) => name.known));
 	const lengths = new Set(sure.flatMap((entry) => entry.names.filter((name) => !name.short).map(({ name }) => size(name))));
 	if (sure.length < 6) return `${sure.length} answers`;
-	if (spelled && sure.length >= source.entries.length * COMMON) return "most of the list fits";
+	if (spelled && sure.length >= sureOf(from).length * COMMON) return "too many fit";
 	if (known.length < 3) return `${known.length} well known`;
 	if (lengths.size < 4) return `${lengths.size} lengths`;
 	return null;

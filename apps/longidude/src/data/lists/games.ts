@@ -7,7 +7,7 @@ import { list } from "../list.ts";
 // solo rules in some editions, and ones you could only practice alone, are marked "?".
 export default list({
 	id: "games",
-	one: "board, card, party or playground game",
+	one: "board, card or party game",
 	source: [
 		"https://en.wikipedia.org/wiki/List_of_board_games",
 		"https://en.wikipedia.org/wiki/List_of_abstract_strategy_games",

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longidude: the start screen and the map</title>
+<style>
+/*FONTS*/
+:root { /*VARS*/ --ink: var(--longan-950); --line: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink); }
+* { box-sizing: border-box; margin: 0; }
+button { all: unset; box-sizing: border-box; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--durian-200); outline-offset: 2px; }
+canvas { image-rendering: pixelated; }
+.page { display: grid; gap: 14px; }
+.page > h2 { font: 700 26px/1.1 Pixel, monospace; color: var(--foreground); }
+.page > h2:not(:first-of-type) { margin-top: 22px; }
+.state { display: flex; flex-wrap: wrap; gap: 8px; }
+.state button { padding: 8px 12px; font: 500 14px/1.2 Neon, monospace; color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); }
+.state button[aria-pressed=true] { background: var(--foreground); color: var(--background); }
+.pair { display: flex; flex-wrap: wrap; gap: 16px; }
+.screen { position: relative; overflow: hidden; background: var(--ink); color: var(--rambutan-50); font-family: Neon, monospace; }
+.phone { width: 344px; max-width: 100%; height: 620px; }
+.desk { width: 100%; height: 660px; }
+.sea { position: absolute; inset: 0 auto auto 0; max-width: none; }
+.hud { position: absolute; inset: 0 0 auto; padding: 14px 16px; font-family: Pixel, monospace; font-weight: 700; text-shadow: var(--line); pointer-events: none; }
+.hud h3 { font-size: 40px; line-height: 1.05; }
+.hud p { margin-top: 4px; font-size: 18px; line-height: 1.2; color: var(--durian-200); text-wrap: pretty; }
+.foot { position: absolute; inset: auto 0 0; max-width: 620px; margin-inline: auto; padding: 0 6px 12px; }
+/* one */
+.words { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.words button { display: grid; justify-items: center; }
+.words canvas { width: 165px; height: 195px; transition: translate 80ms; }
+.words button:active canvas { translate: 0 3px; }
+.words b { margin-top: -22px; position: relative; font: 700 18px/1.2 Pixel, monospace; text-shadow: var(--line); }
+.desk .words canvas { width: 231px; height: 273px; }
+.desk .words b { margin-top: -30px; font-size: 22px; }
+.shelf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 6px; min-height: 72px; margin-top: 10px; font: 700 17px/1.2 Pixel, monospace; text-shadow: var(--line); }
+.shelf button { display: flex; align-items: center; gap: 2px; min-width: 100px; }
+.shelf button[hidden] { display: flex; visibility: hidden; }
+.shelf .globe { width: 72px; height: 72px; }
+.shelf [data-past] { justify-self: end; }
+.shelf .crate { width: 51px; height: 51px; margin-right: 6px; }
+.shelf p { text-align: center; }
+.by { text-align: center; font: 500 14px/1.4 Neon, monospace; text-shadow: var(--line); }
+.by u { text-underline-offset: 3px; margin-left: 12px; }
+/* two */
+.sign { position: relative; height: 272px; }
+.sign > canvas { position: absolute; left: calc(50% - 60px); bottom: 0; width: 120px; height: 100%; }
+.sign button { position: absolute; display: grid; place-content: center; text-align: center; color: var(--ink); font: 700 22px/1.1 Pixel, monospace; transform-origin: 50% 50%; transition: rotate 120ms; }
+.sign button canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sign button span { position: relative; }
+.sign button small { display: block; margin-top: 2px; font: 500 14px/1.2 Neon, monospace; }
+.sign .w { left: 0; top: 14px; width: 74%; height: 76px; padding-left: 20px; }
+.sign .e { right: 0; top: 98px; width: 74%; height: 76px; padding-right: 20px; }
+.sign .w:hover { rotate: -2deg; } .sign .e:hover { rotate: 2deg; }
+.sign .m { left: calc(50% - 50px); top: 184px; width: 100px; height: 44px; font-size: 19px; }
+.sign p { position: absolute; bottom: 8px; left: 4px; font: 700 17px/1.2 Pixel, monospace; text-shadow: var(--line); max-width: 100px; }
+.sign .cr { position: absolute; bottom: 8px; right: 4px; font: 500 14px/1.4 Neon, monospace; text-shadow: var(--line); }
+/* maps */
+.map { display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; padding: 14px 12px; background: var(--ink); }
+.map h3 { justify-self: start; font: 700 32px/1 Pixel, monospace; }
+#planet { position: relative; align-self: center; width: 342px; height: 342px; max-width: none; margin-inline: -12px; }
+#planet canvas { width: 342px; height: 342px; touch-action: none; cursor: grab; }
+#planet canvas:active { cursor: grabbing; }
+#planet div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; text-shadow: var(--line); font: 700 30px/1 Pixel, monospace; color: var(--durian-200); }
+#planet small { display: block; margin-top: 4px; font: 500 14px/1.3 Neon, monospace; color: var(--rambutan-50); }
+.spin { display: grid; grid-template-columns: 62px 1fr 62px; align-items: center; gap: 8px; width: 100%; text-align: center; min-height: 66px; }
+.spin strong { display: block; font: 700 21px/1.1 Pixel, monospace; }
+.spin p { margin-top: 4px; font-size: 14px; line-height: 1.3; }
+.key { height: 48px; padding-bottom: 5px; display: grid; place-content: center; font: 700 18px/1 Pixel, monospace; color: var(--ink); background: var(--persimmon-400); box-shadow: inset 0 3px 0 var(--persimmon-200), inset 0 -5px 0 var(--persimmon-600); }
+.key.west { background: var(--dragonfruit-400); box-shadow: inset 0 3px 0 var(--dragonfruit-200), inset 0 -5px 0 var(--dragonfruit-600); }
+.key.dark { width: 100%; height: 46px; margin-top: 12px; padding: 0; color: var(--rambutan-50); background: none; box-shadow: inset 0 0 0 2px var(--longan-600); }
+.paper { padding: 8px 6px 12px; background: var(--persimmon-950); }
+.paper .sheet { position: relative; grid-row: 1 / span 2; width: 332px; max-width: 100%; }
+.paper .sheet canvas { display: block; width: 100%; }
+#names span { position: absolute; translate: -50% 0; white-space: nowrap; font: 700 13px/1 Pixel, monospace; color: var(--longan-950); }
+.paper p { margin-top: 8px; font-size: 14px; }
+.paper .key.dark { box-shadow: inset 0 0 0 2px var(--persimmon-700); }
+</style>
+</head>
+<body>
+<div class="page">
+	<div class="state">
+		<button type="button" data-state="now" aria-pressed="true">Where you are now</button>
+		<button type="button" data-state="later" aria-pressed="false">After a few weeks</button>
+	</div>
+	<h2>1. The words set sail, and the map is a planet</h2>
+	<div class="screen desk" data-sea>
+		<canvas class="sea" aria-hidden="true"></canvas>
+		<div class="hud"><h3>Longidude</h3><p>Going east, every letter is a sail. Going west, every letter is weight.</p></div>
+		<!--ONE-->
+	</div>
+	<div class="pair">
+		<div class="screen phone" data-sea>
+			<canvas class="sea" aria-hidden="true"></canvas>
+			<div class="hud"><h3>Longidude</h3><p>Going east, every letter is a sail. Going west, every letter is weight.</p></div>
+			<!--ONE-->
+		</div>
+		<div class="screen phone map">
+			<h3>Map</h3>
+			<div id="planet"><canvas aria-label="The world, with Pandan Bay at 0°"></canvas><div><span id="total"></span><small>sailed in all</small></div></div>
+			<div class="spin">
+				<button type="button" class="key west" id="go-west">West</button>
+				<div role="status"><strong id="land"></strong><p id="way"></p></div>
+				<button type="button" class="key" id="go-east">East</button>
+			</div>
+			<button type="button" class="key dark">Close</button>
+		</div>
+	</div>
+	<h2>2. A signpost, and a paper chart</h2>
+	<div class="pair">
+		<div class="screen phone" data-sea>
+			<canvas class="sea" aria-hidden="true"></canvas>
+			<div class="hud"><h3>Longidude</h3><p>Going east, every letter is a sail. Going west, every letter is weight.</p></div>
+			<div class="foot">
+				<div class="sign">
+					<canvas data-post aria-hidden="true"></canvas>
+					<button type="button" class="w"><canvas data-plank="west" data-wood="dragonfruit" aria-hidden="true"></canvas><span><span data-verb="west"></span><small data-line="west"></small></span></button>
+					<button type="button" class="e"><canvas data-plank="east" data-wood="persimmon" aria-hidden="true"></canvas><span><span data-verb="east"></span><small data-line="east"></small></span></button>
+					<button type="button" class="m"><canvas data-plank="" data-wood="durian" aria-hidden="true"></canvas><span>Map</span></button>
+					<p data-day></p>
+					<div class="cr"><u>Credits</u></div>
+				</div>
+			</div>
+		</div>
+		<div class="screen phone map paper">
+			<div class="sheet"><canvas data-chart aria-hidden="true"></canvas><div id="names"></div></div>
+			<p id="total2"></p>
+			<button type="button" class="key dark">Close</button>
+		</div>
+	</div>
+</div>
+<script>var PALETTE = /*PALETTE*/{};</script>
+<script type="module">/*GAME*/</script>
+</body>
+</html>

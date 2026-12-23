@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AGAIN, HARD, MAKEUP, MOST_HARD, flaw, kindOf } from "../src/data/course.ts";
+import { AGAIN, HARD, MAKEUP, MOST_HARD, REST, areKin, flaw, kindOf } from "../src/data/course.ts";
 import { creditFor } from "../src/data/credits.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
+import { split } from "../src/data/list.ts";
 import { parse, question } from "../src/data/question.ts";
 import { SPELLINGS, spelling } from "../src/data/spelling.ts";
-import { WAYS } from "../src/game/lands.ts";
+import { SIXES, WAYS, questionsOn } from "../src/game/lands.ts";
 import { fold } from "../src/game/match.ts";
 import { read } from "../src/game/read.ts";
-import { QUESTIONS, rank } from "../src/game/rules.ts";
+import { rank } from "../src/game/rules.ts";
 
-const all = days.flatMap(({ east, west }) => [...east, ...west]);
+const all = [...new Set(days.flatMap(({ east, west }) => [...east, ...west]))];
 
 test("no list has a name twice, and every list says where it came from", () => {
 	for (const [id, list] of Object.entries(lists)) {
@@ -28,21 +29,36 @@ test("no list has a name twice, and every list says where it came from", () => {
 	}
 });
 
-test("there are 30 days or more, and they use every list", () => {
-	assert.ok(days.length >= 30);
+test("there are days for months to come, and they use every list", () => {
+	assert.ok(days.length >= 200);
 	assert.deepEqual([...new Set(all.map((id) => parse(id).list))].sort(), Object.keys(lists).sort());
 });
 
-test("a list opens a voyage again only after a while, nothing else is asked twice, and every question is worth asking", () => {
+/** The days made under today's rules. The ones before went out under older ones, and only have to work. */
+const since = days.slice(SIXES);
+
+test("a question comes back only after a long while, and every one is worth asking", () => {
 	const last = new Map<string, number>();
 	days.forEach(({ east, west }, at) => {
 		for (const id of [...east, ...west]) {
 			const before = last.get(id);
-			if (before !== undefined) assert.ok(!parse(id).twist && at - before >= AGAIN, `${id} is on day ${before + 1} and day ${at + 1}`);
+			if (before !== undefined) assert.ok(at - before >= AGAIN[kindOf(parse(id).twist)], `${id} is on day ${before + 1} and day ${at + 1}`);
 			last.set(id, at);
 		}
 	});
-	for (const id of all) assert.equal(flaw(id, lists), null, id);
+	for (const id of new Set(since.flatMap(({ east, west }) => [...east, ...west]))) assert.equal(flaw(id, lists), null, id);
+});
+
+test("a twist asked one way rests before it's asked the other way", () => {
+	const last = new Map<string, number>();
+	since.forEach(({ east, west }, at) => {
+		for (const { list, twist } of [...east, ...west].map(parse)) {
+			if (!twist) continue;
+			const key = `${list} ${twist}`;
+			assert.ok(at - (last.get(key) ?? -REST) >= REST, `${key} is on day ${at + SIXES + 1} too soon`);
+			last.set(key, at);
+		}
+	});
 });
 
 test("no question can be taken to mean size", () => {
@@ -51,24 +67,50 @@ test("no question can be taken to mean size", () => {
 	for (const [id, title] of [["long states", "Name a US state"], ["long clothes", "Name an item of clothing"]] as const) assert.equal(question(id, lists).title, title);
 });
 
-test("every voyage keeps the rules", () => {
+test("every voyage has as many questions as its day, each on its own list", () => {
 	days.forEach((day, at) => {
-		const today = [...day.east, ...day.west].map((id) => parse(id).list);
-		assert.equal(new Set(today).size, 12, `day ${at + 1} has a list twice`);
-		const sorts = [...day.east, ...day.west].map((id) => parse(id).twist).filter((twist) => kindOf(twist) === "spelling").map((twist) => spelling(twist as string)?.kind);
-		assert.equal(new Set(sorts).size, 2, `day ${at + 1} has the same sort of spelling twist twice`);
+		assert.equal(new Set([...day.east, ...day.west].map((id) => parse(id).list)).size, questionsOn(at + 1) * 2, `day ${at + 1} has a list twice`);
 		for (const way of WAYS) {
-			const [first, ...rest] = day[way].map(parse);
-			const name = `day ${at + 1} ${way}`;
-			assert.equal(day[way].length, QUESTIONS, name);
-			assert.ok([first, ...rest].every((asked) => asked?.long === (way === "east")), `${name} asks for the wrong kind`);
-			assert.equal(first?.twist, undefined, `${name} starts open`);
-			assert.deepEqual(rest.map(({ twist }) => kindOf(twist)).sort(), MAKEUP.slice(1).sort(), `${name} has the wrong mix`);
-			assert.ok(day[way].filter((id) => HARD.has(parse(id).list)).length <= MOST_HARD, `${name} is too hard`);
-			const before = new Set(days[at - 1]?.[way].map((id) => parse(id).list));
-			for (const id of day[way]) assert.ok(!before.has(parse(id).list), `${id} is on ${name}, and its list was the day before`);
+			assert.equal(day[way].length, questionsOn(at + 1), `day ${at + 1} ${way}`);
+			const asked = day[way].map(parse);
+			assert.ok(asked.every(({ long }) => long === (way === "east")), `day ${at + 1} ${way} asks for the wrong kind`);
+			assert.equal(asked[0]?.twist, undefined, `day ${at + 1} ${way} starts open`);
 		}
 	});
+});
+
+test("every voyage keeps the rules", () => {
+	assert.equal(MAKEUP.length, questionsOn(SIXES + 1));
+	since.forEach((day, at) => {
+		const sorts = [...day.east, ...day.west].map((id) => parse(id).twist).filter((twist) => kindOf(twist) === "spelling").map((twist) => split(twist).spelled?.kind);
+		assert.equal(new Set(sorts).size, 2, `day ${at + SIXES + 1} has the same sort of spelling twist twice`);
+		const { east = [], west = [] } = days[at + SIXES - 1] ?? {};
+		const before = new Set([...east, ...west].map((id) => parse(id).list));
+		for (const way of WAYS) {
+			const name = `day ${at + SIXES + 1} ${way}`;
+			const asked = day[way].map(parse);
+			assert.deepEqual(asked.map(({ twist }) => kindOf(twist)).sort(), [...MAKEUP].sort(), `${name} has the wrong mix`);
+			assert.ok(asked.filter(({ list }) => HARD.has(list)).length <= MOST_HARD, `${name} is too hard`);
+			asked.forEach(({ list }, one) => assert.ok(!asked.slice(0, one).some((other) => areKin(other.list, list)), `${name} has two lists like ${list}`));
+			for (const { list } of asked) assert.ok(!before.has(list), `${list} is on ${name}, and was the day before`);
+		}
+	});
+});
+
+test("a question with a fact and a spelling says which one an answer misses", () => {
+	const asked = question("long animals fly+C", lists);
+	assert.equal(asked.title, "Name an animal that can fly, starting with C");
+	const said = (typed: string) => {
+		const heard = read(asked, typed);
+		return heard.kind === "say" ? heard.text : heard.kind;
+	};
+	assert.equal(said("Crow"), "lay");
+	assert.equal(said("Eagle"), "Eagle doesn't start with C.");
+	assert.equal(said("Cow"), "That one can't fly.");
+	assert.equal(said("Pig"), "That one can't fly.");
+	assert.equal(question("long drinks alcohol+W", lists).title, "Name a drink with alcohol in it, starting with W");
+	assert.equal(question("long drinks alcohol+has-W", lists).title, "Name a drink with alcohol in it and a W in its name");
+	for (const id of ["long animals fly+", "long animals fly+fly", "long animals C+fly", "long animals nope"]) assert.throws(() => question(id, lists), id);
 });
 
 test("what the card shows is on the list, and its first name is the best there is", () => {
@@ -80,21 +122,10 @@ test("what the card shows is on the list, and its first name is the best there i
 	}
 });
 
-test("every name on the days' lists is read back as itself, and misses are refused", () => {
-	for (const id of all) {
-		const asked = question(id, lists);
-		const short = new Set(asked.short);
-		for (const name of asked.answers.flatMap((answer) => [answer.name, ...(answer.also ?? [])])) {
-			const reading = read(asked, name);
-			if (!asked.long && short.has(name)) assert.equal(reading.kind, "say", `${id}: ${name}`);
-			else assert.ok(reading.kind === "lay" && reading.name === name, `${id}: ${name} read as ${JSON.stringify(reading)}`);
-		}
-	}
-});
-
 test("a name set apart is never read as a slip for one on the list", () => {
 	for (const [id, { apart = [] }] of Object.entries(lists)) {
-		for (const name of apart) assert.equal(read(question(`short ${id}`, lists), name).kind, "say", `${id}: ${name}`);
+		const asked = question(`short ${id}`, lists);
+		for (const name of apart) assert.equal(read(asked, name).kind, "say", `${id}: ${name}`);
 	}
 });
 

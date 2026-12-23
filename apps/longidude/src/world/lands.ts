@@ -1,33 +1,15 @@
-/** The seven lands. Each is a sky and a sea, two far shores and three places to sail past, all in the colors of the
+/** The seven lands on the way east, two of them shared with the way west. `west.ts` has the rest. Each is a sky and a sea, two far shores and three places to sail past, all in the colors of the
  * fruit it is named after, with its own light, its own air and things afloat. */
 import { type LandName, NAMES } from "../game/lands.ts";
-import { clamp, col, type Ctx, dot, hash, inks, sheet } from "./ink.ts";
+import { clamp, col, type Ctx, dot, hash, inks } from "./ink.ts";
 import { berryBush, bunch, dragonfruitPlant, fallen, pandanClump, pandanTree, persimmonTree } from "./fruit.ts";
 import { ASH, cactus, crystals, DUNE, fence, house, hut, ICE, igloo, mushroom, palm, pine, PLUM, pyramid, RED, ROSE, SNOW } from "./props.ts";
-import { bush, DOWN, GRASS, ground, hill, patch, line, range, rock, SAND, SIDE, skyline, slabs, tree, UP } from "./art.ts";
+import { bush, GRASS, hill, patch, line, range, rock, SAND, skyline, slabs, tree, UP } from "./art.ts";
+import { falls, type Land, make, once, type Stage, windows } from "./place.ts";
+import { WEST } from "./west.ts";
 
-export interface Look { sky: string[]; sea: string[]; water: string[]; cloud: string[]; sun: string[]; /** How high the sun or moon stands, from 0 to 1. */ high: number; stars: number }
-/** What a place does while it's looked at: draws what moves, and says where its lights and its spray are. `x` is its
- * left edge and `y` its walking line. */
-export interface Stage { k: Ctx; x: number; y: number; clock: number; light: (x: number, y: number, r: number, power: number, ink: string) => void; spray: (x: number, y: number, kind: "mist" | "smoke" | "ember" | "steam", often: number) => void }
-export interface Place { art: HTMLCanvasElement; w: number; live?: (stage: Stage) => void }
-export interface Air { kind: "drift" | "grain" | "mote"; inks: string[]; /** How many a second over a hundred pixels. */ rate: number; /** Pixels a second. */ wind: number; fall: number; life: number; rise?: number }
-export type Afloat = "lily" | "barrel" | "lantern" | "floe" | "log" | "crust" | "jelly";
-export interface Land { name: string; fruit: LandName; look: Look; /** What the land's light does to its colors. */ ambient: [number, number, number]; dark: number; far: () => [HTMLCanvasElement, HTMLCanvasElement]; places: (() => Place)[]; air: Air[]; afloat: Afloat; aurora?: string[]; birds?: boolean }
+export type { Afloat, Land, Look, Place, Stage } from "./place.ts";
 
-/** Draws something the first time it is needed, and keeps it. */
-function once<T>(draw: () => T): () => T {
-	let kept: T | undefined;
-	return () => (kept ??= draw());
-}
-
-type Base = Parameters<typeof ground>[4] & { seed: number; open?: boolean };
-function make(w: number, paint: (g: Ctx, at: (x: number) => number) => void, base: Base, live?: Place["live"]): Place {
-	const [art, g] = sheet(w + SIDE * 2, UP + DOWN);
-	paint(g, (x) => x + SIDE);
-	ground(g, w, base.seed, base.open ?? false, base);
-	return live ? { art, w, live } : { art, w };
-}
 const NIGHT = inks("mangosteen-950", "pandan-950+mangosteen-900", "pandan-900+blueberry-900", "pandan-800+blueberry-800", "pandan-700+blueberry-700", "pandan-600+blueberry-600", "pandan-400+blueberry-400");
 const SINGED = inks("longan-950", "pandan-950", "pandan-900", "pandan-800", "pandan-700", "pandan-600", "pandan-500");
 const PINK = { turf: ROSE };
@@ -86,21 +68,6 @@ function lava({ k, light, spray, clock }: Stage, path: (down: number) => number,
 	}
 	spray(path(long * 0.4), top + long * 0.4, "ember", 3);
 }
-/** Water coming down in ropes that stretch as they fall. */
-function falls({ k, spray, clock }: Stage, x: number, top: number, foot: number, wide: number) {
-	for (let i = 0; i < wide; i++) {
-		const rope = hash(i, 4);
-		const sway = Math.round(Math.sin(clock * 2 + i) * 0.4);
-		for (let y = top; y < foot; y++) {
-			const down = y - top;
-			const v = patch(i / 1.6, (down - clock * (95 + rope * 34)) / (7 + down * 0.05), 8);
-			const rim = i === 0 || i === wide - 1;
-			if (rim && v > 0.5) continue;
-			dot(k, x + i + sway, y, col(down < 2 ? "blueberry-50" : v > 0.66 ? "rambutan-50" : v > 0.46 ? "blueberry-100" : v > 0.26 ? "blueberry-300" : "blueberry-400"));
-		}
-	}
-	for (let i = 0; i < 4; i++) spray(x + hash(i, Math.floor(clock * 8)) * wide, foot - 1, "mist", 11);
-}
 function lamps({ k, clock, light }: Stage, x0: number, y0: number, x1: number, y1: number, many: number) {
 	const sag = (t: number) => y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 13;
 	for (let i = 0; i <= 70; i++) dot(k, x0 + (x1 - x0) * (i / 70), sag(i / 70), col("longan-950"));
@@ -121,7 +88,6 @@ function lamps({ k, clock, light }: Stage, x0: number, y0: number, x1: number, y
 		light(lx, ly + 4, 23, 0.62 + hash(i, Math.floor(clock * 7)) * 0.1, col(i % 3 === 1 ? "durian-400" : `${c}-400`));
 	}
 }
-const windows = (s: Stage, spots: [number, number][]) => { for (const [x, y] of spots) s.light(s.x + x, s.y + y, 20, 0.45, col("durian-400")); };
 const glows = (s: Stage, spots: [number, number, number, string][]) => { for (const [i, [x, y, r, c]] of spots.entries()) s.light(s.x + x, s.y + y, r, 0.6 + Math.sin(s.clock * 1.1 + i * 2) * 0.12, col(`${c}-400`)); };
 
 export const home = once(() => make(330, (g, at) => {
@@ -152,6 +118,7 @@ export const finish = once(() => make(246, (g, at) => {
 }));
 
 const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
+	...WEST,
 	pandan: {
 		name: NAMES.pandan, look: {
 			sky: ["blueberry-800", "blueberry-700", "blueberry-600", "blueberry-500", "blueberry-400", "blueberry-300", "blueberry-200", "blueberry-50"],

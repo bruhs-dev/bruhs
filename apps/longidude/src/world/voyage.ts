@@ -1,6 +1,6 @@
-import { type LandName, legOf, ORDER, STARTS as COURSE, type Way } from "../game/lands.ts";
+import { type LandName, ORDER, STARTS as BORDERS, type Way } from "../game/lands.ts";
 import { letters } from "../game/letters.ts";
-import { rate } from "../game/rules.ts";
+import { RATINGS, rate } from "../game/rules.ts";
 import { DOWN, SIDE, UP } from "./art.ts";
 import { bruh, type Face, R } from "./bruh.ts";
 import { clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
@@ -26,8 +26,9 @@ export interface Hooks {
 /** The scene. The game tells it what happened, and it never holds the game up. */
 export interface Voyage {
 	readonly sound: Sound;
-	/** Sets out one way, with the raft this many points along and nothing on it. */
-	lay(way: Way, points: number): void;
+	/** Sets out one way, with the raft this many points along and nothing on it. `course` is what a perfect voyage comes
+	 * to that day. */
+	lay(way: Way, points: number, course: number): void;
 	/** A question begins, and the last word goes to pieces. `turn` counts the questions, for the letters' colors. */
 	ask(turn: number): void;
 	type(text: string): void;
@@ -50,9 +51,13 @@ export interface Voyage {
 	destroy(): void;
 }
 
-/** How far a point sails, in the scene's own pixels. */
-const POINT = 10;
-const STARTS = COURSE.map((points) => points * POINT);
+/** Half way round the world in the scene's own pixels, and thirty degrees of it. It's as far however many questions there are. */
+const HALF = 6000;
+const THIRTY = HALF / 6;
+/** Where each land begins. */
+const STARTS = BORDERS.map((degrees) => Math.round((degrees * HALF) / 180));
+/** Which land is this far along. A border is where points put it, give or take a rounding. */
+const legAt = (x: number) => Math.max(0, STARTS.findLastIndex((start) => x >= start - 0.01));
 /** How high the deck is over the water. */
 const DECK = 11;
 const WOODS = ["lychee", "durian", "dragonfruit", "pandan", "persimmon", "mangosteen"];
@@ -115,6 +120,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	let way: 1 | -1 = 1;
 	/** Waiting on the player, taking an answer, or under way. */
 	let phase: "rest" | "ask" | "sail" = "rest";
+	const away = () => phase === "sail";
 	let turn = 0;
 	const blocks: Block[] = [];
 	const raft = {
@@ -156,17 +162,20 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	/** Rows of the picture: the raft's waterline, the islands' and the horizon. */
 	let [S, F, horizon] = [200, 180, 150];
 	const sound = new Sound();
+	/** How far a point sails. */
+	let point = 1;
 	const deck = (n: number) => SEAT + n * B;
 	/** Letters read left to right whichever way the raft is going. */
 	const seat = (i: number, n: number) => SEAT + (way > 0 ? i : n - 1 - i) * B;
 	/** Where the voyage stands, counted in lands, moving on over the last stretch before each border. */
 	const stand = (x: number) => {
-		const at = legOf(x / POINT);
+		const at = legAt(x);
 		const next = STARTS[at + 1];
 		return at + (next ? clamp((x - next + 250) / 250) : 0);
 	};
 
-	function lay(east: boolean, from: number) {
+	function lay(east: boolean, from: number, course: number) {
+		point = HALF / course;
 		way = east ? 1 : -1;
 		phase = "rest";
 		const order = ORDER[east ? "east" : "west"].map((name) => LANDS[name]);
@@ -174,14 +183,14 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const first = home();
 		spots = [settle(-first.w + 26, first)];
 		for (const [i, { places }] of order.entries()) {
-			const [start, end] = [STARTS[i]! + (i ? 0 : 130), STARTS[i + 1] ?? 600 * POINT];
+			const [start, end] = [STARTS[i]! + (i ? 0 : 130), STARTS[i + 1] ?? HALF];
 			const step = (end - start) / Math.max(1, Math.round((end - start) / 300));
 			for (let n = 0; start + n * step < end - 20; n++) {
 				const place = places[n % places.length]!();
 				spots.push(settle(start + n * step + (step - place.w) / 2, place));
 			}
 		}
-		spots.push(settle(606 * POINT, finish()));
+		spots.push(settle(HALF + 60, finish()));
 		running.length = 0;
 		blocks.length = 0;
 		pile.clear();
@@ -191,7 +200,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		chain.v.fill(0);
 		[aim, tag, slow, flash, hurried] = [null, "", 0, 0, false];
 		Object.assign(me, { up: 0, vy: 0, face: "calm" });
-		Object.assign(raft, { x: from * POINT, w: deck(0), speed: 0, sail: 0, puff: 0, snap: 0, lift: 0, wind: 0, cloth: "rambutan" });
+		Object.assign(raft, { x: from * point, w: deck(0), speed: 0, sail: 0, puff: 0, snap: 0, lift: 0, wind: 0, cloth: "rambutan" });
 		camera = raft.x - Math.min(W * 0.3, 150);
 		skies.fit(W, horizon);
 		// Things move before they're next drawn, and a splash takes its colors from the sky.
@@ -295,7 +304,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		me.vs = 4;
 		sound.play([{ kind: "creak" }]);
 		const start = raft.x;
-		const go = points * POINT;
+		const go = points * point;
 		if (way > 0) {
 			// The wind gets to one sail after another. Each fills with a snap and gives the raft a shove.
 			raft.wind = 0.35 + fair * 0.65;
@@ -338,8 +347,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const whole = share.reduce((a, b) => a + b, 0);
 		let hit = 0;
 		const time = (0.5 + 2 * fair ** 0.8) * (calm ? 0.3 : 1);
-		let leg = legOf(from / POINT);
-		let rung = Math.floor(from / (100 * POINT));
+		let leg = legAt(from);
+		let rung = Math.floor(from / THIRTY);
 		for (let t = 0; t < 1; ) {
 			t = clamp((clock - t0) / time);
 			const eased = ease(t);
@@ -360,17 +369,17 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 					sound.play([{ kind: "splash" }, { kind: "knock", step: 14 - n * 2 }]);
 				}
 			} else if (way < 0 && !calm) for (let i = 0; i < 2; i++) matter.add(Kind.drop, raft.x + raft.w, 2, 20 + raft.speed * 0.5 + Math.random() * 60, 30 + Math.random() * 70, pack(skies.now.water[i]!), 1.2);
-			hooks.at(x / POINT);
-			if (legOf(x / POINT) !== leg) {
-				leg = legOf(x / POINT);
+			hooks.at(x / point);
+			if (legAt(x) !== leg) {
+				leg = legAt(x);
 				hooks.entered(ORDER[way > 0 ? "east" : "west"][leg] as LandName);
 				sound.play([{ kind: "knock", step: 6 + leg * 2 }]);
 			}
-			const mark = Math.floor(x / (100 * POINT));
+			const mark = Math.floor(x / THIRTY);
 			if (mark > rung) {
 				rung = mark;
-				sparkle(mark * 100 * POINT, 32, 18, "durian");
-				splash(mark * 100 * POINT, 0.7);
+				sparkle(mark * THIRTY, 32, 18, "durian");
+				splash(mark * THIRTY, 0.7);
 				sound.play([{ kind: "pop" }]);
 			}
 			yield 0;
@@ -379,7 +388,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		raft.cloth = rating.fruit;
 		if (way > 0) run(dye(word, rating.fruit));
 		me.face = points >= 40 ? "joy" : "calm";
-		sound.play([{ kind: "pop" }]);
+		sound.play([{ kind: "land", well: 4 - RATINGS.indexOf(rating) }]);
 		const well = points >= 100 ? 3 : points >= 80 ? 2 : points >= 60 ? 1 : 0;
 		kick = calm ? 0 : 3 + well * 2;
 		splash(raft.x + raft.w, 0.6 + well * 0.35, 30);
@@ -398,7 +407,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		awake = performance.now() + AWAKE;
 		const furl = clock;
 		yield 1.1;
-		while (raft.sail > 0) {
+		// Unless the next answer is already hoisting it again.
+		while (raft.sail > 0 && !away()) {
 			raft.sail = 1 - clamp((clock - furl - 1.1) / 0.3);
 			yield 0;
 		}
@@ -497,6 +507,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	const look = (b: Block): Art => (way > 0 ? sailed(b) : tiled(b));
 
 	const birds = [0, 1, 2].map((i) => ({ x: i * 130, y: hash(i, 3), s: 9 + i * 4 }));
+	/** Lightning: when the last of it struck, when the next will, and where. Seldom, and far enough apart to be easy on the eyes. */
+	const bolt = { at: -9, next: 3, x: 0, seed: 0 };
 	const fish = { t: -1, x: 0, next: 4 };
 
 	let lights: Light[] = [];
@@ -505,9 +517,17 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const time = calm ? 0 : clock;
 		const where_ = stand(raft.x);
 		skies.stand(where_);
+		sound.around(ORDER[way > 0 ? "east" : "west"], where_);
 		const { now: sky } = skies;
 		const here = skies.lands[Math.round(clamp(where_, 0, 6))]!;
 		skies.draw(G, time, at, way, headroom, STARTS, where_);
+		if (time - bolt.at < 0.22 && time > bolt.at) for (let y = 0, x = bolt.x * W; y < horizon - 6; y++) {
+			x += (hash(y >> 2, bolt.seed) - 0.5) * 3.4;
+			dot(G, x - 1, y, col("blueberry-300"), 3, 1);
+			dot(G, x, y, col("rambutan-50"), y < horizon * 0.6 ? 2 : 1, 1);
+			// A branch or two goes its own way.
+			if (y % 34 === 20) for (let i = 0, a = x; i < 22; i++) { a += (hash(y, bolt.seed) > 0.5 ? 1 : -1) * (0.5 + hash(i >> 2, y) * 0.9); dot(G, a, y + i, col("blueberry-200")); }
+		}
 		lights = [];
 		loose.fill(0);
 		/* the islands */
@@ -527,7 +547,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 				} });
 			}
 		});
-		for (let n = 1; n <= 6; n++) if (Math.abs(n * 100 * POINT - at - W / 2) < W / 2 + 30) buoy(K, X(n * 100 * POINT), F + 6 + Math.round(swell(n * 100 * POINT)), `${n * 30}°`, clock);
+		for (let n = 1; n <= 6; n++) if (Math.abs(n * THIRTY - at - W / 2) < W / 2 + 30) buoy(K, X(n * THIRTY), F + 6 + Math.round(swell(n * THIRTY)), `${n * 30}°`, clock);
 		if (here.birds && !calm) for (const [i, b] of birds.entries()) {
 			const x = ((((b.x + clock * b.s - at * 0.3) % (W + 160)) + W + 160) % (W + 160)) - 40;
 			const [bx, by] = [Math.round(way > 0 ? x : W - x), Math.round(headroom + 24 + b.y * 40 + Math.sin(clock * 0.8 + i * 2) * 5)];
@@ -623,6 +643,15 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		const wash = (x: number, w: number, y: number, how: number) => { for (let i = -3; i < w + 3; i++) if (hash((x + i) >> 2, lap) > 0.34) put(x + i, y + (hash((x + i) >> 2, lap >> 1) > 0.5 ? 1 : 0), foam, how); };
 		for (const s of near) wash(X(s.x, s.w), s.w, F + 3, BEHIND);
 		if (raft.lift < 2) wash(X(raft.x, raft.w), raft.w, S + 3, NEAR);
+		for (const air of here.air) if (air.kind === "rain") for (let i = 0; i < (air.rate * W) / 100; i++) {
+			const [fast, near_] = [air.fall * (0.8 + hash(i, 1) * 0.5), i % 3 === 0];
+			const tall = near_ ? deep : F + 14;
+			const run = time * (fast / tall) + hash(i, 7);
+			const y = (run % 1) * (tall + 20) - 10;
+			const x = (((hash(i, Math.floor(run)) * W + (y * air.wind) / air.fall - at * (near_ ? 1 : 0.6)) % W) + W) % W;
+			const ink = pack(col(air.inks[i % air.inks.length]!));
+			for (let k = 0; k < (near_ ? 9 : 6); k++) put(Math.round((way > 0 ? x : W - x) - (k * way * air.wind) / air.fall), Math.round(y) - k, ink, near_ ? THIN : BEHIND);
+		}
 		/* wind, when there's raft.speed */
 		if (raft.speed > 150 && !calm) for (let i = 0; i < 12; i++) {
 			const run = (clock * (1.4 + hash(i) * 0.8) + hash(i, 5)) % 1;
@@ -675,10 +704,20 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	let beat = 0;
 	function simulate(dt: number) {
 		const here = skies.lands[Math.round(clamp(stand(raft.x), 0, 6))]!;
+		if (here.storm && !calm && clock > bolt.next) {
+			Object.assign(bolt, { at: clock, next: clock + 5 + Math.random() * 7, x: 0.12 + Math.random() * 0.76, seed: Math.floor(Math.random() * 999) });
+			flash = Math.max(flash, 0.24);
+			sound.play([{ kind: "thunder" }]);
+		}
 		world.wind = here.air[0]!.wind;
 		world.from = camera - 80;
 		world.to = camera + W + 80;
 		if (!calm) for (const air of here.air) {
+			if (air.kind === "rain") {
+				// Where it lands. What's still falling is only drawn.
+				if (Math.random() < dt * 24) { const [x, y] = [Math.random() * W, S - 20 + Math.random() * (deep - S + 20)]; ripples.push(x, y, 0.16, 1); }
+				continue;
+			}
 			let n = (air.rate * W * dt) / 100;
 			for (n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); n > 0; n--) {
 				const plane = Math.random() > 0.66 ? 1 : 0;
@@ -820,18 +859,24 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	// Touch the water and it ripples. Touch the Bruh and it hops. Touch anywhere under way and it gets there sooner.
 	const touch = (event: PointerEvent) => {
 		event.preventDefault();
+		sound.start();
 		wake();
 		if (phase === "sail") hurried = true;
 		const box = canvas.getBoundingClientRect();
 		const [x, y] = [(event.clientX - box.x) / px, (event.clientY - box.y) / px];
 		const along = way > 0 ? x + at : W - x + at;
-		if (Math.abs(along - raft.x - 12) < 16 && Math.abs(y - S + 22) < 20) return hop(13);
+		if (Math.abs(along - raft.x - 12) < 16 && Math.abs(y - S + 22) < 20) {
+			sound.play([{ kind: "hop" }]);
+			return hop(13);
+		}
 		if (y < horizon) return;
 		ripples.push(x, y, 1.4, 1);
 		const inks = [skies.now.water[0]!, skies.now.sea[1]!].map(pack);
 		if (!calm) for (let i = 0; i < 12; i++) matter.add(Kind.drop, along, S - y + 1, (Math.random() - 0.5) * 70, 30 + Math.random() * 70, inks[i % 2]!, 0.5);
-		sound.play([{ kind: "splash" }]);
+		sound.play([{ kind: "plip", across: clamp(x / W), near: clamp((y - horizon) / (deep - horizon)) }]);
 	};
+	// A finger only counts as a press once it's lifted, and a browser won't make a sound before that.
+	const lifted = () => sound.start();
 	const settled = () => {
 		calm = !still && asked.matches;
 		wake();
@@ -847,15 +892,16 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		wake();
 	};
 	canvas.addEventListener("pointerdown", touch);
+	canvas.addEventListener("pointerup", lifted);
 	canvas.addEventListener("webglcontextlost", drop);
 	canvas.addEventListener("webglcontextrestored", restore);
 	asked.addEventListener("change", settled);
-	lay(true, 0);
+	lay(true, 0, HALF);
 
 	return {
 		sound,
-		lay(to, points) {
-			lay(to === "east", points);
+		lay(to, points, course) {
+			lay(to === "east", points, course);
 			wake();
 		},
 		ask(next) {
@@ -894,7 +940,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		},
 		cheer() {
 			[phase, tag, me.face] = ["rest", "", "joy"];
-			sound.play([{ kind: "end" }]);
+			sound.play([{ kind: "end", leg: legAt(raft.x) }]);
 			run(fireworks());
 			wake();
 		},
@@ -913,7 +959,9 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			cancelAnimationFrame(frame);
 			clearTimeout(warming);
 			frame = -1;
+			sound.destroy();
 			canvas.removeEventListener("pointerdown", touch);
+			canvas.removeEventListener("pointerup", lifted);
 			canvas.removeEventListener("webglcontextlost", drop);
 			canvas.removeEventListener("webglcontextrestored", restore);
 			asked.removeEventListener("change", settled);

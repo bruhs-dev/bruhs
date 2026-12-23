@@ -17,6 +17,8 @@ export interface Question {
 	misses: Answer[];
 	miss: string | null;
 	lacks: string | null;
+	/** Which of the misses fit the fact and miss only the spelling, when a question asks for both. */
+	near: string[];
 	wrong: { say: string[]; why: string }[];
 	filler: string[];
 	/** Names that aren't on the list and must never be read as a slip for one that is. */

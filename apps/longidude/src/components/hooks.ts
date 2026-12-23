@@ -62,3 +62,29 @@ export function useTomorrow(): string {
 	}, []);
 	return left;
 }
+
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/**
+ * Draws about thirty times a second while `on`. With reduced motion the clock stands still, and each step is long enough
+ * for whatever is moving to get there at once.
+ */
+export function useFrames(on: boolean, draw: (clock: number, step: number) => void): void {
+	const latest = useRef(draw);
+	useLayoutEffect(() => {
+		latest.current = draw;
+	});
+	useEffect(() => {
+		if (!on) return;
+		let [clock, last] = [0, 0];
+		let frame = requestAnimationFrame(function tick(time) {
+			frame = requestAnimationFrame(tick);
+			if (time - last < 30) return;
+			const calm = still();
+			const step = Math.min(0.1, (time - last) / 1000);
+			last = time;
+			if (!calm) clock += step;
+			latest.current(clock, calm ? 1 : step);
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [on]);
+}

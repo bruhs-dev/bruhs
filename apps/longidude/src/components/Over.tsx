@@ -1,6 +1,6 @@
 import { type Ref, useState } from "react";
-import { COURSE, NAMES, bearing, landOf } from "../game/lands.ts";
-import { type Play, pointsOf, rate } from "../game/rules.ts";
+import { NAMES, bearing, courseOn, landOf } from "../game/lands.ts";
+import { type Play, farOf, pointsOf, rate } from "../game/rules.ts";
 import { type Save, bestStreak, farthest, streak } from "../game/save.ts";
 import { shareText } from "../game/share.ts";
 
@@ -20,12 +20,13 @@ const stopped = (error: unknown) => error instanceof DOMException && error.name 
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
 function summary({ day, way, rounds }: Play, save: Save): string {
-	const points = pointsOf(rounds);
-	if (points === 0) return "You never left the bay.";
+	const far = farOf(rounds, day);
+	if (far === 0) return "You never left the bay.";
 	const before = farthest(save.days, way, day);
-	const reached = `You sailed ${bearing(way, points)}, to ${NAMES[landOf(way, points)]}.`;
+	const more = Math.round(far) - Math.round(before);
+	const reached = `You sailed ${bearing(way, far)}, to ${NAMES[landOf(way, far)]}.`;
 	if (before === 0) return reached;
-	return `${reached} ${points > before ? "That's your farthest yet." : points === before ? "That matches your farthest." : `Your farthest is ${bearing(way, before)}.`}`;
+	return `${reached} ${more > 0 ? "That's your farthest yet." : more === 0 ? "That matches your farthest." : `Your farthest is ${bearing(way, before)}.`}`;
 }
 
 /** How a voyage went, and what to do with it. */
@@ -58,7 +59,7 @@ export default function Over({ play, save, late, address, onMap, onPast, ref }: 
 		try {
 			const { pictureOf } = await import("../world/picture.ts");
 			const font = getComputedStyle(document.documentElement).getPropertyValue("--font-pixel");
-			const blob = await pictureOf(way, rounds, font, { title: `Longidude ${day}`, address });
+			const blob = await pictureOf({ day, way, rounds }, font, { title: `Longidude ${day}`, address });
 			const file = new File([blob], `longidude-${day}-${way}.png`, { type: "image/png" });
 			setPicture("idle");
 			if (touch() && navigator.canShare?.({ files: [file] })) {
@@ -83,7 +84,7 @@ export default function Over({ play, save, late, address, onMap, onPast, ref }: 
 		<>
 			<section ref={ref} className="card" data-kind="over" tabIndex={-1} aria-label="How it went">
 				<header>
-					<span>{`${pointsOf(rounds)} of ${COURSE}`}</span>
+					<span>{`${pointsOf(rounds)} of ${courseOn(day)}`}</span>
 				</header>
 				<p>{summary(play, save)}</p>
 				<ol role="list" data-extra>

@@ -1,19 +1,20 @@
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { dateOf, dayNumber } from "../game/calendar.ts";
-import { COURSE, GOALS, NAMES, type Way, WAYS, bearing, landOf } from "../game/lands.ts";
+import { GOALS, NAMES, type Way, WAYS, bearing, courseOn, degreesOf, landOf, questionsOn } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
 import type { Questions } from "../game/question.ts";
 import { read } from "../game/read.ts";
-import { QUESTIONS, type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
-import { KEY, type Save, bestStreak, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
+import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
+import { KEY, type Save, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { grown, pixel } from "../world/size.ts";
 import type { Voyage } from "../world/voyage.ts";
-import Chart from "./Chart.tsx";
 import { useCountdown, useRoom, useTomorrow } from "./hooks.ts";
 import Over from "./Over.tsx";
 import Past from "./Past.tsx";
+import Planet, { reach } from "./Planet.tsx";
+import Start from "./Start.tsx";
 import Told from "./Told.tsx";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -54,7 +55,7 @@ const SPARE = 0.36;
 const other = (way: Way): Way => (way === "east" ? "west" : "east");
 /** The way to offer first: one that's under way, or else one that isn't finished. */
 const wayToGo = (save: Save, day: number): Way =>
-	WAYS.find((way) => { const { rounds } = playOf(save, day, way); return rounds.length > 0 && !isFinished(rounds); }) ?? WAYS.find((way) => !isFinished(playOf(save, day, way).rounds)) ?? "east";
+	WAYS.find((way) => { const { rounds } = playOf(save, day, way); return rounds.length > 0 && !isFinished(rounds, day); }) ?? WAYS.find((way) => !isFinished(playOf(save, day, way).rounds, day)) ?? "east";
 
 /** Keeps the answer box focused, and a phone's keyboard up, when a button is pressed. */
 const holdFocus = (event: { preventDefault: () => void }) => event.preventDefault();
@@ -108,7 +109,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const question = questions?.[way][index];
 	const round: Round | undefined = play.rounds[index];
 	/** The points that have been sailed. An answer's own come once the raft has got there. */
-	const sailed = pointsOf(play.rounds.slice(0, phase === "sail" ? index : QUESTIONS));
+	const sailed = pointsOf(play.rounds.slice(0, phase === "sail" ? index : questionsOn(play.day)));
+	const far = degreesOf(sailed, play.day);
 
 	/** Changes the save as it is in the browser now, since another tab may have written to it. */
 	const store = (change: (now: Save) => Save) => {
@@ -134,7 +136,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setWay(to);
 		setPhase("start");
 		if (voyage.current) voyage.current.sound.on = saved.sound;
-		voyage.current?.lay(to, pointsOf(playOf(saved, number, to).rounds));
+		voyage.current?.lay(to, pointsOf(playOf(saved, number, to).rounds), courseOn(number));
 		setLoaded(await loadDay(number));
 	}, []);
 
@@ -153,7 +155,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					entered: (name) => setLand(({ key }) => ({ name: NAMES[name], key: key + 1 })),
 					arrived: () => heard.current.arrived(),
 				});
-				made.lay(to, pointsOf(playOf(saved, today(), to).rounds));
+				made.lay(to, pointsOf(playOf(saved, today(), to).rounds), courseOn(today()));
 				made.sound.on = saved.sound;
 				voyage.current = made;
 				setScene("ready");
@@ -191,6 +193,27 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		};
 	}, [day, late, open, phase, save, way]);
 
+	// How big everything is drawn. It doesn't wait for the scene, so nothing changes size once that's here.
+	useLayoutEffect(() => {
+		const frame = box.current;
+		if (!frame) return;
+		const scale = () => {
+			const big = grown(pixel(frame.clientWidth, frame.clientHeight, devicePixelRatio || 1));
+			frame.toggleAttribute("data-big", big > 1);
+			frame.style.setProperty("--big", `${big}`);
+			// The rafts are drawn as big as there's room for under the one at sea, in whole screen pixels.
+			const step = big * (devicePixelRatio || 1);
+			const whole = (want: number) => `${Math.max(1, Math.floor(want * step)) / step}px`;
+			const [wide, high] = [frame.clientWidth / big, frame.clientHeight / big];
+			frame.style.setProperty("--raft", whole(Math.min(wide < 700 ? 2.5 : 3.5, (wide - 16) / 132, (high - 300) / 69)));
+			frame.style.setProperty("--dot", whole(high < 420 ? 1 : 1.5));
+		};
+		const watch = new ResizeObserver(scale);
+		watch.observe(frame);
+		scale();
+		return () => watch.disconnect();
+	}, []);
+
 	// The scene fits around the text, which changes height with the question. A tall card pushes the raft up into view.
 	useLayoutEffect(() => {
 		const [frame, top, bottom, paper] = [box.current, head.current, foot.current, canvas.current];
@@ -200,8 +223,6 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			if (!sea) return;
 			const was = drawn.current;
 			const big = grown(pixel(frame.clientWidth, frame.clientHeight, devicePixelRatio || 1));
-			frame.toggleAttribute("data-big", big > 1);
-			frame.style.setProperty("--big", `${big}`);
 			const size = { width: frame.clientWidth, height: frame.clientHeight, head: (top?.offsetHeight ?? 0) * big };
 			const same = was.height === size.height;
 			// Changing the picture's size takes long enough to see, so there's always spare sea under it, and more is only added.
@@ -241,9 +262,9 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const begin = (to: Way) => {
 		const points = pointsOf(playOf(save, play.day, to).rounds);
 		voyage.current?.sound.start();
-		voyage.current?.lay(to, points);
-		if (isFinished(playOf(save, play.day, to).rounds)) return finish(to, false);
-		setLand(({ key }) => ({ name: NAMES[landOf(to, points)], key: key + 1 }));
+		voyage.current?.lay(to, points, courseOn(play.day));
+		if (isFinished(playOf(save, play.day, to).rounds, play.day)) return finish(to, false);
+		setLand(({ key }) => ({ name: NAMES[landOf(to, degreesOf(points, play.day))], key: key + 1 }));
 		ask(to, playOf(save, play.day, to).rounds.length);
 	};
 
@@ -272,6 +293,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			return;
 		}
 		voyage.current?.pass();
+		if (timeUp) voyage.current?.sound.play([{ kind: "out" }]);
 		arrive();
 	};
 
@@ -284,7 +306,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	useLayoutEffect(() => {
 		heard.current = {
 			at: (points) => {
-				if (where.current) where.current.textContent = `${NAMES[landOf(way, points)]}, ${bearing(way, points)}`;
+				if (where.current) where.current.textContent = `${NAMES[landOf(way, degreesOf(points, play.day))]}, ${bearing(way, degreesOf(points, play.day))}`;
 			},
 			arrived: arrive,
 		};
@@ -293,7 +315,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const goOn = () => {
 		// A key held down, or pressed twice by accident, shouldn't skip what the answer came to.
 		if (performance.now() - arrivedAt.current < 400) return;
-		if (isFinished(play.rounds)) return finish(way, true);
+		if (isFinished(play.rounds, play.day)) return finish(way, true);
 		ask(way, play.rounds.length);
 	};
 
@@ -317,6 +339,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		(left) => {
 			bar.current?.style.setProperty("--left", String(left / SECONDS));
 			bar.current?.toggleAttribute("data-low", left < 8);
+			voyage.current?.sound.count(left);
 		},
 		() => {
 			// Something typed and not sent still counts, if it's an answer.
@@ -345,8 +368,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 
 	const height = room?.height ?? 900;
 	const typed = size(text);
-	const [run, record] = [streak(save.days, play.day), bestStreak(save.days)];
-	const done = WAYS.every((each) => isFinished(playOf(save, play.day, each).rounds));
+	const run = streak(save.days, play.day);
+	const done = WAYS.every((each) => isFinished(playOf(save, play.day, each).rounds, play.day));
 	const ready = loaded.state === "ready" && scene !== "loading";
 	const under = phase === "ask" || phase === "sail" || phase === "told";
 	const passed = day !== null && phase === "over" && !late && tomorrow !== "" && today() > day;
@@ -357,7 +380,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				<canvas ref={canvas} aria-hidden="true" />
 
 				<header ref={head} className="hud">
-					<h1 id="question">{phase === "start" ? (late ? `Day ${day}` : "Longidude") : phase === "over" ? NAMES[landOf(way, sailed)] : question?.title}</h1>
+					<h1 id="question">{phase === "start" ? (late ? `Day ${day}` : "Longidude") : phase === "over" ? NAMES[landOf(way, far)] : question?.title}</h1>
 					{phase === "start" && (
 						<p>
 							{late && day !== null
@@ -368,14 +391,14 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					{/* While the raft is under way the scene writes this itself, many times a second. */}
 					{under && (
 						<p key={`${phase} ${index}`} ref={where} id="goal" data-goal={phase === "ask" ? way : undefined}>
-							{phase === "ask" ? GOALS[way] : `${NAMES[landOf(way, sailed)]}, ${bearing(way, sailed)}`}
+							{phase === "ask" ? GOALS[way] : `${NAMES[landOf(way, far)]}, ${bearing(way, far)}`}
 						</p>
 					)}
 					<div className="side">
 						{phase !== "start" && (
 							<p className="pips">
-								{under && <span className="sr-only">{`Question ${index + 1} of ${QUESTIONS}`}</span>}
-								{Array.from({ length: QUESTIONS }, (_, at) => {
+								{under && <span className="sr-only">{`Question ${index + 1} of ${questionsOn(play.day)}`}</span>}
+								{Array.from({ length: questionsOn(play.day) }, (_, at) => {
 									const each = play.rounds[at];
 									const told = at < index || phase === "told" || phase === "over";
 									return <i key={at} data-kind={each && told ? (each.name === null ? "none" : rate(each.points).kind) : at === index && under ? "now" : undefined} />;
@@ -389,6 +412,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 						)}
 						<button type="button" className="sound" aria-label={save.sound ? "Turn off sound" : "Turn on sound"} onPointerDown={holdFocus} onMouseDown={holdFocus} onClick={toggleSound}>
 							<span className={save.sound ? "icon-speaker-high/24" : "icon-speaker-slash/24"} />
+							{phase === "start" && !save.sound && <small>Sound</small>}
 						</button>
 					</div>
 					{phase === "ask" && <div ref={bar} className="time" aria-hidden="true" />}
@@ -401,7 +425,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				)}
 				{/* Focus is in the answer box, so a new question has to be read out. */}
 				<p role="status" className="sr-only">
-					{phase === "ask" && question ? `Question ${index + 1} of ${QUESTIONS}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late ? `Day ${day}` : ""}
+					{phase === "ask" && question ? `Question ${index + 1} of ${questionsOn(play.day)}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late ? `Day ${day}` : ""}
 				</p>
 
 				<div ref={foot} className="foot">
@@ -415,37 +439,21 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 									<Key onClick={() => void open(late && day !== null ? day : today())}>Try again</Key>
 								</>
 							)}
-							{(loaded.state === "ready" || loaded.state === "loading") && (
-								<div className="ways">
-									{(["west", "east"] as const).map((to) => {
-										const { rounds } = playOf(save, play.day, to);
-										const over = isFinished(rounds);
-										return (
-											<Key key={to} className={`way ${to}`} disabled={!ready} onClick={() => begin(to)}>
-												{over ? `${pointsOf(rounds)} of ${COURSE}` : rounds.length > 0 ? `Continue ${to}` : `Sail ${to}`}
-												<small>{over ? (late ? `Sailed ${to}` : `Sailed ${to} today`) : rounds.length > 0 ? `Question ${rounds.length + 1} of ${QUESTIONS}` : GOALS[to]}</small>
-											</Key>
-										);
-									})}
-								</div>
-							)}
-							<div className="row">
-								{late ? (
-									<Key className="dark" onClick={() => void open(today())}>
-										Today
-									</Key>
-								) : (
-									<p className="note">{done ? `Next voyages in ${tomorrow}` : record > 0 ? `Streak ${run}, best ${record}` : day === null ? "" : `Day ${day}`}</p>
-								)}
-								{day !== null && (late || day > 1) && (
-									<Key className="dark" onClick={() => setSheet("past")}>
-										Past days
-									</Key>
-								)}
-								<Key className="dark" onClick={() => setSheet("map")}>
-									Map
-								</Key>
-							</div>
+							<Start
+								day={play.day}
+								rounds={{ east: playOf(save, play.day, "east").rounds, west: playOf(save, play.day, "west").rounds }}
+								far={reach(save)}
+								sails={loaded.state === "ready" || loaded.state === "loading"}
+								ready={ready}
+								covered={sheet === "map"}
+								note={done ? `Next voyages in ${tomorrow}` : day === null ? "" : run > 0 ? `Day ${day}, streak ${run}` : `Day ${day}`}
+								late={late}
+								past={day !== null && (late || day > 1)}
+								onSail={begin}
+								onToday={() => void open(today())}
+								onMap={() => setSheet("map")}
+								onPast={() => setSheet("past")}
+							/>
 							<p className="by">
 								by <a href="https://bruhs.dev">bruhs</a>{" "}
 								<a href={`${base}/credits`}>Credits</a>
@@ -507,7 +515,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 						<>
 							<Told question={question} round={round} late={ranOut} />
 							<Key ref={next} onClick={goOn}>
-								{isFinished(play.rounds) ? "Finish" : "Next"}
+								{isFinished(play.rounds, play.day) ? "Finish" : "Next"}
 							</Key>
 						</>
 					)}
@@ -526,7 +534,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					)}
 				</div>
 			</div>
-			<Chart open={sheet === "map"} onClose={() => setSheet(null)} save={save} />
+			<Planet open={sheet === "map"} onClose={() => setSheet(null)} save={save} />
 			<Past
 				open={sheet === "past"}
 				onClose={() => setSheet(null)}

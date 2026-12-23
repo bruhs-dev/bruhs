@@ -1,6 +1,6 @@
 # Longidude
 
-A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of six questions a day, the same for everyone, with no account and no backend.
+A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone, with no account and no backend.
 
 The design and its reasons are in [`apps/longidude/docs/design.md`](docs/design.md).
 
@@ -24,19 +24,28 @@ In development, `?day=3` opens any day.
 | `src/world` | The scene, the picture to share and the sounds |
 | `src/components` | The screens |
 
-`src/world/voyage.ts` runs the scene. `art.ts`, `props.ts`, `lands.ts`, `rigging.ts` and `sky.ts` draw what is in it, `matter.ts` and `ripples.ts` move the loose pixels and the water, and `screen.ts` puts it all together under the lights. `ink.ts` needs the theme's colors before any art loads, so the page passes them in.
+`src/world/voyage.ts` runs the scene. `art.ts`, `props.ts`, `lands.ts`, `west.ts`, `rigging.ts` and `sky.ts` draw what is in it, `matter.ts` and `ripples.ts` move the loose pixels and the water, and `screen.ts` puts it all together under the lights. `ink.ts` needs the theme's colors before any art loads, so the page passes them in.
+
+`planet.ts` draws the map from the small lands in `minis.ts`, and `words.ts` the rafts on the start screen. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
 
 The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 
-## Add days
+## Make the days
 
 ```bash
-node scripts/days.ts 7 40      # seven more days, from starting number 40
+node scripts/days.ts 365       # days up to day 365
+node scripts/days.ts 365 8     # the same, from another starting number
 ```
 
-It prints days that keep the rules, to read over and paste into `src/data/days.ts`. Every day opens with one whole list each way. A list can open the same way again after 30 days (`AGAIN` in `src/data/course.ts`), and every other question is asked once, so it is the facts that run out first. If it can't make as many as you asked for, try another number. An id is `long` or `short`, a list, and then nothing, a fact or a spelling twist: `long animals`, `short countries africa`, `long fruits D`. The spelling twists are in `src/data/spelling.ts` and work on any list: `D` starts with it, `end-N`, `has-Q`, `no-E`, `double` for a double letter, and `same` for the same first and last letter. The tests hold every day to the rules.
+It rewrites `src/data/days.ts`. Days that are out, and the next three, are kept as they are. Every one after that is made again from the lists as they stand, so run it whenever a list is added or changed, and read some of the days over. If a day can't be made, try another number.
 
-Add days at the end. Don't reorder days that have been played.
+The rules are in `src/data/course.ts`, and the tests hold every day to them:
+
+- `MAKEUP` is what a voyage asks: a whole list, two first letters, another spelling twist, a fact and a spelling at once, and two facts.
+- `AGAIN` is how many days a question rests before it can come back: 30 for a whole list, 75 for a fact, 90 for a first letter and 120 for the rest. Whatever has waited longest goes first, so the game never runs out.
+- `flaw` turns down questions that are too hard, too long or too easy to win.
+
+An id is `long` or `short`, a list, and then nothing, a fact, a spelling twist, or a fact and a spelling: `long animals`, `short countries africa`, `long fruits D`, `short animals fly+C`. The spelling twists are in `src/data/spelling.ts` and work on any list: `D` starts with it, `end-N`, `has-Q`, `no-E`, `double` for a double letter, and `same` for the same first and last letter.
 
 ## Add a list
 
@@ -46,7 +55,7 @@ Copy the shape of `src/data/lists/states.ts` and add the list to `src/data/lists
 node scripts/lists.ts states
 ```
 
-It prints the list's longest and shortest names, so mistakes stand out, and says which facts and spelling twists have enough answers to be a question. Pass no id to report on every list.
+It prints the list's longest and shortest names, so mistakes stand out, and says which facts and spelling twists have enough answers to be a question. Pass no id to report on every list. If players could mix the new list up with another, add both to a row of `KIN` in `src/data/course.ts`, so a voyage never has the two.
 
 Mark a fact with `?` when people could argue about it. The name is then accepted and never shown or counted against another. When a fact is about the name and not the thing, such as "with berry in its name", give it a `named` pattern, so only the names that match it answer. Put names that must never be read as a slip for something else in `apart`.
 
@@ -57,3 +66,4 @@ Live at https://bruhs.io/longidude since 2026-12-22, which is day 1. Vercel proj
 - The build goes to `dist/longidude`, so the site serves the game under its own path. `vercel.json` sends `bruhs.io` itself to the game until there is a games hub.
 - It launched quietly: `vercel.json` sends `X-Robots-Tag: noindex`. Take that out when the game is announced.
 - The address, the save key `bruhs:longidude` and `FIRST_DAY` must not change, or players lose their streaks. Days that have been played must not change either. Later ones can.
+- Days 1 to 7 have six questions a voyage and later ones seven. `SIXES` in `src/game/lands.ts` says so. **Seven has to be live before day 8, 2026-12-29.** If it goes out later, set `SIXES` to a day after that and run `node scripts/days.ts 365` first, or voyages finished with six turn unfinished.

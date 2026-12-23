@@ -1,19 +1,19 @@
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { dateOf, months } from "../game/calendar.ts";
-import { COURSE, type LandName, NAMES, type Way, landOf } from "../game/lands.ts";
-import { type Round, isFinished, pointsOf } from "../game/rules.ts";
+import { type LandName, NAMES, type Way, courseOn, landOf } from "../game/lands.ts";
+import { type Round, farOf, isFinished, pointsOf } from "../game/rules.ts";
 import { type Save, playOf } from "../game/save.ts";
 import Sheet from "./Sheet.tsx";
 
 const COLUMNS: Way[] = ["west", "east"];
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const written = (day: number) => dateOf(day).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
-const progress = (rounds: readonly Round[]) => (rounds.length === 0 ? "not sailed" : isFinished(rounds) ? `${pointsOf(rounds)} of ${COURSE}` : "part way");
+const progress = (rounds: readonly Round[], day: number) => (rounds.length === 0 ? "not sailed" : isFinished(rounds, day) ? `${pointsOf(rounds)} of ${courseOn(day)}` : "part way");
 
 /** The land the day's best voyage came to, once one is finished. */
 function reached(save: Save, day: number): LandName | null {
-	const [best] = COLUMNS.map((way) => playOf(save, day, way)).filter(({ rounds }) => isFinished(rounds)).sort((a, b) => pointsOf(b.rounds) - pointsOf(a.rounds));
-	return best ? landOf(best.way, pointsOf(best.rounds)) : null;
+	const [best] = COLUMNS.map((way) => playOf(save, day, way)).filter(({ rounds }) => isFinished(rounds, day)).sort((a, b) => pointsOf(b.rounds) - pointsOf(a.rounds));
+	return best ? landOf(best.way, farOf(best.rounds, day)) : null;
 }
 
 interface Props {
@@ -56,13 +56,13 @@ export default function Past({ open, onClose, onPick, save, today, total }: Prop
 									<button
 										type="button"
 										aria-current={day === today ? "date" : undefined}
-										aria-label={`${written(day)}, day ${day}. ${ways.map(({ way, rounds }) => `${way === "west" ? "West" : "East"} ${progress(rounds)}.`).join(" ")}${land ? ` Reached ${NAMES[land]}.` : ""}`}
+										aria-label={`${written(day)}, day ${day}. ${ways.map(({ way, rounds }) => `${way === "west" ? "West" : "East"} ${progress(rounds, day)}.`).join(" ")}${land ? ` Reached ${NAMES[land]}.` : ""}`}
 										onClick={() => onPick(day)}
 									>
 										<span>{date}</span>
 										{land && <Fruit land={land} />}
 										{ways.map(({ way, rounds }) => (
-											<i key={way} data-way={way} data-begun={rounds.length > 0 || undefined} style={{ "--far": pointsOf(rounds) / COURSE } as CSSProperties} />
+											<i key={way} data-way={way} data-begun={rounds.length > 0 || undefined} style={{ "--far": pointsOf(rounds) / courseOn(day) } as CSSProperties} />
 										))}
 									</button>
 								</li>
