@@ -287,19 +287,19 @@
       .skip { min-height: 50px; }
       .count { line-height: 50px; }
     }
-    /* With Safari's row of tabs over it as well there are 60 pixels, and everything is as low as it can be and still be read. */
+    /* Safari's row of tabs leaves 60 pixels and Chrome on Android 52, so everything is as low as it can be and still be read. */
     .game[data-flat][data-phase="ask"] {
-      .hud { padding-block: 3px 0; }
+      .hud { padding-block: 1px 0; }
       .hud h1 { line-height: 1; }
       .hud > p[data-goal] { margin: 0; padding: 0 6px 2px; font-size: 14px; line-height: 16px; }
       .hud .side { height: 18px; }
       .hud .score { font-size: 18px; }
-      .hud .time { margin-top: 1px; height: 3px; }
-      .foot { padding-block: 0 2px; }
-      .line, .key, .box::after, textarea { min-height: 32px; }
-      .box, .box::after, textarea { max-height: 32px; }
+      .hud .time { margin-top: 0; height: 3px; }
+      .foot { padding-block: 0 1px; }
+      .line, .key, .box::after, textarea { min-height: 28px; }
+      .box, .box::after, textarea { max-height: 28px; }
       .box::after, textarea { padding-block: 1px; }
-      .count { line-height: 32px; }
+      .count { line-height: 28px; }
       .line .note { padding: 0 6px; font-size: 12px; }
     }
   }
