@@ -48,7 +48,7 @@ extension DiskModel {
         scope = root.path
         // Watching from before the scan begins catches what changes while it runs.
         let since = DiskWatcher.currentEventID, began = Date()
-        operation = Task {
+        operation = Task { [self] in
             defer { if generation == id { isScanning = false } }
             await runner.cancel()
             do {
@@ -109,7 +109,7 @@ extension DiskModel {
         operation?.cancel()
         let id = UUID(); generation = id
         problem = nil; progress = nil; isScanning = true
-        operation = Task {
+        operation = Task { [self] in
             defer { if generation == id { isScanning = false; rescanning = nil } }
             await runner.cancel()
             for folder in folders {
