@@ -1810,7 +1810,7 @@ const glance = bruhSvg({ variant: "right" });
 Run `bruhs-theme-brand` with the app's public folder and its name. Keep it as a script, and run that script with `--check` in your `check` script, so the files can't drift from the tokens. Writing needs `@resvg/resvg-js`. Checking needs nothing.
 
 ```json
-"brand": "bruhs-theme-brand public --name Domains",
+"brand": "bruhs-theme-brand public --name Storage",
 "check": "biome check . && pnpm run brand --check"
 ```
 

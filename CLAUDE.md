@@ -15,7 +15,7 @@ pnpm dev:design
 Starts the design system documentation site. Dev servers run through
 [portless](https://github.com/vercel-labs/portless), so each app is served at a stable
 named URL instead of a port: `design-bruhs.localhost`, `www-bruhs.localhost`,
-`domains-bruhs.localhost`, `storage-bruhs.localhost`, `outside-bruhs.localhost`, `longidude-bruhs.localhost`. The first run
+`storage-bruhs.localhost`, `outside-bruhs.localhost`, `longidude-bruhs.localhost`. The first run
 starts an HTTPS proxy (may prompt for sudo to bind port 443). Set `PORTLESS=0` before any
 `pnpm dev:*` command to bypass the proxy and use the plain port.
 
@@ -24,9 +24,9 @@ starts an HTTPS proxy (may prompt for sudo to bind port 443). Set `PORTLESS=0` b
 ```bash
 pnpm check:design
 pnpm check:www
-pnpm check:domains
+pnpm check:storage
 ```
-Type checking for individual apps. The design and www apps use Astro's TypeScript checker, while domains uses Biome for linting and type checking.
+Type checking for individual apps. The design and www apps use Astro's TypeScript checker, while storage uses Biome for linting.
 
 **Build all packages:**
 ```bash
@@ -40,12 +40,6 @@ pnpm dev:www
 ```
 Starts the simple landing page on default port.
 
-**Start domains app:**
-```bash
-pnpm dev:domains
-```
-Starts the domain search application using TanStack Start.
-
 **Package management:**
 Always use `pnpm` for installing dependencies. This is a pnpm workspace with strict dependency management.
 
@@ -54,7 +48,6 @@ Always use `pnpm` for installing dependencies. This is a pnpm workspace with str
 ### Monorepo Structure
 - **`apps/design/`** - Astro 5 static site for design system documentation
 - **`apps/www/`** - Simple landing page/portfolio site (Astro 5)
-- **`apps/domains/`** - Domain search application (TanStack Start + React 19)
 - **`apps/outside/`** - Outside, the Expo pixel step MMO. Follow `apps/outside/AGENTS.md`, including its standing goal: keep polishing the game every session
 - **`apps/outside-site/`** - Outside's landing page and waitlist for `outside.bruhs.app` (static Astro 5). Renders the game's own sprites, scenes and data from `apps/outside` at build time
 - **`apps/longidude/`** - Longidude, the daily word game for `bruhs.io/longidude` (static Astro 7 with one React island; `apps/accounts` keeps the voyages of players who sign in). See its `README.md` before adding lists or days
@@ -71,15 +64,14 @@ Docs sit beside what they describe: `apps/<app>/docs/` or `packages/<package>/do
 
 ### Technology Stack
 - **Astro 5** - Static site generator with React islands for interactivity
-- **TanStack Start** - Full-stack React framework with SSR (domains app)
-- **React 19** - For interactive components and full-stack domains app
+- **TanStack Start** - Full-stack React framework with SSR (storage app)
+- **React 19** - For interactive components and the full-stack storage app
 - **TailwindCSS 4** - Utility-first CSS with custom design tokens
 - **TypeScript 5.8.3** - Strict mode enabled
 - **Turborepo** - Build orchestration
 - **pnpm workspaces** - Package management
 - **Shiki** - Code syntax highlighting
-- **Biome v2** - Fast linting and code checking (configured for domains app only)
-- **TanStack Query** - Data fetching and caching (domains app)
+- **Biome v2** - Fast linting and code checking (storage, outside, api and accounts)
 - **Vite** - Fast build tool for TanStack Start application
 
 ### Design System Architecture
@@ -155,7 +147,7 @@ The design system includes a code viewer that generates copy-paste ready React c
 - `turbo.json` - Build pipeline configuration with dependency management
 - `pnpm-workspace.yaml` - Workspace definition for apps and packages
 - `astro.config.mjs` - Astro configuration with React integration and Vercel adapter
-- `apps/domains/biome.jsonc` - Biome linting configuration for domains app only
+- `biome.json` or `biome.jsonc` in each app that uses it - Biome linting configuration
 
 **Data:**
 - `apps/design/src/data/` - Structured data exports for colors, typography, and branding

@@ -55,7 +55,7 @@ touches `fs` for scanning — it spawns the binary, streams NDJSON, and renders.
 - **Fallback:** if `getattrlistbulk` FFI is unavailable, fall back to `std::fs` walk so the
   binary still works (slower). FFI is the fast path.
 
-### Web app (`apps/storage/`, TanStack Start, mirrors `apps/domains`)
+### Web app (`apps/storage/`, TanStack Start)
 
 - **Server functions:**
   - `scan(root)` — spawns scanner, streams progress + tree to the client.
