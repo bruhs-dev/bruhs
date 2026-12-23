@@ -319,6 +319,11 @@
   .globe footer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: min(100%, 520px * var(--big, 1)); margin-inline: auto; padding: 0 16px max(16px, env(safe-area-inset-bottom)); text-align: center; }
   .globe footer strong { display: block; font: 700 calc(21px * var(--big, 1))/1.1 var(--font-pixel); }
   .globe footer p { margin-top: 4px; font-size: calc(14px * var(--big, 1)); line-height: 1.3; text-wrap: balance; }
+  /* A phone has no room for the words between the buttons. They'd wrap for some lands and not others, and move the planet as it turns. */
+  @media (max-width: 519px) {
+    .globe footer { grid-template-columns: 1fr 1fr; gap: 12px 8px; }
+    .globe footer [role="status"] { grid-area: 1 / 1 / auto / -1; margin-inline: -8px; }
+  }
   .globe button:focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     .globe {
