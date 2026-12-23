@@ -1,6 +1,6 @@
 # bruhs-api
 
-The shared bruhs backend lives in this monorepo and uses Convex. Outside's private weekly step races are its first domain. Convex Auth's anonymous provider keeps the existing device-bound guest experience; shared accounts across future apps remain future work. Guest sessions currently inherit the SDK's 30-day total lifetime and cannot be recovered after expiry or reinstall.
+The shared bruhs backend lives in this monorepo and uses Convex. Outside's private weekly step races are its first domain. Convex Auth's anonymous provider keeps the existing device-bound guest experience; accounts shared across Bruhs products are separate, in [`apps/accounts`](../accounts/README.md). Guest sessions currently inherit the SDK's 30-day total lifetime and cannot be recovered after expiry or reinstall.
 
 ## Local development
 

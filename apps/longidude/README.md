@@ -1,6 +1,6 @@
 # Longidude
 
-A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone, with no account. It needs no backend to play; `apps/api` only takes the words players say we missed and adds up how voyages go.
+A daily word game for `bruhs.io/longidude`. Sail a raft east on answers with the most letters, or west on ones with the fewest. Two voyages of seven questions a day, the same for everyone. It needs no account and no backend to play. `apps/api` takes the words players say we missed and adds up how voyages go, and [`apps/accounts`](../accounts/README.md) keeps the voyages of players who sign in.
 
 The design and its reasons are in [`apps/longidude/docs/design.md`](docs/design.md).
 
@@ -85,9 +85,15 @@ node scripts/counts.ts --local    # from the API on this computer
 
 A "player" is a browser, so one person on a phone and a laptop is two. Anyone can send made-up counts with curl, so they say how things are going and are never a basis for a leaderboard.
 
+## Signing in
+
+A player who signs in has their voyages on every device. The browser's own save is still the one the game plays from, and the account has a second copy. `src/game/account.ts` works out whose voyages a browser has, and `bruhs-accounts/longidude` how two copies are joined. [The design](../accounts/docs/design.md) has the rules and the reasons.
+
+The button is there only when the page is built with `PUBLIC_ACCOUNTS_URL`. Without it, or for somebody who isn't signed in, none of the sign-in code loads.
+
 ## Deploying
 
-Live at https://bruhs.io/longidude since 2026-12-22, which is day 1. Vercel project `bnle/bruhs-longidude` builds every push to `main` that changes this app, `packages/ui` or the lockfile, straight to production.
+Live at https://bruhs.io/longidude since 2026-12-22, which is day 1. Vercel project `bnle/bruhs-longidude` builds every push to `main` that changes this app, `apps/accounts`, `packages/ui` or the lockfile, straight to production. The build tests and deploys `apps/accounts` first (`scripts/vercel-build.sh`), which needs `CONVEX_DEPLOY_KEY` for Production.
 
 - The build goes to `dist/longidude`, so the site serves the game under its own path. `vercel.json` sends `bruhs.io` itself to the game until there is a games hub.
 - It launched quietly: `vercel.json` sends `X-Robots-Tag: noindex`. Take that out when the game is announced.

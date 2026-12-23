@@ -1,0 +1,45 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+// What a Bruhs account keeps. Google's brand check, the account panel in Longidude and its credits page link here.
+// Keep it true to the code: the tables are in apps/accounts/convex/schema.ts, what Google sends is handled in
+// apps/accounts/convex/users.ts, and deleting is `remove` there. Bump the date when anything below changes.
+const UPDATED = "December 23, 2026";
+const CONTACT = "contact@bruhs.dev";
+---
+
+<BaseLayout title="Bruhs account privacy" description="What a Bruhs account keeps, why, where, and how to delete it." path="privacy">
+  <main class="mx-auto flex max-w-xl flex-col gap-10 px-5 py-16 text-body text-rambutan-200">
+    <header class="flex flex-col gap-3">
+      <h1 class="text-h2 font-semibold text-rambutan-50">Bruhs account privacy</h1>
+      <p>A Bruhs account is optional. It keeps your progress in Bruhs products on every device you sign in on. Today that means the word game <a class="link tone-durian" href="https://bruhs.io/longidude">Longidude</a>.</p>
+      <p class="text-body-sm text-rambutan-300">Updated {UPDATED}</p>
+    </header>
+    <section class="flex flex-col gap-3">
+      <h2 class="text-h4 font-semibold text-rambutan-50">What we keep</h2>
+      <p>You sign in with Google. We keep the ID Google has for you, so we know it’s you next time, and your email address, so you can see which account you’re in and we can help if you write to us.</p>
+      <p>We also keep what you save in a Bruhs product. For Longidude that’s your voyages: the days you played, your answers and their points.</p>
+      <p>Google sends us your name and picture too. We don’t store them.</p>
+    </section>
+    <section class="flex flex-col gap-3">
+      <h2 class="text-h4 font-semibold text-rambutan-50">What we do with it</h2>
+      <p>We use it to give you your progress back, and nothing else. We don’t sell it, show ads or track you.</p>
+    </section>
+    <section class="flex flex-col gap-3">
+      <h2 class="text-h4 font-semibold text-rambutan-50">Where it is</h2>
+      <p>Your account is stored with Convex, our database host. Vercel serves our sites and passes your sign-in on to it. Like the servers of any website, theirs see your IP address.</p>
+      <p>Your browser keeps you signed in, and has its own copy of your voyages, until you sign out.</p>
+    </section>
+    <section class="flex flex-col gap-3">
+      <h2 class="text-h4 font-semibold text-rambutan-50">Deleting it</h2>
+      <p>We keep your account until you delete it. In Longidude, open the map, then Account, then Delete account. Your email address, Google’s ID for you and your saved voyages are deleted at once, and you’re signed out everywhere. Browsers you played in keep their own copy.</p>
+      <p>One random ID stays in our sign-in system. It’s linked to nothing and says nothing about you.</p>
+    </section>
+    <section class="flex flex-col gap-3">
+      <h2 class="text-h4 font-semibold text-rambutan-50">Everything else</h2>
+      <p>Outside doesn’t use Bruhs accounts and has <a class="link tone-pandan" href="https://outside.bruhs.app/privacy">its own privacy policy</a>.</p>
+      <p>Email <a class="link tone-blueberry" href={`mailto:${CONTACT}`}>{CONTACT}</a> about your data or anything on this page.</p>
+    </section>
+    <a class="link tone-durian self-start" href="/">Back to Bruhs</a>
+  </main>
+</BaseLayout>

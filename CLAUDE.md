@@ -57,8 +57,9 @@ Always use `pnpm` for installing dependencies. This is a pnpm workspace with str
 - **`apps/domains/`** - Domain search application (TanStack Start + React 19)
 - **`apps/outside/`** - Outside, the Expo pixel step MMO. Follow `apps/outside/AGENTS.md`, including its standing goal: keep polishing the game every session
 - **`apps/outside-site/`** - Outside's landing page and waitlist for `outside.bruhs.app` (static Astro 5). Renders the game's own sprites, scenes and data from `apps/outside` at build time
-- **`apps/longidude/`** - Longidude, the daily word game for `bruhs.io/longidude` (static Astro 7 with one React island, no backend). See its `README.md` before adding lists or days
+- **`apps/longidude/`** - Longidude, the daily word game for `bruhs.io/longidude` (static Astro 7 with one React island; `apps/accounts` keeps the voyages of players who sign in). See its `README.md` before adding lists or days
 - **`apps/api/`** - `bruhs-api`, the shared Convex backend
+- **`apps/accounts/`** - `bruhs-accounts`, the Convex backend for Bruhs accounts: signing in with Google, and what each product saves for a person. See its `README.md`
 - **`packages/ui/`** - Shared components, styles, and design tokens
 
 ### Docs

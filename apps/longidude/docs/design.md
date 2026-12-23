@@ -123,7 +123,7 @@ Decided on 2026-12-23, before showing the game to anyone, because the question r
 - What is counted is voyages started, finished and shared, how each question is answered, and whether a day's player is new, played the day before or has been away. The browser works that last one out from its own save.
 - Only totals are kept. There is no id, no account and no answer text, so nothing says which counts came from the same person. The credits page says what is counted.
 - The game holds on to what happens and sends it when a voyage ends or the page is put away. It never waits for it, and plays the same without it.
-- Sign-in comes later and is separate. It will need its own table for a player's voyages, filled from the save, and these totals stay without names.
+- Signing in is separate. An account's voyages are in another backend, so these totals can't be matched to anyone. [`apps/accounts/docs/design.md`](../../accounts/docs/design.md) has that design.
 
 ## The world
 
@@ -255,7 +255,7 @@ A script prints each list's size, its longest and shortest names and any odd len
 
 ## Build
 
-- One static Astro site with one React island. Its only backend is two routes in `apps/api`, one that takes words we missed and one that counts how voyages go. The address is `bruhs.io/longidude`, and `longidude-bruhs.localhost` in development. It must not move after launch, or streaks are lost.
+- One static Astro site with one React island. It needs no backend to play. Two routes in `apps/api` take words we missed and count how voyages go, and `apps/accounts` keeps the voyages of players who sign in. The address is `bruhs.io/longidude`, and `longidude-bruhs.localhost` in development. It must not move after launch, or streaks are lost.
 - One file per day, so tomorrow isn't in the page.
 - A save keeps the rounds of every voyage, finished or not, under `bruhs:longidude`. The map, the streak and the farthest are all worked out from those. An answer is saved before the raft moves.
 - The game is dark only.
