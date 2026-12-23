@@ -134,6 +134,7 @@ import PithCore
         guard let process else { return }
         stream?.stop()
         rebuildReason = reason
+        if let reason { NSLog("Pith: mapping the disk again. %@", reason) }
         // A walk starts the scanner's index over, and the relists Check Again asked for with it, which the walk lists.
         checksAsked = []
         // Watching from before the walk begins catches what changes while it runs.
@@ -244,12 +245,14 @@ import PithCore
         case .opened(let opened):
             if opened.locked { NSLog("Pith: another copy of Pith keeps the disk map, so this one won’t save it.") }
             guard opened.restored, let through = opened.through, let savedAt = opened.savedAt else {
+                NSLog("Pith: no saved disk map to open: %@.", opened.reason ?? "the scanner gave no reason")
                 state = .unmapped
                 if firstMapWanted { walk(reason: nil) }
                 return
             }
             updatedAt = savedAt
-            let plan = LivePlan.after(through: through, savedAt: savedAt, current: FSEventsGetCurrentEventId()) { [root] date in
+            let current = FSEventsGetCurrentEventId()
+            let plan = LivePlan.after(through: through, savedAt: savedAt, current: current) { [root] date in
                 LivePlan.lastEvent(before: date, onVolumeOf: root)
             }
             switch plan {
@@ -262,6 +265,7 @@ import PithCore
                 changedSinceTree = true
                 changed?()
             case .rebuild(let reason):
+                NSLog("Pith: the disk map was saved through event \(through) at \(savedAt), and FSEvents is at \(current).")
                 walk(reason: reason)
             }
         case .progress(_, let files, let bytes, let errors, let asking):
