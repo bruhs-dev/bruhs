@@ -8,7 +8,7 @@ import { sendMiss } from "../game/misses.ts";
 import type { Questions } from "../game/question.ts";
 import { read } from "../game/read.ts";
 import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game/rules.ts";
-import { KEY, type Save, counts, emptySave, keep, playOf, readSave, streak } from "../game/save.ts";
+import { KEY, type Save, counts, emptySave, keep, movedOn, playOf, readSave, streak } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { type Drawn, drawnFor, floats, grown, pixel } from "../world/size.ts";
 import { hatOn } from "../world/secrets.ts";
@@ -154,19 +154,21 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const far = degreesOf(sailed, play.day);
 
 	/** Changes the save as it is in the browser now, since another tab may have written to it. */
-	const store = (change: (now: Save) => Save) => {
-		const changed = change(readable.current ? loadSave() : save);
+	const store = (change: (now: Save) => Save): Save => {
+		const now = readable.current ? loadSave() : save;
+		const changed = change(now);
 		setSave(changed);
+		if (changed === now) return changed;
 		try {
 			localStorage.setItem(KEY, JSON.stringify(changed));
 		} catch {
 			// Storage is full or blocked. The day can still be played, from memory.
 			readable.current = false;
 		}
+		return changed;
 	};
 
-	const open = useCallback(async (number: number) => {
-		const saved = loadSave();
+	const open = useCallback(async (number: number, saved = loadSave()) => {
 		const to = wayToGo(saved, number);
 		opened.current = number;
 		setSave(saved);
@@ -233,18 +235,21 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		};
 	}, [tally]);
 
+	/** The save changed somewhere other than in this game. It only matters to a voyage under way if it has moved this same one on, or taken it away. */
+	const catchUp = (changed: Save) => {
+		if (day === null) return;
+		const [further, gone] = [movedOn(save, changed, day, way), movedOn(changed, save, day, way)];
+		if (phase === "start" || gone || (further && phase !== "over")) void open(late ? day : today(), changed);
+		else setSave(changed);
+	};
+
 	// A tab left open since yesterday. A voyage under way, or its result, stays until the player moves on.
 	useEffect(() => {
 		const refresh = () => {
 			if (!document.hidden && phase === "start" && !late && day !== null && today() !== day) void open(today());
 		};
-		// Another tab saved something. It only matters to a voyage under way if it has moved this same one on.
 		const follow = (event: StorageEvent) => {
-			if (event.key !== KEY || day === null) return;
-			const changed = loadSave();
-			const moved = playOf(changed, day, way).rounds.length > playOf(save, day, way).rounds.length;
-			if (phase === "start" || (moved && phase !== "over")) void open(late ? day : today());
-			else setSave(changed);
+			if (event.key === KEY) catchUp(loadSave());
 		};
 		document.addEventListener("visibilitychange", refresh);
 		window.addEventListener("storage", follow);
@@ -252,7 +257,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			document.removeEventListener("visibilitychange", refresh);
 			window.removeEventListener("storage", follow);
 		};
-	}, [day, late, open, phase, save, way]);
+	});
 
 	// How big everything is drawn. It doesn't wait for the scene, so nothing changes size once that's here.
 	useLayoutEffect(() => {

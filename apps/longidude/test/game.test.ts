@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clock, dateOf, dayNumber, months, untilTomorrow } from "../src/game/calendar.ts";
-import { NAMES, ORDER, SIXES, STARTS, bearing, courseOn, degreesOf, landOf, legOf } from "../src/game/lands.ts";
+import { NAMES, ORDER, SIXES, STARTS, type Way, bearing, courseOn, degreesOf, landOf, legOf } from "../src/game/lands.ts";
 import type { Question } from "../src/game/question.ts";
 import { type Play, type Round, answer, farOf, gradeOf, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
-import { type Save, bestStreak, counts, emptySave, farthest, keep, playOf, readSave, sailed, streak } from "../src/game/save.ts";
+import { type Save, bestStreak, counts, emptySave, farthest, keep, movedOn, playOf, readSave, sailed, streak, takeIn } from "../src/game/save.ts";
 import { shareText } from "../src/game/share.ts";
 
 /** Ten things: two of three letters, five of four, two of six and one of nine. */
@@ -175,4 +175,26 @@ test("the calendar has every month since the first day, with the newest first", 
 	]);
 	assert.deepEqual(months(1, "2027-03-01"), [{ name: "March 2027", days: [1] }]);
 	assert.deepEqual(months(0, "2026-12-22"), []);
+});
+
+test("a voyage has moved on only if there are more rounds of that one", () => {
+	const upTo = (rounds: number, day = 3, way: Way = "east"): Save => keep(emptySave(), { day, way, rounds: Array.from({ length: rounds }, () => ({ name: "kiwi", points: 9 })) });
+	assert.equal(movedOn(upTo(1), upTo(2), 3, "east"), true);
+	assert.equal(movedOn(upTo(0), upTo(1), 3, "east"), true);
+	assert.equal(movedOn(upTo(1), upTo(2), 3, "west"), false);
+	assert.equal(movedOn(upTo(1), upTo(2), 4, "east"), false);
+	assert.equal(movedOn(upTo(2), upTo(2), 3, "east"), false);
+	assert.equal(movedOn(upTo(2), upTo(1), 3, "east"), false);
+});
+
+test("voyages from outside join the save, and it's the same save if they add nothing", () => {
+	const kiwi = { name: "kiwi", points: 9 };
+	const save: Save = { v: 2, days: { 3: { east: [kiwi], west: [] } }, muted: true };
+	assert.equal(takeIn(save, {}), save);
+	assert.equal(takeIn(save, { 3: { east: [{ ...kiwi }], west: [] } }), save);
+	assert.deepEqual(takeIn(save, { 3: { east: [], west: [kiwi] }, 4: { east: [kiwi], west: [], late: ["east"] } }), {
+		v: 2,
+		days: { 3: { east: [kiwi], west: [kiwi] }, 4: { east: [kiwi], west: [], late: ["east"] } },
+		muted: true,
+	});
 });

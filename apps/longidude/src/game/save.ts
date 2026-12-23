@@ -1,3 +1,4 @@
+import { type Days, join } from "bruhs-accounts/longidude";
 import { BEST, WAYS, type Way, questionsOn } from "./lands.ts";
 import { type Play, type Round, farOf, isFinished } from "./rules.ts";
 
@@ -27,6 +28,15 @@ export function keep(save: Save, { day, way, rounds }: Play, late = false): Save
 	const after: Voyages = { ...before, [way]: rounds };
 	if (late) after.late = WAYS.filter((each) => each === way || before.late?.includes(each));
 	return { ...save, days: { ...save.days, [day]: after } };
+}
+
+/** Whether there are more rounds of a voyage than there were. */
+export const movedOn = (before: Save, after: Save, day: number, way: Way): boolean => playOf(after, day, way).rounds.length > playOf(before, day, way).rounds.length;
+
+/** The save with an account's voyages joined to it, or the very same save if they add nothing. */
+export function takeIn(save: Save, days: Days): Save {
+	const joined = join(days, save.days);
+	return JSON.stringify(joined) === JSON.stringify(save.days) ? save : { ...save, days: joined };
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
