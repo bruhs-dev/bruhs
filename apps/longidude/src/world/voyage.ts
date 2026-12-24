@@ -896,10 +896,11 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			flash = Math.max(flash, 0.24);
 			sound.play([{ kind: "thunder" }]);
 		}
-		world.wind = here.air[0]!.wind;
+		const all = trim()?.air?.[here.fruit] ?? here.air;
+		world.wind = all[0]!.wind;
 		world.from = camera - 80;
 		world.to = camera + W + 80;
-		if (!calm) for (const air of here.air) {
+		if (!calm) for (const air of all) {
 			if (air.kind === "rain") {
 				// Where it lands. What's still falling is only drawn.
 				if (Math.random() < dt * 24) { const [x, y] = [Math.random() * W, S - 20 + Math.random() * (deep - S + 20)]; ripples.push(x, y, 0.16, 1); }
@@ -911,7 +912,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 				const ink = pack(col(air.inks[Math.floor(Math.random() * air.inks.length)]!));
 				if (air.kind === "mote") matter.add(Kind.mote, camera + Math.random() * W, Math.random() * 60, air.wind, air.rise ?? 0, ink, air.life * (0.6 + Math.random() * 0.6), plane, Math.random() > 0.75 ? 2 : 1);
 				// Some comes in on the wind from the side, the rest from above.
-				else matter.add(Kind.drift, camera - air.wind * 2 + Math.random() * (W + Math.abs(air.wind) * 2 + raft.speed * 1.5), air.low ? 6 + Math.random() * air.low : 50 + Math.random() * (S - 50), air.wind, -air.fall, ink, air.life, plane);
+				else matter.add(Kind.drift, camera - air.wind * 2 + Math.random() * (W + Math.abs(air.wind) * 2 + raft.speed * 1.5), air.low ? 6 + Math.random() * air.low : 50 + Math.random() * (S - 50), air.wind, -air.fall, ink, air.life, plane, air.big);
 			}
 		}
 		matter.step(dt, clock, world);

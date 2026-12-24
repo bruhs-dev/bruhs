@@ -28,7 +28,7 @@ In development, `?day=3` opens any day.
 
 `life.ts` runs whatever moves by itself or answers a finger. `jumpers.ts` draws what jumps and the whale, `marks.ts` records what can be touched as a place draws itself, `pokes.ts` draws what it does then, and `secrets.ts` has the words that call an animal and the hats.
 
-`src/game/holidays.ts` says which days are holidays. `trim.ts` lists what a holiday can put on things, and each one's art is a file in `holidays/` that loads on its days only, drawn with the lights, wreaths and presents in `holidays/kit.ts`.
+`src/game/holidays.ts` says which days are holidays, and which are a season in Pandan Bay. `trim.ts` lists what either can put on things, and each one's art is a file in `holidays/` that loads on its days only, drawn with the lights, wreaths and presents in `holidays/kit.ts`.
 
 `planet.ts` draws the map from the small lands in `minis.ts`, `dock.ts` the jetty, the moored rafts and the jump onto one, `words.ts` the crate and the lantern under them, `crates.ts` a past day's crate, `boats.ts` an icon for each rating, and `picture.ts` the picture to share. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its tree in `trees.ts`, what jumps there in `jumpers.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
 
@@ -40,7 +40,7 @@ The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 
 ## Add a holiday
 
-Add its days to `src/game/holidays.ts`, its art to `src/world/holidays` and that file to `ART` in `src/world/trim.ts`, and its name to the loop in `test/trim.test.ts`, which holds it to decorating every place. A place that needs something nobody else has goes in `places`, or in `live` if it moves. In development, `?day=4` shows that day's decorations. To see many places at once:
+Add its days to `src/game/holidays.ts`, its art to `src/world/holidays` and that file to `ART` in `src/world/trim.ts`, its hat to `HATS` in `src/world/secrets.ts` if it has one, and its name to `OCCASIONS` in `test/trim.test.ts`, which holds it to decorating every place. A season goes the same way and only decorates the bay. Lunar New Year has a date for each year, so add more before 2032. A place that needs something nobody else has goes in `places`, or in `live` if it moves. In development, `?day=4` shows that day's decorations. To see many places at once:
 
 ```bash
 cd docs/festive/sketches

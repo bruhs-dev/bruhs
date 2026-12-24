@@ -1,8 +1,8 @@
-/** What a holiday puts on things. The things ask as they draw themselves, and on most days there's nothing to put on. */
-import type { Holiday } from "../game/holidays.ts";
+/** What a holiday or a season puts on things. The things ask as they draw themselves, and on most days there's nothing to put on. */
+import type { Occasion } from "../game/holidays.ts";
 import type { LandName } from "../game/lands.ts";
 import type { Ctx } from "./ink.ts";
-import type { Stage } from "./place.ts";
+import type { Air, Stage } from "./place.ts";
 
 type Ball = readonly [x: number, y: number, r: number];
 /** A place on the way: its land and which of the land's places it is, or one of the two at the ends. */
@@ -12,6 +12,8 @@ export type PlaceId = `${LandName} ${0 | 1 | 2}` | "home" | "finish";
 export interface Trim {
 	/** Over the leaves of a tree and under its fruit. The balls are what its crown is made of. */
 	tree?(g: Ctx, crown: readonly Ball[], seed: number, scale: number): void;
+	/** The inks of a sea almond's leaves, from dark to light. It's the tree only Pandan Bay has. */
+	almond?(seed: number): string[];
 	/** A palm. `at` gives the middle of its trunk at each height. */
 	palm?(g: Ctx, at: (up: number) => number, base: number, tall: number, seed: number): void;
 	/** A tree with bare branches, or with leaves only at the ends of them. `tips` is where they end, from left to right. */
@@ -26,8 +28,8 @@ export interface Trim {
 	cactus?(g: Ctx, x: number, base: number, tall: number): void;
 	pyramid?(g: Ctx, x: number, half: number, tall: number): void;
 	igloo?(g: Ctx, x: number, base: number, r: number): void;
-	/** A stone Bruh. `cy` is the middle of its face. */
-	idol?(g: Ctx, x: number, base: number, half: number, tall: number, cy: number): void;
+	/** A stone Bruh. `cy` is the middle of its face, and `turn` the way it looks. */
+	idol?(g: Ctx, x: number, base: number, half: number, tall: number, cy: number, turn: "left" | "original" | "right"): void;
 	/** The rope walk from one tree to another. */
 	walk?(g: Ctx, at: (t: number) => readonly [number, number], long: number): void;
 	/** The ship on the rocks. `mast` gives the middle of its mast at each height. */
@@ -43,6 +45,8 @@ export interface Trim {
 	jetty?(k: Ctx, left: number, right: number, top: number): void;
 	/** In the sky, over the clouds and behind the lands. `head` is how much of it the words are on, `fruit` the land that's nearest, and `still` when nothing should move. */
 	sky?(g: Ctx, sky: { w: number; head: number; horizon: number; clock: number; still: boolean; fruit: LandName; dark: number }): void;
+	/** What's in a land's air, in place of its own. */
+	air?: Partial<Record<LandName, Air[]>>;
 	/** Some of what drifts past. */
 	afloat?(k: Ctx, x: number, y: number, n: number, clock: number): void;
 	/** What only one place has. `at` is as for the place's own things. */
@@ -51,16 +55,21 @@ export interface Trim {
 	live?: Partial<Record<PlaceId, (stage: Stage) => void>>;
 }
 
-const ART: Partial<Record<Holiday, () => Promise<{ default: Trim }>>> = {
+const ART: Record<Occasion, () => Promise<{ default: Trim }>> = {
 	christmas: () => import("./holidays/christmas.ts"),
 	newyear: () => import("./holidays/newyear.ts"),
+	lunar: () => import("./holidays/lunar.ts"),
+	valentine: () => import("./holidays/valentine.ts"),
+	halloween: () => import("./holidays/halloween.ts"),
+	spring: () => import("./holidays/spring.ts"),
+	autumn: () => import("./holidays/autumn.ts"),
 };
-let now: { holiday: Holiday | null; trim: Trim | null } = { holiday: null, trim: null };
+let now: { occasion: Occasion | null; trim: Trim | null } = { occasion: null, trim: null };
 let asked = 0;
 export const trim = (): Trim | null => now.trim;
-export const celebrated = (): Holiday | null => now.holiday;
-/** Puts a holiday's decorations up, or takes them down. They show once the scene is next laid out. Without them the game is only plainer, so it never fails. */
-export async function celebrate(holiday: Holiday | null, load = holiday && ART[holiday]): Promise<void> {
+export const celebrated = (): Occasion | null => now.occasion;
+/** Puts an occasion's decorations up, or takes them down. They show once the scene is next laid out. Without them the game is only plainer, so it never fails. */
+export async function celebrate(occasion: Occasion | null, load = occasion && ART[occasion]): Promise<void> {
 	const mine = ++asked;
 	let art: Trim | null = null;
 	try {
@@ -68,7 +77,7 @@ export async function celebrate(holiday: Holiday | null, load = holiday && ART[h
 	} catch (error) {
 		console.error(error);
 	}
-	if (mine === asked) now = { holiday, trim: art };
+	if (mine === asked) now = { occasion, trim: art };
 }
 
 /** A light on a place's own sheet. The scene lights it, so that it can twinkle. `n` is its turn. */

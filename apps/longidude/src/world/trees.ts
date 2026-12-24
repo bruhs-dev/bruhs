@@ -102,7 +102,7 @@ export function tree(g: Ctx, x: number, base: number, seed: number, name: LandNa
 		const [px, py] = at(bx + stray(i, 0) * 0.5, by + stray(i, 1) * 0.5);
 		return [px - left, py - top, Math.max(3, (r + stray(i, 2) * 0.4) * scale)];
 	});
-	g.drawImage(leaves(s(w) + 8, s(h) + 8, grown, ramp, seed), left, top);
+	g.drawImage(leaves(s(w) + 8, s(h) + 8, grown, (name === "pandan" && trim()?.almond?.(seed)) || ramp, seed), left, top);
 	trim()?.tree?.(g, grown.map(([bx, by, r]) => [bx + left, by + top, r] as const), seed, scale);
 	for (const [i, [fx, fy, long]] of falls.entries()) {
 		const [px, py] = at(fx, fy);

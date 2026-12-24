@@ -24,7 +24,7 @@ export interface Place {
 	/** Puts every fruit back. */
 	regrow: () => void;
 }
-export interface Air { /** Rain falls in streaks, always `rate` of them over a hundred pixels. The rest settles or wanders. */ kind: "drift" | "grain" | "mote" | "rain"; inks: string[]; /** How many a second over a hundred pixels. */ rate: number; /** Pixels a second. */ wind: number; fall: number; life: number; rise?: number; /** How high over the water it gets, when it doesn't come from the sky. */ low?: number }
+export interface Air { /** Rain falls in streaks, always `rate` of them over a hundred pixels. The rest settles or wanders. */ kind: "drift" | "grain" | "mote" | "rain"; inks: string[]; /** How many a second over a hundred pixels. */ rate: number; /** Pixels a second. */ wind: number; fall: number; life: number; rise?: number; /** How many pixels wide each is, if that isn't one. */ big?: number; /** How high over the water it gets, when it doesn't come from the sky. */ low?: number }
 export type Afloat = "lily" | "barrel" | "lantern" | "floe" | "log" | "crust" | "jelly" | "turtle" | "leaf" | "lotus" | "plank" | "star";
 export interface Land { name: string; fruit: LandName; look: Look; /** What the land's light does to its colors. */ ambient: [number, number, number]; dark: number; far: () => [HTMLCanvasElement, HTMLCanvasElement]; places: (() => Place)[]; air: Air[]; afloat: Afloat; aurora?: string[]; birds?: boolean; /** Lightning, now and then. */ storm?: boolean }
 

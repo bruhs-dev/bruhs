@@ -2,7 +2,7 @@ import type { Days } from "bruhs-accounts/longidude";
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { dateHere, dateOf, dayNumber } from "../game/calendar.ts";
-import { holidayOn } from "../game/holidays.ts";
+import { occasionOn } from "../game/holidays.ts";
 import { Tally, countsOf, playerOf } from "../game/counts.ts";
 import { CALLS, COURSE, GOALS, NAMES, QUESTIONS, type Way, WAYS, bearing, degreesOf, landOf } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
@@ -47,7 +47,7 @@ function today(): number {
 /** Milliseconds the game waits for a holiday's decorations. After that it starts without them, and they go up when they come. */
 const PATIENCE = 1500;
 /** Puts up what goes with today's date, or takes down what no longer does. */
-const decorate = () => celebrate(holidayOn(dateHere(today())));
+const decorate = () => celebrate(occasionOn(dateHere(today())));
 
 function loadSave(): Save {
 	try {
@@ -201,7 +201,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setPhase("start");
 		if (voyage.current) voyage.current.sound.on = !saved.muted;
 		voyage.current?.dock(moorings(saved, number));
-		if (voyage.current && holidayOn(dateHere(today())) !== celebrated()) void decorate().then(() => voyage.current?.wear(hatFor(celebrated())));
+		if (voyage.current && occasionOn(dateHere(today())) !== celebrated()) void decorate().then(() => voyage.current?.wear(hatFor(celebrated())));
 		const got = await loadDay(number);
 		// Another day may have been opened while this one was on its way.
 		if (opened.current === number) setLoaded(got);

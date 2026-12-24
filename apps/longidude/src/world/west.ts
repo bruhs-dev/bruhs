@@ -171,7 +171,7 @@ function idol(g: Ctx, cx: number, base: number, half: number, tall: number, seed
 	slit(face.mouth, CUTS.small.mouthRx);
 	// Vines come down its sides, clear of its face.
 	for (const [i, u] of [-0.8, 0.9, -0.92].entries()) for (let d = 0, long = tall * (0.3 + hash(i, seed) * 0.3); d < long; d++) { const x = cx + u * half + Math.sin(d * 0.22 + i) * 1.6; dot(g, x, base - top(Math.round(u * half)) + d, JUNGLE[2]!, 2, 1); if (d % 5 === i) dot(g, x - 2, base - top(Math.round(u * half)) + d, JUNGLE[5]!, 5, 2); }
-	trim()?.idol?.(g, cx, base, half, tall, cy);
+	trim()?.idol?.(g, cx, base, half, tall, cy, turn);
 }
 /** What's left of a gate: two pillars, one of them short, and a lintel that has slipped. */
 function gate(g: Ctx, cx: number, base: number) {

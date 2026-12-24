@@ -1,10 +1,9 @@
 /** Christmas. Lights and greenery on whatever a land has, and one thing in each that no other land has. */
-import { bruhGeometry } from "@bruhs/theme/logo";
 import { line } from "../art.ts";
 import { foam } from "../fruit.ts";
-import { clamp, col, type Ctx, dot, hash, sheet } from "../ink.ts";
+import { col, type Ctx, dot, hash } from "../ink.ts";
 import { bulb, type Trim } from "../trim.ts";
-import { adrift, garland, gift, loops, star, swags, wire, wound, wreath } from "./kit.ts";
+import { adrift, drawn, garland, gift, loops, scarf, snowBruh, star, swags, wire, wound, wreath } from "./kit.ts";
 
 const LIGHTS = ["lychee", "durian", "pandan", "blueberry", "dragonfruit"];
 const PAPERS = [["lychee", "durian"], ["pandan", "lychee"], ["blueberry", "rambutan"], ["mangosteen", "durian"]] as const;
@@ -37,58 +36,9 @@ function santa(g: Ctx, x: number, base: number, w: number): void {
 	puff(Math.round(ex), Math.round(ey) + 1, pom, pom);
 	puff(Math.round(x), Math.round(base - brim / 2), Math.round(w / 2), Math.max(2, Math.round(brim / 2)));
 }
-/** A knitted scarf round something `half` wide either side of `x`, with one end hanging down. */
-function scarf(g: Ctx, x: number, y: number, half: number, wood = "lychee"): void {
-	const deep = Math.max(4, Math.round(half * 0.3));
-	const stripe = Math.max(3, Math.round(half * 0.2));
-	const knit = (px: number, py: number, run: number, light: number) => {
-		const shade = light > 0.75 ? 0 : light > 0.35 ? 1 : light > 0.1 ? 2 : 3;
-		dot(g, px, py, col(Math.floor((run + 900) / stripe) % 3 ? [`${wood}-400`, `${wood}-500`, `${wood}-600`, `${wood}-800`][shade]! : ["rambutan-50", "rambutan-100", "rambutan-200", "rambutan-400"][shade]!));
-	};
-	const [end, wide, long] = [x + half * 0.42, Math.max(4, Math.round(half * 0.34)), half * 1.05];
-	for (let d = 0; d < long; d++) for (let i = 0; i < wide; i++) knit(end + i + d * 0.06, y + d, d, i === 0 ? 0.9 : i > wide - 2 ? 0.05 : 0.5);
-	for (let i = 0; i < wide; i += 2) dot(g, end + i + half * 0.06, y + long, col(`${wood}-500`), 1, Math.max(2, Math.round(half * 0.09)));
-	const reach = half + 1;
-	for (let dx = -reach; dx <= reach; dx++) {
-		const u = dx / reach;
-		const drop = Math.round(Math.sqrt(1 - u * u * 0.96) * half * 0.16);
-		for (let d = 0; d < deep; d++) knit(x + dx, y - deep + drop + d, dx + d * 0.7, d === 0 ? 0.9 : d > deep - 2 || u > 0.93 ? 0.05 : clamp(0.62 - u * 0.4));
-	}
-}
-/** A Bruh rolled out of snow, with the logo's own face. */
-function snowBruh(g: Ctx, x: number, base: number, r: number): void {
-	const { base: disc, faces } = bruhGeometry;
-	const ball = (y: number, half: number) => {
-		for (let dy = -half; dy <= half; dy++) for (let dx = -half; dx <= half; dx++) {
-			const d = Math.hypot(dx + 0.5, dy + 0.5) / half;
-			if (d > 1) continue;
-			const light = 0.55 - (dx / half) * 0.35 - (dy / half) * 0.45;
-			dot(g, x + dx, y + dy, col(d > 0.93 && dx + dy > 0 ? "blueberry-400" : light > 0.35 ? "rambutan-50" : light > 0.08 ? "blueberry-100" : light > -0.12 ? "blueberry-200" : "blueberry-300"));
-		}
-	};
-	const low = Math.round(r * 1.25);
-	ball(base - low + 3, low);
-	const cy = base - low * 2 + 6 - Math.round(r * 0.7);
-	for (const side of [-1, 1]) for (let i = 0; i < r * 1.1; i++) dot(g, x + side * (low * 0.8 + i), base - low * 1.2 - i * 0.7, col("persimmon-900"), 2, 1);
-	ball(cy, r);
-	const k = r / disc.r;
-	const cut = (at: { x: number; y: number }, wide: number, ink: string) => dot(g, x + (at.x - disc.cx) * k - wide / 2, cy + (at.y - disc.cy) * k, col(ink), Math.round(wide), Math.max(1, Math.round(r * 0.1)));
-	cut(faces.original.leftEye, r * 0.42, "longan-950");
-	cut(faces.original.rightEye, r * 0.42, "longan-950");
-	cut(faces.original.mouth, r * 0.72, "persimmon-500");
-	scarf(g, x, cy + r + 1, Math.round(r * 0.8), "pandan");
-	santa(g, x, cy - r + 5, Math.round(r * 1.7));
-	for (const i of [0, 1]) dot(g, x - 1, base - low + 4 + i * 6, col("longan-950"), 2, 2);
-}
 /** Presents in a row, the first `x` along. */
 const pile = (g: Ctx, base: number, ...all: readonly (readonly [x: number, w: number, h: number, paper: number])[]) => { for (const [x, w, h, paper] of all) gift(g, x, base, w, h, PAPERS[paper]!); };
 
-const kept = new Map<string, HTMLCanvasElement>();
-function drawn(name: string, w: number, h: number, paint: (g: Ctx) => void): HTMLCanvasElement {
-	let art = kept.get(name);
-	if (!art) { const [made, g] = sheet(w, h); paint(g); kept.set(name, (art = made)); }
-	return art;
-}
 /** `x` is the middle of its cuff and `y` the wire it hangs from. */
 function stocking(k: Ctx, x: number, y: number, wood: string, sway: number): void {
 	const d = (dx: number, dy: number, w: number, h: number, ink: string) => dot(k, x + dx + (dy > 5 ? sway : 0), y + dy, col(ink), w, h);
@@ -183,7 +133,7 @@ const christmas: Trim = {
 			pile(g, line + 2, [at(290), 16, 13, 0], [at(258), 13, 10, 2], [at(303), 11, 9, 1]);
 		},
 		"blueberry 0"(g, at) { pile(g, line + 3, [at(44), 14, 11, 0], [at(138), 13, 10, 3], [at(60), 11, 8, 1]); },
-		"blueberry 1"(g, at) { snowBruh(g, at(166), line + 2, 10); pile(g, line + 3, [at(181), 13, 10, 0]); },
+		"blueberry 1"(g, at) { santa(g, at(166), snowBruh(g, at(166), line + 2, 10, "pandan") + 5, 17); pile(g, line + 3, [at(181), 13, 10, 0]); },
 		"persimmon 0"(g, at) {
 			for (const dx of [-1, 1]) for (let i = 0; i < 9; i++) dot(g, at(130) + dx * i * 0.9, line - 66 + i, col("lychee-500"), 2, 1);
 			wreath(g, at(130), line - 37, 20);

@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import type { Holiday } from "../src/game/holidays.ts";
+import type { Occasion } from "../src/game/holidays.ts";
 import type { LandName } from "../src/game/lands.ts";
 import { col, dress } from "../src/world/ink.ts";
 import type { Place } from "../src/world/place.ts";
+import { hatFor, wear } from "../src/world/secrets.ts";
 import { celebrate, celebrated, trim } from "../src/world/trim.ts";
 
 const { colors } = createRequire(import.meta.url)("@bruhs/theme/tokens.json") as { colors: Record<string, { hex: string }> };
@@ -46,13 +47,16 @@ looks();
 const plain = looks();
 const LANDS_IN = Object.keys(LANDS) as LandName[];
 
-for (const holiday of ["christmas", "newyear"] satisfies Holiday[]) test(`${holiday} changes every place in some way, and leaves no trace once it's over`, async () => {
-	await celebrate(holiday);
-	assert.equal(celebrated(), holiday);
+/** A season is only in the bay. A holiday is everywhere. */
+const BAY = ["home", "pandan 0", "pandan 1", "pandan 2"];
+const OCCASIONS: Record<Occasion, "everywhere" | "the bay"> = { christmas: "everywhere", newyear: "everywhere", lunar: "everywhere", valentine: "everywhere", halloween: "everywhere", spring: "the bay", autumn: "the bay" };
+for (const [occasion, where] of Object.entries(OCCASIONS) as [Occasion, string][]) test(`${occasion} changes every place in ${where === "everywhere" ? "every land" : where}, and leaves no trace once it's over`, async () => {
+	await celebrate(occasion);
+	assert.equal(celebrated(), occasion);
 	looks();
 	const festive = looks();
-	const same = [...festive].filter(([name, look]) => look === plain.get(name)).map(([name]) => name);
-	assert.deepEqual(same, []);
+	const changed = [...festive].filter(([name, look]) => look !== plain.get(name)).map(([name]) => name);
+	assert.deepEqual(changed, places.map(([name]) => name).filter((name) => where === "everywhere" || BAY.includes(name)));
 	// Picking a fruit draws the place again, and the decorations with it.
 	assert.deepEqual(looks(), festive);
 	for (const [name, place] of places) for (const { x, y } of place().bulbs()) assert.ok(x >= 0 && x < place().art.width && y >= 0 && y < 200, `a light in ${name} is off its sheet, at ${x}, ${y}`);
@@ -67,14 +71,19 @@ for (const holiday of ["christmas", "newyear"] satisfies Holiday[]) test(`${holi
 	}
 	up?.jetty?.(k, 0, 60, 100);
 	if (up?.cap) col(`${up.cap}-500`);
+	for (const air of Object.values(up?.air ?? {}).flat()) for (const ink of air.inks) col(ink);
+	const hat = hatFor(occasion);
+	if (hat) wear(k, hat, 100, 100, 1);
 	await celebrate(null);
 	assert.deepEqual(looks(), plain);
 });
 test("no light is hung over a fruit", async () => {
-	await celebrate("christmas");
-	for (const [name, place] of places) {
-		const { bulbs, marks } = place();
-		for (const b of bulbs()) for (const m of marks()) assert.ok(b.bare || m.kind !== "fruit" || Math.hypot(b.x - m.x, b.y - m.y) >= 5, `${name}, at ${b.x}, ${b.y}`);
+	for (const occasion of Object.keys(OCCASIONS) as Occasion[]) {
+		await celebrate(occasion);
+		for (const [name, place] of places) {
+			const { bulbs, marks } = place();
+			for (const b of bulbs()) for (const m of marks()) assert.ok(b.bare || m.kind !== "fruit" || Math.hypot(b.x - m.x, b.y - m.y) >= 5, `${occasion}, ${name}, at ${b.x}, ${b.y}`);
+		}
 	}
 	await celebrate(null);
 });

@@ -3,9 +3,9 @@ import type { LandName } from "../../game/lands.ts";
 import { line } from "../art.ts";
 import { foam } from "../fruit.ts";
 import { FONT } from "../glyphs.ts";
-import { clamp, col, type Ctx, dot, hash, sheet } from "../ink.ts";
+import { clamp, col, type Ctx, dot, hash } from "../ink.ts";
 import { bulb, type Trim } from "../trim.ts";
-import { adrift, pennants, swags, wire, wound } from "./kit.ts";
+import { adrift, bunch, drawn, pennants, swags, wire, wound } from "./kit.ts";
 
 const GOLD = ["durian", "rambutan", "durian", "persimmon"];
 const FLAGS = ["dragonfruit", "durian", "blueberry"];
@@ -62,12 +62,6 @@ function partyHat(g: Ctx, x: number, base: number, w: number): void {
 	const tuft = Math.max(2, Math.round(w * 0.13));
 	for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; for (let d = 0; d <= tuft; d++) dot(g, x + Math.cos(a) * d, base - tall + Math.sin(a) * d, col(d < tuft ? "durian-300" : "durian-100")); }
 }
-const kept = new Map<string, HTMLCanvasElement>();
-function drawn(name: string, w: number, h: number, paint: (g: Ctx) => void): HTMLCanvasElement {
-	let art = kept.get(name);
-	if (!art) { const [made, g] = sheet(w, h); paint(g); kept.set(name, (art = made)); }
-	return art;
-}
 /** A numeral made of gold foil and full of air. */
 const foil = (mark: string) => drawn(`foil ${mark}`, 15, 20, (g) => {
 	const rows = FONT[mark]!;
@@ -78,22 +72,6 @@ const foil = (mark: string) => drawn(`foil ${mark}`, 15, 20, (g) => {
 	each((x, y) => dot(g, x, y, col("durian-400"), 3, 3));
 	each((x, y, r, b) => { if (!on(r - 1, b)) dot(g, x, y, col("durian-100"), 2, 1); });
 });
-/** A round balloon on a string. `x` and `y` are the middle of it. */
-function balloon(k: Ctx, x: number, y: number, tie: readonly [number, number], wood: string): void {
-	const long = tie[1] - y - 7;
-	for (let i = 0; i <= long; i++) { const t = i / Math.max(1, long); dot(k, x + (tie[0] - x) * t + Math.sin(t * Math.PI) * 2, y + 7 + i, col("rambutan-200")); }
-	for (let dy = -6; dy <= 6; dy++) for (let dx = -5; dx <= 5; dx++) {
-		const d = Math.hypot(dx / 5, dy / 6);
-		if (d > 1.04) continue;
-		const light = -dx * 0.7 - dy;
-		dot(k, x + dx, y + dy, col(`${wood}-${d > 0.86 && dx + dy > 1 ? 800 : light > 2.5 ? 300 : light > -3 ? 500 : 600}`));
-	}
-	dot(k, x - 2, y - 4, col("rambutan-50"), 2, 2); dot(k, x - 1, y + 7, col(`${wood}-700`), 3, 1);
-}
-/** Three balloons tied to one spot. */
-function bunch(k: Ctx, x: number, y: number, clock: number, n = 0): void {
-	for (const [i, [dx, up]] of ([[-8, 33], [7, 37], [0, 47]] as const).entries()) balloon(k, Math.round(x + dx + Math.sin(clock * 0.9 + i * 2 + n) * 1.6), Math.round(y - up + Math.sin(clock * 1.3 + i + n)), [x, y], FLAGS[(i + n) % 3]!);
-}
 /** Folded from what was left of the paper for the pennants. */
 const boat = (wood: string) => drawn(`boat ${wood}`, 21, 15, (g) => {
 	for (let i = 0; i < 9; i++) { dot(g, 10 - i, i, col(`${wood}-300`), i + 1, 1); dot(g, 11, i, col(`${wood}-600`), i, 1); dot(g, 9 - i, i, col(`${wood}-950`)); dot(g, 11 + i, i, col(`${wood}-950`)); }
@@ -167,13 +145,13 @@ const newyear: Trim = {
 				k.drawImage(foil(mark), dx, dy);
 			}
 			dot(k, x + 320, y - 5, col("persimmon-900"), 3, 7); dot(k, x + 320, y - 5, col("persimmon-500"), 1, 7);
-			bunch(k, x + 196, y, clock);
+			bunch(k, x + 196, y, clock, FLAGS);
 		},
-		"blueberry 0": ({ k, x, y, clock }) => bunch(k, x + 100, y, clock),
-		"persimmon 0": ({ k, x, y, clock }) => bunch(k, x + 130, y, clock, 1),
-		"lychee 2": ({ k, x, y, clock }) => bunch(k, x + 128, y, clock, 2),
-		"coconut 2": ({ k, x, y, clock }) => bunch(k, x + 190, y, clock),
-		"starfruit 1": ({ k, x, y, clock }) => bunch(k, x + 192, y - 78, clock, 1),
+		"blueberry 0": ({ k, x, y, clock }) => bunch(k, x + 100, y, clock, FLAGS),
+		"persimmon 0": ({ k, x, y, clock }) => bunch(k, x + 130, y, clock, FLAGS, 1),
+		"lychee 2": ({ k, x, y, clock }) => bunch(k, x + 128, y, clock, FLAGS, 2),
+		"coconut 2": ({ k, x, y, clock }) => bunch(k, x + 190, y, clock, FLAGS),
+		"starfruit 1": ({ k, x, y, clock }) => bunch(k, x + 192, y - 78, clock, FLAGS, 1),
 	},
 };
 /** A ball of little mirrors. */

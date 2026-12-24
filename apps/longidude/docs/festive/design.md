@@ -1,4 +1,4 @@
-# Holidays: Christmas first
+# Holidays and seasons
 
 2026-12-24. Approved in conversation the same day, from the working sketch in `sketches/christmas.html`.
 
@@ -67,6 +67,35 @@ December 31 and January 1, the days the Bruh already wears its party hat.
 - **In Pandan Bay:** the year on gold balloons, and a mirror ball on top of the big tree. Dragonfruit Town spells the year in lanterns, the stone Bruhs wear party hats, and the pyramid has a ball of its own.
 - **Questions:** the holidays list isn't asked on any decorated day. Day 3, December 24, does ask it, since it was out before the lands were decorated.
 
-## Later, each with its own look to approve
+## Drawn on 2026-12-24, waiting for approval
 
-Lunar New Year, Valentine's Day and Halloween, and small seasonal details in Pandan Bay.
+Nothing here goes live until the owner has seen it and said so.
+
+### Lunar New Year
+
+From its eve to its third day. It goes by the moon, so each year's date is written out in `holidays.ts`, up to 2032. In 2027 that's February 5 to 8.
+
+- **Everywhere:** red lanterns and gold lights on trees, huts and houses, red envelopes on bare branches, red and gold masts, tangerines among what drifts past, and sky lanterns going up behind the lands. The Bruh balances a tangerine on its head.
+- **In each land:** a lion dances on posts in Pandan Bay and a dragon winds round the pagoda in Dragonfruit Town. The pyramid has a red carpet down its steps, a lantern fills the hole in the rock arch, firecrackers go off at the volcano and its burnt trees are in blossom, candles burn in lanterns of ice, the stone Bruhs wear garlands and tangerines, and a goldfish kite flies from the floating island.
+- **The sign on the doors** is 吉, for luck. It reads the same mirrored, and lands on the way west are drawn mirrored.
+
+### Valentine's Day
+
+February 14.
+
+- **Everywhere:** strings of hearts, pink lights, pink and white masts, sealed letters among what drifts past, and heart balloons in the sky. The Bruh wears two hearts on springs.
+- **In each land:** hearts are painted all the way up the lighthouse, the stone Bruhs blush, two snow Bruhs share a heart, a heart of roses hangs in the rock arch, the wreck's sail is mended with one, the volcano puffs them, and one is cut into the bark in Pandan Bay and Longan Woods.
+
+### Halloween
+
+October 29 to 31.
+
+- **Everywhere:** jack-o'-lanterns with the Bruh's own face, orange, purple and green lights, orange and dark masts, and bats in the sky. The Bruh wears its witch hat, and so do the stone Bruhs, the cactus and the pagodas.
+- **In each land:** ghosts with the Bruh's face float about, one of them the wreck's captain. A cauldron bubbles at the volcano, a web fills the rock arch, eyes look out of the pyramid, the igloo and the hollow log, the mushrooms turn green, and a broom with a cat on it waits by the hut in the sky.
+
+### Pandan Bay's seasons
+
+- **Spring**, March to May: the big trees are in blossom, there are flowers on the hill, and petals fall.
+- **Autumn**, September to November: the same trees turn red and gold, and their leaves fall and are raked up. They're sea almonds, which really do that. Halloween keeps the leaves.
+- Only the bay changes, there's no hat, and a holiday comes before the season. A season isn't a holiday, so the holidays list can still be asked for.
+- They are the northern half of the world's seasons, for everyone.

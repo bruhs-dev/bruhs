@@ -2,7 +2,7 @@
  * The real scene on any holiday, to look over. `build.ts` makes a page of it with buttons, and `sheet.sh` pictures.
  * With #sheet it runs on its own clock, so the same places always come out the same.
  */
-import type { Holiday } from "../../../src/game/holidays.ts";
+import type { Occasion } from "../../../src/game/holidays.ts";
 import { ORDER, WAYS, type LandName, type Way } from "../../../src/game/lands.ts";
 import { dress } from "../../../src/world/ink.ts";
 import { hatFor } from "../../../src/world/secrets.ts";
@@ -35,7 +35,7 @@ function visit(scene: ReturnType<typeof launch>, view: string) {
 }
 if (frozen) {
 	const [holiday, size, views] = asked.map(decodeURIComponent) as [string, string, string];
-	const on = holiday === "plain" ? null : (holiday as Holiday);
+	const on = holiday === "plain" ? null : (holiday as Occasion);
 	const [w, h] = size.split("x").map(Number) as [number, number];
 	await celebrate(on);
 	const list = views === "all" ? ["bay", ...new Set(WAYS.flatMap((way) => ORDER[way].slice(1)))].flatMap((land) => (land === "bay" ? [land] : [`${land} 0`, `${land} 1`, `${land} 2`])).concat("end") : views.split(",");
@@ -60,7 +60,7 @@ if (frozen) {
 	scene.sound.on = false;
 	const picked: Record<string, string> = {};
 	const show = async () => {
-		const on = picked["on"] === "plain" ? null : (picked["on"] as Holiday);
+		const on = picked["on"] === "plain" ? null : (picked["on"] as Occasion);
 		await celebrate(on);
 		visit(scene, picked["view"]!);
 		scene.wear(hatFor(on));
