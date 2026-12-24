@@ -15,7 +15,7 @@
 ## Global constraints
 
 - Playing never needs an account and never waits for the network. With the backend down, the game plays as it does now.
-- `FIRST_DAY`, the game's address, the key `bruhs:longidude` and its `v: 2` format don't change. Nor do days that have been played.
+- `FIRST_DAY`, the game's address, the key `bruhs:longidude` and its `v: 2` format don't change. Nor do days that have been played. (All but the address, key and `FIRST_DAY` changed once, on 2026-12-24: see `EDITION` in `src/longidude.ts`.)
 - A signed-out player's page never loads the sign-in code. The few lines that decide whether to load it are all that's added.
 - Interface text has no bullets, arrows, middle dots or separator dashes, and says each fact once. Colors come from the theme, and `bruhs-theme-lint` must pass.
 - `apps/api` isn't touched, and Outside's guests stay on it.

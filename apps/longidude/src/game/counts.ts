@@ -1,4 +1,4 @@
-import { type Way, WAYS, courseOn } from "./lands.ts";
+import { COURSE, type Way, WAYS } from "./lands.ts";
 import { type Play, isFinished, pointsOf } from "./rules.ts";
 import type { Save } from "./save.ts";
 
@@ -35,7 +35,7 @@ export function countsOf(play: Play, question: string, { late, ranOut, player }:
 	const voyage = { day, way, late };
 	const none = last.name === null;
 	const counts: Count[] = [{ kind: "answer", ...voyage, question, at: rounds.length - 1, points: none ? null : last.points, ranOut: none && ranOut, player }];
-	if (isFinished(rounds, day)) counts.push({ kind: "finish", ...voyage, percent: Math.floor((pointsOf(rounds) * 100) / courseOn(day)) });
+	if (isFinished(rounds)) counts.push({ kind: "finish", ...voyage, percent: Math.floor((pointsOf(rounds) * 100) / COURSE) });
 	return counts;
 }
 

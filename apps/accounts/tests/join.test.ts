@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { join, questionsOn, type Round, unsaved, type Voyages, type Way } from '../src/longidude';
+import { join, type Round, unsaved, type Voyages, type Way } from '../src/longidude';
 
 const r = (...points: number[]): Round[] => points.map((each) => ({ name: null, points: each }));
 const day = (east: Round[], west: Round[] = [], late?: Way[]): Voyages =>
@@ -66,9 +66,5 @@ describe('joining two copies of a player’s voyages', () => {
 
   it('leaves out a late mark for a way that was never sailed', () => {
     expect(join({}, { 1: day(r(1), [], ['west']) })).toEqual({ 1: day(r(1)) });
-  });
-
-  it('has six questions up to day 7, and seven after', () => {
-    expect([1, 7, 8, 365].map(questionsOn)).toEqual([6, 6, 7, 7]);
   });
 });

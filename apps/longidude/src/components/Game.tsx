@@ -3,7 +3,7 @@ import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, u
 import { flushSync } from "react-dom";
 import { dateOf, dayNumber } from "../game/calendar.ts";
 import { Tally, countsOf, playerOf } from "../game/counts.ts";
-import { CALLS, GOALS, NAMES, type Way, WAYS, bearing, courseOn, degreesOf, landOf, questionsOn } from "../game/lands.ts";
+import { CALLS, COURSE, GOALS, NAMES, QUESTIONS, type Way, WAYS, bearing, degreesOf, landOf } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
 import { sendMiss } from "../game/misses.ts";
 import type { Questions } from "../game/question.ts";
@@ -72,13 +72,13 @@ const SPARE = 0.36;
 const other = (way: Way): Way => (way === "east" ? "west" : "east");
 /** The way to offer first: one that's under way, or else one that isn't finished. */
 const wayToGo = (save: Save, day: number): Way =>
-	WAYS.find((way) => { const { rounds } = playOf(save, day, way); return rounds.length > 0 && !isFinished(rounds, day); }) ?? WAYS.find((way) => !isFinished(playOf(save, day, way).rounds, day)) ?? "east";
+	WAYS.find((way) => { const { rounds } = playOf(save, day, way); return rounds.length > 0 && !isFinished(rounds); }) ?? WAYS.find((way) => !isFinished(playOf(save, day, way).rounds)) ?? "east";
 
 /** How far along each way's raft is as it lies at the jetty. */
 const moorings = (save: Save, day: number): Record<Way, Stage> => {
 	const stage = (way: Way): Stage => {
 		const { rounds } = playOf(save, day, way);
-		return isFinished(rounds, day) ? "done" : rounds.length > 0 ? "begun" : "new";
+		return isFinished(rounds) ? "done" : rounds.length > 0 ? "begun" : "new";
 	};
 	return { east: stage("east"), west: stage("west") };
 };
@@ -155,8 +155,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const question = questions?.[way][index];
 	const round: Round | undefined = play.rounds[index];
 	/** The points that have been sailed. An answer's own come once the raft has got there. */
-	const sailed = pointsOf(play.rounds.slice(0, phase === "sail" ? index : questionsOn(play.day)));
-	const far = degreesOf(sailed, play.day);
+	const sailed = pointsOf(play.rounds.slice(0, phase === "sail" ? index : QUESTIONS));
+	const far = degreesOf(sailed);
 
 	/** The save as it is in the browser now, or in memory once that's ahead of it. */
 	const current = () => (readable.current ? loadSave() : save);
@@ -376,15 +376,15 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		// Midnight can pass between the last look at the date and the press.
 		if (phase === "start" && !late && today() !== play.day) return void open(today());
 		const { rounds } = playOf(save, play.day, to);
-		const [points, course] = [pointsOf(rounds), courseOn(play.day)];
-		const [sea, done] = [voyage.current, isFinished(rounds, play.day)];
+		const points = pointsOf(rounds);
+		const [sea, done] = [voyage.current, isFinished(rounds)];
 		sea?.sound.start();
 		if (rounds.length === 0) tally.add({ kind: "start", day: play.day, way: to, late });
 		if (sea && !calm()) setSetting({ way: to, from: phase });
 		// From the jetty the Bruh jumps, and `leaving` has the rest once it's down.
-		if (sea && phase === "start" && !done) return ask(to, rounds.length, () => sea.board(to, points, course, rounds.length));
+		if (sea && phase === "start" && !done) return ask(to, rounds.length, () => sea.board(to, points, COURSE, rounds.length));
 		part(to);
-		sea?.lay(to, points, course);
+		sea?.lay(to, points, COURSE);
 		if (done) return finish(to, false);
 		call(to);
 		ask(to, rounds.length);
@@ -414,7 +414,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		voyage.current?.land();
 		const played = answer(play, question, name);
 		tally.add(...countsOf(played, question.id, { late, ranOut: timeUp, player: playerOf(save.days, play.day, late) }));
-		if (isFinished(played.rounds, played.day)) void tally.flush();
+		if (isFinished(played.rounds)) void tally.flush();
 		store((now) => keep(now, played, late));
 		setText("");
 		setNote({ text: "" });
@@ -440,7 +440,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	useLayoutEffect(() => {
 		heard.current = {
 			at: (points) => {
-				if (where.current) where.current.textContent = `${NAMES[landOf(way, degreesOf(points, play.day))]}, ${bearing(way, degreesOf(points, play.day))}`;
+				if (where.current) where.current.textContent = `${NAMES[landOf(way, degreesOf(points))]}, ${bearing(way, degreesOf(points))}`;
 			},
 			arrived: arrive,
 			leaving: () => {
@@ -454,7 +454,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				if (!on && phase === "sail") arrive();
 				if (!on || phase === "start") return;
 				// The voyage went on without it, so it catches up.
-				voyage.current?.lay(way, pointsOf(play.rounds), courseOn(play.day));
+				voyage.current?.lay(way, pointsOf(play.rounds), COURSE);
 				if (phase === "ask") {
 					voyage.current?.ask(index);
 					voyage.current?.type(text);
@@ -466,7 +466,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const goOn = () => {
 		// A key held down, or pressed twice by accident, shouldn't skip what the answer came to.
 		if (performance.now() - arrivedAt.current < 400) return;
-		if (isFinished(play.rounds, play.day)) return finish(way, true);
+		if (isFinished(play.rounds)) return finish(way, true);
 		ask(way, play.rounds.length);
 	};
 
@@ -533,7 +533,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const height = room?.height ?? 900;
 	const typed = size(text);
 	const run = streak(save.days, play.day);
-	const done = WAYS.every((each) => isFinished(playOf(save, play.day, each).rounds, play.day));
+	const done = WAYS.every((each) => isFinished(playOf(save, play.day, each).rounds));
 	const ready = loaded.state === "ready" && scene !== "loading";
 	const under = phase === "ask" || phase === "sail" || phase === "told";
 	const rafts = loaded.state === "ready" || loaded.state === "loading";
@@ -563,8 +563,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					<div className="side">
 						{phase !== "start" && (
 							<p className="pips">
-								{under && <span className="sr-only">{`Question ${index + 1} of ${questionsOn(play.day)}`}</span>}
-								{Array.from({ length: questionsOn(play.day) }, (_, at) => {
+								{under && <span className="sr-only">{`Question ${index + 1} of ${QUESTIONS}`}</span>}
+								{Array.from({ length: QUESTIONS }, (_, at) => {
 									const each = play.rounds[at];
 									const told = at < index || phase === "told" || phase === "over";
 									return <i key={at} data-kind={each && told ? (each.name === null ? "none" : rate(each.points).kind) : at === index && under ? "now" : undefined} />;
@@ -590,12 +590,11 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				)}
 				{/* Focus is in the answer box, so a new question has to be read out. */}
 				<p role="status" className="sr-only">
-					{phase === "ask" && question ? `Question ${index + 1} of ${questionsOn(play.day)}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late && day !== null ? dated(day) : ""}
+					{phase === "ask" && question ? `Question ${index + 1} of ${QUESTIONS}. ${question.title}. ${GOALS[way]}. ${SECONDS} seconds.` : phase === "start" && late && day !== null ? dated(day) : ""}
 				</p>
 
 				{rafts && (phase === "start" || setting?.from === "start") && (
 					<Rafts
-						day={play.day}
 						rounds={{ east: playOf(save, play.day, "east").rounds, west: playOf(save, play.day, "west").rounds }}
 						ready={ready}
 						plain={scene === "none"}
@@ -696,7 +695,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 							<>
 								<Told question={question} round={round} late={ranOut} />
 								<Key ref={next} onClick={goOn}>
-									{isFinished(play.rounds, play.day) ? "Finish" : "Next"}
+									{isFinished(play.rounds) ? "Finish" : "Next"}
 								</Key>
 							</>
 						)}

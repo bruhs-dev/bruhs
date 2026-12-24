@@ -1,5 +1,5 @@
 import { type Ref, useState } from "react";
-import { NAMES, bearing, courseOn, landOf } from "../game/lands.ts";
+import { COURSE, NAMES, bearing, landOf } from "../game/lands.ts";
 import { ANCHOR, type Play, farOf, pointsOf, rate } from "../game/rules.ts";
 import { type Save, bestStreak, farthest, streak } from "../game/save.ts";
 import { shareText } from "../game/share.ts";
@@ -22,7 +22,7 @@ interface Props {
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
 function summary({ day, way, rounds }: Play, save: Save): string {
-	const far = farOf(rounds, day);
+	const far = farOf(rounds);
 	if (far === 0) return "You never left the bay.";
 	const before = farthest(save.days, way, day);
 	const more = Math.round(far) - Math.round(before);
@@ -42,7 +42,7 @@ export default function Over({ play, save, late, address, onShared, onMap, onPas
 		<>
 			<section ref={ref} className="card" data-kind="over" tabIndex={-1} aria-label="How it went">
 				<header>
-					<span>{`${pointsOf(rounds)} of ${courseOn(day)}`}</span>
+					<span>{`${pointsOf(rounds)} of ${COURSE}`}</span>
 				</header>
 				<p>{summary(play, save)}</p>
 				<ol role="list" data-extra>

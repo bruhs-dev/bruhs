@@ -45,7 +45,7 @@ It rewrites `src/data/days.ts`. Days that are out, and the next three, are kept 
 
 The rules are in `src/data/course.ts`, and the tests hold every day to them:
 
-- `MAKEUP` is what a voyage asks: two whole lists, four facts and one first letter. Counting letters is a puzzle about spelling already, so the other spelling twists aren't asked any more. They still work, and days 1 to 7 have some.
+- `MAKEUP` is what a voyage asks: two whole lists, four facts and one first letter. Counting letters is a puzzle about spelling already, so the other spelling twists aren't asked any more. They still work.
 - `AGAIN` is how many days a question rests before it can come back: 21 for a whole list, 48 for a fact, 90 for a first letter and 120 for the rest. These are about as long as the lists we have allow, so raise them as lists are added. Whatever has waited longest goes first, so the game never runs out.
 - `flaw` turns down questions that are too hard, too long or too easy to win. One needs 20 well-known answers besides the best.
 
@@ -104,4 +104,4 @@ Live at https://bruhs.io/longidude since 2026-12-22, which is day 1. Vercel proj
 - The build goes to `dist/longidude`, so the site serves the game under its own path. `vercel.json` sends `bruhs.io` itself to the game until there is a games hub.
 - It launched quietly: `vercel.json` sends `X-Robots-Tag: noindex`. Take that out when the game is announced.
 - The address, the save key `bruhs:longidude` and `FIRST_DAY` must not change, or players lose their streaks. Days that have been played must not change either. Later ones can.
-- Days 1 to 7 have six questions a voyage and later ones seven. `SIXES` in `src/game/lands.ts` says so. **Seven has to be live before day 8, 2026-12-29.** If it goes out later, set `SIXES` to a day after that and run `node scripts/days.ts 365` first, or voyages finished with six turn unfinished.
+- Every day was made again once, on 2026-12-24, while next to nobody was playing. `EDITION` in `apps/accounts/src/longidude.ts` went up with it, so browsers and accounts leave behind any voyage from before. Raising it clears everybody's voyages and streaks, so it isn't for changing a day or two.

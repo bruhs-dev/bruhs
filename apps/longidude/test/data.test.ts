@@ -7,7 +7,7 @@ import { lists } from "../src/data/lists/index.ts";
 import { split } from "../src/data/list.ts";
 import { parse, question } from "../src/data/question.ts";
 import { SPELLINGS, spelling } from "../src/data/spelling.ts";
-import { SIXES, WAYS, questionsOn } from "../src/game/lands.ts";
+import { QUESTIONS, WAYS } from "../src/game/lands.ts";
 import { fold } from "../src/game/match.ts";
 import { read } from "../src/game/read.ts";
 import { rank } from "../src/game/rules.ts";
@@ -29,13 +29,13 @@ test("no list has a name twice, and every list says where it came from", () => {
 	}
 });
 
-test("there are days for months to come, and they use every list", () => {
-	assert.ok(days.length >= 200);
-	assert.deepEqual([...new Set(all.map((id) => parse(id).list))].sort(), Object.keys(lists).sort());
-});
+/** Lists with no question that enough people could answer. Marking more facts or well-known names would bring them back. */
+const RESTING = ["cheeses", "dinosaurs", "elements"];
 
-/** The days made under today's rules. The ones before went out under older ones, and only have to work. */
-const since = days.slice(SIXES);
+test("there are days for months to come, and they use every list but the ones that are resting", () => {
+	assert.ok(days.length >= 200);
+	assert.deepEqual([...new Set(all.map((id) => parse(id).list))].sort(), Object.keys(lists).filter((id) => !RESTING.includes(id)).sort());
+});
 
 test("a question comes back only after a long while, and every one is worth asking", () => {
 	const last = new Map<string, number>();
@@ -46,16 +46,16 @@ test("a question comes back only after a long while, and every one is worth aski
 			last.set(id, at);
 		}
 	});
-	for (const id of new Set(since.flatMap(({ east, west }) => [...east, ...west]))) assert.equal(flaw(id, lists), null, id);
+	for (const id of all) assert.equal(flaw(id, lists), null, id);
 });
 
 test("a twist asked one way rests before it's asked the other way", () => {
 	const last = new Map<string, number>();
-	since.forEach(({ east, west }, at) => {
+	days.forEach(({ east, west }, at) => {
 		for (const { list, twist } of [...east, ...west].map(parse)) {
 			if (!twist) continue;
 			const key = `${list} ${twist}`;
-			assert.ok(at - (last.get(key) ?? -REST) >= REST, `${key} is on day ${at + SIXES + 1} too soon`);
+			assert.ok(at - (last.get(key) ?? -REST) >= REST, `${key} is on day ${at + 1} too soon`);
 			last.set(key, at);
 		}
 	});
@@ -67,11 +67,11 @@ test("no question can be taken to mean size", () => {
 	for (const [id, title] of [["long states", "Name a US state"], ["long clothes", "Name an item of clothing"], ["long bathroom", "Name something you find in a bathroom"]] as const) assert.equal(question(id, lists).title, title);
 });
 
-test("every voyage has as many questions as its day, each on its own list", () => {
+test("every voyage has seven questions, each on its own list", () => {
 	days.forEach((day, at) => {
-		assert.equal(new Set([...day.east, ...day.west].map((id) => parse(id).list)).size, questionsOn(at + 1) * 2, `day ${at + 1} has a list twice`);
+		assert.equal(new Set([...day.east, ...day.west].map((id) => parse(id).list)).size, QUESTIONS * 2, `day ${at + 1} has a list twice`);
 		for (const way of WAYS) {
-			assert.equal(day[way].length, questionsOn(at + 1), `day ${at + 1} ${way}`);
+			assert.equal(day[way].length, QUESTIONS, `day ${at + 1} ${way}`);
 			const asked = day[way].map(parse);
 			assert.ok(asked.every(({ long }) => long === (way === "east")), `day ${at + 1} ${way} asks for the wrong kind`);
 			assert.equal(asked[0]?.twist, undefined, `day ${at + 1} ${way} starts open`);
@@ -80,14 +80,14 @@ test("every voyage has as many questions as its day, each on its own list", () =
 });
 
 test("every voyage keeps the rules", () => {
-	assert.equal(MAKEUP.length, questionsOn(SIXES + 1));
-	since.forEach((day, at) => {
+	assert.equal(MAKEUP.length, QUESTIONS);
+	days.forEach((day, at) => {
 		const sorts = [...day.east, ...day.west].map((id) => parse(id).twist).filter((twist) => kindOf(twist) === "spelling").map((twist) => split(twist).spelled?.kind);
-		assert.equal(new Set(sorts).size, sorts.length, `day ${at + SIXES + 1} has the same sort of spelling twist twice`);
-		const { east = [], west = [] } = days[at + SIXES - 1] ?? {};
+		assert.equal(new Set(sorts).size, sorts.length, `day ${at + 1} has the same sort of spelling twist twice`);
+		const { east = [], west = [] } = days[at - 1] ?? {};
 		const before = new Set([...east, ...west].map((id) => parse(id).list));
 		for (const way of WAYS) {
-			const name = `day ${at + SIXES + 1} ${way}`;
+			const name = `day ${at + 1} ${way}`;
 			const asked = day[way].map(parse);
 			assert.deepEqual(asked.map(({ twist }) => kindOf(twist)).sort(), [...MAKEUP].sort(), `${name} has the wrong mix`);
 			assert.ok(asked.filter(({ list }) => HARD.has(list)).length <= MOST_HARD, `${name} is too hard`);

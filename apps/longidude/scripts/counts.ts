@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { dateOf, dayNumber } from "../src/game/calendar.ts";
-import { questionsOn } from "../src/game/lands.ts";
+import { QUESTIONS } from "../src/game/lands.ts";
 
 interface Voyages { day: number; way: "east" | "west"; late: boolean; started: number; finished: number; shared: number; players: number; fresh: number; back: number; scores: number[] }
 interface Asked { day: number; question: string; at: number; skipped: number; ranOut: number; points: number; scores: number[] }
@@ -48,6 +48,6 @@ for (const [way, goal] of [["east", "long"], ["west", "short"]] as const) {
 	console.table(asked.map((each) => {
 		const [seen, answered] = [met(each), sum(each.scores)];
 		const next = asked.find(({ at }) => at === each.at + 1);
-		return { question: each.question, seen, answered: share(answered, seen), skipped: share(each.skipped, seen), "ran out": share(each.ranOut, seen), points: answered ? Math.round(each.points / answered) : "", "90 up": share(sum(each.scores.slice(9)), answered), "under 50": share(sum(each.scores.slice(0, 5)), answered), left: each.at < questionsOn(day) - 1 ? share(Math.max(0, seen - met(next)), seen) : "" };
+		return { question: each.question, seen, answered: share(answered, seen), skipped: share(each.skipped, seen), "ran out": share(each.ranOut, seen), points: answered ? Math.round(each.points / answered) : "", "90 up": share(sum(each.scores.slice(9)), answered), "under 50": share(sum(each.scores.slice(0, 5)), answered), left: each.at < QUESTIONS - 1 ? share(Math.max(0, seen - met(next)), seen) : "" };
 	}));
 }

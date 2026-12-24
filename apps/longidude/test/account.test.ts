@@ -66,6 +66,10 @@ test("damaged voyages that were put aside are none at all", () => {
 	assert.deepEqual(bringBack(shelf({ "bruhs:longidude:aside:sam": "{oh no" }), "sam"), {});
 });
 
+test("voyages put aside before the days were made again don't come back", () => {
+	assert.deepEqual(bringBack(shelf({ "bruhs:longidude:aside:sam": JSON.stringify({ v: 2, days: mine, muted: false }) }), "sam"), {});
+});
+
 test("nothing breaks where storage is blocked or full", () => {
 	assert.equal(ownerOf(broken), null);
 	assert.equal(wanted(broken, ""), false);
@@ -106,7 +110,7 @@ test("a browser inside another app is told apart from Safari and Chrome", () => 
 test("the game and the accounts API agree on what a day holds", () => {
 	assert.equal(api.FIRST_DAY, calendar.FIRST_DAY);
 	assert.equal(api.BEST, lands.BEST);
-	for (let day = 1; day <= 20; day++) assert.equal(api.questionsOn(day), lands.questionsOn(day), `day ${day}`);
+	assert.equal(api.QUESTIONS, lands.QUESTIONS);
 	for (const list of Object.values(lists)) for (const { names } of list.entries) for (const { name } of names) assert.ok(name.length <= api.LONGEST, name);
 });
 

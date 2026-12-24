@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { api, components } from '../convex/_generated/api';
+import { EDITION } from '../src/longidude';
 import { create, signIn, signInAgain } from './player';
 
 describe('a Bruhs account', () => {
@@ -51,7 +52,7 @@ describe('deleting an account', () => {
     const t = create();
     const sam = await signIn(t, 'g1', 'sam@example.com');
     const phone = await signInAgain(t, sam.id, 'g1', 'sam@example.com');
-    await sam.as.mutation(api.longidude.save, { days: [day] });
+    await sam.as.mutation(api.longidude.save, { days: [day], edition: EDITION });
     await sam.as.mutation(api.users.remove);
     const left = await t.run(async (ctx) => ({
       users: await ctx.db.query('users').collect(),
@@ -65,14 +66,16 @@ describe('deleting an account', () => {
     for (const device of [sam.as, phone]) {
       expect(await device.query(api.users.current)).toBeNull();
       expect(await device.query(api.longidude.days)).toBeNull();
-      await expect(device.mutation(api.longidude.save, { days: [day] })).rejects.toThrow('SIGNED_OUT');
+      await expect(device.mutation(api.longidude.save, { days: [day], edition: EDITION })).rejects.toThrow(
+        'SIGNED_OUT',
+      );
     }
   });
 
   it('leaves everyone else as they were', async () => {
     const t = create();
     const [sam, alex] = [await signIn(t, 'g1'), await signIn(t, 'g2', 'alex@example.com')];
-    await alex.as.mutation(api.longidude.save, { days: [day] });
+    await alex.as.mutation(api.longidude.save, { days: [day], edition: EDITION });
     await sam.as.mutation(api.users.remove);
     expect(await alex.as.query(api.users.current)).toEqual({ id: alex.id, email: 'alex@example.com' });
     expect(await alex.as.query(api.longidude.days)).toEqual([day]);
@@ -85,7 +88,7 @@ describe('deleting an account', () => {
   it('lets the same person start again with nothing', async () => {
     const t = create();
     const sam = await signIn(t, 'g1');
-    await sam.as.mutation(api.longidude.save, { days: [day] });
+    await sam.as.mutation(api.longidude.save, { days: [day], edition: EDITION });
     await sam.as.mutation(api.users.remove);
     const again = await signIn(t, 'g1');
     expect(again.id).not.toBe(sam.id);

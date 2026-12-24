@@ -2,7 +2,7 @@ import { useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
 import { useOauth } from "@convex-dev/auth/methods/oauth/react";
 import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
 import { api } from "bruhs-accounts/api";
-import { type Days, join, unsaved } from "bruhs-accounts/longidude";
+import { type Days, EDITION, join, unsaved } from "bruhs-accounts/longidude";
 import { ConvexReactClient, useConvex, useConvexAuth, useConvexConnectionState, useQuery } from "convex/react";
 import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { bringBack, daysOf, here, inApp, meet, ownerOf, putAside, send, setOwner, syncs } from "../game/account.ts";
@@ -129,7 +129,7 @@ function Panel({ open, onClose, save, days, onTake, onClear, onSigned }: Omit<Pr
 		const news = Object.fromEntries(Object.entries(unsaved(account, days())).filter(([day, voyages]) => refused.current.get(day) !== JSON.stringify(voyages)));
 		if (!online || sending.current || Object.keys(news).length === 0) return;
 		sending.current = true;
-		send(news, (some) => convex.mutation(api.longidude.save, { days: some }))
+		send(news, (some) => convex.mutation(api.longidude.save, { days: some, edition: EDITION }))
 			.then(
 				(no) => {
 					for (const day of no) refused.current.set(day, JSON.stringify(news[day]));

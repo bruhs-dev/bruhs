@@ -27,11 +27,11 @@ test("skipping and running out of time are told apart", () => {
 	assert.deepEqual([of(true), of(false)].map((each) => each?.kind === "answer" && [each.points, each.ranOut]), [[null, true], [null, false]]);
 });
 test("the last answer finishes the voyage, with its share of a perfect one", () => {
-	const ending = (day: number, rounds: Round[]) => countsOf({ day, way: "east", rounds }, "long animals", { late: false, ranOut: false, player: null }).at(-1);
-	assert.deepEqual(ending(9, Array.from({ length: 7 }, () => round(100))), { kind: "finish", day: 9, way: "east", late: false, percent: 100 });
-	assert.equal(ending(9, Array.from({ length: 6 }, () => round(100)))?.kind, "answer");
-	// The first days have six questions. All but perfect isn't rounded up to perfect.
-	const near = ending(2, [...Array.from({ length: 5 }, () => round(100)), round(99)]);
+	const ending = (rounds: Round[]) => countsOf({ day: 9, way: "east", rounds }, "long animals", { late: false, ranOut: false, player: null }).at(-1);
+	assert.deepEqual(ending(Array.from({ length: 7 }, () => round(100))), { kind: "finish", day: 9, way: "east", late: false, percent: 100 });
+	assert.equal(ending(Array.from({ length: 6 }, () => round(100)))?.kind, "answer");
+	// All but perfect isn't rounded up to perfect.
+	const near = ending([...Array.from({ length: 6 }, () => round(100)), round(99)]);
 	assert.equal(near?.kind === "finish" && near.percent, 99);
 });
 test("counts go together, once, with nothing about the player", async () => {

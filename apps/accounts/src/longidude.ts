@@ -26,7 +26,12 @@ export const LONGEST = 100;
 /** The most points an answer gets. */
 export const BEST = 100;
 /** How many questions a voyage has. The game's tests hold it to the game's own. */
-export const questionsOn = (day: number): number => (day <= 7 ? 6 : 7);
+export const QUESTIONS = 7;
+/**
+ * Goes up when days that are out are made again. Voyages from an earlier edition answered other questions, so the
+ * browser's save and the account both leave them behind. 3 made every day again on 2026-12-24.
+ */
+export const EDITION = 3;
 
 const none: Voyages = { east: [], west: [] };
 const isLate = ({ late }: Voyages, way: Way): boolean => late?.includes(way) ?? false;

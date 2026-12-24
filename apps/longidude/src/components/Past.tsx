@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { dateOf, months } from "../game/calendar.ts";
-import { NAMES, type Way, landOf, questionsOn } from "../game/lands.ts";
+import { NAMES, QUESTIONS, type Way, landOf } from "../game/lands.ts";
 import { farOf, isFinished } from "../game/rules.ts";
 import { type Save, playOf } from "../game/save.ts";
 import type { Load } from "../world/crates.ts";
@@ -45,14 +45,14 @@ export default function Past({ open, onClose, onPick, save, today, total }: Prop
 function Day({ day, today, save, onPick }: { day: number; today: boolean; save: Save; onPick: (day: number) => void }) {
 	const boxes = BOXES.map((way) => {
 		const { rounds } = playOf(save, day, way);
-		const far = farOf(rounds, day);
+		const far = farOf(rounds);
 		const [name, begun] = [way === "west" ? "West" : "East", rounds.length > 0];
-		if (isFinished(rounds, day)) {
+		if (isFinished(rounds)) {
 			const land = landOf(way, far);
 			return { way, begun, land, mark: `${Math.round(far)}°`, says: `${name} ${Math.round(far)}°, ${NAMES[land]}.` };
 		}
-		const mark = begun ? `${rounds.length}/${questionsOn(day)}` : name;
-		return { way, begun, land: null, mark, says: begun ? `${name}, ${rounds.length} of ${questionsOn(day)} questions done.` : `${name} not sailed.` };
+		const mark = begun ? `${rounds.length}/${QUESTIONS}` : name;
+		return { way, begun, land: null, mark, says: begun ? `${name}, ${rounds.length} of ${QUESTIONS} questions done.` : `${name} not sailed.` };
 	});
 	return (
 		<button

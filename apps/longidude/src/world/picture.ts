@@ -1,4 +1,4 @@
-import { NAMES, courseOn, headed, landOf } from "../game/lands.ts";
+import { COURSE, NAMES, headed, landOf } from "../game/lands.ts";
 import { type Play, farOf, pointsOf, rate } from "../game/rules.ts";
 import { SIDE, boat } from "./boats.ts";
 import { R, bruh } from "./bruh.ts";
@@ -13,14 +13,14 @@ const [STRIP, EDGE] = [986, 80];
 const quiet = { at() {}, entered() {}, arrived() {} };
 
 /** The raft where a voyage ended, with a blank sail and a boat for each answer. It gives no words away. */
-export async function pictureOf({ day, way, rounds }: Play, font: string, words: { title: string; address: string }): Promise<Blob> {
+export async function pictureOf({ way, rounds }: Omit<Play, "day">, font: string, words: { title: string; address: string }): Promise<Blob> {
 	await document.fonts.load(`700 60px ${font}`);
 	const scene = document.createElement("canvas");
 	const voyage = launch(scene, quiet, true);
-	const [points, far] = [pointsOf(rounds), farOf(rounds, day)];
+	const [points, far] = [pointsOf(rounds), farOf(rounds)];
 	// The scene draws at two CSS pixels to one of its own on anything this wide.
 	voyage.fit({ width: (WIDTH / BIG) * 2, height: (HEIGHT / BIG) * 2, head: 150 });
-	voyage.lay(way, points, courseOn(day));
+	voyage.lay(way, points, COURSE);
 	voyage.pose(rounds.map((round) => (round.name === null ? "longan" : rate(round.points).fruit)));
 	const [picture, g] = sheet(WIDTH, HEIGHT);
 	g.imageSmoothingEnabled = false;
@@ -41,7 +41,7 @@ export async function pictureOf({ day, way, rounds }: Play, font: string, words:
 		g.fillText(text, x, y);
 	};
 	write(NAMES[landOf(way, far)], WIDTH / 2, 150, 104, "rambutan-50", "center");
-	write(`${headed(way, far)}, ${points} of ${courseOn(day)}`, WIDTH / 2, 226, 54, "durian-200", "center");
+	write(`${headed(way, far)}, ${points} of ${COURSE}`, WIDTH / 2, 226, 54, "durian-200", "center");
 
 	dot(g, 0, STRIP, col("longan-950"), WIDTH, HEIGHT - STRIP);
 	const [size, gap] = [SIDE * 7, 22];

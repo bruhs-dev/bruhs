@@ -42,7 +42,7 @@ Not in this version: payments, leaderboards, music, the hub. One paid pass for e
 
 ## A day
 
-Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has seven questions, or six on days 1 to 7, which were out before that changed. Two are wide open, as in "Name an animal", and one of those comes first, so everyone starts with something. Four name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". The twist keeps "hippopotamus" from working every time. The order after the first varies.
+Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has seven questions. Two are wide open, as in "Name an animal", and one of those comes first, so everyone starts with something. Four name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". The twist keeps "hippopotamus" from working every time. The order after the first varies.
 
 A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters". As a voyage is set out on, or gone on with, it is said once over the scene as a sentence: "The most letters win" or "The fewest letters win".
 
@@ -52,7 +52,7 @@ A new day starts at the player's own midnight, and the jetty moves on to it by i
 
 ### Easier, everyday questions
 
-Decided on 2026-12-24, for day 8 on. Four questions in seven had a spelling twist, on top of a goal that is about letters already, and 40% had fewer than 20 well-known answers to find in 30 seconds. In a week of Krillion's questions, 8 of 49 were about spelling.
+Decided on 2026-12-24. The game went out two days before with six questions a voyage. Next to nobody was playing yet, so every day was made again from day 1, and voyages from before were left behind. Four questions in seven had a spelling twist, on top of a goal that is about letters already, and 40% had fewer than 20 well-known answers to find in 30 seconds. In a week of Krillion's questions, 8 of 49 were about spelling.
 
 | Approach | Trade-off |
 |---|---|
@@ -67,7 +67,7 @@ Decided on 2026-12-24, for day 8 on. Four questions in seven had a spelling twis
 
 ### Scoring
 
-Points are the share of the list that the answer beats or matches, from 1 to 99. An answer that nothing on the list beats is worth 100. A voyage is out of 700, or 600 on days 1 to 7.
+Points are the share of the list that the answer beats or matches, from 1 to 99. An answer that nothing on the list beats is worth 100. A voyage is out of 700.
 
 | Points | Rating | Color |
 |---|---|---|
@@ -262,7 +262,7 @@ Each list is one file with: the word for one of its things, the names, other nam
 - Lists that share answers, such as birds and animals, are never in one voyage. No list is asked two days running.
 - **Questions come back.** A year without repeats would take about 215 lists. A whole list rests 21 days, a fact 48 and a first letter 90, and what has waited longest goes first. Worldle does the same, with 100 days between repeats of a country. A twist asked one way isn't asked the other way for ten days.
 - A fact and a spelling go together only for first letters, last letters and a letter in the name. An answer that misses is told which of the two it missed.
-- Spelling twists other than a first letter were asked on days 1 to 7 only, and still work. They need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Harder lists don't get one.
+- Spelling twists other than a first letter aren't asked for now, and still work. They need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Harder lists don't get one.
 - A fact about the name, such as having "fish" in it, holds only for the name that's typed. Names of people's own faiths, such as Jesus and Allah, are neither answers nor read as a slip for one.
 - There are 62 lists and a year of days, picked by chance within these rules and the same for everyone. They are made ahead so they can be read over. When lists are added, only days that aren't out yet are made again.
 

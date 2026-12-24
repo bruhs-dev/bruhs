@@ -1,4 +1,4 @@
-import { BEST, type Way, degreesOf, questionsOn } from "./lands.ts";
+import { BEST, QUESTIONS, type Way, degreesOf } from "./lands.ts";
 import { size } from "./letters.ts";
 import type { Question } from "./question.ts";
 
@@ -58,14 +58,14 @@ export interface Play {
 	/** The questions answered so far, in order. */
 	rounds: Round[];
 }
-export const isFinished = (rounds: readonly Round[], day: number): boolean => rounds.length >= questionsOn(day);
+export const isFinished = (rounds: readonly Round[]): boolean => rounds.length >= QUESTIONS;
 export const pointsOf = (rounds: readonly Round[]): number => rounds.reduce((sum, { points }) => sum + points, 0);
 /** How far a voyage has got, in degrees. */
-export const farOf = (rounds: readonly Round[], day: number): number => degreesOf(pointsOf(rounds), day);
+export const farOf = (rounds: readonly Round[]): number => degreesOf(pointsOf(rounds));
 
 /** Answers the next question. The first answer is final, so a finished voyage doesn't change. */
 export function answer(play: Play, question: Question, name: string | null): Play {
-	if (isFinished(play.rounds, play.day)) return play;
+	if (isFinished(play.rounds)) return play;
 	return { ...play, rounds: [...play.rounds, { name, points: name === null ? 0 : rank(question, name).points }] };
 }
 

@@ -10,7 +10,6 @@ import { split } from "../src/data/list.ts";
 import { parse } from "../src/data/question.ts";
 import { SPELLINGS } from "../src/data/spelling.ts";
 import { dayNumber } from "../src/game/calendar.ts";
-import { SIXES } from "../src/game/lands.ts";
 
 const total = Number(process.argv[2] ?? 365);
 /** A numbered start gives the same days each time, so a run can be repeated. */
@@ -28,7 +27,7 @@ function draw<T>(all: readonly T[], weigh: (one: T) => number): T | undefined {
 const shuffle = <T>(all: readonly T[]): T[] => all.map((one) => [random(), one] as const).sort(([a], [b]) => a - b).map(([, one]) => one);
 
 /** Somewhere it's already tomorrow, and a push takes a while to go out. */
-const kept = days.slice(0, Math.max(SIXES, dayNumber(new Date()) + 3));
+const kept = days.slice(0, Math.max(0, dayNumber(new Date()) + 3));
 
 type Way = "long" | "short";
 interface Choice {

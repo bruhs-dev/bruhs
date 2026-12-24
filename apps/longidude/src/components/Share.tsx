@@ -35,7 +35,7 @@ function usePicture({ day, way, rounds }: Play, address: string): Picture {
 				const { pictureOf } = await import("../world/picture.ts");
 				if (gone) return;
 				const font = getComputedStyle(document.documentElement).getPropertyValue("--font-pixel");
-				const blob = await pictureOf({ day, way, rounds }, font, { title: `Longidude ${day}`, address });
+				const blob = await pictureOf({ way, rounds }, font, { title: `Longidude ${day}`, address });
 				if (gone) return;
 				url = URL.createObjectURL(blob);
 				setPicture({ state: "ready", url, file: new File([blob], `longidude-${day}-${way}.png`, { type: "image/png" }) });
@@ -119,7 +119,7 @@ function Panel({ play: now, text, address, onShared, ref }: Pick<Props, "play" |
 	return (
 		<div ref={ref} className="post" tabIndex={-1}>
 			<div className="shot" data-failed={picture.state === "failed" || undefined}>
-				{ready && <img src={ready.url} alt={`The raft at ${NAMES[landOf(play.way, farOf(play.rounds, play.day))]}, with a boat for each answer.`} />}
+				{ready && <img src={ready.url} alt={`The raft at ${NAMES[landOf(play.way, farOf(play.rounds))]}, with a boat for each answer.`} />}
 				{picture.state === "making" && <p role="status">Drawing your picture.</p>}
 				{picture.state === "failed" && <p role="alert">The picture couldn't be drawn. You can still share the text.</p>}
 			</div>

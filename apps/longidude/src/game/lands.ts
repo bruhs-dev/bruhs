@@ -7,12 +7,11 @@ export const GOALS: Record<Way, string> = { east: "Most letters", west: "Fewest 
 export const CALLS: Record<Way, string> = { east: "The most letters win", west: "The fewest letters win" };
 export type LandName = "pandan" | "durian" | "dragonfruit" | "blueberry" | "persimmon" | "lychee" | "rambutan" | "longan" | "jackfruit" | "coconut" | "starfruit" | "mangosteen";
 
-/** The game went out with six questions a voyage, and the days up to this one keep them. Every day since has seven. */
-export const SIXES = 7;
-export const questionsOn = (day: number): number => (day <= SIXES ? 6 : 7);
+/** How many questions a voyage has. */
+export const QUESTIONS = 7;
 /** The most points an answer is worth, and a whole voyage. A perfect voyage goes half way round the world. */
 export const BEST = 100;
-export const courseOn = (day: number): number => questionsOn(day) * BEST;
+export const COURSE = QUESTIONS * BEST;
 /** Where each land begins. They get no farther apart, so a better voyage always shows more of them. */
 export const STARTS: readonly number[] = [0, 18, 45, 72, 99, 126, 153];
 /** The two ways share the bay they start from and the far side, where they meet. */
@@ -38,8 +37,8 @@ export const NAMES: Record<LandName, string> = {
 /** Which land a voyage has reached, counted from 0. */
 export const legOf = (degrees: number): number => Math.max(0, STARTS.findLastIndex((start) => degrees >= start));
 export const landOf = (way: Way, degrees: number): LandName => ORDER[way][legOf(degrees)] as LandName;
-/** How far a day's points go. It's exact, so that days can be added up and compared. */
-export const degreesOf = (points: number, day: number): number => (points * 180) / courseOn(day);
+/** How far points go. It's exact, so that days can be added up and compared. */
+export const degreesOf = (points: number): number => (points * 180) / COURSE;
 /** "101° east". The start is on the line, and is neither. */
 export const bearing = (way: Way, degrees: number): string => (Math.round(degrees) ? `${Math.round(degrees)}° ${way}` : "0°");
 /** The same for a voyage that's over, which had a way to go even if it never left. */

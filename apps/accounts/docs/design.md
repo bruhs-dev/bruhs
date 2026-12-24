@@ -60,7 +60,7 @@ A backend of its own, in `apps/accounts`. In Convex it is a second production de
 | Table | Holds |
 |---|---|
 | `users` | Google's permanent ID for the person (`sub`), and their email address |
-| `longidudeDays` | The account, the day's number, the rounds each way, and which ways were played late. One row for each day played |
+| `longidudeDays` | The account, the day's number, the rounds each way, which ways were played late, and the edition of the days. One row for each day played. Rows from an earlier edition are left out, and replaced when that day is played again |
 
 - **The Bruhs ID is the `users` row's own ID.** Everything a product keeps points at it, never at Google's ID, an email address or anything the library owns.
 - **Google's ID is copied into our table on purpose**, although the library keeps it too. It is how the same person is recognized if the library or the whole sign-in is replaced.
