@@ -672,6 +672,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			// A branch or two goes its own way.
 			if (y % 34 === 20) for (let i = 0, a = x; i < 22; i++) { a += (hash(y, bolt.seed) > 0.5 ? 1 : -1) * (0.5 + hash(i >> 2, y) * 0.9); dot(G, a, y + i, col("blueberry-200")); }
 		}
+		trim()?.sky?.(G, { w: W, head: headroom, horizon, clock, still: calm, fruit: here.fruit, dark: sky.dark });
 		lights = [];
 		loose.fill(0);
 		const seen = view();

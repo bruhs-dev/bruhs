@@ -41,6 +41,8 @@ export interface Trim {
 	/** The ink of a raft's pole or a pile of the jetty, three pixels wide. */
 	pole?(up: number, i: number): string;
 	jetty?(k: Ctx, left: number, right: number, top: number): void;
+	/** In the sky, over the clouds and behind the lands. `head` is how much of it the words are on, `fruit` the land that's nearest, and `still` when nothing should move. */
+	sky?(g: Ctx, sky: { w: number; head: number; horizon: number; clock: number; still: boolean; fruit: LandName; dark: number }): void;
 	/** Some of what drifts past. */
 	afloat?(k: Ctx, x: number, y: number, n: number, clock: number): void;
 	/** What only one place has. `at` is as for the place's own things. */
@@ -51,6 +53,7 @@ export interface Trim {
 
 const ART: Partial<Record<Holiday, () => Promise<{ default: Trim }>>> = {
 	christmas: () => import("./holidays/christmas.ts"),
+	newyear: () => import("./holidays/newyear.ts"),
 };
 let now: { holiday: Holiday | null; trim: Trim | null } = { holiday: null, trim: null };
 let asked = 0;

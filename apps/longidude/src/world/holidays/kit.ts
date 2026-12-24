@@ -13,6 +13,18 @@ export function wire(g: Ctx, [x0, y0]: Spot, [x1, y1]: Spot, sag: number, inks: 
 	for (let i = 0; i <= long; i++) dot(g, ...at(i / long), col("pandan-950"));
 	for (let i = 0; i <= many; i++) { const [x, y] = at(i / many); bulb(g, x, y + 1, i + from, inks[(i + from) % inks.length]!); }
 }
+/** Little flags on a string from one spot to another. */
+export function pennants(g: Ctx, [x0, y0]: Spot, [x1, y1]: Spot, sag: number, inks: Inks, from = 0): void {
+	const long = Math.hypot(x1 - x0, y1 - y0);
+	const at = (t: number): Spot => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag];
+	const many = Math.max(1, Math.floor(long / 7));
+	for (let i = 0; i < many; i++) {
+		const [x, y] = at((i + 0.5) / many);
+		const ink = inks[(i + from) % inks.length]!;
+		for (const [dy, half] of [2, 2, 1, 1, 0].entries()) { dot(g, x - half, y + 1 + dy, col(`${ink}-${dy ? 500 : 300}`), half * 2 + 1, 1); if (half) dot(g, x + half, y + 1 + dy, col(`${ink}-700`)); }
+	}
+	for (let i = 0; i <= long; i++) dot(g, ...at(i / long), col("longan-950"));
+}
 /** The same from one end of a line to the other, in `many` loops. */
 export function loops(g: Ctx, [x0, y0]: Spot, [x1, y1]: Spot, many: number, sag: number, inks: Inks, gap = 7, from = 0): void {
 	const at = (i: number): Spot => [x0 + ((x1 - x0) * i) / many, y0 + ((y1 - y0) * i) / many];

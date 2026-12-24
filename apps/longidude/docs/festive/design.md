@@ -56,6 +56,17 @@ The art is drawn in code like the rest of the scene, not generated. That keeps i
 - **The shared picture is decorated, and has the hat.** Until now it never had one. The card beside a link stays plain, since it's one picture for the whole year.
 - **The map and the sounds stay as they are** this time.
 
+## New Year
+
+Approved on 2026-12-24.
+
+December 31 and January 1, the days the Bruh already wears its party hat.
+
+- **Everywhere:** gold lights on trees and palms, strings of pennants, blue and gold masts, and paper boats among what drifts past.
+- **In the sky:** fireworks in the colors of each land's own fruit. They go up behind the land and stay clear of the words where there's room. With reduced motion they hang still.
+- **In Pandan Bay:** the year on gold balloons, and a mirror ball on top of the big tree. Dragonfruit Town spells the year in lanterns, the stone Bruhs wear party hats, and the pyramid has a ball of its own.
+- **Questions:** the holidays list isn't asked on any decorated day. Day 3, December 24, does ask it, since it was out before the lands were decorated.
+
 ## Later, each with its own look to approve
 
-New Year (December 31 and January 1) comes next, then Lunar New Year, Valentine's Day and Halloween, and small seasonal details in Pandan Bay. None should give away an answer on a day that asks for holidays.
+Lunar New Year, Valentine's Day and Halloween, and small seasonal details in Pandan Bay.

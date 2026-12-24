@@ -46,7 +46,7 @@ node build.ts /tmp/scene.html christmas=Christmas plain="Any other day"   # a pa
 ./sheet.sh /tmp/scene.html /tmp/sheet.png christmas 520x640 4 2 "bay,durian 1,coconut 1,end"
 ```
 
-Check that no question on its days asks for something the decorations show.
+If its decorations would answer a list, add that to `givenAway` in `src/data/course.ts`. Then make the days again, since the holidays list isn't asked on a decorated day.
 
 ## Make the days
 
@@ -61,6 +61,7 @@ The rules are in `src/data/course.ts`, and the tests hold every day to them:
 
 - `MAKEUP` is what a voyage asks: two whole lists, four facts and one first letter. Counting letters is a puzzle about spelling already, so the other spelling twists aren't asked any more. They still work.
 - `AGAIN` is how many days a question rests before it can come back: 21 for a whole list, 48 for a fact, 90 for a first letter and 120 for the rest. These are about as long as the lists we have allow, so raise them as lists are added. Whatever has waited longest goes first, so the game never runs out.
+- `givenAway` keeps a list off the days when the scene's decorations would answer it.
 - `flaw` turns down questions that are too hard, too long or too easy to win. One needs 20 well-known answers besides the best.
 
 An id is `long` or `short`, a list, and then nothing, a fact, a spelling twist, or a fact and a spelling: `long animals`, `short countries africa`, `long fruits D`, `short animals fly+C`. The spelling twists are in `src/data/spelling.ts` and work on any list: `D` starts with it, `end-N`, `has-Q`, `no-E`, `double` for a double letter, and `same` for the same first and last letter.

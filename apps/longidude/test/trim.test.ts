@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import type { Holiday } from "../src/game/holidays.ts";
+import type { LandName } from "../src/game/lands.ts";
 import { col, dress } from "../src/world/ink.ts";
 import type { Place } from "../src/world/place.ts";
 import { celebrate, celebrated, trim } from "../src/world/trim.ts";
@@ -43,8 +44,9 @@ function looks(): Map<string, string> {
 // Whatever is drawn once and kept has to have been, or the first look wouldn't be like the rest.
 looks();
 const plain = looks();
+const LANDS_IN = Object.keys(LANDS) as LandName[];
 
-for (const holiday of ["christmas"] satisfies Holiday[]) test(`${holiday} changes every place in some way, and leaves no trace once it's over`, async () => {
+for (const holiday of ["christmas", "newyear"] satisfies Holiday[]) test(`${holiday} changes every place in some way, and leaves no trace once it's over`, async () => {
 	await celebrate(holiday);
 	assert.equal(celebrated(), holiday);
 	looks();
@@ -59,6 +61,7 @@ for (const holiday of ["christmas"] satisfies Holiday[]) test(`${holiday} change
 	const up = trim();
 	for (let n = -8; n < 8; n++) {
 		up?.afloat?.(k, 100, 100, n, n / 3);
+		up?.sky?.(k, { w: 300, head: 40, horizon: 260, clock: n * 1.7 + 20, still: n === 0, fruit: LANDS_IN[Math.abs(n)]!, dark: n % 2 ? 0 : 1 });
 		up?.lantern?.(k, 100, 100, Math.abs(n));
 		for (let i = 0; i < 3; i++) if (up?.pole) col(up.pole(Math.abs(n), i));
 	}

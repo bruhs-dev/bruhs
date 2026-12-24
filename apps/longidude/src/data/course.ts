@@ -1,3 +1,5 @@
+import { dateHere } from "../game/calendar.ts";
+import { holidayOn } from "../game/holidays.ts";
 import { type Rank, rank } from "../game/rules.ts";
 import { type List, split, weakness } from "./list.ts";
 import { parse, question } from "./question.ts";
@@ -53,6 +55,9 @@ export function kindOf(twist?: string): Kind {
 export const AGAIN: Record<Kind, number> = { open: 21, letter: 90, spelling: 120, fact: 48, both: 120 };
 /** A twist asked one way isn't asked the other way until this many days later. */
 export const REST = 10;
+
+/** Whether what's in the scene on a day would answer a list. The lands are decorated on a holiday, so nothing asks for one then. */
+export const givenAway = (list: string, day: number): boolean => list === "holidays" && holidayOn(dateHere(day)) !== null;
 
 /** Why a question doesn't make a good round, or null when it does. */
 export function flaw(id: string, lists: Record<string, List>): string | null {

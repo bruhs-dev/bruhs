@@ -3,7 +3,7 @@
  * after them is made again from the lists as they stand. Usage: node scripts/days.ts [days in all] [seed]
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { AGAIN, HARD, type Kind, MAKEUP, MOST_HARD, REST, areKin, flaw, kindOf } from "../src/data/course.ts";
+import { AGAIN, HARD, type Kind, MAKEUP, MOST_HARD, REST, areKin, flaw, givenAway, kindOf } from "../src/data/course.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
 import { split } from "../src/data/list.ts";
@@ -73,6 +73,7 @@ function voyage(day: number, way: Way, other: readonly Choice[]): Choice[] | nul
 			(one) =>
 				one.way === way &&
 				one.kind === kind &&
+				!givenAway(one.list, day + 1) &&
 				since(one.id, day) >= AGAIN[kind] &&
 				(kind === "open" || since(`twist ${one.list} ${one.twist}`, day) >= REST) &&
 				// No list two days running.

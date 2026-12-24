@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AGAIN, HARD, MAKEUP, MOST_HARD, REST, areKin, flaw, kindOf } from "../src/data/course.ts";
+import { AGAIN, HARD, MAKEUP, MOST_HARD, REST, areKin, flaw, givenAway, kindOf } from "../src/data/course.ts";
 import { creditFor } from "../src/data/credits.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
@@ -32,6 +32,11 @@ test("no list has a name twice, and every list says where it came from", () => {
 /** Lists with no question that enough people could answer. Marking more facts or well-known names would bring them back. */
 const RESTING = ["cheeses", "dinosaurs", "elements"];
 
+test("no day asks for what its own decorations show", () => {
+	// Day 3 was out before the lands were decorated.
+	const wrong = days.flatMap(({ east, west }, at) => (at + 1 === 3 ? [] : [...east, ...west].filter((id) => givenAway(parse(id).list, at + 1)).map((id) => `day ${at + 1}: ${id}`)));
+	assert.deepEqual(wrong, []);
+});
 test("there are days for months to come, and they use every list but the ones that are resting", () => {
 	assert.ok(days.length >= 200);
 	assert.deepEqual([...new Set(all.map((id) => parse(id).list))].sort(), Object.keys(lists).filter((id) => !RESTING.includes(id)).sort());

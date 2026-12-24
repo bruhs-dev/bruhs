@@ -183,7 +183,7 @@ They are there to be found, so no screen mentions them. None says anything about
 - **Animals come when they're typed.** "Turtle", "whale", "seagull" and others show up a moment after the typing stops, once each a question, whatever the question is.
 - **A whale** comes up on about one voyage in 50.
 - **The Bruh wears a hat** on December 20 to 26, December 31 and January 1, and October 29 to 31. The shared picture has it on those days too. The link card never does, since it's one picture for the whole year.
-- **The lands are decorated at Christmas**, on the same days as the Santa hat: lights, wreaths and candy cane masts everywhere, presents in the water, and one thing that only that land has. Each keeps its own sky and weather. [`festive/design.md`](festive/design.md) has the design and the holidays still to come.
+- **The lands are decorated at Christmas and New Year**, on the same days as the hat. Christmas has lights, wreaths and candy cane masts everywhere, presents in the water, and one thing that only that land has. New Year has gold lights, pennants, the year on balloons, and fireworks in the colors of each land's fruit. Each keeps its own sky and weather. [`festive/design.md`](festive/design.md) has the design and the holidays still to come.
 
 ## Sound
 
