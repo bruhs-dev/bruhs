@@ -1,5 +1,5 @@
 import { type LandName, ORDER, STARTS as BORDERS, type Way } from "../game/lands.ts";
-import { letters } from "../game/letters.ts";
+import { spread } from "../game/letters.ts";
 import { gradeOf, rate } from "../game/rules.ts";
 import { DOWN, SIDE, UP } from "./art.ts";
 import { bruh, type Face, R } from "./bruh.ts";
@@ -80,7 +80,7 @@ const STARTS = BORDERS.map((degrees) => Math.round((degrees * HALF) / 180));
 /** Which land is this far along. A border is where points put it, give or take a rounding. */
 const legAt = (x: number) => Math.max(0, STARTS.findLastIndex((start) => x >= start - 0.01));
 const WOODS = ["lychee", "durian", "dragonfruit", "pandan", "persimmon", "mangosteen"];
-const MOST = 36;
+const MOST = 44;
 const TALL = 34;
 /** Seconds one land takes to turn into the next. */
 const TURN = 0.9;
@@ -206,6 +206,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	const deck = (n: number) => SEAT + n * B;
 	/** Letters read left to right whichever way the raft is going. */
 	const seat = (i: number, n: number) => SEAT + (way > 0 ? i : n - 1 - i) * B;
+	/** How many floats the letters take, with the bare ones between words. */
+	const long = () => Math.max(0, ...blocks.map((b) => b.i + 1));
 	/** Which land is all around, counted from the first. It changes over once the raft has crossed a border, and never stops
 	 * half way, so wherever an answer leaves the raft there's one sky over it and not two. */
 	let around = 0;
@@ -379,7 +381,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			sound.play([{ kind: "knock", step: 9 - (b.i % 9) }]);
 			yield 0.022 * pace();
 		}
-		if (phase === "ask") reach(blocks.length);
+		if (phase === "ask") reach(long());
 	}
 	/** Lets floats out behind the last letter, or takes them in. New ones come up from under the water. */
 	function reach(n: number) {
@@ -393,18 +395,19 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			jump.text = text;
 			return;
 		}
-		const marks = letters(text).slice(0, 34);
+		const marks = spread(text).filter(({ at }) => at < MOST - 2);
+		const n = (marks.at(-1)?.at ?? -1) + 1;
 		for (const b of blocks.filter((x) => x.old)) crumble(b, 22);
 		const word = [...blocks];
 		word.slice(marks.length).forEach((b) => crumble(b));
-		marks.forEach((mark, i) => {
+		marks.forEach(({ mark, at }, i) => {
 			const b = word[i];
-			if (b) { if (b.mark !== mark) Object.assign(b, { mark, born: clock }); }
-			else blocks.push({ x: raft.x + seat(i, marks.length), y: way > 0 ? DECK : 52, vy: 0, mark, wood: WOODS[turn % 6]!, state: way > 0 ? "ride" : "fall", i, born: clock, hit: 0, old: false, puff: 0, pv: 0, open: Number.POSITIVE_INFINITY, tall: TALL, dyed: false });
+			if (b) { b.i = at; if (b.mark !== mark) Object.assign(b, { mark, born: clock }); }
+			else blocks.push({ x: raft.x + seat(at, n), y: way > 0 ? DECK : 52, vy: 0, mark, wood: WOODS[turn % 6]!, state: way > 0 ? "ride" : "fall", i: at, born: clock, hit: 0, old: false, puff: 0, pv: 0, open: Number.POSITIVE_INFINITY, tall: TALL, dyed: false });
 			// A new sail goes up on its float. A new weight is still on its way down.
-			if (!b && way > 0) sound.play([{ kind: "knock", step: i }]);
+			if (!b && way > 0) sound.play([{ kind: "knock", step: at }]);
 		});
-		reach(marks.length);
+		reach(n);
 		const end = raft.x + raft.w;
 		aim = end > raft.x + W * 0.7 - 20 ? end - W + 20 : null;
 	}
@@ -417,7 +420,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		raft.cloth = "rambutan";
 		aim = null;
 		yield () => word.every((b) => b.state === "ride");
-		for (const [i, b] of word.entries()) b.x = raft.x + seat(i, word.length);
+		const n = long();
+		for (const b of word) b.x = raft.x + seat(b.i, n);
 		yield 0.12 * pace();
 		me.face = "strain";
 		me.vs = 4;
@@ -435,7 +439,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			while (done < word.length || clock < t0 + word.length * gap) {
 				for (; done < word.length && clock >= word[done]!.open; done++) {
 					word[done]!.pv = 26;
-					chain.v[done + 1]! -= 26;
+					chain.v[word[done]!.i + 1]! -= 26;
 					chain.v[0]! -= 9;
 					kick -= calm ? 0 : 1.1;
 					me.vs += 0.8;
@@ -986,7 +990,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		clock += dt;
 		flash = Math.max(0, flash - real * 3.2);
 		me.turn += ((me.face === "look" ? 0.7 : 0) - me.turn) * Math.min(1, dt * 9);
-		const n = blocks.filter((b) => !b.old).length;
+		const n = long();
 		for (const r of [...running]) {
 			if (typeof r.until === "number" ? clock < r.until : !r.until()) continue;
 			const next = r.script.next();

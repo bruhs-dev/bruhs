@@ -81,6 +81,7 @@ Points are the share of the list that the answer beats or matches, from 1 to 99.
 Each rating is something that goes about as far as the word does. They replaced Perfect, Excellent, Great, OK and Weak, which are Wonderhop's names, and the cut-offs went up from 80, 60 and 40 because most fair answers going west were in the top two. The boats are drawn in `src/world/boats.ts`, and always stand beside the name.
 
 - Letters and digits count. Spaces, hyphens, apostrophes and a leading "the" don't.
+- The raft shows where words part, with one bare float that carries nothing and is worth nothing: `GREAT_WHITE_SHARK` is 15 letters. An apostrophe or a full stop closes up (`COOPERS_HAWK`, `WASHINGTON_DC`). A space or any other mark, or several in a row, is one bare float (`BAT_EARED_FOX`, `M_MS`), so "flip flops" and "flip-flops" are the same raft.
 - You score the name you typed, spelled correctly. "USA" is 3 letters and "United States" is 12. A typo scores the name it was read as.
 - Abbreviations don't count going west. The game says "Write it out."
 - Names of several words count if the list has them. "Great white shark" is fine.

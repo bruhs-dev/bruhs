@@ -1,3 +1,4 @@
+import { INSIDE } from "./letters.ts";
 import { type Off, type Spelled, off } from "./slip.ts";
 
 /** One right answer. `also` holds every other name a fair player might type for it. */
@@ -46,7 +47,7 @@ export function fold(text: string): string {
 		.replace(/ø/g, "o")
 		.replace(/æ/g, "ae")
 		.replace(/&/g, " and ")
-		.replace(/['’‘`ʻʼ.]/g, "")
+		.replace(INSIDE, "")
 		.replace(/[^\p{L}\p{N}]+/gu, " ")
 		.trim();
 	folded.set(text, after);
