@@ -106,6 +106,8 @@ node scripts/counts.ts --local    # from the API on this computer
 
 A "player" is a browser, so one person on a phone and a laptop is two. Anyone can send made-up counts with curl, so they say how things are going and are never a basis for a leaderboard.
 
+Visits are in [Vercel Web Analytics](https://vercel.com/bnle/bruhs-longidude/analytics): how many people open the page, whether or not they play, and the sites, countries and devices they come from. Vercel forgets who a visitor was after a day, so someone who visits on two days is two visitors over a week. `src/layouts/Page.astro` sends them, only from `bruhs.io` and without anything after the path. `https://bruhs.dev/privacy` and the credits page tell people what is counted, so they have to change whenever it does.
+
 ## Signing in
 
 A player who signs in has their voyages on every device. The browser's own save is still the one the game plays from, and the account has a second copy. `src/game/account.ts` works out whose voyages a browser has, and `bruhs-accounts/longidude` how two copies are joined. [The design](../accounts/docs/design.md) has the rules and the reasons.

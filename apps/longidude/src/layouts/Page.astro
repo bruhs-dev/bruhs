@@ -42,5 +42,15 @@ const here = path ? `${address}/${path}` : address;
 	</head>
 	<body>
 		<slot />
+		<script>
+			import { inject, pageview } from "@vercel/analytics";
+			import { counted, placeOf } from "../game/visits.ts";
+
+			// Vercel counts the visit. Its own Astro component would send the whole address, sign-in code and all.
+			if (counted(location.hostname)) {
+				inject({ framework: "astro", disableAutoTrack: true, beforeSend: (event) => ({ ...event, url: placeOf(event.url) }) }, import.meta.env["PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG"]);
+				pageview({ route: location.pathname, path: location.pathname });
+			}
+		</script>
 	</body>
 </html>

@@ -139,6 +139,7 @@ Decided on 2026-12-23, before showing the game to anyone, because the question r
 - What is counted is voyages started, finished and shared, how each question is answered, and whether a day's player is new, played the day before or has been away. The browser works that last one out from its own save.
 - Only totals are kept. There is no id, no account and no answer text, so nothing says which counts came from the same person. The credits page says what is counted.
 - The game holds on to what happens and sends it when a voyage ends or the page is put away. It never waits for it, and plays the same without it.
+- Visits are Vercel Web Analytics, added on 2026-12-24. The game's own counts start with a first answer, so they miss anyone who opens the page and leaves, and can't say where people come from. It counts each page load at `bruhs.io` with nothing after the path, because a player back from Google has their sign-in code there. It is sent no events, since the game's own counts have those already.
 - Signing in is separate. An account's voyages are in another backend, so these totals can't be matched to anyone. [`apps/accounts/docs/design.md`](../../accounts/docs/design.md) has that design.
 
 ## The world

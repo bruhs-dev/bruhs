@@ -27,6 +27,7 @@
     "@types/node": "26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vercel/analytics": "2.0.1",
     "astro": "7.5.3",
     "bruhs-accounts": "workspace:*",
     "convex": "1.52.0",

@@ -163,6 +163,7 @@ The words follow the game's rules: no bullets, arrows or separator dashes, and e
 
 - A page at `bruhs.dev/privacy` says what a Bruhs account keeps, why, where, and how to delete it. Google asks for one. The owner reads it before it goes live.
 - Longidude's credits page now says voyages are "saved only in this browser". It will say they are also saved to the account of anyone who signs in.
+- The privacy page also covers what Longidude counts for everybody, signed in or not. None of that is linked to an account.
 
 ## The name on Google's screen
 

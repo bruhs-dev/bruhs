@@ -1,14 +1,15 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-// What a Bruhs account keeps. Google's brand check, the account panel in Longidude and its credits page link here.
+// What a Bruhs account keeps, and what Longidude counts. Google's brand check, the account panel in Longidude and its credits page link here.
 // Keep it true to the code: the tables are in apps/accounts/convex/schema.ts, what Google sends is handled in
-// apps/accounts/convex/users.ts, and deleting is `remove` there. Bump the date when anything below changes.
-const UPDATED = "December 23, 2026";
+// apps/accounts/convex/users.ts, and deleting is `remove` there. What is counted is in apps/longidude/src/game/counts.ts
+// and visits.ts. Bump the date when anything below changes.
+const UPDATED = "December 24, 2026";
 const CONTACT = "contact@bruhs.dev";
 ---
 
-<BaseLayout title="Bruhs account privacy" description="What a Bruhs account keeps, why, where, and how to delete it." path="privacy">
+<BaseLayout title="Bruhs account privacy" description="What a Bruhs account keeps, why, where, and how to delete it, and what Longidude counts." path="privacy">
   <main class="mx-auto flex max-w-xl flex-col gap-10 px-5 py-16 text-body text-rambutan-200">
     <header class="flex flex-col gap-3">
       <h1 class="text-h2 font-semibold text-rambutan-50">Bruhs account privacy</h1>
@@ -23,7 +24,13 @@ const CONTACT = "contact@bruhs.dev";
     </section>
     <section class="flex flex-col gap-3">
       <h2 class="text-h4 font-semibold text-rambutan-50">What we do with it</h2>
-      <p>We use it to give you your progress back, and nothing else. We don’t sell it, show ads or track you.</p>
+      <p>We use it to give you your progress back, and nothing else. We don’t sell it or show ads.</p>
+    </section>
+    <section id="visits" class="flex flex-col gap-3">
+      <h2 class="text-h4 font-semibold text-rambutan-50">What Longidude counts</h2>
+      <p>This is for everyone who opens Longidude, with or without an account. It tells us how many people play and which questions are too hard. None of it is linked to your account.</p>
+      <p>The game adds up how many voyages are started, finished and shared, how each question is answered, and whether players are new or coming back. We keep only the totals, without your answers.</p>
+      <p>Vercel counts visits for us. It records the page, the time, the site you came from, your approximate location, such as your city, and your device, system and browser. It uses no cookies. To count you once, it makes a code from your browser’s request and throws it away after 24 hours, so it can’t follow you from day to day or to other sites.</p>
     </section>
     <section class="flex flex-col gap-3">
       <h2 class="text-h4 font-semibold text-rambutan-50">Where it is</h2>

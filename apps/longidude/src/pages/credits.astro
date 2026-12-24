@@ -61,6 +61,7 @@ const accounts = Boolean(import.meta.env.PUBLIC_ACCOUNTS_URL);
 		<section>
 			<h2>What we count</h2>
 			<p>The game adds up how voyages go: how many are started, finished and shared, how each question is answered, and whether players are new or coming back. Your name, your answers and anything that could tell you apart are never part of it.</p>
+			<p>Vercel, which serves the game, also counts visits: the page, the site you came from, roughly where you are, and your kind of device and browser. It uses no cookies. <a href="https://bruhs.dev/privacy#visits">Read more about visits</a>.</p>
 			{accounts ? <p>Your voyages are saved in this browser, and in your Bruhs account if you sign in. <a href="https://bruhs.dev/privacy">Read what an account keeps</a>.</p> : <p>Your voyages are saved only in this browser.</p>}
 			<p>If you press “Did we miss one?”, we get that word and its question.</p>
 		</section>
