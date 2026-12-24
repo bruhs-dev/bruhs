@@ -67,9 +67,9 @@ December 31 and January 1, the days the Bruh already wears its party hat.
 - **In Pandan Bay:** the year on gold balloons, and a mirror ball on top of the big tree. Dragonfruit Town spells the year in lanterns, the stone Bruhs wear party hats, and the pyramid has a ball of its own.
 - **Questions:** the holidays list isn't asked on any decorated day. Day 3, December 24, does ask it, since it was out before the lands were decorated.
 
-## Drawn on 2026-12-24, waiting for approval
+## Lunar New Year, Valentine's Day, Halloween and the bay's seasons
 
-Nothing here goes live until the owner has seen it and said so.
+Drawn, approved and put live on 2026-12-24.
 
 ### Lunar New Year
 

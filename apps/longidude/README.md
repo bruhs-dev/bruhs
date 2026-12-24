@@ -55,14 +55,18 @@ If its decorations would answer a list, add that to `givenAway` in `src/data/cou
 ```bash
 node scripts/days.ts 365       # days up to day 365
 node scripts/days.ts 365 8     # the same, from another starting number
+node scripts/days.ts 365 7 300 # the same, keeping the first 300 days
 ```
 
 It rewrites `src/data/days.ts`. Days that are out, and the next three, are kept as they are. Every one after that is made again from the lists as they stand, so run it whenever a list is added or changed, and read some of the days over. If a day can't be made, try another number.
+
+The days go round again after the last one, so nobody has to add any. `src/game/round.ts` says which day's questions a day asks. Voyages, streaks and counts always go by the real day. The last days are made to lead back into the first, which is why adding days makes the end of the year again. Once the days have gone round, the script writes out the rounds that have been asked before it adds any.
 
 The rules are in `src/data/course.ts`, and the tests hold every day to them:
 
 - `MAKEUP` is what a voyage asks: two whole lists, four facts and one first letter. Counting letters is a puzzle about spelling already, so the other spelling twists aren't asked any more. They still work.
 - `AGAIN` is how many days a question rests before it can come back: 21 for a whole list, 48 for a fact, 90 for a first letter and 120 for the rest. These are about as long as the lists we have allow, so raise them as lists are added. Whatever has waited longest goes first, so the game never runs out.
+- `overTurn` is how much of a rest is kept from the last days to the first, which is a third.
 - `givenAway` keeps a list off the days when the scene's decorations would answer it.
 - `flaw` turns down questions that are too hard, too long or too easy to win. One needs 20 well-known answers besides the best.
 

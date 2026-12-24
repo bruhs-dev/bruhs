@@ -16,13 +16,11 @@ interface Props {
 	onPick: (day: number) => void;
 	save: Save;
 	today: number;
-	/** How many days there are games for. */
-	total: number;
 }
 
 /** Every day so far as a crate on a shelf, newest first. A voyage that's finished has left its land's fruit in it. */
-export default function Past({ open, onClose, onPick, save, today, total }: Props) {
-	const shelves = useMemo(() => (open ? months(Math.min(today, total)) : []), [open, today, total]);
+export default function Past({ open, onClose, onPick, save, today }: Props) {
+	const shelves = useMemo(() => (open ? months(today) : []), [open, today]);
 	return (
 		<Sheet title="Past days" open={open} onClose={onClose}>
 			<p>Every voyage you finish brings back a fruit. Past days move your map, but not your streak.</p>

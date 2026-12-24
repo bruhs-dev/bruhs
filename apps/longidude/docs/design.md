@@ -182,8 +182,8 @@ They are there to be found, so no screen mentions them. None says anything about
 - **The scenery answers a finger.** Fruit drops, bounces and floats off until the next voyage. Doors open and a Bruh in another color looks out. Stone heads open their eyes, the volcano erupts, the lighthouse turns its beam, mushrooms glow and let go of spores, crystals and buoys ring, birds scatter and clouds rain.
 - **Animals come when they're typed.** "Turtle", "whale", "seagull" and others show up a moment after the typing stops, once each a question, whatever the question is.
 - **A whale** comes up on about one voyage in 50.
-- **The Bruh wears a hat** on December 20 to 26, December 31 and January 1, and October 29 to 31. The shared picture has it on those days too. The link card never does, since it's one picture for the whole year.
-- **The lands are decorated at Christmas and New Year**, on the same days as the hat. Christmas has lights, wreaths and candy cane masts everywhere, presents in the water, and one thing that only that land has. New Year has gold lights, pennants, the year on balloons, and fireworks in the colors of each land's fruit. Each keeps its own sky and weather. [`festive/design.md`](festive/design.md) has the design and the holidays still to come.
+- **The Bruh wears a hat** at Christmas, New Year, Lunar New Year, Valentine's Day and Halloween. The shared picture has it on those days too. The link card never does, since it's one picture for the whole year.
+- **The lands are decorated for the holidays**: Christmas, New Year, Lunar New Year, Valentine's Day and Halloween, on the same days as the hat. Every land has some of each, and one thing that only it has. Pandan Bay also has a spring and an autumn. Each land keeps its own sky and weather. [`festive/design.md`](festive/design.md) has what each one looks like, and `src/game/holidays.ts` the days.
 
 ## Sound
 
@@ -267,6 +267,7 @@ Each list is one file with: the word for one of its things, the names, other nam
 - Spelling twists other than a first letter aren't asked for now, and still work. They need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Harder lists don't get one.
 - A fact about the name, such as having "fish" in it, holds only for the name that's typed. Names of people's own faiths, such as Jesus and Allah, are neither answers nor read as a slip for one.
 - There are 62 lists and a year of days, picked by chance within these rules and the same for everyone. They are made ahead so they can be read over. When lists are added, only days that aren't out yet are made again.
+- **After the last day, they go round again from the first**, so there's a game every day with nobody adding any. At the turn a question may come back after a third of its usual rest, since there aren't enough for all of it. A day that asks the holidays list and comes round on a holiday has another day's questions instead.
 
 A script prints each list's size, its longest and shortest names and any odd lengths, so mistakes stand out. Days are written out in a file, so a person can read and change them.
 

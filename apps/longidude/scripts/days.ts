@@ -1,15 +1,17 @@
 /**
  * Fills `src/data/days.ts` up to a number of days. Days that are out, or about to be, are kept as they are, and every one
- * after them is made again from the lists as they stand. Usage: node scripts/days.ts [days in all] [seed]
+ * after them is made again from the lists as they stand. The days go round again after the last one, so the last ones are
+ * made to lead back into the first. Usage: node scripts/days.ts [days in all] [seed] [days to keep, if more]
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { AGAIN, HARD, type Kind, MAKEUP, MOST_HARD, REST, areKin, flaw, givenAway, kindOf } from "../src/data/course.ts";
+import { AGAIN, type Day, HARD, type Kind, MAKEUP, MOST_HARD, REST, areKin, festive, flaw, givenAway, kindOf, overTurn } from "../src/data/course.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
 import { split } from "../src/data/list.ts";
 import { parse } from "../src/data/question.ts";
 import { SPELLINGS } from "../src/data/spelling.ts";
 import { dayNumber } from "../src/game/calendar.ts";
+import { fileOf } from "../src/game/round.ts";
 
 const total = Number(process.argv[2] ?? 365);
 /** A numbered start gives the same days each time, so a run can be repeated. */
@@ -27,7 +29,10 @@ function draw<T>(all: readonly T[], weigh: (one: T) => number): T | undefined {
 const shuffle = <T>(all: readonly T[]): T[] => all.map((one) => [random(), one] as const).sort(([a], [b]) => a - b).map(([, one]) => one);
 
 /** Somewhere it's already tomorrow, and a push takes a while to go out. */
-const kept = days.slice(0, Math.max(0, dayNumber(new Date()) + 3));
+const out = Math.max(0, dayNumber(new Date()) + 3);
+/** The days as they've been asked. Once they've gone round again, more of them can only come after the rounds that are out. */
+const asked = Array.from({ length: Math.max(days.length, out) }, (_, at) => days[fileOf(at + 1, days.length, festive(days)) - 1] as Day);
+const kept = asked.slice(0, Math.max(out, Number(process.argv[4] ?? 0)));
 
 type Way = "long" | "short";
 interface Choice {
@@ -57,12 +62,19 @@ const SORTS: Partial<Record<Kind, Record<string, number>>> = {
 	both: { start: 2, end: 1, has: 1 },
 };
 
-/** The day each question, each list with its twist, and each list was last asked. */
+/** The day each question, each list with its twist, and each list was first and last asked. */
+const first = new Map<string, number>();
 const last = new Map<string, number>();
 const since = (key: string, day: number) => day - (last.get(key) ?? -400);
+/** Days until it's asked again, once the days have gone round. */
+const until = (key: string, day: number) => total + (first.get(key) ?? 400) - day;
+const rests = (key: string, day: number, least: number) => since(key, day) >= least && until(key, day) >= overTurn(least);
 const note = (day: number, id: string) => {
 	const { list, twist = "" } = parse(id);
-	for (const key of [id, `twist ${list} ${twist}`, `list ${list}`]) last.set(key, day);
+	for (const key of [id, `twist ${list} ${twist}`, `list ${list}`]) {
+		if (!first.has(key)) first.set(key, day);
+		last.set(key, day);
+	}
 };
 for (const [day, { east, west }] of kept.entries()) for (const id of [...east, ...west]) note(day, id);
 
@@ -74,10 +86,10 @@ function voyage(day: number, way: Way, other: readonly Choice[]): Choice[] | nul
 				one.way === way &&
 				one.kind === kind &&
 				!givenAway(one.list, day + 1) &&
-				since(one.id, day) >= AGAIN[kind] &&
-				(kind === "open" || since(`twist ${one.list} ${one.twist}`, day) >= REST) &&
+				rests(one.id, day, AGAIN[kind]) &&
+				(kind === "open" || rests(`twist ${one.list} ${one.twist}`, day, REST)) &&
 				// No list two days running.
-				since(`list ${one.list}`, day) > 1 &&
+				rests(`list ${one.list}`, day, 2) &&
 				!other.some(({ list }) => list === one.list) &&
 				!row.some(({ list }) => areKin(list, one.list)) &&
 				// A day's two voyages have different sorts of spelling twist.

@@ -55,9 +55,14 @@ export function kindOf(twist?: string): Kind {
 export const AGAIN: Record<Kind, number> = { open: 21, letter: 90, spelling: 120, fact: 48, both: 120 };
 /** A twist asked one way isn't asked the other way until this many days later. */
 export const REST = 10;
+/** The least of a rest that's kept when the days go round again, from the last ones to the first. There aren't questions enough for all of it both ways. */
+export const overTurn = (rest: number): number => Math.max(2, Math.ceil(rest / 3));
 
 /** Whether what's in the scene on a day would answer a list. The lands are decorated on a holiday, so nothing asks for one then. */
 export const givenAway = (list: string, day: number): boolean => list === "holidays" && holidayOn(dateHere(day)) !== null;
+
+/** The numbers of the days that ask a list a holiday would give away. `fileOf` keeps them off holidays once the days go round again. */
+export const festive = (days: readonly Day[]): number[] => days.flatMap(({ east, west }, at) => ([...east, ...west].some((id) => parse(id).list === "holidays") ? [at + 1] : []));
 
 /** Why a question doesn't make a good round, or null when it does. */
 export function flaw(id: string, lists: Record<string, List>): string | null {

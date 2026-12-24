@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AGAIN, HARD, MAKEUP, MOST_HARD, REST, areKin, flaw, givenAway, kindOf } from "../src/data/course.ts";
+import { AGAIN, HARD, MAKEUP, MOST_HARD, REST, areKin, flaw, givenAway, kindOf, overTurn } from "../src/data/course.ts";
 import { creditFor } from "../src/data/credits.ts";
 import { days } from "../src/data/days.ts";
 import { lists } from "../src/data/lists/index.ts";
@@ -62,6 +62,22 @@ test("a twist asked one way rests before it's asked the other way", () => {
 			const key = `${list} ${twist}`;
 			assert.ok(at - (last.get(key) ?? -REST) >= REST, `${key} is on day ${at + 1} too soon`);
 			last.set(key, at);
+		}
+	});
+});
+
+test("the last days lead back into the first, so nothing comes back too soon when they go round again", () => {
+	const last = new Map<string, number>();
+	const twice = [...days, ...days];
+	twice.forEach(({ east, west }, at) => {
+		for (const id of [...east, ...west]) {
+			const { list, twist } = parse(id);
+			const rests: [string, number][] = [[id, AGAIN[kindOf(twist)]], [`list ${list}`, 2]];
+			if (twist) rests.push([`twist ${list} ${twist}`, REST]);
+			for (const [key, rest] of rests) {
+				if (at >= days.length) assert.ok(at - (last.get(key) ?? -400) >= overTurn(rest), `${key} is on day ${at + 1} too soon`);
+				last.set(key, at);
+			}
 		}
 	});
 });

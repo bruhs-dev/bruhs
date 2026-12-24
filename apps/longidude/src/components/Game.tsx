@@ -2,6 +2,7 @@ import type { Days } from "bruhs-accounts/longidude";
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { dateHere, dateOf, dayNumber } from "../game/calendar.ts";
+import { fileOf } from "../game/round.ts";
 import { occasionOn } from "../game/holidays.ts";
 import { Tally, countsOf, playerOf } from "../game/counts.ts";
 import { CALLS, COURSE, GOALS, NAMES, QUESTIONS, type Way, WAYS, bearing, degreesOf, landOf } from "../game/lands.ts";
@@ -59,10 +60,16 @@ function loadSave(): Save {
 
 type Loaded = { state: "loading" | "none" | "failed" } | { state: "ready"; questions: Questions };
 
-async function loadDay(day: number): Promise<Loaded> {
+/** What there is to ask: how many days of questions, and which of those a holiday would give away. */
+interface Asks {
+	total: number;
+	festive: readonly number[];
+}
+
+async function loadDay(day: number, { total, festive }: Asks): Promise<Loaded> {
 	if (day < 1) return { state: "none" };
 	try {
-		const response = await fetch(`${base}/days/${day}.json`);
+		const response = await fetch(`${base}/days/${fileOf(day, total, festive)}.json`);
 		if (response.status === 404) return { state: "none" };
 		if (!response.ok) return { state: "failed" };
 		return { state: "ready", questions: (await response.json()) as Questions };
@@ -106,8 +113,7 @@ type Note = { text: string; missed?: string | undefined; sent?: "sending" | "yes
 /** Milliseconds from setting out, once the Bruh is on its raft, to everything being in its place. The clock waits for it. `global.css` keeps to it too. */
 const SETTING = 700;
 
-/** `total` is how many days there are games for. */
-export default function Game({ inks, total }: { inks: Record<string, string>; total: number }) {
+export default function Game({ inks, asks }: { inks: Record<string, string>; asks: Asks }) {
 	const [day, setDay] = useState<number | null>(null);
 	/** The day was over before it was opened, so it can't count for the streak. */
 	const [late, setLate] = useState(false);
@@ -202,7 +208,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		if (voyage.current) voyage.current.sound.on = !saved.muted;
 		voyage.current?.dock(moorings(saved, number));
 		if (voyage.current && occasionOn(dateHere(today())) !== celebrated()) void decorate().then(() => voyage.current?.wear(hatFor(celebrated())));
-		const got = await loadDay(number);
+		const got = await loadDay(number, asks);
 		// Another day may have been opened while this one was on its way.
 		if (opened.current === number) setLoaded(got);
 	}, []);
@@ -780,7 +786,6 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 				}}
 				save={save}
 				today={day === null ? 1 : Math.max(day, today())}
-				total={total}
 			/>
 		</div>
 	);
