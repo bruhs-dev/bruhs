@@ -365,6 +365,20 @@ export default function Game({ inks, asks }: { inks: Record<string, string>; ask
 		return () => watch.disconnect();
 	}, [phase, scene]);
 
+	// With its keyboard up, an iPhone moves the whole page under a finger. The stylesheet stops that everywhere but in the answer
+	// box, which a long answer has to scroll in. Safari doesn't notice `touch-action` changing there as the answer grows.
+	useEffect(() => {
+		const answer = input.current;
+		if (phase !== "ask" || !answer) return;
+		const hold = (event: TouchEvent) => {
+			// On its side the box is a few pixels too short for its line, which is nothing to scroll to. Half a line, 12, is.
+			const scrolls = answer.scrollHeight - answer.clientHeight >= 12;
+			if (event.cancelable && event.touches.length === 1 && !scrolls) event.preventDefault();
+		};
+		answer.addEventListener("touchmove", hold, { passive: false });
+		return () => answer.removeEventListener("touchmove", hold);
+	}, [phase]);
+
 	// The dark that was there while it loaded comes apart over the bay. This has to follow the fit, which gives the scene its size.
 	useLayoutEffect(() => {
 		if (scene === "loading" || !dark) return;

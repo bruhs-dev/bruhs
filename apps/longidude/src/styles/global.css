@@ -18,6 +18,11 @@
 }
 
 @layer components {
+  /* The game is one screen, so there's nothing to scroll to and it doesn't bounce or pull to refresh. The credits still scroll. */
+  html:has(.game) { overscroll-behavior-y: none; }
+  /* That doesn't hold an iPhone's page still while its keyboard is up. `Game.tsx` sees to the answer box. */
+  .game[data-phase="ask"] :is(.frame, .foot) { touch-action: pinch-zoom; }
+
   .game {
     --ink: var(--color-longan-950);
     /* An outline for letters over the scene, with a deeper foot. */
