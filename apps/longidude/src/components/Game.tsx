@@ -191,7 +191,9 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setPhase("start");
 		if (voyage.current) voyage.current.sound.on = !saved.muted;
 		voyage.current?.dock(moorings(saved, number));
-		setLoaded(await loadDay(number));
+		const got = await loadDay(number);
+		// Another day may have been opened while this one was on its way.
+		if (opened.current === number) setLoaded(got);
 	}, []);
 
 	useEffect(() => {
@@ -258,20 +260,28 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	/** Takes every voyage out of this browser. */
 	const clear = () => void open(today(), store((now) => ({ ...now, days: {} })));
 
-	// A tab left open since yesterday. A voyage under way, or its result, stays until the player moves on.
+	// A page still at the jetty at midnight, or a tab left open since yesterday. A voyage under way, or its result, stays until the player moves on.
 	useEffect(() => {
+		if (phase !== "start" || late || day === null) return;
 		const refresh = () => {
-			if (!document.hidden && phase === "start" && !late && day !== null && today() !== day) void open(today());
+			if (!document.hidden && today() !== day) void open(today());
 		};
+		// One timer set for midnight would run late on a computer that slept through part of the wait.
+		const timer = setInterval(refresh, 1000);
+		document.addEventListener("visibilitychange", refresh);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener("visibilitychange", refresh);
+		};
+	}, [day, late, open, phase]);
+
+	// Another tab saved something.
+	useEffect(() => {
 		const follow = (event: StorageEvent) => {
 			if (event.key === KEY) catchUp(loadSave());
 		};
-		document.addEventListener("visibilitychange", refresh);
 		window.addEventListener("storage", follow);
-		return () => {
-			document.removeEventListener("visibilitychange", refresh);
-			window.removeEventListener("storage", follow);
-		};
+		return () => window.removeEventListener("storage", follow);
 	});
 
 	// How big everything is drawn. It doesn't wait for the scene, so nothing changes size once that's here.
@@ -363,6 +373,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 
 	const begin = (to: Way) => {
 		if (phase !== "start" && phase !== "over") return;
+		// Midnight can pass between the last look at the date and the press.
+		if (phase === "start" && !late && today() !== play.day) return void open(today());
 		const { rounds } = playOf(save, play.day, to);
 		const [points, course] = [pointsOf(rounds), courseOn(play.day)];
 		const [sea, done] = [voyage.current, isFinished(rounds, play.day)];

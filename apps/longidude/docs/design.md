@@ -48,7 +48,7 @@ A question never says longest or shortest, because a snake is a fair answer to "
 
 There are 30 seconds to a question. The clock waits while the page is hidden. When it runs out, an answer that is typed and not sent still counts. The first accepted answer is final. Skip ends the question and moves nothing.
 
-A new day starts at the player's own midnight. A voyage still on the screen at midnight can be finished, and counts for the day it was started. After that the new day opens.
+A new day starts at the player's own midnight, and the jetty moves on to it by itself. A voyage still on the screen at midnight can be finished, and counts for the day it was started. After that the new day opens.
 
 ### Scoring
 
