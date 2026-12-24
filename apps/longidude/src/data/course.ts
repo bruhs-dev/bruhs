@@ -8,11 +8,8 @@ export interface Day {
 	west: string[];
 }
 
-/** How many answers people know a question needs. Fewer than this and most of the clock goes on thinking of any at all. */
-const KNOWN = 12;
-/** Hunting for a rare letter is the fun of these, so fewer answers will do. */
-const RARE = /^has-[JQXZ]$/;
-const KNOWN_RARE = 8;
+/** How many answers people know a question needs, besides the best one. Fewer than this and most of the clock goes on thinking of any at all. */
+const KNOWN = 20;
 /** The best of those has to be worth typing. */
 const WORTH = 75;
 /** A longer question takes too much of the clock to read, and too many lines on a small phone. */
@@ -27,25 +24,33 @@ export const KIN: readonly (readonly string[])[] = [
 	["animals", "birds", "fish", "dogs", "insects", "dinosaurs"],
 	["trees", "flowers", "fruits", "vegetables", "spices"],
 	["capitals", "cities", "uscities", "countries", "states", "islands", "rivers"],
-	["breads", "desserts", "sauces", "cheeses", "pasta", "soups", "restaurants"],
+	["breads", "desserts", "sauces", "cheeses", "pasta", "soups", "restaurants", "breakfast", "candy", "icecream"],
 	["games", "sports", "toys", "hobbies"],
-	["tools", "kitchen", "furniture"],
+	["tools", "kitchen", "furniture", "bathroom"],
 	["instruments", "music", "dances"],
 	["cars", "vehicles"],
+	["clothes", "packing", "beach"],
+	["bathroom", "packing"],
+	["classroom", "subjects"],
+	["shops", "buildings", "restaurants"],
 ];
 export const areKin = (a: string, b: string) => a === b || KIN.some((row) => row.includes(a) && row.includes(b));
 
-/** What a voyage asks: one whole list first, then these in any order. "both" is a fact and a spelling at once. */
+/**
+ * What a voyage asks: one whole list first, then the rest in any order. Counting letters is already a puzzle about
+ * spelling, so only one question adds another. "spelling" and "both", a fact and a spelling at once, were asked until
+ * 2026-12-24 and proved too much for 30 seconds.
+ */
 export type Kind = "open" | "letter" | "spelling" | "fact" | "both";
-export const MAKEUP: readonly Kind[] = ["open", "letter", "letter", "spelling", "both", "fact", "fact"];
+export const MAKEUP: readonly Kind[] = ["open", "open", "fact", "fact", "fact", "fact", "letter"];
 export function kindOf(twist?: string): Kind {
 	const { fact, spelled } = split(twist);
 	if (fact) return spelled ? "both" : "fact";
 	return !spelled ? "open" : spelled.kind === "start" ? "letter" : "spelling";
 }
 
-/** How many days until a question can come back. There are few openers, one for each list and way. */
-export const AGAIN: Record<Kind, number> = { open: 30, letter: 90, spelling: 120, fact: 75, both: 120 };
+/** How many days until a question can come back. There are few whole lists, one for each list and way. */
+export const AGAIN: Record<Kind, number> = { open: 21, letter: 90, spelling: 120, fact: 48, both: 120 };
 /** A twist asked one way isn't asked the other way until this many days later. */
 export const REST = 10;
 
@@ -66,7 +71,7 @@ export function flaw(id: string, lists: Record<string, List>): string | null {
 	if (asked.title.length > LONGEST) return `${asked.title.length} characters to read`;
 	const known = asked.known.slice(1).map((name) => rank(asked, name));
 	const top = known.reduce((most, { points }: Rank) => Math.max(most, points), 0);
-	if (known.length < (RARE.test(twist ?? "") ? KNOWN_RARE : KNOWN)) return `${known.length} well known`;
+	if (known.length < KNOWN) return `${known.length} well known`;
 	if (top < WORTH) return `the best answer people know is worth ${top}`;
 	return null;
 }

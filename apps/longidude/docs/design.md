@@ -42,13 +42,28 @@ Not in this version: payments, leaderboards, music, the hub. One paid pass for e
 
 ## A day
 
-Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has seven questions, or six on days 1 to 7, which were out before that changed. The first is wide open, as in "Name an animal", so everyone starts with something. Two name a fact, as in "Name an animal that can fly". Two name a first letter, as in "Name a fruit starting with P". One is about the rest of the spelling, as in "Name an animal with a Q in its name". One asks for both at once, as in "Name an animal that can fly, starting with C". The twist keeps "hippopotamus" from working every time. The order after the first varies.
+Two voyages, the same for everyone: east is for the most letters and west for the fewest. Each has seven questions, or six on days 1 to 7, which were out before that changed. Two are wide open, as in "Name an animal", and one of those comes first, so everyone starts with something. Four name a fact, as in "Name an animal that can fly". One names a first letter, as in "Name a fruit starting with P". The twist keeps "hippopotamus" from working every time. The order after the first varies.
 
 A question never says longest or shortest, because a snake is a fair answer to "longest animal". The goal stands under it on its own, always in letters: "Most letters" or "Fewest letters". As a voyage is set out on, or gone on with, it is said once over the scene as a sentence: "The most letters win" or "The fewest letters win".
 
 There are 30 seconds to a question. The clock waits while the page is hidden. When it runs out, an answer that is typed and not sent still counts. The first accepted answer is final. Skip ends the question and moves nothing.
 
 A new day starts at the player's own midnight, and the jetty moves on to it by itself. A voyage still on the screen at midnight can be finished, and counts for the day it was started. After that the new day opens.
+
+### Easier, everyday questions
+
+Decided on 2026-12-24, for day 8 on. Four questions in seven had a spelling twist, on top of a goal that is about letters already, and 40% had fewer than 20 well-known answers to find in 30 seconds. In a week of Krillion's questions, 8 of 49 were about spelling.
+
+| Approach | Trade-off |
+|---|---|
+| Ask what Krillion asks, such as "something that has layers" | Broad and fun, but nobody can list every answer, so good ones would be refused and the ranking would be wrong |
+| Keep the mix and add more lists | More of the same kind of hard |
+| **More whole lists and facts, one first letter, and lists of everyday things** | Chosen. The feel is broad and every answer can still be checked. Questions come back sooner, after 21 days for a whole list and 48 for a fact |
+
+- Every question needs 20 well-known answers besides the best.
+- Twelve lists were added: things in a bathroom, a classroom, a suitcase and at the beach, school subjects, feelings, stores, ice cream, breakfast, candy, holidays and the weather. Lists of what you find somewhere are never quite complete, so "Did we miss one?" matters most for these.
+- Cheeses, dinosaurs and elements have no question with that many well-known answers, so they aren't asked for now.
+- Going east is harsher than going west: a typical well-known answer is worth about 45 points one way and 65 the other. That is left alone until people have played.
 
 ### Scoring
 
@@ -240,16 +255,16 @@ Each list is one file with: the word for one of its things, the names, other nam
 
 - Lists start from a public source such as Wikipedia or Wikidata. The builder reads each one against its source, adds what is missing, removes junk and marks the well-known names. The owner looks over the lists before launch, not before the first version is done.
 - Only names people would say. "Johnstone River satinash fruit" goes.
-- Choose categories people know by heart and whose lists can be close to complete: animals, fruits, vegetables, countries, capital cities, dog breeds, birds, dinosaurs, sports, instruments, chemical elements, bones, gemstones, flowers, car makes, languages, pasta shapes, dances.
+- Choose categories people know by heart and whose lists can be close to complete: animals, fruits, vegetables, countries, capital cities, dog breeds, birds, sports, instruments, flowers, feelings, ice cream, school subjects, what's in a bathroom. Everyday things come before anything you'd have to study.
 - Facts must be clear-cut, with a source, and marked for every name on the list. If people could argue about it, as with whether a chicken can fly, that fact isn't used, or both answers are accepted. Each fact has its own short line for a name that misses it.
-- A question needs 12 answers that people know, four different lengths, and a known answer worth at least 75 points. It was eight at first, and a quarter of the questions had fewer than 12. More lists let the hard ones go. It's also 56 characters or fewer, so it fits a phone.
+- A question needs 20 answers that people know besides the best, four different lengths, and a known answer worth at least 75 points. It was eight at first, then 12. It's also 56 characters or fewer, so it fits a phone.
 - Cars, cheeses, dances, dinosaurs, elements, gods, languages, pasta and spices are harder. A voyage has at most one of them, and never opens on one.
 - Lists that share answers, such as birds and animals, are never in one voyage. No list is asked two days running.
-- **Questions come back.** A year without repeats would take about 215 lists. A whole list rests 30 days, a fact 75, a first letter 90 and anything else 120, and what has waited longest goes first. Worldle does the same, with 100 days between repeats of a country. A twist asked one way isn't asked the other way for ten days.
+- **Questions come back.** A year without repeats would take about 215 lists. A whole list rests 21 days, a fact 48 and a first letter 90, and what has waited longest goes first. Worldle does the same, with 100 days between repeats of a country. A twist asked one way isn't asked the other way for ten days.
 - A fact and a spelling go together only for first letters, last letters and a letter in the name. An answer that misses is told which of the two it missed.
-- Spelling twists need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Hunting for a J, Q, X or Z needs only eight answers that people know. Harder lists don't get one, and a day's two voyages have different sorts.
+- Spelling twists other than a first letter were asked on days 1 to 7 only, and still work. They need no marks on a list: ending in a letter, having one, having none of a vowel, a double letter, or the same first and last letter. One is left out when a third of the list or more fits it, or when it hangs on counting "the" or reading "&" as "and". Harder lists don't get one.
 - A fact about the name, such as having "fish" in it, holds only for the name that's typed. Names of people's own faiths, such as Jesus and Allah, are neither answers nor read as a slip for one.
-- There are 50 lists and a year of days, picked by chance within these rules and the same for everyone. They are made ahead so they can be read over. When lists are added, only days that aren't out yet are made again.
+- There are 62 lists and a year of days, picked by chance within these rules and the same for everyone. They are made ahead so they can be read over. When lists are added, only days that aren't out yet are made again.
 
 A script prints each list's size, its longest and shortest names and any odd lengths, so mistakes stand out. Days are written out in a file, so a person can read and change them.
 

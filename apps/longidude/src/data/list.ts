@@ -14,12 +14,12 @@ import { type Spelling, spelling } from "./spelling.ts";
  */
 export interface ListSource {
 	id: string;
-	/** One of them, as in "Name an animal". */
+	/** One of them, as in "Name an animal", or "something you find in a bathroom" where things have no name of their own as a kind. */
 	one: string;
 	source: string[];
 	/** The day the list was last checked against its sources. */
 	checked: string;
-	/** `ask` reads after "Name a" or "Name an", as in "animal that can fly". `miss` answers a real one that isn't, as in "That one can't fly."
+	/** `ask` reads after "Name a" or "Name an", as in "animal that can fly", or after "Name" when it starts with "something". `miss` answers a real one that isn't, as in "That one can't fly."
 	 * `named` is for a fact about the name and not the thing, such as having "fish" in it: only the names it matches answer.
 	 */
 	facts: Record<string, { ask: string; miss: string; named?: RegExp }>;

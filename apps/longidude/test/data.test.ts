@@ -63,8 +63,8 @@ test("a twist asked one way rests before it's asked the other way", () => {
 
 test("no question can be taken to mean size", () => {
 	// "Longest animal" is fairly answered with a snake. The goal is told apart from the question, in letters.
-	for (const { title } of all.map((id) => question(id, lists))) assert.doesNotMatch(title, /^(?!Name an? )|\b(long|short|big|small)est\b(?! city)/i, title);
-	for (const [id, title] of [["long states", "Name a US state"], ["long clothes", "Name an item of clothing"]] as const) assert.equal(question(id, lists).title, title);
+	for (const { title } of all.map((id) => question(id, lists))) assert.doesNotMatch(title, /^(?!Name (an?|something) )|\b(long|short|big|small)est\b(?! city)/i, title);
+	for (const [id, title] of [["long states", "Name a US state"], ["long clothes", "Name an item of clothing"], ["long bathroom", "Name something you find in a bathroom"]] as const) assert.equal(question(id, lists).title, title);
 });
 
 test("every voyage has as many questions as its day, each on its own list", () => {
@@ -83,7 +83,7 @@ test("every voyage keeps the rules", () => {
 	assert.equal(MAKEUP.length, questionsOn(SIXES + 1));
 	since.forEach((day, at) => {
 		const sorts = [...day.east, ...day.west].map((id) => parse(id).twist).filter((twist) => kindOf(twist) === "spelling").map((twist) => split(twist).spelled?.kind);
-		assert.equal(new Set(sorts).size, 2, `day ${at + SIXES + 1} has the same sort of spelling twist twice`);
+		assert.equal(new Set(sorts).size, sorts.length, `day ${at + SIXES + 1} has the same sort of spelling twist twice`);
 		const { east = [], west = [] } = days[at + SIXES - 1] ?? {};
 		const before = new Set([...east, ...west].map((id) => parse(id).list));
 		for (const way of WAYS) {

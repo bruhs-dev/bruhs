@@ -45,15 +45,15 @@ It rewrites `src/data/days.ts`. Days that are out, and the next three, are kept 
 
 The rules are in `src/data/course.ts`, and the tests hold every day to them:
 
-- `MAKEUP` is what a voyage asks: a whole list, two first letters, another spelling twist, a fact and a spelling at once, and two facts.
-- `AGAIN` is how many days a question rests before it can come back: 30 for a whole list, 75 for a fact, 90 for a first letter and 120 for the rest. Whatever has waited longest goes first, so the game never runs out.
-- `flaw` turns down questions that are too hard, too long or too easy to win.
+- `MAKEUP` is what a voyage asks: two whole lists, four facts and one first letter. Counting letters is a puzzle about spelling already, so the other spelling twists aren't asked any more. They still work, and days 1 to 7 have some.
+- `AGAIN` is how many days a question rests before it can come back: 21 for a whole list, 48 for a fact, 90 for a first letter and 120 for the rest. These are about as long as the lists we have allow, so raise them as lists are added. Whatever has waited longest goes first, so the game never runs out.
+- `flaw` turns down questions that are too hard, too long or too easy to win. One needs 20 well-known answers besides the best.
 
 An id is `long` or `short`, a list, and then nothing, a fact, a spelling twist, or a fact and a spelling: `long animals`, `short countries africa`, `long fruits D`, `short animals fly+C`. The spelling twists are in `src/data/spelling.ts` and work on any list: `D` starts with it, `end-N`, `has-Q`, `no-E`, `double` for a double letter, and `same` for the same first and last letter.
 
 ## Add a list
 
-Copy the shape of `src/data/lists/states.ts` and add the list to `src/data/lists/index.ts`. The format is explained in `src/data/list.ts`. Every address in `source` needs an entry in `src/data/credits.ts`, which makes the credits page. Don't use a source that bars commercial use, or one that would have the list given away; [the report on data sources](docs/data-sources/report.md) says which do. Then run:
+Copy the shape of `src/data/lists/states.ts` and add the list to `src/data/lists/index.ts`. The format is explained in `src/data/list.ts`. Everyday things people have around them make better lists than anything you'd have to study. When they have no name of their own as a kind, start `one` with "something", as in `bathroom.ts`. Every address in `source` needs an entry in `src/data/credits.ts`, which makes the credits page. Don't use a source that bars commercial use, or one that would have the list given away; [the report on data sources](docs/data-sources/report.md) says which do. Then run:
 
 ```bash
 node scripts/lists.ts states

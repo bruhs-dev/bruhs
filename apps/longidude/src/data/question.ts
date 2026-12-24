@@ -12,8 +12,8 @@ export function parse(id: string): { long: boolean; list: string; twist: string 
 	return { long: way === "long", list, twist };
 }
 
-/** "an animal", but "a US state". */
-const a = (thing: string) => `${/^([aeio]|u(?!s\b))/i.test(thing) ? "an" : "a"} ${thing}`;
+/** "an animal", but "a US state", and "something you find in a bathroom" as it is. */
+const a = (thing: string) => /^something /.test(thing) ? thing : `${/^([aeio]|u(?!s\b))/i.test(thing) ? "an" : "a"} ${thing}`;
 
 /** "drink with alcohol in it and a W in its name", or "animal that can fly, starting with C". */
 const both = (thing: string, spelled: string | undefined, twisted: boolean) =>
