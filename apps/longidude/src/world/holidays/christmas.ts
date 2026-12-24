@@ -179,7 +179,7 @@ const christmas: Trim = {
 	},
 	places: {
 		home(g, at) {
-			star(g, at(273), line - 124, true);
+			star(g, at(277), line - 121, true);
 			pile(g, line + 2, [at(290), 16, 13, 0], [at(258), 13, 10, 2], [at(303), 11, 9, 1]);
 		},
 		"blueberry 0"(g, at) { pile(g, line + 3, [at(44), 14, 11, 0], [at(138), 13, 10, 3], [at(60), 11, 8, 1]); },
@@ -191,7 +191,7 @@ const christmas: Trim = {
 		"lychee 2"(g, at) { for (const [x, tall] of [[56, 50], [100, 70], [156, 44]] as const) wound(g, (up) => at(x) + 2 + Math.sin(up / 14) * 3, 6, line - 16, 6, tall - 4, LIGHTS, x); },
 		"coconut 1"(g, at) { pile(g, line + 2, [at(196), 13, 10, 0], [at(236), 12, 11, 2], [at(222), 11, 8, 3], [at(66), 12, 9, 1], [at(82), 14, 12, 0]); },
 		"coconut 2"(g, at) { pile(g, line + 2, [at(212), 13, 11, 1], [at(182), 11, 8, 0]); },
-		finish(g, at) { star(g, at(210), line - 86, true); pile(g, line + 2, [at(200), 14, 11, 0], [at(216), 12, 9, 2]); },
+		finish(g, at) { star(g, at(210), line - 97, true); pile(g, line + 2, [at(200), 14, 11, 0], [at(216), 12, 9, 2]); },
 	},
 	live: {
 		"lychee 0"({ k, x, y, clock }) {
