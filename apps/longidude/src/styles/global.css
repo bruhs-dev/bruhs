@@ -20,8 +20,10 @@
 @layer components {
   /* The game is one screen, so there's nothing to scroll to and it doesn't bounce or pull to refresh. The credits still scroll. */
   html:has(.game) { overscroll-behavior-y: none; }
-  /* That doesn't hold an iPhone's page still while its keyboard is up. `Game.tsx` sees to the answer box. */
+  /* That doesn't hold an iPhone's page still while its keyboard is up. A long answer scrolls in its box and stops at its ends,
+     and `Game.tsx` sees to a short one. */
   .game[data-phase="ask"] :is(.frame, .foot) { touch-action: pinch-zoom; }
+  .game textarea { overscroll-behavior: contain; }
 
   .game {
     --ink: var(--color-longan-950);
