@@ -2,6 +2,7 @@
 import type { Way } from "../game/lands.ts";
 import { clamp, col, type Ctx, dot } from "./ink.ts";
 import { B, DECK, flag, float, type Letter, mainsail, mast, sailed, SEAT, tiled } from "./rigging.ts";
+import { trim } from "./trim.ts";
 
 /** How long the jump takes, in milliseconds. */
 export const LEAP = 500;
@@ -111,4 +112,7 @@ export function jetty(k: Ctx, w: number, line: number, back: number): void {
 	dot(k, left + 1, top + 1, p(500), wide - 2, 2);
 	dot(k, left + 1, top + 3, p(700), wide - 2, 2);
 	for (let x = left + 6; x < right - 2; x += 6) dot(k, x, top + 1, p(800), 1, 4);
+	const pole = trim()?.pole;
+	if (pole) for (const x of [left + 4, right - 7]) for (let up = 0; up < 18; up++) for (let i = 0; i < 3; i++) dot(k, x + i, top + 5 + up, col(pole(up, i)));
+	trim()?.jetty?.(k, left, right, top);
 }

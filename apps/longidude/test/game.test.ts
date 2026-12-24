@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EDITION } from "bruhs-accounts/longidude";
-import { clock, dateOf, dayNumber, months, untilTomorrow } from "../src/game/calendar.ts";
+import { clock, dateHere, dateOf, dayNumber, months, untilTomorrow } from "../src/game/calendar.ts";
 import { COURSE, NAMES, ORDER, STARTS, type Way, bearing, degreesOf, landOf, legOf } from "../src/game/lands.ts";
 import type { Question } from "../src/game/question.ts";
 import { type Play, type Round, answer, gradeOf, isFinished, ladder, pointsOf, rank, rate, standing } from "../src/game/rules.ts";
@@ -157,6 +157,10 @@ test("a past day moves the map and never mends the streak", () => {
 	assert.equal(readSave(JSON.stringify(odd)).days[2]?.late, undefined);
 });
 
+test("a day's date on the player's own calendar is that same day", () => {
+	for (const day of [1, 4, 11, 82, 83, 365]) assert.equal(dayNumber(dateHere(day)), day);
+	assert.deepEqual([dateHere(4).getMonth(), dateHere(4).getDate()], [11, 25]);
+});
 test("the calendar has every month since the first day, with the newest first", () => {
 	assert.equal(dateOf(1, "2026-12-22").toISOString().slice(0, 10), "2026-12-22");
 	assert.equal(dateOf(11, "2026-12-22").toISOString().slice(0, 10), "2027-01-01");

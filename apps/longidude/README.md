@@ -26,13 +26,27 @@ In development, `?day=3` opens any day.
 
 `src/world/voyage.ts` runs the scene. `art.ts`, `props.ts`, `lands.ts`, `west.ts`, `rigging.ts` and `sky.ts` draw what is in it, `trees.ts`, `shores.ts`, `clouds.ts` and `fruit.ts` have a kind for each land, `matter.ts` and `ripples.ts` move the loose pixels and the water, and `screen.ts` puts it all together under the lights. `ink.ts` needs the theme's colors before any art loads, so the page passes them in.
 
-`life.ts` runs whatever moves by itself or answers a finger. `jumpers.ts` draws what jumps and the whale, `marks.ts` records what can be touched as a place draws itself, `pokes.ts` draws what it does then, and `secrets.ts` has the words that call an animal and the days with a hat.
+`life.ts` runs whatever moves by itself or answers a finger. `jumpers.ts` draws what jumps and the whale, `marks.ts` records what can be touched as a place draws itself, `pokes.ts` draws what it does then, and `secrets.ts` has the words that call an animal and the hats.
+
+`src/game/holidays.ts` says which days are holidays. `trim.ts` lists what a holiday can put on things, and each one's art is a file in `holidays/` that loads on its days only, drawn with the lights, wreaths and presents in `holidays/kit.ts`.
 
 `planet.ts` draws the map from the small lands in `minis.ts`, `dock.ts` the jetty, the moored rafts and the jump onto one, `words.ts` the crate and the lantern under them, `crates.ts` a past day's crate, `boats.ts` an icon for each rating, and `picture.ts` the picture to share. A new land needs its look and places in `lands.ts` or `west.ts`, its fruit in `fruit.ts`, its tree in `trees.ts`, what jumps there in `jumpers.ts`, its small version in `minis.ts` and its sound in `ambience.ts`. The types say what is missing.
 
 The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 
 `pnpm run brand` draws the tab and home screen icons and the manifest, and the check fails if they fall behind the Bruh or its raft. `pnpm run card` draws the picture beside a shared link by running the real scene in Chrome. The check doesn't cover that one, so draw it again when Pandan Bay or the sails change.
+
+## Add a holiday
+
+Add its days to `src/game/holidays.ts`, its art to `src/world/holidays` and that file to `ART` in `src/world/trim.ts`, and its name to the loop in `test/trim.test.ts`, which holds it to decorating every place. A place that needs something nobody else has goes in `places`, or in `live` if it moves. In development, `?day=4` shows that day's decorations. To see many places at once:
+
+```bash
+cd docs/festive/sketches
+node build.ts /tmp/scene.html christmas=Christmas plain="Any other day"   # a page with buttons
+./sheet.sh /tmp/scene.html /tmp/sheet.png christmas 520x640 4 2 "bay,durian 1,coconut 1,end"
+```
+
+Check that no question on its days asks for something the decorations show.
 
 ## Make the days
 

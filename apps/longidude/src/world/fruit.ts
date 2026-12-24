@@ -2,6 +2,7 @@
 import type { LandName } from "../game/lands.ts";
 import { bayer, clamp, col, type Ctx, dot, hash, inks, sheet } from "./ink.ts";
 import { hung } from "./marks.ts";
+import { trim } from "./trim.ts";
 
 /** Each fruit in pixels. `k` is its outline, 1 to 5 its ramp from dark to light, and the rest are named below. */
 const DRAWN: Record<LandName, { ramp: string[]; rows: string[]; cut: string[] }> = {
@@ -134,6 +135,7 @@ export function pandanTree(g: Ctx, x: number, base: number, tall: number, seed: 
 		blades(g, tx, ty, 24, seed + i * 3, -0.5, Math.PI + 0.5, 15);
 		hang(g, "pandan", tx + (i === 0 ? -3 : 3), ty + 2);
 	}
+	trim()?.branches?.(g, [tufts[0], tufts[2], tufts[1]].map(([dx, high]) => [x + dx, base - tall * high] as const), seed);
 }
 /** The dragonfruit's cactus: ribbed arms that climb a post and spill over the top, with a fruit at the ends. */
 export function dragonfruitPlant(g: Ctx, x: number, base: number, tall: number, seed: number) {
@@ -191,6 +193,11 @@ export function persimmonTree(g: Ctx, x: number, base: number, tall: number, see
 	for (const [tx, ty] of tips) if (ty < base - 18 && !hung.some(([a, b]) => Math.abs(a - tx) < 9 && Math.abs(b - ty) < 9)) hung.push([tx, ty]);
 	for (const [tx, ty] of hung) hang(g, "persimmon", tx, ty);
 	for (const [i, [tx, ty]] of tips.entries()) if (i % 3 === 0) { dot(g, tx - 5, ty - 1, col("persimmon-600"), 4, 2); dot(g, tx - 4, ty - 2, col("durian-400"), 2, 1); }
+	trim()?.branches?.(g, hung.toSorted(([a], [b]) => a - b), seed);
+}
+/** The sea closing over the foot of something `w` wide. */
+export function foam(L: Ctx, left: number, y: number, w: number, n: number, clock: number) {
+	for (let i = -2; i < w + 2; i++) if (bayer(i, n) > 0.3 + Math.sin(clock * 2 + i) * 0.2) dot(L, left + i, y + 3, col("rambutan-50"));
 }
 /** One bobbing in the water, low enough that the sea closes over its foot. */
 export function bobbing(L: Ctx, name: LandName, x: number, y: number, n: number, clock: number) {
@@ -199,5 +206,5 @@ export function bobbing(L: Ctx, name: LandName, x: number, y: number, n: number,
 	const show = Math.round(art.height * 0.74) + dip;
 	const left = Math.round(x - art.width / 2);
 	L.drawImage(art, 0, 0, art.width, show, left, Math.round(y + 3 - show), art.width, show);
-	for (let i = -2; i < art.width + 2; i++) if (bayer(i, n) > 0.3 + Math.sin(clock * 2 + i) * 0.2) dot(L, left + i, y + 3, col("rambutan-50"));
+	foam(L, left, y, art.width, n, clock);
 }

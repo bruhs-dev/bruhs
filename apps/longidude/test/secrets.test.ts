@@ -6,7 +6,7 @@ import { type Ctx, dress } from "../src/world/ink.ts";
 import { AT_HOME, clear, DIVE, GRAVITY, HABITS, type Jumper, jumper, launchOf, surfacing, TALL, WIDE } from "../src/world/jumpers.ts";
 import { hung, mark, marking, touched } from "../src/world/marks.ts";
 import { type Noise, notes } from "../src/world/notes.ts";
-import { guestOf, hatOn } from "../src/world/secrets.ts";
+import { guestOf } from "../src/world/secrets.ts";
 
 const { colors } = createRequire(import.meta.url)("@bruhs/theme/tokens.json") as { colors: Record<string, { hex: string }> };
 const cast = Object.keys(HABITS) as Jumper[];
@@ -60,12 +60,6 @@ test("animals come when they're typed, however they're typed", () => {
 	assert.equal(guestOf("WHALE"), "whale");
 	assert.equal(guestOf("seagull"), "birds");
 	for (const text of ["", "wha", "carpet", "constructor"]) assert.equal(guestOf(text), null);
-});
-test("the hats come out on their days", () => {
-	const on = (month: number, day: number) => hatOn(new Date(2026, month - 1, day));
-	assert.deepEqual([on(12, 19), on(12, 20), on(12, 26), on(12, 27)], [null, "santa", "santa", null]);
-	assert.deepEqual([on(12, 30), on(12, 31), on(1, 1), on(1, 2)], [null, "party", "party", null]);
-	assert.deepEqual([on(10, 28), on(10, 29), on(10, 31), on(11, 1)], [null, "witch", "witch", null]);
 });
 test("a picked fruit is left out, and the rest keep their numbers", () => {
 	const g = {} as Ctx;

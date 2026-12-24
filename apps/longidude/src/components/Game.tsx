@@ -1,7 +1,8 @@
 import type { Days } from "bruhs-accounts/longidude";
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { dateOf, dayNumber } from "../game/calendar.ts";
+import { dateHere, dateOf, dayNumber } from "../game/calendar.ts";
+import { holidayOn } from "../game/holidays.ts";
 import { Tally, countsOf, playerOf } from "../game/counts.ts";
 import { CALLS, COURSE, GOALS, NAMES, QUESTIONS, type Way, WAYS, bearing, degreesOf, landOf } from "../game/lands.ts";
 import { size } from "../game/letters.ts";
@@ -12,7 +13,8 @@ import { type Round, SECONDS, answer, isFinished, pointsOf, rate } from "../game
 import { KEY, type Save, counts, emptySave, keep, movedOn, playOf, readSave, streak, takeIn } from "../game/save.ts";
 import { dress } from "../world/ink.ts";
 import { type Drawn, drawnFor, floats, grown, pixel } from "../world/size.ts";
-import { hatOn } from "../world/secrets.ts";
+import { hatFor } from "../world/secrets.ts";
+import { celebrate, celebrated } from "../world/trim.ts";
 import { lift } from "../world/veil.ts";
 import type { Stage } from "../world/dock.ts";
 import type { Voyage } from "../world/voyage.ts";
@@ -41,6 +43,10 @@ function today(): number {
 	const asked = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("day")) : 0;
 	return asked > 0 ? asked : dayNumber(new Date());
 }
+/** Milliseconds the game waits for a holiday's decorations. After that it starts without them, and they go up when they come. */
+const PATIENCE = 1500;
+/** Puts up what goes with today's date, or takes down what no longer does. */
+const decorate = () => celebrate(holidayOn(dateHere(today())));
 
 function loadSave(): Save {
 	try {
@@ -191,6 +197,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		setPhase("start");
 		if (voyage.current) voyage.current.sound.on = !saved.muted;
 		voyage.current?.dock(moorings(saved, number));
+		if (voyage.current && holidayOn(dateHere(today())) !== celebrated()) void decorate().then(() => voyage.current?.wear(hatFor(celebrated())));
 		const got = await loadDay(number);
 		// Another day may have been opened while this one was on its way.
 		if (opened.current === number) setLoaded(got);
@@ -201,8 +208,10 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		void open(today());
 		// The art is drawn from the theme's colors as its files load, so they have to be there first.
 		dress(inks);
-		import("../world/voyage.ts")
-			.then(({ launch }) => {
+		const decorated = decorate();
+		const soon = Promise.race([decorated, new Promise<void>((done) => { setTimeout(done, PATIENCE); })]);
+		Promise.all([import("../world/voyage.ts"), soon])
+			.then(([{ launch }]) => {
 				if (gone || !canvas.current) return;
 				const saved = loadSave();
 				const made = launch(canvas.current, {
@@ -213,10 +222,12 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 					seen: (on) => heard.current.seen(on),
 				});
 				made.dock(moorings(saved, opened.current));
-				made.wear(hatOn(new Date()));
+				const dressUp = () => made.wear(hatFor(celebrated()));
+				dressUp();
 				made.sound.on = !saved.muted;
 				voyage.current = made;
 				setScene("ready");
+				void decorated.then(() => { if (voyage.current === made) dressUp(); });
 			})
 			.catch((error: unknown) => {
 				// Without WebGL there's no sea to look at. The questions and the points are all still there.

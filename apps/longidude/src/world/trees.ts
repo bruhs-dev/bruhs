@@ -3,6 +3,7 @@ import type { LandName } from "../game/lands.ts";
 import { GRASS, leaves } from "./art.ts";
 import { bunch, hang } from "./fruit.ts";
 import { clamp, col, type Ctx, dot, hash } from "./ink.ts";
+import { trim } from "./trim.ts";
 
 type Ball = readonly [x: number, y: number, r: number];
 type Spot = readonly [x: number, y: number];
@@ -102,6 +103,7 @@ export function tree(g: Ctx, x: number, base: number, seed: number, name: LandNa
 		return [px - left, py - top, Math.max(3, (r + stray(i, 2) * 0.4) * scale)];
 	});
 	g.drawImage(leaves(s(w) + 8, s(h) + 8, grown, ramp, seed), left, top);
+	trim()?.tree?.(g, grown.map(([bx, by, r]) => [bx + left, by + top, r] as const), seed, scale);
 	for (const [i, [fx, fy, long]] of falls.entries()) {
 		const [px, py] = at(fx, fy);
 		const end = (long + stray(i, 4)) * scale;

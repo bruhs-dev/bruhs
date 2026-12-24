@@ -8,6 +8,7 @@ import { bayer, clamp, col, type Ctx, dot, hash, inks, sheet } from "./ink.ts";
 import { falls, type Land, make, windows } from "./place.ts";
 import { fence, hut } from "./props.ts";
 import { mark } from "./marks.ts";
+import { trim } from "./trim.ts";
 import { tree } from "./trees.ts";
 
 type WestName = "rambutan" | "longan" | "jackfruit" | "coconut" | "starfruit";
@@ -48,8 +49,8 @@ function coral(g: Ctx, x: number, base: number, tall: number, c: string, seed: n
 function lighthouse(g: Ctx, cx: number, base: number, tall: number) {
 	for (let up = 0; up < tall; up++) {
 		const half = Math.round(16 - (up / tall) * 6 + (up < 5 ? 3 : 0));
-		const red = Math.floor(up / 17) % 2 === 0;
 		for (let x = -half; x < half; x++) {
+			const red = trim()?.stripe?.(up, x) ?? Math.floor(up / 17) % 2 === 0;
 			const u = x / half;
 			const step = u < -0.7 ? 0 : u < 0.15 ? 1 : u < 0.6 ? 2 : 3;
 			const chip = hash((x + 40) >> 2, up >> 1) > 0.965;
@@ -94,6 +95,7 @@ function elder(g: Ctx, x: number, base: number, tall: number, half: number, seed
 	const r = Math.min(h * 0.36, half * 1.35);
 	const balls = ([[0.17, 0.62, 0.86], [0.83, 0.6, 0.86], [0.36, 0.7, 0.78], [0.65, 0.7, 0.78], [0.3, 0.38, 1], [0.7, 0.37, 1], [0.5, 0.34, 1.02], [0.5, 0.6, 0.9]] as const).map(([a, b, c]) => [a * w, b * h, r * c] as [number, number, number]);
 	g.drawImage(leaves(w, h, balls, AUTUMN, seed), Math.round(x - w / 2), base - tall);
+	trim()?.tree?.(g, balls.map(([bx, by, br]) => [x - w / 2 + bx, base - tall + by, br] as const), seed, 1.6);
 	for (const [i, [u, v]] of ([[0.14, 0.7], [0.3, 0.52], [0.46, 0.74], [0.56, 0.42], [0.72, 0.62], [0.86, 0.68], [0.4, 0.24], [0.68, 0.22]] as const).entries()) bunch(g, "longan", x - w / 2 + u * w, base - tall + v * h, seed + i, 3 + (i % 3));
 	if (door) roundDoor(g, x + lean(6) - 2, base);
 	for (const [dx, up] of rooms) porthole(g, x + lean(up) + dx, base - up);
@@ -102,6 +104,7 @@ function roundDoor(g: Ctx, x: number, base: number) {
 	for (let y = -11; y < 11; y++) for (let dx = -11; dx < 11; dx++) { const d = Math.hypot(dx + 0.5, y + 0.5); if (d <= 11) dot(g, x + dx, base - 11 + y, col(d > 9.5 ? "longan-950" : (dx + 60) % 6 === 0 ? "pandan-900" : dx < 0 ? "pandan-600" : "pandan-700")); }
 	dot(g, x + 4, base - 11, col("durian-300"), 2, 2);
 	mark(g, { kind: "door", x, y: base - 11, r: 11, foot: base - 1, tall: 20, half: (up) => Math.sqrt(Math.max(0, 9.5 ** 2 - (up + 1.5 - 11) ** 2)), ink: "pandan-800" });
+	trim()?.door?.(g, x, base - 11, 11);
 }
 function porthole(g: Ctx, x: number, y: number) {
 	dot(g, x - 5, y - 4, col("longan-950"), 10, 9); dot(g, x - 4, y - 5, col("longan-950"), 8, 11);
@@ -125,6 +128,7 @@ function ropeWalk(g: Ctx, x0: number, y0: number, x1: number, y1: number) {
 		if ((x - x0) % 7 === 0) dot(g, x, y - 9, col("longan-900"), 1, 9);
 		dot(g, x, y, col((x - x0) % 4 === 3 ? "persimmon-950" : "persimmon-500"), 1, 1); dot(g, x, y + 1, col("persimmon-900"), 1, 2);
 	}
+	trim()?.walk?.(g, (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 9], x1 - x0);
 }
 
 /* ---------------------------------------------------------------- the ruins */
@@ -167,6 +171,7 @@ function idol(g: Ctx, cx: number, base: number, half: number, tall: number, seed
 	slit(face.mouth, CUTS.small.mouthRx);
 	// Vines come down its sides, clear of its face.
 	for (const [i, u] of [-0.8, 0.9, -0.92].entries()) for (let d = 0, long = tall * (0.3 + hash(i, seed) * 0.3); d < long; d++) { const x = cx + u * half + Math.sin(d * 0.22 + i) * 1.6; dot(g, x, base - top(Math.round(u * half)) + d, JUNGLE[2]!, 2, 1); if (d % 5 === i) dot(g, x - 2, base - top(Math.round(u * half)) + d, JUNGLE[5]!, 5, 2); }
+	trim()?.idol?.(g, cx, base, half, tall, cy);
 }
 /** What's left of a gate: two pillars, one of them short, and a lintel that has slipped. */
 function gate(g: Ctx, cx: number, base: number) {
@@ -181,7 +186,9 @@ function jackfruitTree(g: Ctx, x: number, base: number, tall: number, seed: numb
 	const h = Math.round(tall * 0.55);
 	const w = Math.round(tall * 0.72);
 	for (let up = 0; up < tall * 0.7; up++) { const half = Math.round(4 + 4 * Math.max(0, 1 - up / 9) ** 2); for (let i = -half; i < half; i++) dot(g, x + i, base - 1 - up, col(i === -half ? "persimmon-500" : i < 0 ? "persimmon-700" : i < half - 2 ? "persimmon-900" : "persimmon-950")); }
-	g.drawImage(leaves(w, h, ([[0.24, 0.62, 0.26], [0.76, 0.6, 0.26], [0.34, 0.34, 0.27], [0.66, 0.33, 0.27], [0.5, 0.5, 0.3]] as const).map(([a, b, r]) => [a * w, b * h, r * w * 0.95] as [number, number, number]), JUNGLE, seed), Math.round(x - w / 2), base - tall);
+	const balls = ([[0.24, 0.62, 0.26], [0.76, 0.6, 0.26], [0.34, 0.34, 0.27], [0.66, 0.33, 0.27], [0.5, 0.5, 0.3]] as const).map(([a, b, r]) => [a * w, b * h, r * w * 0.95] as [number, number, number]);
+	g.drawImage(leaves(w, h, balls, JUNGLE, seed), Math.round(x - w / 2), base - tall);
+	trim()?.tree?.(g, balls.map(([bx, by, br]) => [x - w / 2 + bx, base - tall + by, br] as const), seed, 1.2);
 	for (const [dx, up] of [[-9, 0.26], [8, 0.36], [-8, 0.5], [9, 0.56]] as const) if (up * tall > 17) { dot(g, x + (dx < 0 ? dx : 3), base - up * tall - 1, col("persimmon-800"), Math.abs(dx) - 2, 2); hang(g, "jackfruit", x + dx, base - up * tall); }
 }
 
@@ -190,6 +197,7 @@ function jackfruitTree(g: Ctx, x: number, base: number, tall: number, seed: numb
 function windPalm(g: Ctx, x: number, base: number, tall: number, lean: number, seed: number) {
 	const at = (t: number) => x + lean * t * t;
 	for (let up = 0; up < tall; up++) { const wide = up < 4 ? 8 : up < tall * 0.5 ? 6 : 5; for (let i = 0; i < wide; i++) dot(g, at(up / tall) - (wide >> 1) + i, base - 1 - up, col(up % 6 === 0 ? "longan-950" : i === 0 ? "persimmon-500+longan-400" : i < wide - 1 ? "persimmon-800+longan-600" : "persimmon-900+longan-800")); }
+	trim()?.palm?.(g, (up) => at(up / tall), base, tall, seed);
 	const [hx, hy] = [at(1), base - tall];
 	const side = Math.sign(lean);
 	for (const [n, [rise, long]] of ([[0.7, 24], [-0.3, 38], [0.2, 34], [0.95, 20], [0.45, 40], [-0.05, 42]] as const).entries()) for (let i = 0; i <= long * 1.6; i++) {
@@ -225,6 +233,7 @@ function wreck(g: Ctx, cx: number, base: number) {
 	// What's left of the sail.
 	for (let i = 0; i < 40; i++) { const long = 14 + patch(i / 5, 0, 3) * 40 - (i % 9 < 2 ? 14 : 0); for (let d = 0; d < long; d++) dot(g, mast(96) - 19 + i, base - 100 + Math.round(i * 0.24) + d, col(Math.sin(i * 0.8 + d * 0.06) > 0.5 ? "rambutan-400" : i > 28 ? "rambutan-300" : "rambutan-100")); }
 	for (let i = 0; i < 60; i++) dot(g, mast(116) + i, base - 116 + (i / 60) ** 1.4 * 54, col("longan-900"));
+	trim()?.wreck?.(g, mast, base);
 }
 function crates(g: Ctx, x: number, base: number) {
 	for (const [dx, up, w] of [[0, 0, 14], [15, 0, 12], [6, 14, 11]] as const) { dot(g, x + dx, base - up - w, col("persimmon-950"), w, w); dot(g, x + dx + 1, base - up - w + 1, col("persimmon-700"), w - 2, w - 2); dot(g, x + dx + 1, base - up - w + 1, col("persimmon-500"), w - 2, 1); for (let i = 1; i < w - 1; i++) dot(g, x + dx + i, base - up - i - 1, col("persimmon-900")); }

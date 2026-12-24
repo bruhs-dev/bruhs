@@ -14,6 +14,7 @@ import { Ripples } from "./ripples.ts";
 import { type Light, Screen } from "./screen.ts";
 import { type Hat, wear, WHALES } from "./secrets.ts";
 import { floats, pixel } from "./size.ts";
+import { trim, type Trim } from "./trim.ts";
 import { Skies } from "./sky.ts";
 import { Sound } from "./sound.ts";
 
@@ -36,7 +37,7 @@ export interface Voyage {
 	/** Sets out one way, with the raft this many points along and nothing on it. `course` is what a perfect voyage comes
 	 * to that day. */
 	lay(way: Way, points: number, course: number): void;
-	/** Puts a hat on the Bruh, or takes it off. */
+	/** Puts a hat on the Bruh, or takes it off. The jetty is drawn again if a holiday has come or gone. */
 	wear(hat: Hat | null): void;
 	/** Goes to the jetty in Pandan Bay, with a raft for each way and how far along its voyage is. */
 	dock(rafts: Record<Way, Berth>): void;
@@ -252,6 +253,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		life.clear();
 		rung.clear();
 		whaling = !still && Math.random() < 1 / WHALES;
+		dressed = trim();
 		// The jetty's bay is one place whichever way the raft leaves it, so what's behind the raft is what was there before.
 		const first = home();
 		const [here, behind] = east ? [130, WESTWARD] : [WESTWARD, 130];
@@ -636,6 +638,8 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 	/** Lightning: when the last of it struck, when the next will, and where. Seldom, and far enough apart to be easy on the eyes. */
 	const bolt = { at: -9, next: 3, x: 0, seed: 0 };
 	let hat: Hat | null = null;
+	/** What a holiday had put on things when the scene was last laid out. */
+	let dressed: Trim | null = null;
 	/** When each buoy was last knocked. */
 	const rung = new Map<number, number>();
 	/** Whether this voyage is one of the few with a whale in it. */
@@ -674,7 +678,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		/* the islands */
 		K.clearRect(0, 0, W, H);
 		const near = spots.filter((s) => s.x - at < W + SIDE && s.x + s.w - at > -SIDE);
-		const glowing = (flip: boolean): Stage["light"] => (x, y, r, power, ink) => lights.push({ x: flip && way < 0 ? W - x : x, y, r, power: power * mix(0.3, 1, clamp(sky.dark * 1.4)), ink });
+		const glowing = (flip: boolean, spare = false): Stage["light"] => (x, y, r, power, ink) => lights.push({ x: flip && way < 0 ? W - x : x, y, r, power: power * mix(0.3, 1, clamp(sky.dark * 1.4)), ink, spare });
 		facing(K, () => {
 			for (const s of near) {
 				const sx = Math.round(s.x - at);
@@ -697,10 +701,31 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 				} };
 				s.live?.(stage);
 				life.place(stage, s, clock);
+				const shine = glowing(true, true);
+				for (const b of s.bulbs()) {
+					const [bx, by] = [sx - SIDE + b.x, F - DECK - UP + b.y];
+					// The pixel it's on, which isn't quite where `lands` puts an edge.
+					const on = s.turned ? 2 * sx + s.w - 1 - bx : bx;
+					const x = way < 0 ? W - 1 - on : on;
+					if (x < -20 || x > W + 20) continue;
+					// They take turns to dim, a third of them at a time.
+					const dim = !calm && !b.bare && (b.n + Math.floor(time * 1.4)) % 3 === 0;
+					if (sky.dark > 0.2 && (b.bare || b.n % 4 === 0)) shine(lands(bx), by, b.bare ? 26 : 17, dim ? 0.3 : 0.5, col(`${b.ink}-400`));
+					if (b.bare) continue;
+					dot(K, bx - 1, by, col(`${b.ink}-${dim ? 500 : 400}`), 3, 3);
+					put(x, by - 1, pack(col("pandan-950")), BEHIND);
+					for (let j = 0; j < 4; j++) for (let i = -1; i < 2; i++) if (j < 3 || !i) put(x + i, by + j, pack(col(`${b.ink}-${dim ? (i + j < 1 ? 500 : 700) : i + j < 0 ? 100 : i + j < 2 ? 300 : 500}`)), BEHIND_LIT);
+				}
 				K.restore();
 			}
 		});
-		for (let n = 1; n <= 6; n++) if (Math.abs(n * THIRTY - at - W / 2) < W / 2 + 30) buoy(K, X(n * THIRTY), F + 6 + Math.round(swell(n * THIRTY)), `${n * 30}°`, clock, rocking(n));
+		for (let n = 1; n <= 6; n++) if (Math.abs(n * THIRTY - at - W / 2) < W / 2 + 30) {
+			const [x, y, sign] = [X(n * THIRTY), F + 6 + Math.round(swell(n * THIRTY)), `${n * 30}°`];
+			buoy(K, x, y, sign, clock, rocking(n));
+			// Its sign stands in front of any lights on the land behind it.
+			const half = Math.ceil((sign.length * 7 + 5) / 2) + 6;
+			for (let j = y - 38; j < y; j++) for (let i = Math.max(0, x - half); i < Math.min(W, x + half); i++) if (j >= 0) loose[j * W + i] = 0;
+		}
 		life.behind(K, seen, here.birds ?? false);
 		/* the raft, the word and the Bruh */
 		L.clearRect(0, 0, W, H);
@@ -762,6 +787,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 			const rides = y + Math.round(clamp(ripples.at(sx, y) * -4, -3, 3) + swell(sx));
 			// Every other thing is some of the land's own fruit.
 			if (y < H - 10 && run % 2) bobbing(L, here.fruit, sx, rides, Math.abs(run), clock);
+			else if (y < H - 10 && run % 4 === 0 && trim()?.afloat) trim()?.afloat?.(L, sx, rides, run / 4, time);
 			else if (y < H - 10) adrift(L, here.afloat, sx, rides, run, clock, glowing(false));
 		}
 		life.front(L, seen, sky.dark);
@@ -1109,6 +1135,7 @@ export function launch(canvas: HTMLCanvasElement, hooks: Hooks, still = false): 
 		},
 		wear(on) {
 			hat = on;
+			if (moored && !jump && dressed !== trim()) dock({ east: moored.east.stage, west: moored.west.stage });
 			wake();
 		},
 		dock(rafts) {

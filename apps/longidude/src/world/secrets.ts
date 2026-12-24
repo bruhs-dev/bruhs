@@ -1,4 +1,5 @@
 /** Small things nobody is told about: words the sea answers to, and what the Bruh wears on some days of the year. */
+import type { Holiday } from "../game/holidays.ts";
 import { col, type Ctx, dot } from "./ink.ts";
 import type { Jumper } from "./jumpers.ts";
 
@@ -16,13 +17,8 @@ export const guestOf = (text: string): Guest | null => GUESTS.get(text.trim().to
 export const WHALES = 50;
 
 export type Hat = "santa" | "party" | "witch";
-export function hatOn(date: Date): Hat | null {
-	const [month, day] = [date.getMonth() + 1, date.getDate()];
-	if (month === 12 && day >= 20 && day <= 26) return "santa";
-	if ((month === 12 && day === 31) || (month === 1 && day === 1)) return "party";
-	if (month === 10 && day >= 29) return "witch";
-	return null;
-}
+const HATS: Record<Holiday, Hat> = { christmas: "santa", newyear: "party", halloween: "witch" };
+export const hatFor = (holiday: Holiday | null): Hat | null => holiday && HATS[holiday];
 /** Puts a hat on the Bruh. `top` is the row its head begins on. */
 export function wear(k: Ctx, hat: Hat, x: number, top: number, sway: number): void {
 	const row = (dx: number, dy: number, w: number, ink: string) => dot(k, x + dx, top + dy, col(ink), w, 1);

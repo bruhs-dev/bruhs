@@ -5,6 +5,7 @@ import type { CloudKind } from "./clouds.ts";
 import { col, type Ctx, dot, hash, inks, sheet } from "./ink.ts";
 import { type Mark, marking } from "./marks.ts";
 import { type Ground, shore } from "./shores.ts";
+import { type Bulb, type PlaceId, strung, type Trim, trim } from "./trim.ts";
 
 export interface Look { sky: string[]; sea: string[]; water: string[]; cloud: string[]; clouds: CloudKind; sun: string[]; /** How high the sun or moon stands, from 0 to 1. */ high: number; stars: number }
 /** What a place does while it's looked at: draws what moves, and says where its lights and its spray are. `x` is its
@@ -16,6 +17,8 @@ export interface Place {
 	live?: (stage: Stage) => void;
 	/** What can be touched, on the sheet it's drawn on. */
 	marks: () => readonly Mark[];
+	/** The lights a holiday has hung on it, on the same sheet. */
+	bulbs: () => readonly Bulb[];
 	/** Takes a fruit off it for good. */
 	pick: (n: number) => void;
 	/** Puts every fruit back. */
@@ -31,20 +34,43 @@ export function once<T>(draw: () => T): () => T {
 	return () => (kept ??= draw());
 }
 
+let naming: PlaceId | null = null;
+/** A place, drawn the first time it's needed, and again when what a holiday puts on it has changed. */
+export function placed(id: PlaceId, draw: () => Place): () => Place {
+	let [kept, by]: [Place | null, Trim | null] = [null, null];
+	return () => {
+		if (kept && by === trim()) return kept;
+		[by, naming] = [trim(), id];
+		try { return (kept = draw()); } finally { naming = null; }
+	};
+}
+
 type Base = Partial<Ground> & { seed: number; open?: boolean };
 /** Something to sail past, `w` wide, on its own strip of ground. */
 export function make(w: number, paint: (g: Ctx, at: (x: number) => number) => void, base: Base, live?: Place["live"]): Place {
 	const [art, g] = sheet(w + SIDE * 2, UP + DOWN);
 	const made = { turf: GRASS, beach: SAND, soil: inks("persimmon-700", "persimmon-800", "persimmon-950"), stone: STONE, ...base };
 	const gone = new Set<number>();
-	const draw = () => marking(g, () => {
+	const extra = naming && trim()?.places?.[naming];
+	const also = naming && trim()?.live?.[naming];
+	const lively: Place["live"] = live && also ? (stage) => { live(stage); also(stage); } : (live ?? also ?? undefined);
+	let bulbs: Bulb[] = [];
+	const all = () => {
 		g.clearRect(0, 0, art.width, art.height);
 		paint(g, (x) => x + SIDE);
+		extra?.(g, (x) => x + SIDE);
 		shore(g, w, base.seed, base.open ?? false, made);
-	}, gone);
+	};
+	const draw = () => {
+		let marks: Mark[] = [];
+		const hung = strung(g, () => { marks = marking(g, all, gone); });
+		// Fruit hangs in front of the lights, and the scene draws the lights last.
+		bulbs = hung.filter((b) => b.bare || !marks.some((m) => m.kind === "fruit" && Math.hypot(m.x - b.x, m.y - b.y) < 5));
+		return marks;
+	};
 	let marks = draw();
 	return {
-		art, w, ...(live && { live }), marks: () => marks,
+		art, w, ...(lively && { live: lively }), marks: () => marks, bulbs: () => bulbs,
 		// What was behind the fruit has to be drawn again, and it's quick enough to do the whole place.
 		pick(n) { gone.add(n); marks = draw(); },
 		regrow() { if (gone.size) { gone.clear(); marks = draw(); } },

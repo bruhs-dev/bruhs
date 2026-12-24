@@ -2,6 +2,7 @@
 import { GRASS, line } from "./art.ts";
 import { col, type Ctx, dot, hash, inks, tone } from "./ink.ts";
 import { mark } from "./marks.ts";
+import { trim } from "./trim.ts";
 
 export const DUNE = inks("persimmon-700", "persimmon-600+durian-600", "durian-600", "durian-500", "durian-400", "durian-300", "durian-100");
 export const RED = inks("lychee-950", "persimmon-900+lychee-900", "persimmon-800", "persimmon-700", "persimmon-600", "persimmon-500", "persimmon-300");
@@ -19,6 +20,7 @@ export function palm(g: Ctx, x: number, base: number, tall: number, lean: number
 		const ring = up % 6 === 0;
 		for (let i = 0; i < wide; i++) dot(g, at(up / tall) - (wide >> 1) + i, base - 1 - up, col(ring ? "persimmon-900" : i === 0 ? "persimmon-400" : i < wide - 1 ? "persimmon-600" : "persimmon-800"));
 	}
+	trim()?.palm?.(g, (up) => at(up / tall), base, tall, seed);
 	const [hx, hy] = [at(1), base - tall];
 	const leaves = [-0.2, 3.34, 0.35, 2.8, -0.75, 3.9, -1.25, 4.4];
 	for (const [n, a] of leaves.entries()) {
@@ -75,12 +77,15 @@ export function hut(g: Ctx, x: number, base: number, scale = 1, door = "bruh-bas
 	dot(g, wx + 1, wy + 1, col("blueberry-400"), ws >> 1, 2);
 	dot(g, wx + (ws >> 1), wy, col("persimmon-950"), 1, ws);
 	dot(g, wx - 1, wy + ws, col("persimmon-300"), ws + 2, 2);
+	trim()?.door?.(g, x - z(10), base - r, r);
+	trim()?.hut?.(g, { x, base, half, wall, sill: { x: wx - 1, y: wy + ws, w: ws + 1 } });
 }
 
 /** Rails and posts about as high as the Bruh's mouth. */
 export function fence(g: Ctx, x: number, base: number, long: number) {
 	for (const up of [4, 8]) { dot(g, x, base - up, col("persimmon-500"), long, 1); dot(g, x, base - up + 1, col("persimmon-900"), long, 1); }
 	for (let i = 0; i <= long; i += 9) { dot(g, x + i, base - 11, col("persimmon-400"), 2, 11); dot(g, x + i + 1, base - 10, col("persimmon-800"), 1, 10); }
+	trim()?.fence?.(g, x, base, long);
 }
 
 export function pyramid(g: Ctx, cx: number, half: number, tall: number) {
@@ -100,6 +105,7 @@ export function pyramid(g: Ctx, cx: number, half: number, tall: number) {
 	dot(g, cx - 9, top - 14, DUNE[4]!, 11, 14);
 	dot(g, cx - 4, top - 10, col("persimmon-950"), 7, 10);
 	dot(g, cx - 12, top - 17, DUNE[5]!, 24, 3);
+	trim()?.pyramid?.(g, cx, half, tall);
 }
 
 export function cactus(g: Ctx, x: number, base: number, tall: number) {
@@ -114,6 +120,7 @@ export function cactus(g: Ctx, x: number, base: number, tall: number) {
 	dot(g, x + 6, base - tall * 0.32 - 4, col("pandan-700"), 6, 4);
 	dot(g, x + 1, base - tall - 4, col("dragonfruit-400"), 5, 3);
 	dot(g, x + 2, base - tall - 5, col("dragonfruit-200"), 2, 2);
+	trim()?.cactus?.(g, x, base, tall);
 }
 
 /** A house on posts under roofs that turn up at the ends. */
@@ -137,6 +144,7 @@ export function house(g: Ctx, cx: number, base: number, half: number, tiers: num
 		wide = Math.round(wide * 0.68);
 	}
 	dot(g, cx - 1, y - 9, col("durian-300"), 2, 9);
+	trim()?.house?.(g, cx, base, half, y - 8);
 }
 
 export function pine(g: Ctx, x: number, base: number, tall: number) {
@@ -149,6 +157,7 @@ export function pine(g: Ctx, x: number, base: number, tall: number) {
 			dot(g, x + dx, base - 6 - up, col(snow ? (dx < reach * 0.3 ? "rambutan-50" : "blueberry-200") : dx < 0 ? "pandan-700+blueberry-600" : "pandan-900+blueberry-800"));
 		}
 	}
+	trim()?.pine?.(g, x, base, tall);
 }
 
 export function igloo(g: Ctx, cx: number, base: number, r: number) {
@@ -159,9 +168,11 @@ export function igloo(g: Ctx, cx: number, base: number, r: number) {
 	for (let y = 0; y < 17; y++) { const half = Math.round(Math.sqrt(Math.max(0, 289 - y * y)) * 0.72); dot(g, cx - r - half + 12, base - 1 - y, col("blueberry-200"), half * 2, 1); dot(g, cx - r - half + 15, base - 1 - y, col("blueberry-900"), Math.max(0, half * 2 - 6), 1); }
 	const mouth = (up: number) => Math.round(Math.sqrt(Math.max(0, 289 - up * up)) * 0.72);
 	mark(g, { kind: "door", x: cx - r + 12, y: base - 8, r: 11, foot: base, tall: 16, half: (up) => Math.max(0, mouth(up) - 3), ink: "blueberry-200" });
+	trim()?.igloo?.(g, cx, base, r);
 }
 
-export function mushroom(g: Ctx, cx: number, base: number, tall: number, r: number, c: string, seed: number) {
+export function mushroom(g: Ctx, cx: number, base: number, tall: number, r: number, own: string, seed: number) {
+	const c = trim()?.cap ?? own;
 	for (let up = 0; up < tall; up++) {
 		const wide = Math.round(r * 0.2 + (up < 8 ? (8 - up) * 0.6 : 0) + Math.max(0, up - tall + 10) * 0.3);
 		const lean = Math.round(Math.sin((up / tall) * 2 + seed) * 4);

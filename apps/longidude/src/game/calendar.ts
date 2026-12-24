@@ -12,6 +12,12 @@ export function dayNumber(now: Date, first = FIRST_DAY): number {
 /** A day's date, at midnight UTC so that it reads the same everywhere. Format it with `timeZone: "UTC"`. */
 export const dateOf = (day: number, first = FIRST_DAY): Date => new Date(Date.parse(`${first}T00:00:00Z`) + (day - 1) * DAY_MS);
 
+/** The same day on the player's own calendar, at noon. */
+export function dateHere(day: number, first = FIRST_DAY): Date {
+	const date = dateOf(day, first);
+	return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
+}
+
 export interface Month {
 	/** "December 2026" */
 	name: string;

@@ -3,6 +3,8 @@ import { type Play, farOf, pointsOf, rate } from "../game/rules.ts";
 import { SIDE, boat } from "./boats.ts";
 import { R, bruh } from "./bruh.ts";
 import { col, dot, sheet } from "./ink.ts";
+import { hatFor } from "./secrets.ts";
+import { celebrated } from "./trim.ts";
 import { launch } from "./voyage.ts";
 
 /** Tall, to fill a phone's chat. Each of the scene's pixels is five of the picture's. */
@@ -17,6 +19,7 @@ export async function pictureOf({ way, rounds }: Omit<Play, "day">, font: string
 	await document.fonts.load(`700 60px ${font}`);
 	const scene = document.createElement("canvas");
 	const voyage = launch(scene, quiet, true);
+	voyage.wear(hatFor(celebrated()));
 	const [points, far] = [pointsOf(rounds), farOf(rounds)];
 	// The scene draws at two CSS pixels to one of its own on anything this wide.
 	voyage.fit({ width: (WIDTH / BIG) * 2, height: (HEIGHT / BIG) * 2, head: 150 });

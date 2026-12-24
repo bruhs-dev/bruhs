@@ -1,6 +1,7 @@
 import { clamp, col, type Ctx, dot, hash, mix, sheet } from "./ink.ts";
 import { glyph } from "./glyphs.ts";
 import type { Afloat, Stage } from "./lands.ts";
+import { trim } from "./trim.ts";
 
 /** What the raft is made of, and what floats past it. These draw, and keep nothing but finished tiles. */
 
@@ -126,6 +127,8 @@ export function flag(L: Ctx, x: number, foot: number, raft: Rigged, clock: numbe
 	dot(L, x, foot - 46, col("persimmon-950"), 3, 46);
 	dot(L, x, foot - 46, col("persimmon-600"), 2, 46);
 	dot(L, x, foot - 46, col("persimmon-400"), 1, 46);
+	const pole = trim()?.pole;
+	if (pole) for (let up = 1; up <= 46; up++) for (let i = 0; i < 3; i++) dot(L, x + i, foot - up, col(pole(up, i)));
 	dot(L, x - 1, foot - 49, col("durian-400"), 5, 3);
 	dot(L, x, foot - 49, col("durian-200"), 2, 1);
 	const cloth = raft.cloth === "rambutan" ? "persimmon" : raft.cloth;
@@ -141,7 +144,8 @@ export function mainsail(L: Ctx, x: number, foot: number, raft: Rigged, clock: n
 	const top = foot - tall;
 	const lean = Math.round(raft.puff * 1.6);
 	const mast = (up: number) => x + Math.round((up / tall) ** 2 * lean);
-	for (let up = 0; up < tall; up++) { dot(L, mast(up), foot - up, col("persimmon-950"), 4, 1); dot(L, mast(up), foot - up, col(up % 9 === 0 ? "persimmon-800" : "persimmon-600"), 3, 1); dot(L, mast(up), foot - up, col("persimmon-400")); }
+	const pole = trim()?.pole;
+	for (let up = 0; up < tall; up++) { dot(L, mast(up), foot - up, col("persimmon-950"), 4, 1); dot(L, mast(up), foot - up, col(up % 9 === 0 ? "persimmon-800" : "persimmon-600"), 3, 1); dot(L, mast(up), foot - up, col("persimmon-400")); if (pole) for (let i = 0; i < 3; i++) dot(L, mast(up) + i, foot - up, col(pole(up, i))); }
 	const tip = mast(tall);
 	// A pennant that streams with the wind over the deck.
 	for (let i = 0; i < 17; i++) {

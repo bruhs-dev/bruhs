@@ -1,7 +1,7 @@
 /** Puts the picture together on the graphics chip, one low-res pixel at a time: the sky, the sea and what it mirrors, the islands, the raft and the loose pixels, all under the same lights. Light falls in dithered steps, not smooth fades. */
 import { Ripples } from "./ripples.ts";
 
-export interface Light { x: number; y: number; r: number; power: number; ink: string }
+export interface Light { x: number; y: number; r: number; power: number; ink: string; /** It's only for looks, and goes without when there are more lights than the sea can show. */ spare?: boolean }
 export interface Scene {
 	horizon: number; deep: number; foot: number; line: number; time: number; slide: number; sunX: number; side: number;
 	sea: string[]; water: string[]; sun: string; ambient: [number, number, number]; lights: Light[]; flash: number;
@@ -212,7 +212,7 @@ export class Screen {
 		gl.uniform3fv(this.#u("shelf"), parts(s.water[3]!));
 		gl.uniform3fv(this.#u("sun"), parts(s.sun));
 		gl.uniform3fv(this.#u("ambient"), s.ambient);
-		const lights = s.lights.filter(({ x, r }) => x + r * 1.6 > 0 && x - r * 1.6 < w).sort((a, b) => b.power * b.r - a.power * a.r).slice(0, LIGHTS);
+		const lights = s.lights.filter(({ x, r }) => x + r * 1.6 > 0 && x - r * 1.6 < w).sort((a, b) => Number(a.spare ?? false) - Number(b.spare ?? false) || b.power * b.r - a.power * a.r).slice(0, LIGHTS);
 		gl.uniform1i(this.#u("many"), lights.length);
 		if (lights.length) {
 			gl.uniform4fv(this.#u("lamp"), lights.flatMap(({ x, y, r, power }) => [x, y, r, power]));

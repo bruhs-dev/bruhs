@@ -6,8 +6,9 @@ import { berryBush, bunch, dragonfruitPlant, fallen, pandanClump, pandanTree, pe
 import { ASH, cactus, crystals, DUNE, fence, house, hut, ICE, igloo, mushroom, palm, pine, PLUM, pyramid, RED, ROSE, SNOW } from "./props.ts";
 import { bush, GRASS, hill, patch, line, range, rock, SAND, skyline, slabs, UP } from "./art.ts";
 import { mark } from "./marks.ts";
-import { falls, type Land, make, once, type Stage, windows } from "./place.ts";
+import { falls, type Land, make, once, placed, type Stage, windows } from "./place.ts";
 import { tree } from "./trees.ts";
+import { trim } from "./trim.ts";
 import { WEST } from "./west.ts";
 
 export type { Afloat, Land, Look, Place, Stage } from "./place.ts";
@@ -81,6 +82,9 @@ function lamps({ k, clock, light }: Stage, x0: number, y0: number, x1: number, y
 		const c = ["lychee", "persimmon", "dragonfruit"][i % 3]!;
 		dot(k, x, y, col("longan-950"), 1, 2);
 		const [lx, ly] = [x + swing, y + 2];
+		light(lx, ly + 4, 23, 0.62 + hash(i, Math.floor(clock * 7)) * 0.1, col(i % 3 === 1 ? "durian-400" : `${c}-400`));
+		const other = trim()?.lantern;
+		if (other) { other(k, lx, ly, i); continue; }
 		dot(k, lx - 1, ly, col("persimmon-800"), 3, 1);
 		dot(k, lx - 3, ly + 1, col(`${c}-600`), 7, 6);
 		dot(k, lx - 2, ly + 1, col(`${c}-400`), 4, 6);
@@ -88,12 +92,11 @@ function lamps({ k, clock, light }: Stage, x0: number, y0: number, x1: number, y
 		dot(k, lx, ly + 3, col("durian-50"), 1, 2);
 		dot(k, lx - 1, ly + 7, col("persimmon-800"), 3, 1);
 		dot(k, lx, ly + 8, col("durian-400"), 1, 3);
-		light(lx, ly + 4, 23, 0.62 + hash(i, Math.floor(clock * 7)) * 0.1, col(i % 3 === 1 ? "durian-400" : `${c}-400`));
 	}
 }
 const glows = (s: Stage, spots: [number, number, number, string][]) => { for (const [i, [x, y, r, c]] of spots.entries()) s.light(s.x + x, s.y + y, r, 0.6 + Math.sin(s.clock * 1.1 + i * 2) * 0.12, col(`${c}-400`)); };
 
-export const home = once(() => make(330, (g, at) => {
+export const home = placed("home", () => make(330, (g, at) => {
 	hill(g, at(116), 106, 54, 3);
 	tree(g, at(66), line - 38, 3, "pandan", 1.55);
 	bush(g, at(118), line - 47, 7, 5);
@@ -103,7 +106,7 @@ export const home = once(() => make(330, (g, at) => {
 	pandanClump(g, at(244), line + 1, 24, 9, true);
 	pandanClump(g, at(311), line + 1, 18, 4);
 }, { seed: 3, open: true }, (s) => s.spray(s.x + 192, s.y - 90, "smoke", 5)));
-export const finish = once(() => make(246, (g, at) => {
+export const finish = placed("finish", () => make(246, (g, at) => {
 	hill(g, at(134), 98, 40, 9);
 	rock(g, at(160), 58, 112, 9, GRASS);
 	hill(g, at(96), 70, 34, 4);
@@ -269,5 +272,5 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 	},
 };
 export const LANDS = Object.fromEntries(
-	Object.entries(DRAWN).map(([name, land]) => [name, { ...land, fruit: name, far: once(land.far), places: land.places.map(once) }]),
+	Object.entries(DRAWN).map(([name, land]) => [name, { ...land, fruit: name, far: once(land.far), places: land.places.map((draw, i) => placed(`${name as LandName} ${i as 0 | 1 | 2}`, draw)) }]),
 ) as Record<LandName, Land>;
