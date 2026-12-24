@@ -11,6 +11,6 @@ const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex 
 <Page title="Longidude" description="Sail east on the words with the most letters, and west on the ones with the fewest. Two voyages a day.">
 	<main>
 		<Game total={days.length} client:load inks={inks} />
-		<noscript><p class="text-body relative p-6">Longidude needs JavaScript. Turn it on to play.</p></noscript>
+		<noscript><style is:inline>.waiting { display: none; }</style><p class="text-body relative p-6">Longidude needs JavaScript. Turn it on to play.</p></noscript>
 	</main>
 </Page>

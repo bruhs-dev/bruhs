@@ -9,7 +9,8 @@
   font-family: "Pixelify Sans Longidude";
   src: url("../fonts/pixelify-sans-bold.woff2") format("woff2");
   font-weight: 700;
-  font-display: swap;
+  /* It's small enough to come inside the stylesheet, so there's nothing to wait for. `swap` would show another font first. */
+  font-display: block;
 }
 
 @theme static {
@@ -47,6 +48,41 @@
   .game .frame > .veil { pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
     .game .frame > canvas[data-slides] { transition: translate var(--duration-slow) var(--ease-standard); }
+  }
+
+  /* Until there's a sea: the Bruh on its raft in the dark. `waiting.ts` says where everything is, in the scene's pixels.
+     It's on the screen before any script, so the size of those is worked out here too, as `size.ts` does it. */
+  .waiting {
+    --step: 1px;
+    --least: 1.5px;
+    --px: max(var(--step), min(round(max(var(--least), min(100vw / 620, 100dvh / 330)), var(--step)), round(down, 100vw / 204, var(--step))));
+    --afloat: max(100% - max(190px, 95 * var(--px)), min(62 * var(--px) + 128px, 100% - 60px));
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+  }
+  @media (min-width: 561px) { .waiting { --least: 2px; } }
+  @media (min-resolution: 1.5dppx) { .waiting { --step: 0.5px; } }
+  @media (min-resolution: 2.5dppx) { .waiting { --step: calc(1px / 3); } }
+  /* What's under the waterline is cut off, however the raft bobs. */
+  .waiting > div { position: absolute; top: var(--afloat); left: 50%; width: calc(133 * var(--px)); height: calc(var(--line) * var(--px)); translate: -50% -100%; overflow: clip; }
+  .waiting .raft, .waiting b { display: block; height: 100%; background: var(--art) 0 0 / calc(var(--wide) * var(--px)) auto no-repeat; image-rendering: pixelated; }
+  .waiting .raft { position: relative; }
+  .waiting i { position: absolute; top: calc((var(--deck) - var(--high)) * var(--px)); left: calc((var(--first) + var(--i) * var(--apart)) * var(--px)); width: calc(var(--sail) * var(--px)); height: calc(var(--high) * var(--px)); overflow: clip; }
+  .waiting b { background-position: calc(var(--i) * var(--sail) * var(--px) * -1) calc(var(--tall) * var(--px) * -1); }
+  /* Three broken lines of water, nearer ones wider and faster. */
+  .waiting hr { --long: 24; position: absolute; top: var(--afloat); left: 50%; width: calc(168 * var(--px)); height: var(--px); border: 0; translate: -50% 0; overflow: clip; color: var(--color-blueberry-300); }
+  .waiting hr::before { content: ""; display: block; width: calc(100% + var(--long) * var(--px)); height: 100%; background: repeating-linear-gradient(90deg, currentcolor 0 calc(var(--long) * var(--px) / 2), transparent 0 calc(var(--long) * var(--px))); }
+  .waiting hr:nth-of-type(2) { --long: 32; margin-top: calc(4 * var(--px)); width: calc(140 * var(--px)); color: var(--color-blueberry-600); }
+  .waiting hr:nth-of-type(3) { --long: 40; margin-top: calc(9 * var(--px)); width: calc(96 * var(--px)); color: var(--color-blueberry-800); }
+  /* It all moves in whole pixels. A sail's steps are pairs of keyframes, since Safari stops `steps()` while a script is busy, which is when this is needed. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* bruhs-theme-ignore: a loop as long as putting the whole word up and taking it down */
+    .waiting b { translate: 0 100%; animation: hoist 3.6s linear calc(var(--i) * 130ms) infinite; }
+    /* bruhs-theme-ignore: the pace of the sea */
+    .waiting .raft { animation: bob 1.8s linear infinite; }
+    /* bruhs-theme-ignore: the pace of the sea */
+    .waiting hr::before { animation: drift 2.4s steps(24) infinite; }
   }
 
   /* What fruit a rating is: its fill, what goes on it, and the same fruit as text on the dark. */
@@ -441,6 +477,21 @@
   }
 }
 
+@keyframes hoist {
+  0%, 1.6% { translate: 0 80%; }
+  1.7%, 3.2% { translate: 0 60%; }
+  3.3%, 4.8% { translate: 0 40%; }
+  4.9%, 6.4% { translate: 0 20%; }
+  6.5%, 70% { translate: 0 0; }
+  70.1%, 71.6% { translate: 0 40%; }
+  71.7%, 73.2% { translate: 0 80%; }
+  73.3%, 100% { translate: 0 100%; }
+}
+@keyframes bob {
+  0%, 49.9% { translate: 0 0; }
+  50%, 100% { translate: 0 var(--px); }
+}
+@keyframes drift { to { translate: calc(var(--long) * var(--px) * -1) 0; } }
 @keyframes slip { to { opacity: 0; translate: 0 10px; } }
 @keyframes come-in { from { opacity: 0; translate: 0 var(--from); } }
 @keyframes herald {

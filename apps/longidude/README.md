@@ -34,7 +34,9 @@ In development, `?day=3` opens any day.
 
 The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 
-`pnpm run brand` draws the tab and home screen icons and the manifest, and the check fails if they fall behind the Bruh or its raft. `pnpm run card` draws the picture beside a shared link by running the real scene in Chrome. The check doesn't cover that one, so draw it again when Pandan Bay or the sails change.
+`src/components/Waiting.tsx` is the loading screen, which is up until the scene has been drawn: the Bruh on its raft in the dark, putting up a sail for each letter of LOADING. It has to come with the page and move by CSS alone, because drawing the bay holds up every script on a phone for a second or more.
+
+`pnpm run brand` draws the tab and home screen icons, the manifest and the loading screen's raft (`src/world/waiting.png`, laid out in `waiting.ts`), and the check fails if they fall behind the Bruh or its raft. `pnpm run card` draws the picture beside a shared link by running the real scene in Chrome. The check doesn't cover that one, so draw it again when Pandan Bay or the sails change.
 
 ## Add a holiday
 

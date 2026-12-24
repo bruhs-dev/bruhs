@@ -1,7 +1,8 @@
 /**
- * Draws the tab icon, the home screen icons and the manifest, all from the game's own Bruh and raft.
+ * Draws the tab icon, the home screen icons, the manifest and the raft on the loading screen, all from the game's own Bruh
+ * and raft.
  *
- *   node scripts/icons.ts           writes them into public
+ *   node scripts/icons.ts           writes them
  *   node scripts/icons.ts --check   fails if they aren't what this draws
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,7 +35,9 @@ class Grid {
 Object.assign(globalThis, { document: { createElement: () => new Grid() } });
 dress(Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex }]) => [name, hex])));
 const { bruh } = await import("../src/world/bruh.ts");
-const { float } = await import("../src/world/rigging.ts");
+const { B, flag, float, mast, sailed, SEAT } = await import("../src/world/rigging.ts");
+const { standing } = await import("../src/world/dock.ts");
+const { WAITING } = await import("../src/world/waiting.ts");
 
 const blank = (side: number) => Object.assign(new Grid(), { width: side, height: side });
 const pen = (g: Grid) => (x: number, y: number, ink: string, w = 1, h = 1) => { g.fillStyle = col(ink); g.fillRect(x, y, w, h); };
@@ -73,11 +76,30 @@ function tab(): Grid {
 	return g;
 }
 
+/** The raft on the loading screen with bare masts, and under it the sails, which go up one at a time. */
+function waiting(): Grid {
+	const { word, wide, tall, sail, deck } = WAITING;
+	const g = Object.assign(new Grid(), { width: wide, height: tall + sail.tall });
+	const pen = g as unknown as CanvasRenderingContext2D;
+	const letters = [...word].map((mark, i) => ({ mark, dyed: true, deep: true, wood: "persimmon", puff: 4, tall: Math.round(standing(i, word.length)) }));
+	g.drawImage(float(SEAT) as unknown as Grid, 0, deck);
+	for (const i of letters.keys()) g.drawImage(float(B) as unknown as Grid, SEAT + i * B, deck);
+	flag(pen, SEAT - 5, deck, { sail: 1, puff: 1, cloth: "persimmon", speed: 0 }, 0, true);
+	bruh(pen, col, 11, deck + 1, { face: "calm", turn: 1, edge: "black" });
+	letters.forEach((letter, i) => {
+		g.drawImage(mast(letter.tall) as unknown as Grid, SEAT + i * B, deck - letter.tall);
+		// They all stand on the same line, so one rule in the stylesheet does for every sail.
+		g.drawImage(sailed(letter, true).art as unknown as Grid, i * sail.wide, tall + sail.tall - letter.tall);
+	});
+	return g;
+}
+
 /** The picture at a size, as rows of RGBA with a filter byte in front of each. Where a pixel doesn't fit evenly its edge is shared. */
 function rows(g: Grid, size: number): Buffer {
-	const out = Buffer.alloc(size * (size * 4 + 1));
 	const by = g.width / size;
-	for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+	const tall = Math.round(g.height / by);
+	const out = Buffer.alloc(tall * (size * 4 + 1));
+	for (let y = 0; y < tall; y++) for (let x = 0; x < size; x++) {
 		const sum = [0, 0, 0, 0];
 		for (let v = Math.floor(y * by); v < (y + 1) * by - 1e-9; v++) for (let u = Math.floor(x * by); u < (x + 1) * by - 1e-9; u++) {
 			const ink = g.at[v * g.width + u];
@@ -101,7 +123,7 @@ function png(g: Grid, size: number): Buffer {
 	};
 	const head = Buffer.alloc(13);
 	head.writeUInt32BE(size, 0);
-	head.writeUInt32BE(size, 4);
+	head.writeUInt32BE(Math.round((g.height * size) / g.width), 4);
 	head.set([8, 6], 8);
 	return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), part("IHDR", head), part("IDAT", deflateSync(rows(g, size), { level: 9 })), part("IEND", Buffer.alloc(0))]);
 }
@@ -127,7 +149,7 @@ const text: Record<string, string> = {
 	"manifest.webmanifest": `${JSON.stringify({ name: "Longidude", short_name: "Longidude", start_url: "/longidude", scope: "/longidude", icons: [icon("icon-192.png", 192, "any"), icon("icon-512.png", 512, "any"), icon("icon-mask-512.png", 512, "maskable")], theme_color: brandColors.ground, background_color: brandColors.ground }, null, 2)}\n`,
 };
 // A mask can cut an icon down to a circle four fifths as wide, so that one has more sea around it.
-const pictures: Record<string, [Grid, number]> = { "favicon.ico": [tab(), 32], "apple-touch-icon.png": [scene(36), 180], "icon-192.png": [scene(36), 192], "icon-512.png": [scene(36), 512], "icon-mask-512.png": [scene(48), 512] };
+const pictures: Record<string, [Grid, number]> = { "favicon.ico": [tab(), 32], "apple-touch-icon.png": [scene(36), 180], "icon-192.png": [scene(36), 192], "icon-512.png": [scene(36), 512], "icon-mask-512.png": [scene(48), 512], "../src/world/waiting.png": [waiting(), WAITING.wide] };
 
 const file = (name: string) => path.join(folder, name);
 if (process.argv.includes("--check")) {
@@ -137,9 +159,9 @@ if (process.argv.includes("--check")) {
 		console.error(`These aren't what the game draws: ${stale.join(", ")}. Run \`pnpm run brand\` and commit the result.`);
 		process.exit(1);
 	}
-	console.log("The icons in public match the game");
+	console.log("The icons and the loading screen match the game");
 } else {
 	for (const [name, words] of Object.entries(text)) writeFileSync(file(name), words);
 	for (const [name, [g, size]] of Object.entries(pictures)) writeFileSync(file(name), name.endsWith(".ico") ? icoOf([{ size, data: png(g, size) }]) : png(g, size));
-	console.log("Wrote the icons into public");
+	console.log("Wrote the icons into public, and src/world/waiting.png");
 }

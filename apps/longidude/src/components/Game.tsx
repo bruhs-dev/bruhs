@@ -26,6 +26,7 @@ import Planet, { reach } from "./Planet.tsx";
 import Rafts from "./Rafts.tsx";
 import Start from "./Start.tsx";
 import Told from "./Told.tsx";
+import Waiting, { cover, prepare } from "./Waiting.tsx";
 import Sheet from "./Sheet.tsx";
 import { useAccount } from "./useAccount.ts";
 
@@ -113,6 +114,8 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	const [save, setSave] = useState<Save>(emptySave);
 	const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
 	const [scene, setScene] = useState<"loading" | "ready" | "none">("loading");
+	/** The loading screen is still up. */
+	const [dark, setDark] = useState(true);
 	const [way, setWay] = useState<Way>("east");
 	const [phase, setPhase] = useState<Phase>("start");
 	/** The question on screen, or the last one there was. */
@@ -131,6 +134,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const veil = useRef<HTMLCanvasElement>(null);
+	const waiting = useRef<HTMLDivElement>(null);
 	const voyage = useRef<Voyage | null>(null);
 	const box = useRef<HTMLDivElement>(null);
 	const head = useRef<HTMLElement>(null);
@@ -206,6 +210,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 	useEffect(() => {
 		let gone = false;
 		void open(today());
+		prepare();
 		// The art is drawn from the theme's colors as its files load, so they have to be there first.
 		dress(inks);
 		const decorated = decorate();
@@ -353,6 +358,22 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 		fit();
 		return () => watch.disconnect();
 	}, [phase, scene]);
+
+	// The dark that was there while it loaded comes apart over the bay. This has to follow the fit, which gives the scene its size.
+	useLayoutEffect(() => {
+		if (scene === "loading" || !dark) return;
+		if (scene === "none" || calm()) return setDark(false);
+		// Drawing the bay held the page up while the raft went on moving, and only in the next frame does the page know where that has got to.
+		const frame = requestAnimationFrame(() => {
+			if (waiting.current && veil.current && voyage.current) {
+				voyage.current.copy(veil.current);
+				cover(veil.current, waiting.current);
+				lifting.current = lift(veil.current, "east", SETTING);
+			}
+			flushSync(() => setDark(false));
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [dark, scene]);
 
 	/** `set` tells the scene, which begins the question unless it's told otherwise. */
 	const ask = (to: Way, at: number, set = () => voyage.current?.ask(at)) => {
@@ -555,6 +576,7 @@ export default function Game({ inks, total }: { inks: Record<string, string>; to
 			<div ref={box} className="frame">
 				<canvas ref={canvas} aria-hidden="true" />
 				<canvas ref={veil} className="veil" width={0} height={0} aria-hidden="true" />
+				{dark && <Waiting ref={waiting} />}
 
 				{setting?.from === "start" && phase !== "start" && (
 					<div className="hud" data-start data-leaving aria-hidden="true">
