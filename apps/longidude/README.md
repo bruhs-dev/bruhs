@@ -40,7 +40,7 @@ The lettering in `src/fonts` is made by `python3 scripts/font.py`.
 
 ## Add a holiday
 
-Add its days to `src/game/holidays.ts`, its art to `src/world/holidays` and that file to `ART` in `src/world/trim.ts`, its hat to `HATS` in `src/world/secrets.ts` if it has one, and its name to `OCCASIONS` in `test/trim.test.ts`, which holds it to decorating every place. A season goes the same way and only decorates the bay. Lunar New Year has a date for each year, so add more before 2032. A place that needs something nobody else has goes in `places`, or in `live` if it moves. In development, `?day=4` shows that day's decorations. To see many places at once:
+Add its days to `src/game/holidays.ts`, its art to `src/world/holidays` and that file to `ART` in `src/world/trim.ts`, its hat to `HATS` in `src/world/secrets.ts` if it has one, and its name to `OCCASIONS` in `test/trim.test.ts`, which holds it to decorating every place. A season goes the same way and only decorates the bay. A place that needs something nobody else has goes in `places`, or in `live` if it moves. In development, `?day=4` shows that day's decorations. To see many places at once:
 
 ```bash
 cd docs/festive/sketches

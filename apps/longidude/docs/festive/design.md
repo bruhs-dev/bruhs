@@ -73,7 +73,7 @@ Nothing here goes live until the owner has seen it and said so.
 
 ### Lunar New Year
 
-From its eve to its third day. It goes by the moon, so each year's date is written out in `holidays.ts`, up to 2032. In 2027 that's February 5 to 8.
+From its eve to its third day. It goes by the moon, so each year's date is written out in `holidays.ts`, to 2100, from the [Hong Kong Observatory](https://www.hko.gov.hk/en/gts/time/conversion.htm). Every other day in the list is the same each year. In 2027 that's February 5 to 8.
 
 - **Everywhere:** red lanterns and gold lights on trees, huts and houses, red envelopes on bare branches, red and gold masts, tangerines among what drifts past, and sky lanterns going up behind the lands. The Bruh balances a tangerine on its head.
 - **In each land:** a lion dances on posts in Pandan Bay and a dragon winds round the pagoda in Dragonfruit Town. The pyramid has a red carpet down its steps, a lantern fills the hole in the rock arch, firecrackers go off at the volcano and its burnt trees are in blossom, candles burn in lanterns of ice, the stone Bruhs wear garlands and tangerines, and a goldfish kite flies from the floating island.

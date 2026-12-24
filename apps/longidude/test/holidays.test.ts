@@ -27,3 +27,17 @@ test("the bay has its seasons, and a holiday comes before them", () => {
 	// A season isn't a holiday, so the holidays list can still be asked for.
 	assert.equal(on(4, 1), null);
 });
+test("every lunar year to 2100 begins when the moon says", () => {
+	const chinese = new Intl.DateTimeFormat("en-u-ca-chinese", { month: "numeric", day: "numeric", timeZone: "UTC" });
+	let last = 0;
+	for (let year = 2027; year <= 2100; year++) {
+		const eves = Array.from({ length: 60 }, (_, i) => new Date(year, 0, 1 + i, 12)).filter((date) => holidayOn(date) === "lunar");
+		assert.equal(eves.length, 4, `${year}`);
+		const first = Date.UTC(year, eves[1]!.getMonth(), eves[1]!.getDate());
+		// Node's calendar only estimates the moon, so it can be a day out when the new moon is near midnight.
+		assert.ok([-1, 0, 1].some((off) => chinese.format(first + off * 864e5) === "1/1"), `${year}: ${chinese.format(first)}`);
+		const long = (first - last) / 864e5;
+		if (last) assert.ok([353, 354, 355, 383, 384, 385].includes(long), `${year} comes ${long} days after the one before`);
+		last = first;
+	}
+});
