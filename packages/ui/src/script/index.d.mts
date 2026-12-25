@@ -17,7 +17,7 @@ export interface ToastOptions {
   icon?: string;
   /** One action. Running it dismisses the toast. */
   action?: { label: string; run(): void };
-  /** How long it stays, in milliseconds: 5000, or 10000 with an action. At 0 it stays until it is dismissed. */
+  /** How long it stays, in milliseconds: 5000, or 10000 with an action. At 0 or `Infinity` it stays until it is dismissed. */
   duration?: number;
 }
 
@@ -35,15 +35,17 @@ export function leave(element: Element): Promise<void>;
 
 /**
  * Shows a toast in the page's `toaster`, making one if the page has none. Three show at once and the rest wait.
- * While a dialog is open over the page the toast is in a corner inside that dialog, where it can be pressed and is
- * read out, and it comes back to the page when the dialog closes. F8 moves focus to the newest toast's button.
+ * While a dialog is open over the page the toast is in a corner inside that dialog, or the last opened of two, where
+ * it can be pressed and is read out, and it comes back to the page when the dialog closes. F8 moves focus to the
+ * newest toast's button, or to the corner when it has none, and pressed again there it gives focus back.
  */
 export function toast(text: string, options?: ToastOptions): ToastHandle;
 
 /**
  * Copies text and says whether it did. Text still on its way, such as a page being fetched, is handed over as a
  * promise, inside the press: Safari refuses a write that waited. Given a button, it marks that button `data-copied`
- * for a moment, tells a screen reader, and says it where it can be seen when the browser refuses.
+ * for a moment, tells a screen reader, and says it where it can be seen when the browser refuses. With no text at all
+ * nothing is copied, and it gives back `false`.
  */
 export function copy(text: string | Promise<string>, button?: HTMLElement): Promise<boolean>;
 

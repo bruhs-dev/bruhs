@@ -10,6 +10,8 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
 /** The module as a page can import it a second time, to reach its two functions. */
 const MODULE = `data:text/javascript;base64,${readFileSync(new URL("../../../../packages/ui/src/script/index.mjs", import.meta.url)).toString("base64")}`;
 const active = `(document.activeElement?.id || document.activeElement?.textContent.trim().replace(/\\s+/g, " ").slice(0, 24) || document.activeElement?.tagName)`;
+/** Puts markup at the top of the page's own part, in a box a test can find. */
+const put = (markup) => `(() => { const host = document.createElement("div"); host.id = "probe"; host.innerHTML = ${JSON.stringify(markup)}; document.querySelector("[data-page-main]").prepend(host); })()`;
 
 describe("tabs, with the keyboard alone", { skip }, () => {
   /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
@@ -109,6 +111,137 @@ describe("tabs, with the keyboard alone", { skip }, () => {
     await desk.key("ArrowRight");
     assert.deepEqual((await state()).shown, ["panel-kind"]);
   });
+});
+
+describe("tabs that share a panel, and tabs an app draws itself", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  test("tabs that share one panel leave it on show, whichever is chosen, and one with a panel of its own swaps with it", async () => {
+    await desk.open("/navigation");
+    await desk.run(put('<div role="tablist" aria-label="Shared"><button type="button" role="tab" id="s-a" aria-controls="s-one" aria-selected="true">A</button><button type="button" role="tab" id="s-b" aria-controls="s-one" aria-selected="false" tabindex="-1">B</button><button type="button" role="tab" id="s-c" aria-controls="s-one" aria-selected="false" tabindex="-1">C</button><button type="button" role="tab" id="s-d" aria-controls="s-two" aria-selected="false" tabindex="-1">D</button></div><div role="tabpanel" id="s-one">One</div><div role="tabpanel" id="s-two" hidden>Two</div>'));
+    const shown = () => desk.run(`["s-one", "s-two"].filter((id) => !document.getElementById(id).hidden)`);
+    await desk.click("#s-b");
+    assert.deepEqual(await shown(), ["s-one"], "the second of the tabs that share a panel hid it");
+    await desk.key("ArrowLeft");
+    assert.deepEqual(await shown(), ["s-one"], "the first of them hid it");
+    await desk.click("#s-d");
+    assert.deepEqual(await shown(), ["s-two"]);
+    await desk.key("ArrowLeft");
+    assert.deepEqual(await shown(), ["s-one"], "the panel did not come back");
+  });
+
+  /**
+   * What React does with `<div role="tabpanel" id={"app-panel-" + active}>`: it hears the press on the root of the
+   * app, draws a moment later, writes only what differs from what it drew last, and so never takes off a `hidden` it
+   * did not write. It draws no tabindex, so one that turns up is the script's. `later` is how long it waits to draw.
+   */
+  const app = (later) => `(() => {
+    const names = ["a", "b", "c"];
+    const root = document.createElement("div");
+    root.id = "app";
+    root.innerHTML = '<div role="tablist" aria-label="App">' + names.map((name) => '<button type="button" role="tab" id="app-' + name + '" aria-controls="app-panel-' + name + '" aria-selected="' + (name === "a") + '">' + name + '</button>').join("") + '</div><div role="tabpanel" id="app-panel-a">a</div>';
+    const panel = root.lastElementChild;
+    let drawn = "a";
+    window.__selects = 0;
+    root.addEventListener("bruhs:select", () => (window.__selects += 1));
+    root.addEventListener("click", (event) => {
+      const active = event.target.closest('[role="tab"]')?.textContent;
+      if (!active) return;
+      ${later}(() => {
+        if (active === drawn) return;
+        document.getElementById("app-" + drawn).setAttribute("aria-selected", "false");
+        document.getElementById("app-" + active).setAttribute("aria-selected", "true");
+        panel.id = "app-panel-" + active;
+        panel.textContent = active;
+        drawn = active;
+      });
+    });
+    document.querySelector("[data-page-main]").prepend(root);
+  })()`;
+  const READ = `({ focus: document.activeElement.id, chosen: [...document.querySelectorAll('#app [aria-selected="true"]')].map((tab) => tab.id), panel: [document.querySelector("#app [role=tabpanel]").id, document.querySelector("#app [role=tabpanel]").hidden], tabindex: document.querySelectorAll("#app [tabindex]").length, selects: window.__selects })`;
+
+  test("an app that draws the choice in a microtask is left alone, by a key as by a press", async () => {
+    await desk.open("/navigation");
+    await desk.run(app("queueMicrotask"));
+    await desk.click("#app-b");
+    assert.deepEqual(await desk.run(READ), { focus: "app-b", chosen: ["app-b"], panel: ["app-panel-b", false], tabindex: 0, selects: 0 });
+    await desk.key("ArrowRight");
+    assert.deepEqual(await desk.run(READ), { focus: "app-c", chosen: ["app-c"], panel: ["app-panel-c", false], tabindex: 0, selects: 0 }, "a key was taken for the script's own to choose with");
+  });
+
+  test("an app that draws the choice in a later task keeps the one panel it draws on show", async () => {
+    await desk.open("/navigation");
+    await desk.run(app("setTimeout"));
+    const got = async () => {
+      await desk.sleep(60);
+      const { chosen, panel } = await desk.run(READ);
+      return [chosen, panel];
+    };
+    await desk.click("#app-b");
+    assert.deepEqual(await got(), [["app-b"], ["app-panel-b", false]]);
+    await desk.key("ArrowRight");
+    assert.deepEqual(await got(), [["app-c"], ["app-panel-c", false]]);
+    await desk.key("Home");
+    assert.deepEqual(await got(), [["app-a"], ["app-panel-a", false]]);
+  });
+
+  test("no page throws", () => assert.deepEqual(desk.logs, []));
+});
+
+describe("a press on something an app draws again as it is pressed", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+  /** Swaps the pressed child for another before the document hears of the press, as a framework that swaps an icon does. */
+  const SWAP = `((root) => root.addEventListener("click", (event) => { if (event.target.matches(".swap")) { window.__swapped = (window.__swapped ?? 0) + 1; event.target.replaceWith(event.target.cloneNode(true)); } }))`;
+  const ICON = '<span class="swap" style="display:inline-block;width:40px;height:20px">x</span>';
+
+  test("a copy button copies, a tab is chosen, and a menu opens on its first row, when the icon that was pressed is swapped", async () => {
+    await desk.open("/navigation");
+    await desk.run(put(`<button type="button" id="p-copy" data-copy-text="copied">${ICON}</button><div role="tablist" aria-label="Icons"><button type="button" role="tab" id="p-a" aria-controls="p-panel-a" aria-selected="true">A</button><button type="button" role="tab" id="p-b" aria-controls="p-panel-b" aria-selected="false" tabindex="-1">${ICON}</button></div><div role="tabpanel" id="p-panel-a">A</div><div role="tabpanel" id="p-panel-b" hidden>B</div><button type="button" id="p-open" popovertarget="p-menu">${ICON}</button><div id="p-menu" popover role="menu" aria-label="Probe"><button type="button" role="menuitem" id="p-row">Rename</button></div>`));
+    await desk.run(`${SWAP}(document.getElementById("probe"))`);
+    await desk.click("#p-copy .swap");
+    assert.deepEqual(await desk.run("window.__copied"), ["copied"]);
+    await desk.click("#p-b .swap");
+    assert.deepEqual(await desk.run(`[document.getElementById("p-b").getAttribute("aria-selected"), document.getElementById("p-panel-b").hidden]`), ["true", false]);
+    await desk.click("#p-open .swap");
+    await desk.until(`document.getElementById("p-menu").matches(":popover-open")`);
+    assert.equal(await desk.run("document.activeElement.id"), "p-row");
+    assert.equal(await desk.run("window.__swapped"), 3, "the presses missed the icons, so this test holds nothing");
+  });
+
+  test("a palette closes on a press whether the app swaps the row's icon or the whole row, and stays for a row that can't be used", async () => {
+    const press = async (row) => {
+      await desk.open("/overlays");
+      await desk.run(`document.getElementById("commands").showModal()`);
+      await desk.until(`document.getElementById("commands").getAnimations().length === 0`);
+      await desk.run(row);
+      await desk.click("#command-folder");
+      return desk.run(`document.getElementById("commands").open`);
+    };
+    const swap = (what) => `(() => { const row = document.getElementById("command-folder"); document.getElementById("command-list").addEventListener("click", () => { ${what} }); })()`;
+    assert.equal(await press(swap(`row.replaceWith(row.cloneNode(true))`)), false, "the row was drawn again, and the palette stayed");
+    assert.equal(await press(`(() => { const row = document.getElementById("command-folder"); row.innerHTML = '<span class="swap" style="flex:1">Choose</span>'; ${SWAP}(row); })()`), false, "the words were drawn again, and the palette stayed");
+    assert.equal(await press(swap(`row.replaceWith(row.cloneNode(true))`).replace("(() => {", `(() => { document.getElementById("command-folder").setAttribute("aria-disabled", "true");`)), true);
+  });
+
+  test("a control inside another component's shadow tree is that component's, and what is marked off is left alone though its icon is swapped", async () => {
+    await desk.open("/navigation");
+    await desk.run(put(`<div id="p-shadow"></div><div data-bruhs="off"><button type="button" id="p-off" data-copy-text="off">${ICON}</button></div>`));
+    await desk.run(`(() => { ${SWAP}(document.getElementById("probe")); const inside = document.getElementById("p-shadow").attachShadow({ mode: "open" }); inside.innerHTML = '<button type="button" data-copy-text="shadow">Press</button>'; inside.firstChild.click(); })()`);
+    await desk.click("#p-off .swap");
+    assert.deepEqual(await desk.run("window.__copied"), []);
+  });
+
+  test("no page throws", () => assert.deepEqual(desk.logs, []));
 });
 
 describe("a menu, with the keyboard alone", { skip }, () => {
@@ -216,6 +349,8 @@ describe("where a popover opens when the browser can't place it", { skip }, () =
     await desk.key("Enter");
     await desk.until(`document.getElementById("file-menu").contains(document.activeElement)`);
     await desk.sleep(120);
+    // A busy machine paints fewer frames in that time.
+    await desk.until("window.__seen.length > 2");
     const got = JSON.parse(await desk.run(`JSON.stringify({ button: ${BOX}(document.querySelector('[data-demo-preview] [popovertarget="file-menu"]:not([popovertargetaction])')), menu: ${BOX}(document.getElementById("file-menu")), seen: window.__seen })`));
     assert.ok(Math.abs(got.menu.top - (got.button.bottom + 4)) < 0.6, `the menu starts at ${got.menu.top} under a button that ends at ${got.button.bottom}`);
     assert.ok(Math.abs(got.menu.left - got.button.left) < 0.6, `the menu starts at ${got.menu.left} across, and its button at ${got.button.left}`);
@@ -700,6 +835,75 @@ describe("toasts", { skip }, () => {
     assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify([window.__ran, document.activeElement === window.__before])`)), [["undo"], true], "focus did not go back where it came from");
   });
 
+  test("with two dialogs open a toast goes in the one on top, the last opened, wherever it stands in the page, and back to the other when it closes", async () => {
+    await start({ own: true });
+    await desk.run(`(() => { for (const id of ["dlg-first", "dlg-second"]) { const dialog = document.createElement("dialog"); dialog.id = id; dialog.className = "dialog"; dialog.setAttribute("aria-label", id); dialog.innerHTML = "<p>Words</p>"; document.body.append(dialog); } document.getElementById("dlg-second").showModal(); })()`);
+    // Opened and used in one breath, as an app's own function does.
+    await desk.run(`document.getElementById("dlg-first").showModal(); toast("Saved", { duration: 0 })`);
+    const WHERE = `[...document.querySelectorAll(".toaster > .toast")].map((made) => made.closest("dialog")?.id ?? "page")`;
+    assert.deepEqual(await desk.run(WHERE), ["dlg-first"], "the toast is under the dialog on top");
+    assert.equal(await desk.run(`document.querySelectorAll("#dlg-second .toaster").length`), 0, "a corner was left in the dialog under it");
+    // The line a screen reader is told goes there too. A button in a demo is one the site leaves to the script.
+    await desk.run(`document.getElementById("dlg-first").insertAdjacentHTML("beforeend", '<div data-demo-preview><button type="button" id="dlg-copy" data-copy-text="copied">Copy</button></div>')`);
+    await desk.click("#dlg-copy");
+    assert.equal(await desk.run(`[...document.querySelectorAll('[role="status"][style*="clip-path"]')].map((line) => line.closest("dialog")?.id ?? "page").join()`), "dlg-first");
+    await desk.run(`document.getElementById("dlg-first").close()`);
+    await desk.until(`${WHERE}.join() === "dlg-second"`);
+    // Opened again, it is on top again, and so is the other when it is the one opened again.
+    await desk.run(`document.getElementById("dlg-first").showModal()`);
+    await desk.until(`${WHERE}.join() === "dlg-first"`);
+    await desk.run(`document.getElementById("dlg-second").close(); document.getElementById("dlg-second").showModal()`);
+    await desk.until(`${WHERE}.join() === "dlg-second"`);
+    await desk.run(`for (const id of ["dlg-first", "dlg-second"]) document.getElementById(id).close()`);
+    await desk.until(`${WHERE}.join() === "page"`);
+  });
+
+  test("a duration of Infinity, or one longer than a browser can count, keeps a toast until it is dismissed", async () => {
+    await start();
+    await desk.run(`toast("For ever", { duration: Infinity }); toast("For a year or thirty", { duration: 1e12 })`);
+    await wait(300);
+    assert.deepEqual(await shown(), ["For ever", "For a year or thirty"]);
+    assert.deepEqual(await desk.run(`[...document.querySelectorAll(".toaster > .toast button")].map((button) => button.getAttribute("aria-label"))`), ["Dismiss", "Dismiss"]);
+  });
+
+  test("F8 with a toast that has no button holds its clock while its corner has focus, and focus goes back where it was", async () => {
+    await start({ own: true });
+    const BEFORE = `[data-demo-preview] [data-toast="plain"]`;
+    const at = () => desk.run(`document.activeElement === document.querySelector(${JSON.stringify(BEFORE)}) ? "before" : document.activeElement.className.split(" ")[0]`);
+    await desk.run(`document.querySelector(${JSON.stringify(BEFORE)}).focus(); window.__made = toast("Link copied", { duration: 500 })`);
+    await desk.key("F8");
+    assert.equal(await at(), "toaster");
+    await wait(900);
+    assert.deepEqual(await shown(), ["Link copied"], "the toast left while focus was on its corner");
+    // One that arrives while focus is there waits as well.
+    await desk.run(`toast("And another", { duration: 300 })`);
+    await wait(700);
+    assert.deepEqual(await shown(), ["Link copied", "And another"]);
+    // F8 again goes back, and the clocks go on.
+    await desk.key("F8");
+    assert.equal(await at(), "before");
+    await desk.until(`${SHOWN}.length === 0`, { timeout: 2500 });
+    // Taken away by the app while focus is on the corner, the last toast gives focus back as it leaves.
+    await desk.run(`window.__made = toast("Uploading", { duration: 60000 })`);
+    await desk.key("F8");
+    assert.equal(await at(), "toaster");
+    await desk.run(`window.__made.dismiss()`);
+    await desk.until(`${SHOWN}.length === 0`);
+    assert.equal(await at(), "before", "focus was lost with the last toast");
+  });
+
+  test("F8, then Tab to a button that came later, still goes back to where focus was before the toasts", async () => {
+    await start({ own: true });
+    await desk.run(`document.querySelector('[data-demo-preview] [data-toast="plain"]').focus(); toast("Link copied", { duration: 60000 })`);
+    await desk.key("F8");
+    await desk.run(`toast("Message deleted", { duration: 60000, action: { label: "Undo", run() {} } })`);
+    await desk.key("Tab");
+    assert.equal(await desk.run("document.activeElement.textContent"), "Undo");
+    await desk.key("Enter");
+    await desk.until(`!${SHOWN}.includes("Message deleted")`);
+    assert.equal(await desk.run(`document.activeElement.dataset.toast`), "plain");
+  });
+
   test("a toast made while a dialog is open is drawn over the dialog's scrim, not under it", async () => {
     await start();
     await desk.run(`toast("Before the dialog", { duration: 0 })`);
@@ -942,6 +1146,110 @@ describe("the command palette, with the keyboard alone", { skip }, () => {
     assert.equal(await desk.run(`document.getElementById("keyed").open`), false);
   });
 
+  /** An empty palette that asks to be filtered, open, with what the page does to it afterwards on the clock. */
+  const EMPTY = `(() => { const palette = document.createElement("dialog"); palette.id = "late"; palette.className = "dialog palette"; palette.setAttribute("data-filter", ""); palette.setAttribute("aria-label", "Late"); palette.innerHTML = '<div class="palette-field"><input type="text" aria-label="Search" /></div><div class="palette-list" role="listbox" aria-label="Late"></div><p class="palette-status" role="status"></p>'; document.body.append(palette); palette.showModal(); })()`;
+  const ROWS = (names) => `(() => { document.querySelector("#late .palette-list").innerHTML = ${JSON.stringify(names.map((name) => `<button type="button" class="menu-item" role="option" tabindex="-1">${name}</button>`).join(""))}; })()`;
+  const LATE = `(() => { const palette = document.getElementById("late"); const rows = [...palette.querySelectorAll('[role="option"]')]; return { shown: rows.filter((row) => row.getClientRects().length).map((row) => row.textContent), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => row.textContent), status: palette.querySelector(".palette-status").textContent, named: Boolean(palette.querySelector("input").getAttribute("aria-activedescendant")) }; })()`;
+
+  test("a palette opened with no rows says nothing, and shows its rows when they arrive", async () => {
+    await desk.open("/overlays");
+    await desk.run(EMPTY);
+    await desk.sleep(80);
+    assert.deepEqual(await desk.run(LATE), { shown: [], marked: [], status: "", named: false });
+    // What the app says there meanwhile is left until the rows come.
+    await desk.run(`document.querySelector("#late .palette-status").textContent = "Loading"`);
+    await desk.sleep(80);
+    assert.equal((await desk.run(LATE)).status, "Loading");
+    await desk.run(ROWS(["Hanoi", "Hue", "Da Nang"]));
+    await desk.sleep(80);
+    assert.deepEqual(await desk.run(LATE), { shown: ["Hanoi", "Hue", "Da Nang"], marked: ["Hanoi"], status: "", named: true });
+    // Emptied again with nothing typed: still nothing to say.
+    await desk.run(ROWS([]));
+    await desk.sleep(80);
+    assert.deepEqual(await desk.run(LATE), { shown: [], marked: [], status: "", named: false });
+  });
+
+  test("rows that arrive while something is typed are filtered, and the mark stays on a row that is still there", async () => {
+    await desk.open("/overlays");
+    await desk.run(EMPTY);
+    await desk.type("h");
+    assert.equal((await desk.run(LATE)).status, "Nothing matches h.");
+    await desk.run(ROWS(["Da Nang", "Hanoi", "Hue"]));
+    await desk.sleep(80);
+    assert.deepEqual(await desk.run(LATE), { shown: ["Hanoi", "Hue"], marked: ["Hanoi"], status: "", named: true });
+    await desk.key("ArrowDown");
+    await desk.run(`document.querySelector("#late .palette-list").insertAdjacentHTML("afterbegin", '<button type="button" class="menu-item" role="option" tabindex="-1">Hoi An</button><button type="button" class="menu-item" role="option" tabindex="-1">Dalat</button>')`);
+    await desk.sleep(80);
+    assert.deepEqual(await desk.run(LATE), { shown: ["Hoi An", "Hanoi", "Hue"], marked: ["Hue"], status: "", named: true });
+  });
+
+  test("2,000 rows added in one go are filtered at once, and the script's own writes set nothing off again", async () => {
+    await desk.open("/overlays");
+    await desk.run(EMPTY);
+    await desk.type("row 19");
+    const names = Array.from({ length: 2000 }, (_, at) => `Row ${at}`);
+    const got = await desk.run(`(async () => {
+      const palette = document.getElementById("late");
+      const list = palette.querySelector(".palette-list");
+      let reads = 0;
+      const own = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+      Object.defineProperty(Node.prototype, "textContent", { ...own, get() { reads += 1; return own.get.call(this); } });
+      const from = performance.now();
+      for (const name of ${JSON.stringify(names)}) { const row = document.createElement("button"); row.type = "button"; row.className = "menu-item"; row.setAttribute("role", "option"); row.append(name); list.append(row); }
+      await new Promise((done) => setTimeout(done));
+      const took = performance.now() - from;
+      let late = 0;
+      const watch = new MutationObserver((records) => (late += records.length));
+      watch.observe(palette, { subtree: true, childList: true, attributes: true });
+      await new Promise((done) => setTimeout(done, 200));
+      watch.disconnect();
+      Object.defineProperty(Node.prototype, "textContent", own);
+      return { took, late, reads, shown: [...list.children].filter((row) => !row.hidden).length };
+    })()`);
+    assert.equal(got.shown, names.filter((name) => name.includes("19")).length);
+    assert.equal(got.late, 0, "the palette went on changing with nobody touching it");
+    assert.ok(got.reads < 4100, `the rows' words were read ${got.reads} times`);
+    assert.ok(got.took < 1500, `it took ${got.took.toFixed(0)}ms`);
+  });
+
+  const keyed = (more = "") => `(() => { const palette = document.getElementById("commands").cloneNode(true); palette.id = "keyed"; palette.setAttribute("data-hotkey", "j"); for (const found of palette.querySelectorAll("[id]")) found.id = "keyed-" + found.id; document.body.append(palette); window.__toggles = 0; new MutationObserver(() => (window.__toggles += 1)).observe(palette, { attributes: true, attributeFilter: ["open"] }); ${more} })()`;
+  const PRESS = (init) => `(() => { const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ctrlKey: true, ...${JSON.stringify(init)} }); document.body.dispatchEvent(event); const got = [document.getElementById("keyed").open, event.defaultPrevented]; document.getElementById("keyed").close(); return got; })()`;
+
+  test("a palette marked data-bruhs off opens on no key, and one beside it with the same key still does", async () => {
+    await desk.open("/overlays");
+    await desk.run(keyed(`const off = palette.cloneNode(true); off.id = "off-keyed"; const host = document.createElement("div"); host.setAttribute("data-bruhs", "off"); host.append(off); palette.before(host);`));
+    await desk.key("j", { meta: true });
+    assert.deepEqual(await desk.run(`[document.getElementById("off-keyed").open, document.getElementById("keyed").open]`), [false, true]);
+    await desk.run(`document.getElementById("keyed").remove()`);
+    const taken = await desk.run(`(() => { const event = new KeyboardEvent("keydown", { key: "j", ctrlKey: true, bubbles: true, cancelable: true }); document.body.dispatchEvent(event); return [document.getElementById("off-keyed").open, event.defaultPrevented]; })()`);
+    assert.deepEqual(taken, [false, false]);
+  });
+
+  test("Command and a palette's key held down opens it once, and the browser is kept from the keys that repeat", async () => {
+    await desk.open("/overlays");
+    await desk.run(keyed());
+    await desk.run(`window.__kept = []; addEventListener("keydown", (event) => window.__kept.push(event.defaultPrevented))`);
+    const held = { key: "j", code: "KeyJ", windowsVirtualKeyCode: 74, modifiers: 4 };
+    for (let at = 0; at < 4; at++) await desk.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...held, autoRepeat: at > 0 });
+    await desk.send("Input.dispatchKeyEvent", { type: "keyUp", ...held });
+    await desk.sleep(80);
+    assert.deepEqual(await desk.run(`[document.getElementById("keyed").open, window.__toggles, window.__kept]`), [true, 1, [true, true, true, true]]);
+  });
+
+  test("a palette's key works on a keyboard that types another script, and is the letter typed on one that only moves the letters about", async () => {
+    await desk.open("/overlays");
+    await desk.run(keyed());
+    // The key that is J on an American keyboard types this on a Russian and a Greek one.
+    assert.deepEqual(await desk.run(PRESS({ key: "о", code: "KeyJ" })), [true, true]);
+    assert.deepEqual(await desk.run(PRESS({ key: "ξ", code: "KeyJ" })), [true, true]);
+    // On Dvorak the letter j is where C is, and the key that is J here types h.
+    assert.deepEqual(await desk.run(PRESS({ key: "j", code: "KeyC" })), [true, true]);
+    assert.deepEqual(await desk.run(PRESS({ key: "h", code: "KeyJ" })), [false, false]);
+    // A sign, or a letter with a mark, where J is here is that sign's key: Dvorak has a quote on Q, and AZERTY é on 2.
+    assert.deepEqual(await desk.run(PRESS({ key: "'", code: "KeyJ" })), [false, false]);
+    assert.deepEqual(await desk.run(PRESS({ key: "é", code: "KeyJ" })), [false, false]);
+  });
+
   test("a palette whose app draws its rows is not filtered, and its keys still work", async () => {
     await desk.open("/overlays");
     await desk.run(`(() => { const palette = document.getElementById("commands"); palette.removeAttribute("data-filter"); palette.showModal(); })()`);
@@ -970,6 +1278,86 @@ describe("the command palette, with the keyboard alone", { skip }, () => {
     await desk.until(`document.querySelector("#commands input").getAttribute("aria-activedescendant") === document.querySelector('#command-list [role="option"]:last-child').id && document.querySelector('#command-list [role="option"]:last-child').id !== ""`);
     assert.deepEqual(JSON.parse(await desk.run(READ)), { marked: ["false", "false", "true"], named: true, focus: true });
   });
+});
+
+describe("Escape and a tooltip", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+  // Shown the way the guide's recipe shows one, by styles of the test's own: the page's stylesheet has only the
+  // utilities its pages name.
+  const STYLE = "<style>.tip-probe { position: relative } .tip-probe > .tooltip { position: absolute; top: 100%; opacity: 0 } .tip-probe:hover > .tooltip, .tip-probe:focus-visible > .tooltip, .tip-probe:has(:focus-visible) > .tooltip { opacity: 1 }</style>";
+  const TIP = (id) => `<button type="button" class="btn btn-ghost btn-icon tip-probe" id="${id}" aria-label="Copy link">x<span role="tooltip" class="tooltip" id="${id}-tip">Copy link</span></button>`;
+  const off = () => desk.run(`[...document.querySelectorAll("[data-tooltip-off]")].map((holder) => holder.id)`);
+  const move = async (x, y) => {
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await desk.sleep(60);
+  };
+  const over = async (id) => {
+    const at = await desk.run(`(() => { const r = document.getElementById("${id}").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await move(...at);
+    assert.equal(await desk.run(`getComputedStyle(document.getElementById("${id}-tip")).opacity`), "1", "the tooltip isn't showing, so this test holds nothing");
+  };
+
+  test("it puts away one the pointer shows, until the pointer has left, and does nothing where none shows", async () => {
+    await desk.open("/overlays");
+    await desk.run(put(STYLE + TIP("tip-a") + TIP("tip-b")));
+    await move(5, 5);
+    await desk.key("Escape");
+    assert.deepEqual(await off(), []);
+    await over("tip-a");
+    await desk.key("Escape");
+    assert.deepEqual(await off(), ["tip-a"]);
+    await over("tip-b");
+    assert.deepEqual(await off(), [], "it is still off after the pointer has left");
+    // Another key puts nothing away.
+    await desk.key("ArrowDown");
+    assert.deepEqual(await off(), []);
+  });
+
+  test("it puts away one that focus shows, until focus has left, though the pointer passes over it meanwhile", async () => {
+    await desk.open("/overlays");
+    await desk.run(put(STYLE + `<button type="button" id="tip-before">Before</button>` + TIP("tip-a") + `<span class="tip-probe" id="tip-wrap"><button type="button" id="tip-in">In</button><span role="tooltip" class="tooltip" id="tip-wrap-tip">Around</span></span>`));
+    await move(5, 5);
+    await desk.run(`document.getElementById("tip-before").focus()`);
+    await desk.key("Tab");
+    assert.equal(await desk.run(active), "tip-a");
+    await desk.key("Escape");
+    assert.deepEqual(await off(), ["tip-a"]);
+    await over("tip-a");
+    await move(5, 5);
+    assert.deepEqual(await off(), ["tip-a"], "the pointer brought back what focus was still holding away");
+    // The element around the bubble may be a wrapper, with what takes focus inside it.
+    await desk.key("Tab");
+    assert.deepEqual([await desk.run(active), await off()], ["tip-in", []]);
+    await desk.key("Escape");
+    assert.deepEqual(await off(), ["tip-wrap"]);
+    await desk.run(`document.getElementById("tip-before").focus()`);
+    await desk.sleep(60);
+    assert.deepEqual(await off(), []);
+  });
+
+  test("Escape still closes the dialog a tooltip is in, and what is marked off or stands in the page for show is left alone", async () => {
+    await desk.open("/overlays");
+    await desk.run(put(`${STYLE}<dialog class="dialog" id="tip-dialog" aria-label="Probe">${TIP("tip-in-dialog")}</dialog><div data-bruhs="off">${TIP("tip-off")}</div><div id="tip-shown"><button type="button" id="tip-shown-button">Shown</button><span class="tooltip">Always on show</span></div>`));
+    await move(5, 5);
+    await desk.run(`document.getElementById("tip-shown").scrollIntoView({ block: "center" })`);
+    await desk.key("Escape");
+    assert.deepEqual(await off(), []);
+    await over("tip-off");
+    await desk.key("Escape");
+    assert.deepEqual(await off(), []);
+    await desk.run(`document.getElementById("tip-dialog").showModal()`);
+    await desk.until(`document.getElementById("tip-dialog").getAnimations().length === 0`);
+    await over("tip-in-dialog");
+    await desk.key("Escape");
+    await desk.until(`!document.getElementById("tip-dialog").open`);
+  });
+
+  test("no page throws", () => assert.deepEqual(desk.logs, []));
 });
 
 describe("beside what an app or another library does", { skip }, () => {

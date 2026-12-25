@@ -4,15 +4,16 @@
  * A page loads it once. It listens on the document, so it works on markup that arrives later and through a router
  * that swaps the page. It acts on any tab list, menu or list by its role, and on what carries one of its attributes.
  * What sits inside an element marked `data-bruhs="off"` is left to whoever runs it. What it changes is attributes
- * the page can read: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`. On a server it
- * does nothing.
+ * the page can read: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`,
+ * `data-tooltip-off`. On a server it does nothing.
  */
 
 /** Whether there is a page. Without one the module only exports its three functions, which then do nothing. */
 const HAS_PAGE = typeof document !== "undefined";
 /**
  * Set on the document by the first copy of this module to start, so a second copy adds no listeners. It holds the
- * toasts that are waiting their turn and the ones the script made, so two copies keep one line and know their own.
+ * toasts that are waiting their turn and the ones the script made, so two copies keep one line and know their own,
+ * when each dialog was opened, and where focus was before it went to the toasts.
  */
 const STARTED = Symbol.for("bruhs.script");
 
@@ -51,7 +52,10 @@ export async function leave(element) {
  */
 export function toast(text, { tone, icon, action, duration = action ? 10000 : 5000 } = {}) {
   if (!HAS_PAGE) return { dismiss() {} };
-  const { waiting, toasts } = document[STARTED];
+  const state = document[STARTED];
+  const { waiting, toasts } = state;
+  // A dialog opened a moment ago is heard of first, so that a corner is looked for in it and not in the one under it.
+  state.settled();
   const made = document.createElement("div");
   toasts.add(made);
   made.className = tone ? `toast ${tone}` : "toast";
@@ -68,18 +72,17 @@ export function toast(text, { tone, icon, action, duration = action ? 10000 : 50
     added.addEventListener("click", press);
     return added;
   };
-  // Zero, or anything that is no length of time, keeps it until it is dismissed.
-  const stays = !(duration > 0);
-  // The clock: what is left of its time, held while the pointer or focus is on it and while nobody can see the page.
-  let [timer, left, since, over, inside, gone, back] = [0, duration, 0, false, false, false, null];
-  const hold = () => {
-    if (!timer) return;
+  // Zero, or anything that is no length of time, keeps it until it is dismissed. So does a time too long for a
+  // browser's clock, which would take it for none at all.
+  const stays = !(duration > 0 && duration < 2 ** 31);
+  // The clock: what is left of its time, held while the pointer or focus is on it, while its corner has focus, and
+  // while nobody can see the page. Running it stops it, and lets it go on unless something holds it.
+  let [timer, left, since, over, gone] = [0, duration, 0, false, false];
+  const run = () => {
+    if (timer) left -= Date.now() - since;
     clearTimeout(timer);
     timer = 0;
-    left -= Date.now() - since;
-  };
-  const run = () => {
-    if (gone || stays || timer || over || inside || document.hidden || !made.isConnected) return;
+    if (gone || stays || over || document.hidden || made.contains(document.activeElement) || made.parentElement === document.activeElement || !made.isConnected) return;
     since = Date.now();
     timer = setTimeout(dismiss, Math.max(left, 0));
   };
@@ -100,10 +103,10 @@ export function toast(text, { tone, icon, action, duration = action ? 10000 : 50
     gone = true;
     // It is no longer one to move with the others when a dialog opens or closes.
     toasts.delete(made);
-    hold();
+    run();
     if (waiting.includes(show)) return void waiting.splice(waiting.indexOf(show), 1);
     // Focus goes back where it came from, not to the top of the page.
-    if (made.contains(document.activeElement) && back?.isConnected) back.focus();
+    if (made.contains(document.activeElement)) state.back?.focus();
     made.style.animation = "";
     await leave(made);
     const box = made.parentElement;
@@ -125,26 +128,22 @@ export function toast(text, { tone, icon, action, duration = action ? 10000 : 50
   if (stays) button(dismiss).setAttribute("aria-label", corner().dataset.dismiss ?? "Dismiss");
   made.addEventListener("pointerenter", () => {
     over = true;
-    hold();
+    run();
   });
   made.addEventListener("pointerleave", () => {
     over = false;
     run();
   });
   made.addEventListener("focusin", (event) => {
-    if (!inside) back = event.relatedTarget;
-    inside = true;
-    hold();
-  });
-  made.addEventListener("focusout", (event) => {
-    inside = made.contains(event.relatedTarget);
+    if (!event.relatedTarget?.closest(".toaster")) state.back = event.relatedTarget;
     run();
   });
-  // The page was hidden or shown, or the toast was moved to another corner, where no pointer or focus came with it.
+  made.addEventListener("focusout", run);
+  // The page was hidden or shown, its corner got focus or lost it, or the toast was moved to another corner, where no
+  // pointer or focus came with it.
   made.addEventListener("bruhs:clock", (event) => {
-    if (event.detail) over = inside = false;
-    if (document.hidden) hold();
-    else run();
+    if (event.detail) over = false;
+    run();
   });
   waiting.push(show);
   next();
@@ -163,8 +162,13 @@ function next() {
   while (waiting.length && corner().querySelectorAll(".toast:not([data-leaving])").length < 3) waiting.shift()();
 }
 
-/** The dialog that is open over the page. Everything outside it is out of reach of a press and of a screen reader. */
-const modal = () => [...document.querySelectorAll("dialog:modal")].pop();
+/** When a dialog was opened, as the count of those opened before it. A page does not say which of two is on top. */
+const turn = (dialog) => document[STARTED].turns?.get(dialog) ?? 0;
+/**
+ * The dialog that is open over the page: of two, the last opened. Everything outside it is out of reach of a press
+ * and of a screen reader.
+ */
+const modal = () => [...document.querySelectorAll("dialog:modal")].sort((a, b) => turn(a) - turn(b)).pop();
 
 /**
  * The corner toasts stack in. A page's own is used where it is fixed to the window: one set in the flow of a page is
@@ -204,6 +208,7 @@ function lift(box) {
 /** An empty corner draws nothing, and one the script made inside a dialog goes when it empties. */
 function tidy(box) {
   if (box.children.length) return;
+  if (box === document.activeElement) document[STARTED].back?.focus();
   if (box.hasAttribute("data-made")) box.remove();
   else if (box.showPopover && box.matches(":popover-open")) box.hidePopover();
 }
@@ -248,15 +253,16 @@ function tell(words) {
  * Copies text, or text still on its way, and says whether it did. Safari refuses a write that waited for a fetch and
  * takes one that holds the promise, so a promise is handed over inside the press. With a button it shows how it went
  * there: the button's second face, or words where a person can see them. An app that has its own words refuses
- * `bruhs:copy`.
+ * `bruhs:copy`. No text at all is a failure like any other, and what the clipboard holds is left there.
  */
 export async function copy(text, button) {
   const clipboard = globalThis.navigator?.clipboard;
   const late = typeof text !== "string" && clipboard?.write && window.ClipboardItem;
   let ok = true;
   try {
-    if (late) await clipboard.write([new late({ "text/plain": text.then((body) => new Blob([body], { type: "text/plain" })) })]);
-    else await clipboard.writeText(await text);
+    if (late) await clipboard.write([new late({ "text/plain": text.then((body) => (body ? new Blob([body], { type: "text/plain" }) : Promise.reject())) })]);
+    else if (await text) await clipboard.writeText(await text);
+    else ok = false;
   } catch {
     ok = false;
   }
@@ -270,20 +276,59 @@ export async function copy(text, button) {
   if (!button.dispatchEvent(new CustomEvent("bruhs:copy", { bubbles: true, cancelable: true, detail: { ok, text: words } }))) return ok;
   if (ok) tell(button.querySelector(".copy-done")?.textContent.trim() || "Copied");
   else {
-    const source = document.getElementById(button.dataset.copyFrom);
-    if (source) getSelection().selectAllChildren(source);
-    toast(`Couldn't copy. ${source ? "The text is selected." : "Select the text and copy it."}`);
+    // What a field holds is selected in the field, which has to have focus for its text to be copied by hand. A
+    // `select` holds no text a person can select.
+    const named = document.getElementById(button.dataset.copyFrom);
+    const source = words && !named?.options && named;
+    if (source?.select) {
+      source.focus();
+      source.select();
+    } else if (source) getSelection().selectAllChildren(source);
+    toast(`Couldn't copy. ${!words ? "There is no text to copy." : source ? "The text is selected." : "Select the text and copy it."}`);
   }
   return ok;
 }
 
-/** The element an event came from, or its nearest ancestor that matches, unless it is inside what is marked off. */
+/**
+ * What a copy button stands for: its own `data-copy-text`, what is in the field it names, or the words a person sees
+ * in the element it names. Those are read as a person would copy them, by selecting them: that keeps the lines, and
+ * leaves out what is hidden and what can't be selected, such as a line's number. Where nothing can be selected, or a
+ * field has focus, whose caret a selection would take, they are read whole. Empty lines around them go, and the first
+ * line keeps its indent.
+ */
+function textOf({ dataset: { copyText, copyFrom } }) {
+  const source = document.getElementById(copyFrom);
+  if (copyText !== undefined || !source) return copyText ?? "";
+  if (source.matches("input, textarea, select")) return source.value;
+  let words = "";
+  if (!document.activeElement?.select) {
+    const picked = getSelection();
+    const before = picked.rangeCount && picked.getRangeAt(0);
+    picked.selectAllChildren(source);
+    words = `${picked}`;
+    picked.removeAllRanges();
+    if (before) picked.addRange(before);
+  }
+  if (!words.trim()) words = source.innerText;
+  // One that is not drawn is read as its markup, where the space around its words is the markup's own.
+  if (!source.getClientRects().length && !source.closest("pre")) words = words.trim();
+  return words.trim() && words.replace(/^(?:[^\S\n]*\n)+|(?:\n[^\S\n]*)+$/g, "");
+}
+
+/**
+ * The element an event came from, or its nearest ancestor that matches, unless it is inside what is marked off. Read
+ * from the way the event took, and not from the page: an app may already have drawn what was pressed again. What is
+ * inside another component's shadow tree is left out, as `target` leaves it out.
+ */
 const from = (event, selector) => {
-  const found = event.target instanceof Element ? event.target.closest(selector) : null;
-  return found?.closest(OFF) ? null : found;
+  const path = event.composedPath();
+  // The document at its end is no element, and matches nothing.
+  const nearest = (what) => path.slice(path.indexOf(event.target)).find((node) => node.matches?.(what));
+  return nearest(OFF) ? undefined : nearest(selector);
 };
+const barred = (item) => item.disabled || item.getAttribute("aria-disabled") === "true";
 /** Whether a tab or a row can be chosen: not disabled, and drawn. One that a class hides takes no room. */
-const usable = (item) => !item.disabled && !item.hidden && item.getAttribute("aria-disabled") !== "true" && item.getClientRects().length > 0;
+const usable = (item) => !barred(item) && !item.hidden && item.getClientRects().length > 0;
 /** The arrow that goes the way the words do. */
 const ahead = (element) => (getComputedStyle(element).direction === "rtl" ? "ArrowLeft" : "ArrowRight");
 /** Writes an attribute only when it would change, so an app that renders the same value sees nothing happen. */
@@ -295,16 +340,22 @@ const own = (box, selector, group) => [...box.querySelectorAll(selector)].filter
 
 /* ---------------------------------------------------------------- tabs */
 
-/** Chooses a tab: marks it, shows its panel and hides the others, then says so on the list. */
+/**
+ * Chooses a tab: marks it, hides the others' panels and shows its own, then says so on the list. Tabs may share a
+ * panel, so the chosen tab's is never one of those hidden. Where it has none on the page nothing is hidden: an app is
+ * about to draw it, maybe out of the one on show, and would not know to take the `hidden` off again.
+ */
 function choose(tab) {
   const list = tab.closest(TABLIST);
   if (!list || tab.getAttribute("aria-selected") === "true") return;
+  const panelOf = (of) => document.getElementById(of.getAttribute("aria-controls"));
+  const shown = panelOf(tab);
   for (const other of own(list, TAB, TABLIST)) {
     const on = other === tab;
     write(other, "aria-selected", String(on));
     write(other, "tabindex", on ? "0" : "-1");
-    const panel = document.getElementById(other.getAttribute("aria-controls"));
-    if (panel && panel.hidden === on) panel.hidden = !on;
+    const panel = panelOf(other);
+    if (shown && panel && !panel.hidden !== (panel === shown)) panel.hidden = panel !== shown;
   }
   list.dispatchEvent(new CustomEvent("bruhs:select", { bubbles: true, detail: { item: tab } }));
 }
@@ -369,11 +420,15 @@ function mark(palette, row, scroll = true) {
   if (moved) row.closest(".palette-list")?.dispatchEvent(new CustomEvent("bruhs:select", { bubbles: true, detail: { item: row } }));
 }
 
-/** Leaves the rows that hold every word typed, in their own words or their keywords, and hides a group with none left. */
-function sift(palette) {
+/**
+ * Leaves the rows that hold every word typed, in their own words or their keywords, and hides a group with none left.
+ * The first is marked, or with `keep`, for rows an app has changed, the one that was if it is still there.
+ */
+function sift(palette, keep) {
   const typed = fieldOf(palette)?.value.trim() ?? "";
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
-  for (const row of palette.querySelectorAll(OPTION)) {
+  const rows = [...palette.querySelectorAll(OPTION)];
+  for (const row of rows) {
     const holds = `${row.textContent} ${row.dataset.keywords ?? ""}`.toLowerCase();
     row.hidden = !words.every((word) => holds.includes(word));
   }
@@ -383,18 +438,25 @@ function sift(palette) {
     heading.hidden = !any;
   }
   // By the attribute, since a row in a list that is hidden is not drawn whatever it holds.
-  const any = [...palette.querySelectorAll(OPTION)].some((row) => !row.hidden);
+  const any = rows.some((row) => !row.hidden);
   const list = palette.querySelector(".palette-list");
   if (list) list.hidden = !any;
   const status = palette.querySelector(".palette-status");
-  if (status) status.textContent = any ? "" : `Nothing matches ${typed.slice(0, 40)}.`;
-  mark(palette, optionsOf(palette)[0]);
+  const says = any || !typed ? "" : `Nothing matches ${typed.slice(0, 40)}.`;
+  if (status) status.textContent = says;
+  remark(palette, keep, !keep);
+}
+
+/** Marks the first row on show, or with `keep` the one that already is. */
+function remark(palette, keep, scroll) {
+  const rows = optionsOf(palette);
+  mark(palette, (keep && rows.find(marked)) || rows[0], scroll);
 }
 
 /** A palette that has just opened: one the script filters starts over, and any has a row marked. */
 function opened(palette) {
   const field = fieldOf(palette);
-  if (!palette.matches("[data-filter]")) return mark(palette, optionsOf(palette).find(marked) ?? optionsOf(palette)[0]);
+  if (!palette.matches("[data-filter]")) return remark(palette, true);
   if (field) field.value = "";
   sift(palette);
 }
@@ -503,24 +565,24 @@ function onMove() {
 
 function onClick(event) {
   // A press on a palette's row closes the palette, unless the row says to stay. The row's own doing comes first, and
-  // a router that takes a link's press over has still had the row pressed.
-  const option = from(event, `${PALETTE} ${OPTION}`);
-  if (option && usable(option)) {
-    if (option.hasAttribute("data-keep-open")) fieldOf(option.closest(PALETTE))?.focus();
-    else option.closest(PALETTE).close();
-  }
-  // So does a press on one of a row's actions, which puts its menu away first.
-  const action = from(event, `${PALETTE} [popover] :is(${ROW})`);
-  if (action && usable(action)) {
-    action.closest("[popover]").hidePopover();
-    if (!action.hasAttribute("data-keep-open")) action.closest(PALETTE).close();
+  // a router that takes a link's press over has still had the row pressed. So does a press on one of a row's actions,
+  // which puts its menu away first.
+  const palette = from(event, PALETTE);
+  const row = palette && from(event, ROW);
+  const menu = from(event, `${PALETTE} [popover]`);
+  if (row && !barred(row) && (menu || row.matches(OPTION))) {
+    menu?.hidePopover();
+    if (!row.hasAttribute("data-keep-open")) palette.close();
+    else if (!menu) fieldOf(palette)?.focus();
   }
   if (event.defaultPrevented) return;
   const copier = from(event, COPIES);
-  if (copier) copy(copier.dataset.copyText ?? document.getElementById(copier.dataset.copyFrom)?.textContent.trim() ?? "", copier);
+  if (copier && !barred(copier)) copy(textOf(copier), copier);
   opener = from(event, "[popovertarget]") ?? opener;
   const tab = from(event, TAB);
-  if (tab && usable(tab)) choose(tab);
+  // An app that owns the choice may draw it as soon as this press is over, and it is then left alone. A real press
+  // is over for the app by now, and one the script made for a key is not.
+  if (tab && usable(tab)) queueMicrotask(() => choose(tab));
   // A press on the scrim of a dialog that asks to close on one, where the browser does not close it itself.
   const dialog = event.target;
   if (dialog instanceof HTMLDialogElement && dialog === pressed && dialog.open && dialog.matches('[closedby="any"]') && !dialog.closest(OFF) && !("closedBy" in HTMLDialogElement.prototype)) {
@@ -531,23 +593,52 @@ function onClick(event) {
   }
 }
 
+/** An element that still has what shows its tooltip: the pointer, or the focus a keyboard put there. */
+const SHOWS = ":hover, :focus-visible, :has(:focus-visible)";
+/** Lets a tooltip show again once nothing shows it, asked a moment later, when the page has caught up. */
+const rearm = ({ currentTarget: holder }) => setTimeout(() => holder.matches(SHOWS) || holder.removeAttribute("data-tooltip-off"));
+
+/** Puts away each tooltip that is showing, by a mark on the element around it. The styles do the rest. */
+function hush() {
+  for (const bubble of document.querySelectorAll(":is(:hover, :focus-within):not(body) > .tooltip")) {
+    const holder = bubble.parentElement;
+    if (holder.closest(OFF) || bubble.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) === false) continue;
+    holder.setAttribute("data-tooltip-off", "");
+    holder.addEventListener("pointerleave", rearm);
+    holder.addEventListener("focusout", rearm);
+  }
+}
+
 function onKeydown(event) {
   // The key that ends a word being composed is the word's. Safari sends it as code 229 with no composition going on.
   if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
-  // F8 moves focus to the toasts: to the newest one's button, or to their corner, which then takes focus itself.
+  // Whatever else it closes, Escape puts a tooltip away.
+  if (event.key === "Escape") hush();
+  // F8 moves focus to the toasts: to the newest one's button, or to their corner, which then takes focus itself and
+  // holds the clock of every toast in it. Pressed again there, it goes back.
   if (event.key === "F8") {
-    const { toasts } = document[STARTED];
-    const box = [...document.querySelectorAll(".toaster > .toast")].filter((made) => toasts.has(made)).pop()?.parentElement;
-    if (!box) return;
+    const state = document[STARTED];
+    const box = [...document.querySelectorAll(".toaster > .toast")].findLast((made) => state.toasts.has(made))?.parentElement;
+    if (!box || event.repeat) return;
     event.preventDefault();
     box.tabIndex = -1;
-    return ([...box.querySelectorAll("button")].pop() ?? box).focus();
+    const to = [...box.querySelectorAll("button")].pop() ?? box;
+    const at = document.activeElement;
+    if (at === to) {
+      at.blur();
+      return state.back?.focus();
+    }
+    if (!box.contains(at)) state.back = at;
+    return to.focus();
   }
-  // Command or Control and a palette's own key opens that palette, or closes it.
-  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && /^[a-z0-9]$/i.test(event.key)) {
-    const keyed = document.querySelector(`${PALETTE}[data-hotkey="${event.key}" i]`);
+  // Command or Control and a palette's own key opens that palette, or closes it. A keyboard that types another script
+  // has no such letter, so there it is the key that stands where that letter does. Held down it does so once.
+  const key = /^[^\p{Script=Latin}\0-\x7f]$/u.test(event.key) ? event.code.replace(/Key|Digit/, "") : event.key;
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && /^[a-z0-9]$/i.test(key)) {
+    const keyed = [...document.querySelectorAll(`${PALETTE}[data-hotkey="${key}" i]`)].find((palette) => !palette.closest(OFF));
     if (!keyed) return;
     event.preventDefault();
+    if (event.repeat) return;
     return keyed.open ? keyed.close() : keyed.showModal();
   }
   if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -563,6 +654,9 @@ function onKeydown(event) {
 
 /* ---------------------------------------------------------------- a partly chosen box */
 
+/** How many dialogs have opened. */
+let turns = 0;
+
 /**
  * What the page's own changes ask of the script. HTML has no attribute for a partly chosen checkbox, so
  * `data-indeterminate` stands in, whenever it is there. A palette that opens starts over, and one whose rows change
@@ -573,13 +667,15 @@ function onChange(records) {
   for (const record of records) {
     const target = record.target;
     if (record.attributeName === "open") {
+      if (target.open) document[STARTED].turns.set(target, ++turns);
       if (target.matches(PALETTE) && target.open && !target.closest(OFF)) opened(target);
       // A dialog opened over the toasts, or one that held them closed: they go where they can be reached.
       if (target.matches("dialog")) settle(document.querySelectorAll(".toaster > .toast"));
     } else if (record.type === "attributes") {
       if (target.matches("input")) target.indeterminate = target.matches(SOME);
     } else {
-      redrawn.add(target.closest?.(`${PALETTE}[open]`));
+      // The line for when nothing matches holds no row. An app may write there too, such as that it is loading.
+      if (!target.matches?.(".palette-status")) redrawn.add(target.closest?.(`${PALETTE}[open]`));
       // Toasts inside something that was taken out of the page, as a framework drops a dialog and a router a page.
       for (const node of record.removedNodes) if (node instanceof Element) settle(node.querySelectorAll(".toast"));
       for (const node of record.addedNodes) {
@@ -589,9 +685,10 @@ function onChange(records) {
       }
     }
   }
-  // Rows that an app drew again in an open palette: its first is marked unless the app marked one, and the field
-  // is told which. The list is not scrolled, since a person may be reading further down it.
-  for (const palette of redrawn) if (palette && !palette.closest(OFF)) mark(palette, optionsOf(palette).find(marked) ?? optionsOf(palette)[0], false);
+  // Rows that an app drew again in an open palette, or that came after it opened: they are filtered where the script
+  // filters, its first is marked unless the app marked one, and the field is told which. The list is not scrolled,
+  // since a person may be reading further down it.
+  for (const palette of redrawn) if (palette && !palette.closest(OFF)) (palette.matches("[data-filter]") ? sift : remark)(palette, true);
 }
 
 function start() {
@@ -615,10 +712,13 @@ function start() {
     const option = event.pointerType !== "touch" && (event.movementX || event.movementY) ? from(event, `${PALETTE} ${OPTION}`) : null;
     if (option && usable(option) && !marked(option) && !acts()) mark(option.closest(PALETTE), option, false);
   });
-  // Each toast keeps its own clock, and hears here that the page was hidden or shown.
-  document.addEventListener("visibilitychange", () => {
-    for (const made of document.querySelectorAll(".toast")) made.dispatchEvent(new Event("bruhs:clock"));
-  });
+  // Each toast keeps its own clock, and hears here that the page was hidden or shown, or that focus moved, which may
+  // have been to its corner or away from it.
+  for (const type of ["visibilitychange", "focusin", "focusout"]) {
+    document.addEventListener(type, () => {
+      for (const made of document.querySelectorAll(".toast")) made.dispatchEvent(new Event("bruhs:clock"));
+    });
+  }
   for (const box of document.querySelectorAll(SOME)) box.indeterminate = true;
   const changes = new MutationObserver(onChange);
   changes.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-indeterminate", "open"] });
@@ -627,6 +727,6 @@ function start() {
 }
 
 if (HAS_PAGE && !document[STARTED]) {
-  document[STARTED] = { waiting: [], toasts: new WeakSet(), settled() {} };
+  document[STARTED] = { waiting: [], toasts: new WeakSet(), turns: new WeakMap(), settled() {} };
   start();
 }

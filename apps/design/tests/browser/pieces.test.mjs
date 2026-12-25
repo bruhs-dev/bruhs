@@ -1,6 +1,7 @@
 // The pieces most apps need beside the page itself: a copy button, a sidebar's mark, a palette row's actions, and a
 // wait that shows late. Run with: pnpm run build && pnpm run test:browser
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
 import { findChrome, launch } from "./drive.mjs";
 
@@ -65,6 +66,103 @@ describe("the copy button", { skip }, () => {
     // With the text only in the attribute there is nothing to select, and the toast doesn't say there is.
     await desk.click(BUTTON);
     await desk.until(`[...document.querySelectorAll(".toaster > .toast p")].some((words) => words.textContent === "Couldn't copy. Select the text and copy it.")`);
+  });
+
+  /** Puts what is to be copied at the top of the page, and a button that names it, in a demo: the site has words of its own for its other buttons. */
+  const from = (markup, more = "") => desk.run(`(() => { document.getElementById("probe")?.remove(); const host = document.createElement("div"); host.id = "probe"; host.setAttribute("data-demo-preview", ""); host.innerHTML = ${JSON.stringify(`${markup}<button type="button" id="probe-copy" data-copy-from="source"${more}>Copy</button>`)}; document.querySelector("[data-page-main]").prepend(host); window.__copied.length = 0; })()`);
+  const press = async () => {
+    await desk.click("#probe-copy");
+    return desk.run("window.__copied");
+  };
+
+  test("data-copy-from on a field copies what is in the field", async () => {
+    await desk.open("/buttons");
+    await from('<input id="source" class="input" aria-label="Link" value="https://design.bruhs.dev" />');
+    await desk.run(`document.getElementById("source").value += "/buttons"`);
+    assert.deepEqual(await press(), ["https://design.bruhs.dev/buttons"]);
+    await from('<textarea id="source" class="input" aria-label="Note">  one\n  two</textarea>');
+    assert.deepEqual(await press(), ["  one\n  two"]);
+    await from('<select id="source" class="select" aria-label="Size"><option value="s">Small</option><option value="l" selected>Large</option></select>');
+    assert.deepEqual(await press(), ["l"]);
+  });
+
+  test("with nothing to copy, the clipboard is left as it was, and the button says it couldn't", async () => {
+    await desk.open("/buttons");
+    await desk.run(`window.__tries = []; document.addEventListener("bruhs:copy", (event) => window.__tries.push(event.detail))`);
+    const empty = ['<p id="other">Words</p>', '<input id="source" class="input" aria-label="Link" value="" />', '<p id="source">\n  </p>'];
+    for (const [at, markup] of empty.entries()) {
+      await from(markup);
+      assert.deepEqual(await press(), [], `an empty text was written over the clipboard: ${markup}`);
+      assert.equal(await desk.run("window.__tries.length"), at + 1);
+      assert.deepEqual(await desk.run("window.__tries.at(-1)"), { ok: false, text: "" });
+      assert.equal(await desk.run(`document.getElementById("probe-copy").hasAttribute("data-copied")`), false);
+      await desk.until(`document.querySelectorAll(".toaster > .toast").length === ${at + 1}`);
+    }
+    // And there is no selection to speak of.
+    assert.deepEqual(await desk.run(`[...new Set([...document.querySelectorAll(".toaster > .toast p")].map((words) => words.textContent))]`), ["Couldn't copy. There is no text to copy."]);
+    // The same for text an app hands over, now or on its way.
+    const MODULE = `data:text/javascript;base64,${readFileSync(new URL("../../../../packages/ui/src/script/index.mjs", import.meta.url)).toString("base64")}`;
+    assert.deepEqual(await desk.run(`import(${JSON.stringify(MODULE)}).then(async ({ copy }) => [await copy(""), await copy(Promise.resolve("")), await copy(Promise.resolve("late")), window.__copied])`), [false, false, true, ["late"]]);
+  });
+
+  test("what is copied from an element is what a person sees: its lines, a first line's indent, and none of what is hidden or can't be selected", async () => {
+    await desk.open("/buttons");
+    await desk.run(`getSelection().selectAllChildren(document.querySelector("h1"))`);
+    await from('<p id="source">12 Hang Bac<br>Hoan Kiem<br>Hanoi</p>');
+    assert.deepEqual(await press(), ["12 Hang Bac\nHoan Kiem\nHanoi"]);
+    await from('<div id="source"><div>One</div><div>Two</div><div hidden>Three</div></div>');
+    assert.deepEqual(await press(), ["One\nTwo"]);
+    await from('<pre id="source">\n\n    if (ready) {\n      go();\n    }\n\n</pre>');
+    assert.deepEqual(await press(), ["    if (ready) {\n      go();\n    }"]);
+    await from('<div id="source">\n  <pre><code><span style="user-select:none;-webkit-user-select:none">1 </span>  const a = 1;\n<span style="user-select:none;-webkit-user-select:none">2 </span>  go(a);\n</code></pre></div>');
+    assert.deepEqual(await press(), ["  const a = 1;\n  go(a);"]);
+    // Where nothing can be selected, or nothing is drawn, the words are still the words.
+    await from('<div style="user-select:none;-webkit-user-select:none"><p id="source">One<br>Two</p></div>');
+    assert.deepEqual(await press(), ["One\nTwo"]);
+    await from('<span id="source" hidden>\n      pnpm add @bruhs/theme\n    </span>');
+    assert.deepEqual(await press(), ["pnpm add @bruhs/theme"]);
+  });
+
+  test("a press leaves what a person had selected as it was", async () => {
+    await desk.open("/buttons");
+    await from('<p id="source">One<br>Two</p>');
+    await desk.run(`getSelection().selectAllChildren(document.querySelector("h1"))`);
+    const words = await desk.run("getSelection().toString()");
+    assert.ok(words);
+    // By script: a real press puts a selection away itself.
+    await desk.run(`document.getElementById("probe-copy").click()`);
+    await desk.sleep(60);
+    assert.deepEqual(await desk.run("[window.__copied, getSelection().toString()]"), [["One\nTwo"], words]);
+    // With the keyboard, focus stays on the button.
+    await desk.run(`document.getElementById("probe-copy").focus()`);
+    await desk.key("Enter");
+    assert.deepEqual(await desk.run("[window.__copied.length, document.activeElement.id]"), [2, "probe-copy"]);
+    // And a button that keeps focus where it was, as a toolbar's does, leaves the caret in the field.
+    await from('<textarea id="note" class="input" aria-label="Note">hello</textarea><p id="source">One<br>Two</p>', ' onmousedown="event.preventDefault()"');
+    await desk.run(`(() => { const note = document.getElementById("note"); note.focus(); note.setSelectionRange(1, 3); })()`);
+    assert.deepEqual(await press(), ["One\nTwo"]);
+    assert.deepEqual(await desk.run(`(() => { const note = document.getElementById("note"); return [document.activeElement === note, note.selectionStart, note.selectionEnd]; })()`), [true, 1, 3]);
+  });
+
+  test("when the browser refuses, a field's text is selected in the field", async () => {
+    await desk.open("/buttons", { clipboard: "refuse" });
+    await from('<input id="source" class="input" aria-label="Link" value="https://design.bruhs.dev" />');
+    await press();
+    await desk.until(`document.querySelector(".toaster > .toast p")?.textContent === "Couldn't copy. The text is selected."`);
+    assert.deepEqual(await desk.run(`(() => { const field = document.getElementById("source"); return [document.activeElement === field, field.selectionStart, field.selectionEnd === field.value.length]; })()`), [true, 0, true]);
+    // A select holds no text a person can select, and the toast doesn't say it does.
+    await from('<select id="source" class="select" aria-label="Size"><option>Small</option></select>');
+    await press();
+    await desk.until(`[...document.querySelectorAll(".toaster > .toast p")].some((words) => words.textContent === "Couldn't copy. Select the text and copy it.")`);
+  });
+
+  test("a copy button that can't be used copies nothing", async () => {
+    await desk.open("/buttons");
+    await from('<p id="source">Words</p>', ' aria-disabled="true"');
+    assert.deepEqual(await press(), []);
+    assert.equal(await desk.run(`document.querySelectorAll(".toast").length === 0 && !document.getElementById("probe-copy").hasAttribute("data-copied")`), true);
+    await from('<p id="source">Words</p>', ' aria-disabled="false"');
+    assert.deepEqual(await press(), ["Words"]);
   });
 
   test("an app that refuses the event says it in its own words, and the theme adds none", async () => {
