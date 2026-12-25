@@ -1,12 +1,15 @@
 ---
+import { brandColors } from "@bruhs/theme/brand";
 import "@/styles/global.css";
 
 interface Props {
   title?: string;
   description?: string;
   path?: string;
+  /** The page that stands in for every missing address. It has no address of its own to share or index. */
+  missing?: boolean;
 }
-const { title = "Bruhs", description = "Apps, games and tools with one face: bruhs.ai, Longidude, Outside and the Bruhs design system.", path = "" } = Astro.props;
+const { title = "Bruhs", description = "Apps, games and tools with one face: bruhs.ai, Longidude, Outside and the Bruhs design system.", path = "", missing = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -15,18 +18,27 @@ const { title = "Bruhs", description = "Apps, games and tools with one face: bru
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content={brandColors.ground} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={`https://bruhs.dev/${path}`} />
-    <meta property="og:image" content="https://bruhs.dev/card.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
+    {
+      missing ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={`https://bruhs.dev/${path}`} />
+          <meta property="og:image" content="https://bruhs.dev/card.png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>

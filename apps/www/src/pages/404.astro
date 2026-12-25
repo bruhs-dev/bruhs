@@ -1,0 +1,13 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Page not found | Bruhs" description="There is no page at this address." missing>
+  <main class="empty-state min-h-dvh px-6">
+    <span class="icon-bruh-surprised/24 mb-2 size-16 text-bruh-base" aria-hidden="true"></span>
+    <p class="text-eyebrow text-fg-tertiary">404</p>
+    <h1 class="text-h1 text-balance text-fg">This page doesn’t exist</h1>
+    <p class="text-body-sm text-pretty">Everything we make is on the home page.</p>
+    <a href="/" class="btn btn-primary mt-4">Go home</a>
+  </main>
+</BaseLayout>
