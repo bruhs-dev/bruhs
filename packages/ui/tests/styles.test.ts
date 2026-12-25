@@ -469,7 +469,7 @@ describe("in forced colours, the theme's own styles", () => {
   test("frame highlighted rows and the selected segment in the system's highlight colour", () => {
     // Told apart by tone alone, they would all be the canvas colour. The frame is a border on ::after, which leaves
     // the outline for the focus ring and touches nothing inside the row.
-    const states = [...new Set(rulesIn(outside).filter((rule) => /background-color: var\(--role-(?:fill-hover|selection|danger-soft-hover|control-raised)\)/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.(?:menu-item|segmented-item)/.test(selector)).map((selector) => selector.replace(".menu-item-danger", ".menu-item")))];
+    const states = [...new Set(rulesIn(outside).filter((rule) => /background-color: var\(--role-(?:fill-hover|selection|danger-soft-hover|control-raised)\)/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.(?:menu-item|list-row|segmented-item)/.test(selector)).map((selector) => selector.replace(".menu-item-danger", ".menu-item")))];
     assert.ok(states.length >= 4, `only ${states.length} highlight selectors were found`);
     // The row that is the choice made is among them, by all five of its marks.
     assert.ok(states.some((selector) => selector.includes('[aria-checked="true"]') && selector.includes("[data-selected]")), "the chosen row was not found");
@@ -661,7 +661,7 @@ describe("a skeleton", () => {
 });
 
 /** The rule that strengthens a badge in a row: one list of selectors, for a menu's row and a table's. */
-const BADGE_IN_ROW = '.menu-item .badge,\n  table.table-hover tbody .badge,\n  table.table tr[aria-selected="true"] .badge';
+const BADGE_IN_ROW = '.menu-item .badge,\n  .list-row .badge,\n  table.table-hover tbody .badge,\n  table.table tr[aria-selected="true"] .badge';
 
 /** The body of an `@supports` block of the stylesheet, by what it asks. */
 const supporting = (query: string): string => block(components, `@supports (${query})`)?.body ?? "";
@@ -1099,7 +1099,7 @@ describe("tabs", () => {
     assert.ok(ruleOf(".tab:focus-visible").includes("outline-offset: -2px;"));
   });
   test("under a finger a tab is a row 44px tall", () => {
-    assert.ok(coarseRule(".tab,\n    .disclosure > summary").includes("min-height: 2.75rem;"));
+    assert.ok(coarseRule(".tab,\n    .list-row,\n    .disclosure > summary").includes("min-height: 2.75rem;"));
   });
   test("in forced colors the mark is the system's highlight, and a disabled tab is grayed at full strength", () => {
     const rules = rulesIn(forced);
@@ -1198,5 +1198,28 @@ describe("the compiled bundle", () => {
   test("is finished by taking the theme's root-path font rules out", () => {
     const scripts = JSON.parse(read("../../package.json")).scripts;
     for (const name of ["build", "build:unminified"]) assert.match(scripts[name], /tailwindcss -i \.\/src\/styles\/bundle\.css -o \.\/dist\/bruhs\.css(?: --minify)? && node scripts\/finish-bundle\.mjs/, `${name} does not finish the bundle`);
+  });
+});
+
+describe("a row that opens something", () => {
+  const css = readFileSync(new URL("../src/styles/components.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n  ${selector} {`);
+    assert.ok(at >= 0, `no rule for ${selector}`);
+    return css.slice(at, css.indexOf("}", at));
+  };
+  test("a list row takes the plain fill under the pointer and the tint when it is the current one", () => {
+    assert.match(css, /\.list-row:hover:not\(:disabled, \[aria-disabled="true"\]\) \{\s*background-color: var\(--role-fill-hover\);/);
+    assert.match(css, /\.list-row:is\(\[aria-current\]:not\(\[aria-current="false"\]\), \[aria-pressed="true"\]\) \{\s*background-color: var\(--role-selection\);/);
+    assert.match(rule(".list-row"), /width: 100%;/);
+  });
+  test("a linked table row clips its link to the table, and never leans on a positioned row, which Safari ignored", () => {
+    assert.match(rule("table.table:has(.row-link)"), /contain: paint;/);
+    assert.match(rule("table.table tr:has(.row-link) > :is(td, th)"), /position: relative;/);
+    assert.doesNotMatch(css, /\btr[^{,]*\{[^}]*position: relative/);
+    assert.doesNotMatch(css, /\n\s*\.row-link::after/, "a row-link outside a table would cover the page");
+  });
+  test("a quote's bar is neutral", () => {
+    assert.match(rule(".prose blockquote"), /border-left: 2px solid color-mix\(in oklab, var\(--role-ring\) var\(--ring-20\), transparent\);/);
   });
 });

@@ -395,3 +395,85 @@ test("a class a message tells an app to write is one the theme has", () => {
   assert.ok(named.includes("skeleton") && named.includes("spinner"), `the messages name ${named.join(", ") || "no class"}`);
   for (const name of named) assert.match(css, new RegExp(`\\n  \\.${name} \\{`), `the linter names ${name}, which the theme does not have`);
 });
+
+const edgeFindings = (stderr: string) => stderr.split("\n").filter((line) => /\s{2}edge\s{2}/.test(line));
+
+test("edge: a colored bar down one side fails, however it is written", () => {
+  const bars = [
+    `<li class="surface-card border-l-4 border-lychee-500 p-4">Late</li>`,
+    `<li class="border-l-4 border-l-pandan-500">Done</li>`,
+    `<li class="border-s-2 border-accent">Chosen</li>`,
+    `<li class="border-r-[3px] border-status-warning">Soon</li>`,
+    `<li class="tone-critical border-l-2 border-(--tone-ink)">Late</li>`,
+    `<li class="aria-selected:border-l-2 border-danger-fill/50">Late</li>`,
+    `<li style="border-left: 3px solid var(--color-durian-400)">Late</li>`,
+  ];
+  for (const bar of bars) {
+    const out = lint({ "page.html": `${bar}\n` });
+    assert.equal(out.status, 1, bar);
+    assert.equal(edgeFindings(out.stderr).length, 1, `${bar}\n${out.stderr}`);
+    assert.match(edgeFindings(out.stderr)[0], /badge/);
+  }
+  const jsx = lint({ "row.tsx": `export const Row = () => <li style={{ borderLeft: "3px solid var(--color-durian-400)" }}>Late</li>;\n` });
+  assert.equal(edgeFindings(jsx.stderr).length, 1, jsx.stderr);
+  const css = lint({ "a.css": `.a { border-left: 2px solid var(--role-accent-fill); }\n.b { border-inline-start-color: var(--tone-ink); }\n.c { box-shadow: inset 3px 0 0 var(--color-lychee-500); }\n.d { @apply border-l-2 border-lychee-500; }\n` });
+  assert.equal(edgeFindings(css.stderr).length, 4, css.stderr);
+});
+
+test("edge: a neutral divider, a whole border, a corner and another element's color pass", () => {
+  const out = lint({
+    "page.html": [
+      `<li class="p-6 border-l border-hairline">24</li>`,
+      `<li class="[&:not(:nth-child(3n+1))]:border-l [&:not(:nth-child(3n+1))]:border-hairline">24</li>`,
+      `<span class="size-8 rounded-tl-seed border-t-2 border-l-2 border-accent"></span>`,
+      `<div class="border border-lychee-400"><p class="border-l border-hairline">24</p></div>`,
+      `<div class="border-l border-hairline"><p class="border-b border-accent">24</p></div>`,
+      `<!-- Not a border-l-4 border-lychee-500 -->`,
+    ].join("\n"),
+    "a.css": `.a { border-left: 1px solid var(--role-hairline); }\n.b { box-shadow: inset 0 0 0 1px var(--color-lychee-500); }\n/* border-left: 2px solid var(--color-lychee-500); */\n`,
+  });
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /edge/);
+});
+
+const edges = (files: Record<string, string>) => edgeFindings(lint(files).stderr).length;
+
+test("edge: a bar on a card that has a border of its own, or one that waits for a variant, fails", () => {
+  for (const classes of [
+    "border border-hairline border-l-4 border-l-lychee-500",
+    "border border-lychee-500 border-l-4",
+    "border-0 border-l-4 border-lychee-500",
+    "border-b border-hairline border-l-4 border-l-lychee-500",
+    "border-l-4 border-l-lychee-500 last:border-b-0",
+    "border-l-4 border-lychee-500 md:border-t-4 md:border-l-0",
+    "[&>li]:border-l-4 [&>li]:border-lychee-500",
+    "border-l-4 border-[var(--color-lychee-500)]",
+    "border-l-[var(--tone-ink)]",
+    "border-l-(color:--tone-ink)",
+    "shadow-[inset_3px_0_0_var(--color-lychee-500)]",
+    "inset-shadow-[3px_0_0_var(--color-status-critical)]",
+  ]) assert.equal(edges({ "a.html": `<li class="${classes}">x</li>\n` }), 1, classes);
+});
+
+test("edge: a bar in parts, joined by a call, a template or lines, fails", () => {
+  assert.equal(edges({ "a.tsx": `export const A = () => <li className={cn("border-l-4", late && "border-lychee-500")} />;\n` }), 1);
+  assert.equal(edges({ "a.tsx": "export const A = () => <li className={`border-l-4 ${late ? \"border-lychee-500\" : \"border-hairline\"}`} />;\n" }), 1);
+  assert.equal(edges({ "a.html": `<li\n  class="\n    border-l-4\n    border-lychee-500\n  "\n>x</li>\n` }), 1);
+});
+
+test("edge: a corner, a zero width and a neighbor's color pass, in classes and in CSS", () => {
+  for (const html of [
+    `<i class="border-t-2 border-l-[length:2px] border-accent"></i>`,
+    `<i class="border-l-0 border-accent"></i>`,
+    `<i class="border-t-accent border-l-accent border-t-2 border-l-2"></i>`,
+    `<i\n  class="\n    border-t-2\n    border-l-2\n    border-accent\n  "\n></i>`,
+    `<div style="border-left:1px solid var(--role-hairline)"><p style="color:var(--tone-ink)">x</p></div>`,
+    `<td style="border-left:0"><b style="color:var(--role-accent)">x</b></td>`,
+    `<i class="shadow-[inset_0_0_0_1px_var(--color-lychee-500)]"></i>`,
+  ]) assert.equal(edges({ "a.html": `${html}\n` }), 0, html);
+  assert.equal(edges({ "a.css": `.corner {\n  border-top: 2px solid var(--role-accent);\n  border-left: 2px solid var(--role-accent);\n}\n.b { border-left: 0 solid var(--role-accent); }\n.c { border-left: 1px solid var(--role-hairline); color: var(--role-accent); }\n` }), 0);
+});
+
+test("edge: CSS that names the theme's own color variables, or sets the parts apart, fails", () => {
+  assert.equal(edges({ "a.css": `.a { border-left: 3px solid var(--color-accent); }\n.b { border-left-width: 4px; border-color: var(--color-lychee-500); }\n.c { box-shadow: 3px 0 0 var(--color-danger-fill) inset; }\n.d { box-shadow: inset var(--tone-ink) 3px 0; }\n` }), 4);
+});

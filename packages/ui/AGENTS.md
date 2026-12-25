@@ -600,7 +600,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.28.
+Adjust dividers when the column count changes. See section 10.29.
 
 ---
 
@@ -689,15 +689,24 @@ Add `dialog` to a native `<dialog>` and open it with `showModal()`. The class se
 ```html
 <dialog id="trash" class="dialog" aria-labelledby="trash-title">
   <form method="dialog" class="flex flex-col gap-4">
-    <h2 id="trash-title" class="text-h3">Move to Trash?</h2>
-    <p class="text-body-sm text-fg-secondary">You can restore the file until you empty the Trash.</p>
+    <h2 id="trash-title" class="text-h3">Empty the Trash?</h2>
+    <p class="text-body-sm text-fg-secondary">This deletes 3 files for good.</p>
     <div class="flex justify-end gap-3">
       <button type="submit" value="cancel" class="btn btn-ghost">Cancel</button>
-      <button type="submit" value="confirm" class="btn btn-danger">Move to Trash</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Empty Trash</button>
     </div>
   </form>
 </dialog>
 ```
+
+Open one dialog at a time. A dialog over a dialog hides what the first one was for, and leaves two ways out of two things. Keep a further step in the dialog that is open:
+
+| Instead of a second dialog for | Do this |
+|---|---|
+| Picking from a list | A field in the dialog, with a `popover` of `menu-item` rows under it |
+| Making something new | Swap what the dialog holds, with a Back button |
+| "Discard changes?" | Keep what was typed, so there is nothing to ask |
+| Confirming a delete | Do it and offer Undo in a toast. For what can't be undone, ask in the same dialog |
 
 For a dialog that a press outside should close, add `closedby="any"`. Newer browsers close it themselves, and the theme's script closes it where they don't. A press on the dialog's own padding is a press inside it.
 
@@ -809,7 +818,9 @@ Give each empty state one action. Say what's missing and what to do next.
 
 ### 10.11 Badge
 
-Use `badge` for a status or a kind of thing. It is soft, in the neutral tone. A tone class beside it gives it a fruit: see Tones in section 3.
+Use `badge` for the exception: the one shipment that is delayed, the one scan that failed. It is soft, in the neutral tone. A tone class beside it gives it a fruit: see Tones in section 3.
+
+In a list, leave the usual state out or say it in plain text. A badge on every row marks none of them. When most rows would carry one, it is a column of text or a filter.
 
 ```html
 <span class="badge">Draft</span>
@@ -872,6 +883,8 @@ Use `field` for a control with its label above it and the words under it. It set
   <p id="handle-help" class="field-help">Letters, numbers and dashes.</p>
 </div>
 ```
+
+Leave `field-help` out unless it says something the label and the control don't: a format, a limit, or what happens next. "Choose the account to export from" under a label that says Account is one to delete.
 
 Use `field-help` for a hint and `field-error` for what went wrong. Point `aria-describedby` at whichever one shows, and set `aria-invalid="true"` on a control with an error. An error says what is wrong and how to fix it in words, so it needs no icon.
 
@@ -1104,23 +1117,50 @@ Put `table` on a native `table`. Rows sit on hairlines, with no stripes. Numbers
   <tbody>
     <tr aria-selected="true">
       <td>Xcode</td>
-      <td><span class="badge tone-blueberry">Apps</span></td>
+      <td>Apps</td>
       <td class="text-right tabular-nums">38.7 GB</td>
     </tr>
     <tr>
       <td>node_modules</td>
-      <td><span class="badge tone-pandan">Code</span></td>
+      <td>Code</td>
       <td class="text-right tabular-nums">12.4 GB</td>
     </tr>
   </tbody>
 </table>
 ```
 
-`table-hover` lights the row under the pointer. Use it where a row opens something. `table-compact` is the dense one. A `caption` names the table, and a `tfoot` holds its totals.
+`table-hover` lights the row under the pointer. Use it where a row opens something, with `row-link` on the link. `table-compact` is the dense one. A `caption` names the table, and a `tfoot` holds its totals.
 
 A column that sorts has a button in its heading and `aria-sort` on the heading. The class draws the arrow from that: both ways for `none`, up for `ascending` and down for `descending`. In a heading set right, the arrow comes before the words, so the words end where the numbers do. Sorting the rows is the app's. On a press it reorders them and sets `aria-sort` on each heading.
 
 A row with `aria-selected="true"` takes the selection tint. Say the choice some other way as well, such as a checked box in the row. The tint alone is gone in forced colors, where the row takes a frame. A box that chooses a row goes in a `choice`, which is its 44px under a finger.
+
+Where a row opens something, make the whole row the target. Put `row-link` on the link in its first cell. It stretches over the row, lights with it, and puts the focus ring around it.
+
+```html
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col">Name</th>
+      <th scope="col">Arrives</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/shipments/1284" class="row-link">Antwerp to Bergen</a></td>
+      <td>Dec 29 <span class="badge tone-critical ml-2">Delayed</span></td>
+    </tr>
+  </tbody>
+</table>
+```
+
+Give a row one `row-link`. A checkbox or a button elsewhere in the row stays above it and can still be pressed. Leave out a "View" column: the row already does that.
+
+`row-link` works in a `table` alone. The table clips what is in it, so three things need care there:
+
+- A menu that opens from a row needs the native `popover` attribute, which puts it above the page. One placed with `absolute` is cut off at the table's edge.
+- A heading row that sticks needs `z-sticky`, or the rows pass over it.
+- A cell that sticks can't hold the `row-link` of a row with other controls, since the link would cover them. Leave `row-link` off there, and the name is a plain link.
 
 A badge in a row that can be lit or chosen takes the stronger of its colors, as it does in a `menu-item`. Other text in such a row is secondary at most.
 
@@ -1191,6 +1231,17 @@ Use `skeleton` to hold a place while something loads. Size it with utilities.
 A skeleton is decoration. Hide each one from a screen reader, and say "Loading" once in the region it sits in, with `aria-busy="true"` on the region. It breathes, and holds still for reduced motion.
 
 Show a skeleton where the shape of what is coming is known. Use a `spinner` where it is not.
+
+Use one skeleton for one wait, in the shape of what replaces it: as many rows, as tall, in the same places. Don't show cards, then lines, then the list. If the data comes in steps, keep the same skeleton until each row can be filled in place.
+
+Nothing on the page moves because something arrived. Hold its room from the start:
+
+| What arrives late | Hold its room with |
+|---|---|
+| A picture or a video | `width` and `height` on the element, or an `aspect-*` utility on its box |
+| A list or a card | A skeleton as tall as it will be |
+| A label that changes, such as Save to Saving… | A `min-w-*` on the button that fits the longer one |
+| A banner | A `toast`, which sits over the page and pushes nothing |
 
 ### 10.25 Sheet
 
@@ -1294,7 +1345,31 @@ The palette opens near the top of the window and is 34rem tall at most. Its list
 
 Everything a palette offers must be reachable some other way as well.
 
-### 10.28 Divided grid
+### 10.28 List row
+
+Use `list-row` for a row of a list that opens something. Put it on the link or the button itself, so the whole row is what a person presses.
+
+```html
+<ul role="list" class="-mx-3 flex flex-col">
+  <li>
+    <a href="/patients/felix-brandt" class="list-row">
+      <span class="min-w-0 flex-1">
+        <span class="block truncate font-medium">Felix Brandt</span>
+        <span class="block truncate text-body-sm text-fg-secondary">Next visit Jan 7</span>
+      </span>
+      <span class="icon-caret-right text-fg-secondary"></span>
+    </a>
+  </li>
+</ul>
+```
+
+The caret says that the row opens. Don't add a "View" link beside it. `-mx-3` on the list sets the words in line with the heading above, and lets the fill reach past them.
+
+It takes the plain fill under the pointer. The row that is open now takes the selection tint: mark a link with `aria-current="true"` and a button with `aria-pressed="true"`. A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
+
+A link can't hold a button. A row with an action of its own as well, such as a menu, is a `table` row with a `row-link`: see section 10.21. In a floating menu, use `menu-item`.
+
+### 10.29 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">
@@ -1481,6 +1556,12 @@ Keep body text at least `text-sm` on screens wider than `sm:`. Use `text-base` o
 
 Match a solid primary button's ring to its fill. Use one filled primary button per page or dialog.
 
+Leave colored bars off the side of a card, a row or an alert. Say a state with words, and with a `badge` where the item is an exception. A neutral `border-hairline` between columns is a divider, and is fine. The linter's `edge` rule checks this.
+
+Make the whole of a row that opens something the target, with `list-row` or `row-link`.
+
+Open one dialog at a time. Hold the room for what loads late.
+
 ---
 
 ## 15. Opacity conventions
@@ -1527,6 +1608,17 @@ Use sentence case in the interface, including chat messages and placeholders. Us
 Write instructions as short paragraphs. Use a table when readers need to compare values. Keep bullet points and dash punctuation out of UI copy. Preserve dashes required by code or URLs.
 
 Name the action on each button. Say what failed and what to do next in errors.
+
+Name the thing in a heading, not the feeling. A person looks for the word they already have in mind.
+
+| Don't write | Write |
+|---|---|
+| Your files, finally free | Files |
+| Sleep well tonight | Backups |
+| Let's go! | Upload files |
+| Welcome back, Sam. Here is what is happening today. | Nothing: start with the content |
+
+Delete text that repeats what is beside it: an introduction under a heading that says the same, help that restates its label, a line under a button that describes a press.
 
 Cut filler and repeated claims. Split packed sentences instead of joining more clauses.
 
@@ -1950,6 +2042,25 @@ Escape closes a menu, a dialog and a palette, and gives focus back to what opene
 Start with whitespace. Add a divider or surface only when the content needs more separation.
 
 Build new patterns from the existing tokens. Use the classes in section 10 across frameworks.
+
+### Before you start
+
+Look at how three real apps solve the same screen. Note what all three do, such as the total beside the button that pays it, and start from that. People know it already. Differ where Bruhs has a reason to.
+
+### Before you ship
+
+Look at the finished screen and ask of each thing on it: what would a person miss if it were gone? Delete it if the answer is nothing. Then look once more, since the first pass makes the next extra thing show.
+
+| Look for | Then |
+|---|---|
+| A greeting or an introduction | Delete it |
+| Figures nobody acts on | Delete them |
+| A filter over a list that fits on one screen | Delete it until the list is long |
+| A third line in every row | Keep the one a person chooses by |
+| A badge on every row | Keep it on the exception |
+| A "View" button on every row | Make the row the target |
+| Two filled buttons | Keep the main one filled |
+| Something that jumps as the page loads | Hold its room |
 
 ---
 

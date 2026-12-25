@@ -120,6 +120,82 @@ const FRUITS = "lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit"
 /** The fruits the old badge recipes were written in. Rambutan's is the neutral badge. */
 const BADGE_FRUITS = `${FRUITS}|rambutan`;
 
+/** The colors that make a side border a signal: a fruit, the accent, danger, a status or a tone. A neutral divides. */
+const SIGNAL_NAME = new RegExp(`^(?:(?:${FRUITS})-\\d{2,3}|(?:accent|danger|status)(?:-[a-z]+)*)(?:/[\\w.%[\\]]+)?$`);
+const SIGNAL_VARIABLE = new RegExp(`--(?:tone-|(?:role|color)-(?:accent|danger|status)|color-(?:${FRUITS})-)`);
+
+const pixels = (size) => parseFloat(size) * (/r?em$/.test(size) ? 16 : 1);
+
+/**
+ * The borders a list of classes draws, whatever joins them: a string, a call, a template. Each is the variant it
+ * waits for, the side it is on ("" for all round), and its width or whether its color is a signal.
+ */
+function bordersOf(classes) {
+  const out = [];
+  for (const word of classes.split(/[\s"'`]+/)) {
+    const found = word.match(/^((?:[^\s[\]]|\[[^\]]*\])*:)?-?border(?:-([lrsetbxy]))?(?:-(\[[^\]]+\]|\([^)]+\)|[a-z\d][\w./%[\]-]*))?!?$/);
+    if (!found) continue;
+    const [, variant = "", side = "", value] = found;
+    if (value === undefined || /^\d+$/.test(value)) out.push({ word, variant, side, width: Number(value ?? 1) });
+    else if (/^[[(]/.test(value)) {
+      if (SIGNAL_VARIABLE.test(value)) out.push({ word, variant, side, signal: true });
+      else if (/^\[(?:length:)?[\d.]/.test(value)) out.push({ word, variant, side, width: pixels(value.replace(/^\[(?:length:)?|\]$/g, "")) });
+    } else if (SIGNAL_NAME.test(value)) out.push({ word, variant, side, signal: true });
+  }
+  return out;
+}
+
+/** The string a match sits in, on its own line, or the line where no quote is. */
+function stringAround(line, at) {
+  const quote = /["'`]/;
+  let from = at;
+  let to = at;
+  while (from > 0 && !quote.test(line[from - 1])) from--;
+  while (to < line.length && !quote.test(line[to])) to++;
+  return line.slice(from, to);
+}
+
+/** Whether the class at hand draws a colored bar down one side, among the classes it is written with. */
+function isBar(word, classes) {
+  const borders = bordersOf(classes);
+  const own = bordersOf(word)[0];
+  if (!own || !"lrse".includes(own.side) || own.side === "") return false;
+  const ends = (border) => border.side === "t" || border.side === "b" || border.side === "y";
+  // A color for this side alone. With a top or a bottom in a signal's color too it is a corner.
+  if (own.signal) return !borders.some((border) => border.signal && ends(border));
+  if (own.width === 0 || !borders.some((border) => border.signal && border.side === "")) return false;
+  // The color is for every side there is, so the others count: a border as wide all round, or a corner.
+  return !borders.some((border) => border.width >= own.width && (border.side === "" || ends(border)) && (border.variant === own.variant || border.variant === ""));
+}
+
+/** Whether a shadow has a layer that draws the same bar: inset, moved sideways alone, with no blur, in a signal's color. */
+function isShadowBar(value, inset = false) {
+  return value.split(/,(?![^(]*\))/).some((layer) => {
+    if (!(inset || /(?<![\w-])inset(?![\w-])/.test(layer)) || !SIGNAL_VARIABLE.test(layer)) return false;
+    const [x = 0, y = 0, blur = 0] = (layer.replace(/[\w-]+\([^)]*\)+/g, " ").match(/(?<![\w-])-?[\d.]+(?=[a-z]*(?![\w-]))/g) ?? []).map(Number);
+    return x !== 0 && y === 0 && blur === 0;
+  });
+}
+
+/** Where a declaration's value ends, and the block or the style attribute it is written in. */
+function declarationAt(text, at) {
+  const value = text.slice(at).match(/^[^:]*:\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`|([^;{}"'`<>]*))/);
+  const open = Math.max(text.lastIndexOf("{", at), text.lastIndexOf('"', at), text.lastIndexOf("'", at));
+  const close = text.slice(at).search(text[open] === "{" ? /\}/ : new RegExp(text[open] ?? "$"));
+  return { value: value?.slice(1).find((part) => part !== undefined) ?? "", block: text.slice(open + 1, close < 0 ? undefined : at + close) };
+}
+
+/** Whether a side's border, as CSS or as an inline style, is a colored bar. */
+function isBarDeclaration(text, at) {
+  const { value, block } = declarationAt(text, at);
+  const part = text.slice(at).match(/^[\w-]+?(?:-?(color|width))?\s*:/i)?.[1]?.toLowerCase();
+  const width = /(?<![\w.-])0(?:px|rem|em)?(?![\w.%-])/;
+  if (part === "width") return !width.test(value) && /(?<![\w-])border-?color\s*:[^;}]*/i.test(block) && SIGNAL_VARIABLE.test(block.match(/(?<![\w-])border-?color\s*:[^;}]*/i)[0]);
+  if (!SIGNAL_VARIABLE.test(value) || (part === undefined && width.test(value.replace(/\([^)]*\)+/g, "")))) return false;
+  const ends = block.match(/(?<![\w-])border-?(?:top|bottom|block)[\w-]*\s*:[^;}]*/gi) ?? [];
+  return !ends.some((end) => SIGNAL_VARIABLE.test(end));
+}
+
 /** What to write in place of an animation that is not the theme's. */
 const NAMED_ANIMATION = "use a named animation: animate-fade-in, animate-rise-in, animate-drop-in or animate-pop-in, each with an -out";
 const ANIMATION_FIX = {
@@ -203,6 +279,26 @@ const RULES = [
       if (box) return has("appearance-none") ? `"${box}": with appearance-none this is a checkbox or a radio drawn by hand, which is a class now: checkbox, or radio` : undefined;
       if (track) return has("rounded-orb") && has("w-(?:9|10|11|12)") ? `"${track}": with rounded-orb and a width of its own this is the old toggle, which is a class now: toggle, on the checkbox itself with role="switch"` : undefined;
       return /<select\b/.test(match.input) ? `"${bare}": a select drawn by hand is a class now: put select on an element around it, and leave the control bare` : undefined;
+    },
+  },
+  {
+    id: "edge",
+    // A colored bar down one side of a card or a row. It says a kind or a state by color alone, in the one shape
+    // every generated interface has. A neutral border there is a divider, and a side with a top or a bottom beside
+    // it is a corner: both pass. So does a border as wide all round. It reads one class list, one call that joins
+    // classes, or one block of CSS at a time: a width in one and its color in another are not put together.
+    skipComments: true,
+    pattern: /(?<![\w-])(?<side>border-[lrse](?![\w])[^\s"'`]*)|(?<![\w-])(?:inset-)?shadow-\[(?<shadow>[^\]\s]+)\]|(?<![\w-])(?<declared>border-(?:left|right|inline-start|inline-end)(?:-color|-width)?|border(?:Left|Right|InlineStart|InlineEnd)(?:Color|Width)?)\s*:|(?<![\w-])(?<cast>box-shadow|boxShadow)\s*:/g,
+    check: (match, where) => {
+      const { side, shadow, declared, cast } = match.groups;
+      const found = side
+        ? isBar(side, where.classes ?? stringAround(match.input, match.index))
+        : shadow
+          ? isShadowBar(shadow.replace(/_/g, " "), match[0].startsWith("inset-"))
+          : declared
+            ? isBarDeclaration(where.text, where.at)
+            : cast && isShadowBar(declarationAt(where.text, where.at).value);
+      return found ? `"${match[0].replace(/\s*:$/, "")}": a colored bar down one side says little by itself; leave it out, and use a badge where the item is an exception` : undefined;
     },
   },
   {
@@ -330,6 +426,15 @@ for (const { shown, extension, source } of files) {
   let others;
   const inside = (found, offset) => found.some(([from, to]) => offset >= from && offset <= to);
   const whereIs = (offset) => ({
+    /** The file with its comments blanked, and where the match is in it. */
+    text: blanked,
+    at: offset,
+    /** The whole class list the match is in, over as many lines as it takes: an attribute, a call or an @apply. */
+    get classes() {
+      classes ??= stretches(blanked, CLASS_OPENERS);
+      const [from, to] = classes.find(([start, end]) => offset >= start && offset <= end) ?? [];
+      return from === undefined ? undefined : blanked.slice(from, to);
+    },
     get inClass() {
       classes ??= stretches(blanked, CLASS_OPENERS);
       return inside(classes, offset);

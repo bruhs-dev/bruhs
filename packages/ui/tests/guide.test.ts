@@ -689,3 +689,31 @@ test("the guide says where a toast goes while a dialog is open, and the key that
   for (const text of ["inside the dialog", "F8", "comes back"]) assert.ok(toast.includes(text), `10.26 lacks ${text}`);
 });
 
+
+test("the guide writes a rule for each habit that makes an interface look machine-made", () => {
+  const part = (from: string) => {
+    const at = guide.indexOf(`\n${from}`);
+    assert.ok(at >= 0, `the guide has no ${from}`);
+    const next = guide.slice(at + 5).search(/\n#{2,3} /);
+    return guide.slice(at, next < 0 ? undefined : at + 5 + next);
+  };
+  assert.match(part("### 10.4 Dialog"), /one dialog at a time/);
+  assert.match(part("### 10.11 Badge"), /for the exception/);
+  assert.match(part("### 10.13 Field"), /Leave `field-help` out/);
+  assert.match(part("### 10.21 Table"), /class="row-link"/);
+  assert.match(part("### 10.24 Skeleton"), /one skeleton for one wait/);
+  assert.match(part("### 10.24 Skeleton"), /`width` and `height`/);
+  assert.match(part("### 10.28 List row"), /class="list-row"/);
+  assert.match(part("## 14. Required design rules"), /`edge`/);
+  assert.match(part("## 17. Writing"), /Name the thing in a heading/);
+  assert.match(part("### Before you start"), /three real apps/);
+  assert.match(part("### Before you ship"), /Delete it/);
+});
+
+test("no table in the guide puts a badge on every row", () => {
+  for (const [, body] of guide.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
+    const rows = body.split("<tr").slice(1);
+    const marked = rows.filter((row) => row.includes('class="badge')).length;
+    if (rows.length > 1) assert.ok(marked < rows.length, "a badge on every row marks none of them");
+  }
+});

@@ -650,6 +650,47 @@
   }
 
   /*
+   * List row: one row of a list that opens something, such as a person, an order or a scan. The class goes on the
+   * link or the button itself, so the whole row is what a person presses. It is a `menu-item` at the size of a list,
+   * on the page and not in a menu. The row that is open now says so, with `aria-current` on a link or `aria-pressed`
+   * on a button, and takes the selection tint.
+   */
+  .list-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: --spacing(3);
+    padding: --spacing(2.5) --spacing(3);
+    border-radius: var(--radius-grape);
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: var(--duration-blink);
+    transition-timing-function: var(--ease-standard);
+  }
+  .list-row:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .list-row:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--role-fill-hover);
+    }
+  }
+  .list-row:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+    background-color: var(--role-selection);
+  }
+  .list-row:disabled,
+  .list-row[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /*
    * Command palette: `palette` beside `dialog`. A field, a list of `menu-item` rows under headings, a line for when
    * nothing matches, and the keys that work in it. Focus stays in the field: the row the arrow keys are on is
    * marked `aria-selected="true"`, and takes the selection tint.
@@ -967,6 +1008,7 @@
    * secondary text of a neutral one is 4.17:1 and the ink of an outline one 3.27:1. The token check holds these.
    */
   .menu-item .badge,
+  .list-row .badge,
   table.table-hover tbody .badge,
   table.table tr[aria-selected="true"] .badge {
     color: var(--tone-soft-text, var(--role-text));
@@ -1558,7 +1600,7 @@
   }
   .prose blockquote {
     padding-left: 1rem;
-    border-left: 2px solid var(--role-accent-fill);
+    border-left: 2px solid color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
     font-family: var(--font-radon), var(--font-fallback);
   }
   .prose hr {
@@ -1710,6 +1752,45 @@
   }
 
   /*
+   * A row that opens something: `row-link` on the link in one of its cells stretches that link over the whole row.
+   * A row can't be the link's frame, since Safari ignored `position: relative` on a `tr` for years and the link then
+   * covered the page. So the link's own cell is the frame: it gives the height, the link runs far past both sides,
+   * and the table clips it to itself without its box growing. Every cell of the row is positioned, not that one
+   * alone: a positioned cell paints the row's fill over the hairline, and one that did so by itself broke the line.
+   */
+  table.table:has(.row-link) {
+    contain: paint;
+  }
+  table.table tr:has(.row-link) > :is(td, th) {
+    position: relative;
+  }
+  .row-link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  /* Only in a table, which clips it: anywhere else it would cover the page. Wider than any table, on any window. */
+  table.table .row-link::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 -9999px;
+  }
+  /* Whatever else can be pressed in the row stays above the link. A popover is above everything by itself. */
+  table.table tr:has(.row-link) :is(a, button, input, select, textarea, label, summary, audio, video, [role="button"], [tabindex]):not(.row-link, [popover], dialog) {
+    position: relative;
+    z-index: 2;
+  }
+  /* What has focus is the row, so the ring goes round it, and not round a row that holds that row's whole table. */
+  table.table .row-link:focus-visible {
+    outline: none;
+  }
+  table.table tr:has(.row-link:focus-visible):not(:has(table .row-link:focus-visible)) {
+    outline: 2px solid var(--role-accent);
+    outline-offset: -2px;
+  }
+
+  /*
    * Polish that newer browsers add and older ones leave out. The mark under the chosen tab, and the raised part of
    * a segmented control, slide to the next choice. Each is tied to the chosen item by anchor positioning, which
    * needs no script and no measuring. A browser without it draws the mark on the item, as above, and moves it at
@@ -1839,8 +1920,13 @@
       min-height: 2.75rem;
     }
     .tab,
+    .list-row,
     .disclosure > summary {
       min-height: 2.75rem;
+    }
+    /* A cell's height is the least it takes. */
+    table.table tr:has(.row-link) > :is(td, th) {
+      height: 2.75rem;
     }
     /* Room above and below its words, as a choice has. A flex box would draw no ellipsis on a long name. */
     .breadcrumb :is(a, button) {
@@ -1972,6 +2058,8 @@
     :is(.checkbox, .radio, .toggle):disabled,
     .menu-item:disabled,
     .menu-item[aria-disabled="true"],
+    .list-row:disabled,
+    .list-row[aria-disabled="true"],
     .tab:is(:disabled, [aria-disabled="true"]) {
       opacity: 1;
       color: GrayText;
@@ -1987,6 +2075,8 @@
     .select:has(> select:disabled) *,
     .menu-item:disabled *,
     .menu-item[aria-disabled="true"] *,
+    .list-row:disabled *,
+    .list-row[aria-disabled="true"] *,
     .tab:is(:disabled, [aria-disabled="true"]) * {
       color: GrayText !important;
     }
@@ -1996,11 +2086,13 @@
      * its own colours. The frame is a border on ::after, which leaves the outline for the focus ring.
      */
     .menu-item,
+    .list-row,
     .segmented-item {
       position: relative;
     }
     .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]:not([data-selected="false"]))::after,
     .menu-item[data-highlighted]::after,
+    .list-row:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"])::after,
     .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])::after {
       content: "";
       position: absolute;
@@ -2010,7 +2102,8 @@
       pointer-events: none;
     }
     @media (hover: hover) {
-      .menu-item:hover:not(:disabled, [aria-disabled="true"])::after {
+      .menu-item:hover:not(:disabled, [aria-disabled="true"])::after,
+      .list-row:hover:not(:disabled, [aria-disabled="true"])::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -2081,8 +2174,25 @@
       outline-offset: -1px;
     }
     /* A row's focus ring sits inside the row, just within its frame. */
-    .menu-item:focus-visible {
+    .menu-item:focus-visible,
+    .list-row:focus-visible {
       outline-offset: -4px;
+    }
+    /* A linked row under the pointer takes a frame, and the ring round the one with focus the system's color. */
+    @media (hover: hover) {
+      table.table-hover tbody tr:has(.row-link:not(:focus-visible)):not([aria-selected="true"]):hover {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+    table.table tr:has(.row-link:focus-visible):not(:has(table .row-link:focus-visible)) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    /* A chosen row has that frame already, so focus shows on the link in it as well. */
+    table.table tr[aria-selected="true"] .row-link:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
 
     /* The system draws these three itself, chosen or not, in its own colours. */

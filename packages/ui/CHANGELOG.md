@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.0 (2026-12-24)
+
+Plain interfaces. Rules for what to leave out, and what an app needs to keep them. A quote in long text is the one thing that looks different.
+
+### Added
+
+- **`list-row`.** A row of a list that opens something. It goes on the link or the button itself, so the whole row is the target. It takes the plain fill under the pointer, the selection tint with `aria-current` or `aria-pressed="true"`, and is 44px tall under a finger.
+- **`row-link`.** On the link in one cell of a `table`, it stretches that link over the whole row and puts the focus ring round it. A checkbox or a button in the row stays above it. It works in Safari, which ignored a positioned table row for years.
+- **The linter's `edge` rule.** It fails a colored bar down one side of a card or a row, written as classes, as CSS, as an inline style or as an inset shadow. A neutral divider, a border as wide all round and a corner pass. It reads a whole class list or block of CSS, over as many lines as it takes. `--skip edge` turns it off.
+- **Rules in the guide.** One dialog at a time. Badges for the exception. No help text that repeats its label. Headings that name the thing. One skeleton for one wait, and room held for what loads late. Two short lists, Before you start and Before you ship, close the guide.
+
+### Changed
+
+- **A quote in `prose` has a neutral bar,** where it had a persimmon one.
+- **The guide's tables put no badge on every row,** and `table-hover` goes with `row-link`, for rows that open something.
+- **Divided grid is section 10.29,** after List row.
+
 ## 0.10.0 (2026-11-27)
 
 Mac and mobile. Nothing in the stylesheet changes.
