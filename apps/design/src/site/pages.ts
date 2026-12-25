@@ -41,7 +41,7 @@ export const pages: readonly PageEntry[] = [
   // Start
   { path: "/", name: "Overview", group: "Start", kind: "home", line: "A design system with colors named after fruit and type set in Monaspace", guide: [], sections: sections("Start", "Foundations", "Components", "Guidelines", "Brand") },
   { path: "/start", name: "Get started", group: "Start", kind: "guide", line: "Add Bruhs to a project with Tailwind, a compiled file or your own host", guide: ["adoption/*", "global-document-setup"] },
-  { path: "/script", name: "Script", group: "Start", kind: "component", line: "One optional file for tabs, menus, the palette and toasts", guide: ["the-script/*"], sections: sections("What it does", "How to load it", "The keys", "Without it") },
+  { path: "/script", name: "Script", group: "Start", kind: "component", line: "One optional file for tabs, menus, the palette, copying and toasts", guide: ["the-script/*"], sections: sections("What it does", "How to load it", "The keys", "Without it") },
   { path: "/principles", name: "Principles", group: "Start", kind: "guide", line: "The ideas and the rules every Bruhs interface keeps", guide: ["core-philosophy", "required-design-rules", "when-in-doubt/*"] },
 
   // Foundations
@@ -66,17 +66,18 @@ export const pages: readonly PageEntry[] = [
   { path: "/motion", name: "Motion", group: "Foundations", kind: "specimen", line: "Durations, easing curves, and four ways to enter and leave", guide: ["motion/*"], sections: sections("Durations", "Easings", "Enter and leave", "Rules") },
 
   // Components
-  { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons")], sections: sections("Tones", "Sizes and states", "With icons", "Rules") },
+  { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons", "copy-button")], sections: sections("Tones", "Sizes and states", "With icons", "Copy button", "Rules") },
   { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("field", "text-input-and-textarea", "select", "checkbox", "radio", "toggle", "segmented-control"), sections: sections("Field", "Help text", "Text input", "Select", "Checkbox", "Radio", "Toggle", "Segmented control", "Rules") },
   { path: "/badges", name: "Badges", group: "Components", kind: "component", line: "Status labels in soft and outline styles, in any tone", guide: parts("badge"), sections: sections("When to use one", "Soft", "Outline", "With icons") },
-  { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, breadcrumbs, list rows and disclosures", guide: parts("link", "tabs", "breadcrumb", "list-row", "disclosure"), sections: sections("Link", "Tabs", "Breadcrumb", "List row", "Disclosure") },
+  { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, a sidebar, breadcrumbs, list rows and disclosures", guide: parts("link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure"), sections: sections("Link", "Tabs", "Sidebar", "Breadcrumb", "List row", "Disclosure") },
   { path: "/tables", name: "Tables", group: "Components", kind: "component", line: "Rows of data, sorted and chosen", guide: parts("table"), sections: sections("Table", "Rows that open", "Sorting", "Choosing rows") },
   { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "sheet", "menu-listbox-and-command-palette", "tooltip", "command-palette"), "elevation/stacking-layers"], sections: sections("Dialog", "One at a time", "Sheet", "Menu", "Tooltip", "Command palette", "Layers") },
-  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Alerts, toasts, progress, skeletons, spinners and empty states", guide: parts("alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states"), sections: sections("Alert", "Toast", "Progress and meter", "Skeleton", "Holding the room", "Spinner", "Empty state", "Rules") },
-  { path: "/code", name: "Code", group: "Components", kind: "component", line: "Code blocks, inline code and keys", guide: parts("code-and-keys"), sections: sections("Code block", "Inline code", "Keys") },
+  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Alerts, toasts, progress, skeletons, spinners and empty states", guide: parts("alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states"), sections: sections("Alert", "Toast", "Progress and meter", "Skeleton", "Holding the room", "Spinner", "Waiting", "Empty state", "Rules") },
+  { path: "/code", name: "Code", group: "Components", kind: "component", line: "Code blocks, inline code and keys", guide: parts("code-and-keys"), sections: sections("Code block", "Inline code", "Keys", "Key hints") },
 
   // Guidelines
   { path: "/accessibility", name: "Accessibility", group: "Guidelines", kind: "guide", line: "Contrast, focus and what every control must say", guide: ["accessibility", "focus-and-states"] },
+  { path: "/behavior", name: "Behavior", group: "Guidelines", kind: "guide", line: "What to show for a wait, when to offer Undo, and what the address keeps", guide: ["focus-and-states/waiting", "focus-and-states/changes", "focus-and-states/the-address"] },
   { path: "/responsive", name: "Responsive", group: "Guidelines", kind: "guide", line: "Breakpoints and what changes at each one", guide: ["responsive-breakpoints/*"] },
   { path: "/writing", name: "Writing", group: "Guidelines", kind: "guide", line: "How Bruhs words its interface", guide: ["writing"] },
   { path: "/mac", name: "Native apps", group: "Guidelines", kind: "guide", line: "A Swift package for Mac apps, and tokens for React Native", guide: ["native-apps/*"] },

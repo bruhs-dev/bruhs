@@ -55,6 +55,35 @@ const rule = "text-body text-pretty text-fg-secondary";
       />
     </Section>
 
+    <Section id="copy-button">
+      <p class={p}>
+        Put <code class="code-inline">copy-button</code> beside <code class="code-inline">btn</code>.
+        <code class="code-inline">copy-idle</code> holds what it says at rest and <code class="code-inline">copy-done</code> what it says once it has copied.
+        Both sit in the same place, so the button is as wide as the longer one and never changes size.
+      </p>
+      <Demo
+        code={`<button type="button" class="btn btn-outline copy-button pl-2" data-copy-text="pnpm add @bruhs/theme">
+  <span class="copy-idle"><span class="icon-copy"></span>Copy command</span>
+  <span class="copy-done"><span class="icon-check"></span>Copied</span>
+</button>
+<button type="button" class="btn btn-ghost btn-icon copy-button" aria-label="Copy link" data-copy-text="https://design.bruhs.dev/buttons">
+  <span class="copy-idle"><span class="icon-link-simple"></span></span>
+  <span class="copy-done"><span class="icon-check"></span><span class="sr-only">Copied</span></span>
+</button>`}
+      />
+      <p class={`${p} mt-10`}>
+        The <a href="/script" class="link">theme's script</a> copies <code class="code-inline">data-copy-text</code>, marks the button for a moment and tells a screen reader.
+        Where the text is on the page, name its element with <code class="code-inline">data-copy-from</code> instead. If the browser refuses to copy, the script selects those words and says so in a toast.
+      </p>
+      <Demo
+        code={`<code class="code-inline" id="install">pnpm add @bruhs/theme</code>
+<button type="button" class="btn btn-ghost btn-sm copy-button" data-copy-from="install">
+  <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
+  <span class="copy-done"><span class="icon-check"></span>Copied</span>
+</button>`}
+      />
+    </Section>
+
     <Section id="rules">
       <div class="flex max-w-[72ch] flex-col gap-3">
         <p class={rule}>Use one filled primary button per page or dialog. Keep secondary actions lower in contrast.</p>

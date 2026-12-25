@@ -1,17 +1,19 @@
 /**
  * Search. The index is one file, fetched the first time someone reaches for search and then kept. Matching runs
  * here, on every key. Enter copies a token, a class or an icon in the chosen format, and opens a page or a section;
- * Command Enter opens the page a token, a class or an icon is on. Nothing typed is ever turned into markup.
+ * Command Enter opens the page a token, a class or an icon is on. Right lists what else a row can do: each format it
+ * copies in, and its page. Nothing typed is ever turned into markup.
  *
  * The dialog is the theme's command palette, and the theme's script does what it does for any palette: it opens this
- * one on Command K, moves the mark with Down and Up, names the marked row to the field, and presses that row on
- * Enter. What is here is the search's own: its index, its rows, what a row says, and what a press on one does.
+ * one on Command K, moves the mark with Down and Up, names the marked row to the field, presses that row on Enter,
+ * and opens the menu of its actions. What is here is the search's own: its index, its rows, what a row says, and what a press on one does.
  */
 import { navigate } from "astro:transitions/client";
+import { copy } from "@bruhs/theme/script";
 import { chosenFormat } from "@/scripts/copy";
 import { drawFound } from "@/scripts/icons";
 import { onPage } from "@/scripts/page";
-import { copyMessage, FORMAT_LABELS, pick } from "@/site/formats";
+import { copyMessage, FORMAT_LABELS, type FormatId, FORMATS, pick } from "@/site/formats";
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
 
 const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", icon: "Icons", section: "Sections", page: "Pages" };
@@ -113,8 +115,8 @@ function say(): void {
   const record = recordOf(chosen);
   const enter = part("enter");
   if (enter) enter.textContent = record?.c ? "Copy" : "Open";
-  const hint = part("open-hint");
-  if (hint) hint.hidden = !record?.c;
+  const hint = part("actions-hint");
+  if (hint) hint.hidden = !record?.c || !("popover" in HTMLElement.prototype);
 }
 
 function render(groups: SearchGroup[], query: string): void {
@@ -142,7 +144,10 @@ function render(groups: SearchGroup[], query: string): void {
       option.setAttribute("aria-selected", String(at === 0));
       option.dataset.at = String(at);
       // A row that copies says "Copied" for a moment before the search closes itself, so a press leaves it open.
-      if (record.c) option.setAttribute("data-keep-open", "");
+      if (record.c) {
+        option.setAttribute("data-keep-open", "");
+        option.dataset.actions = "search-actions";
+      }
       const lead = document.createElement("span");
       lead.className = "flex w-5 shrink-0 justify-center";
       if (record.w) {
@@ -236,20 +241,50 @@ function watch(): void {
   }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
 }
 
-async function act(record: SearchRecord, go: boolean): Promise<void> {
-  const text = go ? null : copies(record);
+/** Fills the menu for the row it is about to open on: the format Enter copies in first, the others, then its page. */
+function fill(menu: HTMLElement, record: SearchRecord): void {
+  const held = record.c;
+  if (!held) return;
+  const first = pick(held, chosenFormat()).format;
+  const item = (words: string, side: Node | string): HTMLButtonElement => {
+    const made = document.createElement("button");
+    made.type = "button";
+    made.className = "menu-item";
+    made.setAttribute("role", "menuitem");
+    const says = document.createElement("span");
+    says.className = "shrink-0";
+    says.textContent = words;
+    made.append(says, side);
+    return made;
+  };
+  const formats = [first, ...FORMATS.filter((format) => format !== first && held[format] !== undefined)];
+  const rows = formats.map((format) => {
+    const text = document.createElement("span");
+    text.className = "ml-auto min-w-0 truncate pl-3 text-code-sm text-fg-secondary";
+    text.textContent = held[format] ?? "";
+    const made = item(`Copy ${FORMAT_LABELS[format]}`, text);
+    made.dataset.searchCopy = format;
+    // The row says "Copied" before the search closes itself, as it does for a press on the row.
+    made.setAttribute("data-keep-open", "");
+    return made;
+  });
+  const line = document.createElement("div");
+  line.className = "my-1 border-t border-hairline";
+  line.setAttribute("role", "separator");
+  const open = item("Open the page", mark("open-keys"));
+  open.dataset.searchVisit = "";
+  menu.setAttribute("aria-label", `Actions for ${record.n}`);
+  menu.replaceChildren(...rows, line, open);
+}
+
+/** Copies what a record stands for, as `text` or in the chosen format, or opens its page. */
+async function act(record: SearchRecord, go: boolean, text: string | null = go ? null : copies(record)): Promise<void> {
   if (text === null) {
     close();
     await navigate(record.u);
     return;
   }
-  let ok = true;
-  try {
-    if (!navigator.clipboard) throw new Error("no clipboard");
-    await navigator.clipboard.writeText(text);
-  } catch {
-    ok = false;
-  }
+  const ok = await copy(text);
   // Said inside the dialog: while it is open, the page behind it is inert and a status out there is not read.
   const said = part("said");
   if (said) said.textContent = ok ? copyMessage("copied", text) : "";
@@ -278,6 +313,13 @@ document.addEventListener("click", (event) => {
   // A press on the backdrop lands on the dialog itself.
   if (target === dialog) return close();
   if (target.closest("[data-search-go]")) return close();
+  // One of the marked row's actions. The theme's script has put the menu away, and for its page the search with it.
+  const action = target.closest<HTMLElement>("[data-search-copy], [data-search-visit]");
+  if (action) {
+    const on = recordOf(marked());
+    if (on) void act(on, action.dataset.searchVisit !== undefined, on.c?.[action.dataset.searchCopy as FormatId] ?? null);
+    return;
+  }
   const option = target.closest<HTMLElement>('[data-search-results] [role="option"]');
   const record = option ? shown[Number(option.dataset.at)] : undefined;
   if (record) void act(record, (event as MouseEvent).metaKey || (event as MouseEvent).ctrlKey);
@@ -292,9 +334,17 @@ document.addEventListener("bruhs:select", (event) => {
   if (event.target instanceof Element && event.target.matches("[data-search-results]")) say();
 });
 
-// Down, Up and Enter are the theme's script's. With Command or Control, Enter opens the page a token is on.
+// It says that a row's actions are about to open, too, and leaves what is in them to the page.
+document.addEventListener("bruhs:actions", (event) => {
+  const { item, menu } = event.detail;
+  const record = menu.matches("[data-search-actions]") ? recordOf(item) : undefined;
+  if (record) fill(menu, record);
+});
+
+// Down, Up, Right and Enter are the theme's script's. With Command or Control, Enter opens the page a token is on,
+// from the field and from the menu that says so.
 document.addEventListener("keydown", (event) => {
-  if (!(event.target instanceof Element) || !event.target.matches("[data-search-input]")) return;
+  if (!(event.target instanceof Element) || !event.target.matches("[data-search-input], [data-search-actions] *")) return;
   const record = event.key === "Enter" && (event.metaKey || event.ctrlKey) ? recordOf(marked()) : undefined;
   if (!record) return;
   void act(record, true);

@@ -27,10 +27,10 @@ const plain = [
       { on: "tokens", keys: tokens },
       { on: "pages", keys: plain },
     ].map((set) => (
-      <span data-keys-for={set.on} class="flex items-center gap-5">
+      <span data-keys-for={set.on} class="key-hints">
         {set.keys.map((entry) => (
-          <span class="flex items-center gap-1.5">
-            <span class="flex gap-0.5">{entry.caps.map((cap, index) => <kbd class="kbd" data-mod-key={"mod" in entry && index === 0 ? "" : undefined}>{cap}</kbd>)}</span>
+          <span>
+            {entry.caps.map((cap, index) => <kbd class="kbd" data-mod-key={"mod" in entry && index === 0 ? "" : undefined}>{cap}</kbd>)}
             {entry.label}
             {"copies" in entry && <span data-bar-copy class="max-w-72 truncate text-fg" />}
           </span>

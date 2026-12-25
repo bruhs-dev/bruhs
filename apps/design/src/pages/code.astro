@@ -11,7 +11,7 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
   <Page>
     <Fragment slot="lead">
       Code uses Monaspace Neon, the same font as body text.
-      Use these classes for code blocks and keyboard shortcuts.
+      Use these classes for code blocks, keyboard shortcuts and a line of the keys that work here.
     </Fragment>
 
     <Section id="code-block">
@@ -48,6 +48,25 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
   <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> to search
 </span>`}
       />
+    </Section>
+
+    <Section id="key-hints">
+      <p class={p}>
+        <code class="code-inline">key-hints</code> is a line of keys and what each does. Two caps side by side read as one combination.
+        It shows only where there is a mouse or a trackpad, and so a keyboard. On a phone or a tablet this demo is empty.
+      </p>
+      <Demo
+        code={`<div class="key-hints" aria-hidden="true">
+  <span><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd>Search</span>
+  <span><kbd class="kbd">T</kbd>Theme</span>
+  <span><kbd class="kbd">?</kbd>Keys</span>
+</div>`}
+      />
+      <p class={`${p} mt-10`}>
+        Name the keys that work here and now, five at most, and put the whole list behind <kbd class="kbd">?</kbd>.
+        A hint repeats what can be done some other way, so it is hidden from a screen reader.
+        At the foot of a <a href="/overlays#command-palette" class="link">command palette</a> the same line is <code class="code-inline">palette-keys</code>.
+      </p>
     </Section>
   </Page>
 </Shell>

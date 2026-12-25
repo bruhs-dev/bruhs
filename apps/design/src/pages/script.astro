@@ -49,6 +49,14 @@ const DOES: readonly { does: string; on: string; href: string; shown: string }[]
   { does: "Shows a checkbox as partly chosen", on: code("input[data-indeterminate]"), href: "/forms#checkbox", shown: "Checkbox" },
   { does: "Makes a toast, and queues it", on: code("toast()"), href: "/feedback#toast", shown: "Toast" },
   { does: "Waits for something to leave", on: code("leave()"), href: "/motion#enter-and-leave", shown: "Enter and leave" },
+  {
+    does: "Opens the menu of what else a palette's row can do",
+    on: `${code('[role="option"][data-actions]')} in a ${code("dialog.palette")}. It names the menu's ${code("id")}.`,
+    href: "/overlays#command-palette",
+    shown: "Command palette",
+  },
+  { does: 'Copies text, says "Copied" on the button, and says when it couldn\'t', on: `${code("[data-copy-text]")} and ${code("[data-copy-from]")}`, href: "/buttons#copy-button", shown: "Copy button" },
+  { does: "Copies text the app has, or a promise of it", on: code("copy()"), href: "/buttons#copy-button", shown: "Copy button" },
 ];
 
 /** The keys, by what they work in. A cap is what is drawn, and `Cap` writes the name a screen reader says for a sign. */
@@ -66,8 +74,8 @@ const KEYS: readonly { where: string; keys: readonly (readonly string[])[]; also
   },
   {
     where: "A command palette",
-    keys: [["↓"], ["↑"], ["Enter"], ["⌘", "K"], ["Ctrl", "K"]],
-    does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}.`,
+    keys: [["↓"], ["↑"], ["Enter"], ["→"], ["⌘", "K"], ["Ctrl", "K"]],
+    does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}. Right opens the marked row's actions, where it has some, and Left goes back.`,
   },
   { where: "Toasts", keys: [["F8"]], does: "Moves focus to the newest toast's button, or to the toasts' corner when no toast has one." },
 ];
@@ -80,13 +88,14 @@ const WITHOUT: readonly (readonly [piece: string, does: string])[] = [
   [`A menu on ${code("[popover]")}`, "Opens, closes on Escape or a press outside, and gives focus back. Tab moves through its rows, where the arrows would. Where the browser can't place it, it opens in the middle of the window."],
   [`A dialog with ${code('closedby="any"')}`, "Closes on a press outside it where the browser does that itself, and on Escape and its own buttons everywhere"],
   ["Toast", "None can be made. One written into the page shows, and stays."],
+  ["Copy button", "Does nothing. Show it once the script has loaded."],
   [
     "Command palette",
     `Opens when the app calls ${code("showModal()")}. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry ${code('tabindex="-1"')}: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway.`,
   ],
 ];
 
-const functions = `import { leave, toast } from "@bruhs/theme/script";
+const functions = `import { copy, leave, toast } from "@bruhs/theme/script";
 
 const sent = toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
 sent.dismiss();
@@ -94,7 +103,9 @@ sent.dismiss();
 toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle" });
 
 await leave(row);
-row.remove();`;
+row.remove();
+
+if (await copy(link)) note.textContent = "Copied";`;
 
 const noBuild = `<script type="module">
   import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";
@@ -143,13 +154,15 @@ const noBuild = `<script type="module">
         }
       </dl>
       <p class={p}>
-        Two functions are an app's to call. <code class="code-inline">toast()</code> makes a toast, and <code class="code-inline">leave()</code> sets <code class="code-inline">data-leaving</code> on an element and waits for its animations to end, and no longer than they last.
+        Three functions are an app's to call. <code class="code-inline">toast()</code> makes a toast.
+        <code class="code-inline">copy()</code> copies text and gives back whether it did. Text that has to be fetched goes in as a promise, inside the press: Safari refuses a copy that waited for something first.
+        <code class="code-inline">leave()</code> sets <code class="code-inline">data-leaving</code> on an element and waits for its animations to end, and no longer than they last.
         With nothing to play, as for someone who asked for reduced motion, it is over at once.
       </p>
       <Snippet label="Script" lang="tsx" code={functions} />
       <p class={p}>
-        The script keeps its state in the page. It reads and writes attributes: <code class="code-inline">aria-selected</code>, <code class="code-inline">aria-activedescendant</code>, <code class="code-inline">tabindex</code>, <code class="code-inline">hidden</code> and <code class="code-inline">data-leaving</code>.
-        It also gives a palette's row an <code class="code-inline">id</code> when it has none, makes a <code class="code-inline">toaster</code> a popover, and writes inline styles on a popover it places and on a toast it moves.
+        The script keeps its state in the page. It reads and writes attributes: <code class="code-inline">aria-selected</code>, <code class="code-inline">aria-activedescendant</code>, <code class="code-inline">tabindex</code>, <code class="code-inline">hidden</code>, <code class="code-inline">data-leaving</code> and <code class="code-inline">data-copied</code>.
+        It also gives a palette's row an <code class="code-inline">id</code> when it has none, makes a <code class="code-inline">toaster</code> a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads.
         After it changes a choice it fires <code class="code-inline">bruhs:select</code> on the tab list or on the palette's list, with the chosen item as <code class="code-inline">detail.item</code>.
       </p>
       <p class={p}>
@@ -168,7 +181,7 @@ const noBuild = `<script type="module">
       <p class={p}>
         It is plain JavaScript with its types beside it, so nothing has to compile it.
         Importing it on a server does nothing, and importing it twice adds its listeners once.
-        The one file is held to 6 KB compressed.
+        The one file is held to 7 KB compressed.
       </p>
     </Section>
 

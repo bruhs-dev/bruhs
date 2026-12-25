@@ -19,11 +19,9 @@ const html = await highlight(code, lang);
 <div data-snippet class="surface-panel mb-6 overflow-hidden">
   <div class="flex items-center justify-between py-1 pr-2 pl-4">
     <span class="text-eyebrow text-fg-tertiary">{label}</span>
-    <button type="button" data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm">
-      <span class="icon-copy group-data-copied/copy:hidden"></span>
-      <span class="icon-check hidden group-data-copied/copy:block"></span>
-      <span class="group-data-copied/copy:hidden">Copy</span>
-      <span class="hidden group-data-copied/copy:inline">Copied</span>
+    <button type="button" data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button">
+      <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
+      <span class="copy-done"><span class="icon-check"></span>Copied</span>
     </button>
   </div>
   <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />

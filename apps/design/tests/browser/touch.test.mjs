@@ -16,9 +16,9 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
  * a radio or a toggle inside a choice is reached through the row. A press lands on a control when it meets the
  * control, something inside it, or the label around it.
  */
-const KINDS = [".btn", ".menu-item", ".list-row", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a", "table.table th > button"];
+const KINDS = [".btn", ".menu-item", ".list-row", ".sidebar-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a", "table.table th > button"];
 /** The kinds that are rows in a stack: under a finger each is itself 44px tall. */
-const ROWS = [".menu-item", ".list-row", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+const ROWS = [".menu-item", ".list-row", ".sidebar-item", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
 
 const measure = (within) => `(async () => {
   const sink = ${within};

@@ -13,11 +13,9 @@ export default function CodeViewer({ code, html, title }: CodeViewerProps) {
         {title && <span className="text-code text-fg-secondary">{title}</span>}
         {/* The site's own copying handles this button, as it does every other: it reads `data-copy-text`, marks the
             button `data-copied` for a moment, and says so where it can be seen if the browser refuses. */}
-        <button type="button" data-copy-text={code} className="group/copy btn btn-outline btn-sm pl-2">
-          <span className="icon-copy group-data-copied/copy:hidden" />
-          <span className="icon-check hidden group-data-copied/copy:block" />
-          <span className="group-data-copied/copy:hidden">Copy code</span>
-          <span className="hidden group-data-copied/copy:inline">Copied</span>
+        <button type="button" data-copy-text={code} className="btn btn-outline btn-sm pl-2 copy-button">
+          <span className="copy-idle"><span className="icon-copy" />Copy code</span>
+          <span className="copy-done"><span className="icon-check" />Copied</span>
         </button>
       </div>
 

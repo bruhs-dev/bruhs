@@ -90,11 +90,9 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
       <span class="text-eyebrow text-fg-tertiary">HTML</span>
-      <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm">
-        <span class="icon-copy group-data-copied/copy:hidden"></span>
-        <span class="icon-check hidden group-data-copied/copy:block"></span>
-        <span class="group-data-copied/copy:hidden">Copy HTML</span>
-        <span class="hidden group-data-copied/copy:inline">Copied</span>
+      <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button">
+        <span class="copy-idle"><span class="icon-copy"></span>Copy HTML</span>
+        <span class="copy-done"><span class="icon-check"></span>Copied</span>
       </button>
     </div>
     {
@@ -116,11 +114,9 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       <div data-demo-script class="border-t border-hairline">
         <div class="flex items-center justify-between py-1 pr-2 pl-4">
           <span class="text-eyebrow text-fg-tertiary">Script</span>
-          <button type="button" data-copy-text={script} data-needs-script class="group/copy btn btn-ghost btn-sm">
-            <span class="icon-copy group-data-copied/copy:hidden" />
-            <span class="icon-check hidden group-data-copied/copy:block" />
-            <span class="group-data-copied/copy:hidden">Copy script</span>
-            <span class="hidden group-data-copied/copy:inline">Copied</span>
+          <button type="button" data-copy-text={script} data-needs-script class="btn btn-ghost btn-sm copy-button">
+            <span class="copy-idle"><span class="icon-copy"></span>Copy script</span>
+            <span class="copy-done"><span class="icon-check"></span>Copied</span>
           </button>
         </div>
         <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={scriptHtml} />

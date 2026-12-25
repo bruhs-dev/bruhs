@@ -168,6 +168,10 @@ const single = `<div>
         Type "night" to find Dark.
         <code class="code-inline">data-hotkey="k"</code> on a palette opens and closes it on Command K or Control K. This one asks for no key, since the site's search has that one.
       </p>
+      <p class={p}>
+        Enter runs the main thing a row does. Where a row can do more, name a menu inside the palette with <code class="code-inline">data-actions</code>.
+        The Right arrow opens it under the marked row, and Left goes back. The first two rows here share one, and the site's search has one on every row it copies.
+      </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>
 <dialog id="commands" class="dialog palette" aria-label="Commands" data-filter>
@@ -180,8 +184,8 @@ const single = `<div>
   </div>
   <div class="palette-list" id="command-list" role="listbox" aria-label="Commands">
     <p class="palette-heading" role="presentation">Scan</p>
-    <button type="button" class="menu-item" role="option" id="command-scan" tabindex="-1" aria-selected="true"><span class="icon-play"></span>Scan this Mac</button>
-    <button type="button" class="menu-item" role="option" id="command-folder" tabindex="-1" aria-selected="false"><span class="icon-hard-drive"></span>Scan a folder</button>
+    <button type="button" class="menu-item" role="option" id="command-scan" tabindex="-1" aria-selected="true" data-actions="scan-actions"><span class="icon-play"></span>Scan this Mac</button>
+    <button type="button" class="menu-item" role="option" id="command-folder" tabindex="-1" aria-selected="false" data-actions="scan-actions"><span class="icon-hard-drive"></span>Scan a folder</button>
     <button type="button" class="menu-item" role="option" id="command-last" tabindex="-1" aria-selected="false"><span class="icon-clock-counter-clockwise"></span>Show the last scan</button>
     <button type="button" class="menu-item" role="option" id="command-pause" tabindex="-1" aria-selected="false"><span class="icon-pause"></span>Pause scanning</button>
     <p class="palette-heading" role="presentation">Appearance</p>
@@ -194,7 +198,12 @@ const single = `<div>
   <div class="palette-keys" aria-hidden="true">
     <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>Move</span>
     <span><kbd class="kbd">Enter</kbd>Run</span>
+    <span><kbd class="kbd">→</kbd>Actions</span>
     <span><kbd class="kbd">Esc</kbd>Close</span>
+  </div>
+  <div class="popover w-56" id="scan-actions" popover role="menu" aria-label="Actions">
+    <button type="button" class="menu-item" role="menuitem">Repeat every week</button>
+    <button type="button" class="menu-item" role="menuitem">Add to the menu bar</button>
   </div>
 </dialog>`}
       />

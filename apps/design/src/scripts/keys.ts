@@ -166,5 +166,7 @@ onPage(() => {
   const box = document.querySelector<HTMLInputElement>("[data-single-keys]");
   if (box) box.checked = singleKeys();
   // The key beside K is Command on an Apple keyboard and Control elsewhere.
-  if (!/Mac|iPhone|iPad/.test(navigator.platform)) for (const cap of document.querySelectorAll("[data-mod-key]")) cap.textContent = "Ctrl";
+  // Search draws one from a template, whose content is a document of its own.
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) return;
+  for (const held of [document, ...[...document.querySelectorAll("template")].map((template) => template.content)]) for (const cap of held.querySelectorAll("[data-mod-key]")) cap.textContent = "Ctrl";
 });

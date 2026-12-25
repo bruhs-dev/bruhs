@@ -1,5 +1,9 @@
 ---
-/** Every page of the sidebar, in the list's groups. */
+/**
+ * Every page of the sidebar, in the list's groups. The page being read is the link with `aria-current`, and the
+ * theme draws its mark from that alone: the router keeps this sidebar in place between pages, so a script moves the
+ * attribute.
+ */
 import { GROUPS, pages } from "@/site/pages";
 
 interface Props {
@@ -7,24 +11,19 @@ interface Props {
 }
 
 const { current } = Astro.props;
-/**
- * Every link carries the same classes. The page being read is the one with `aria-current`, and the stylesheet draws
- * its mark from that alone: the router keeps this sidebar in place between pages, so a script moves the attribute.
- */
-const link = "relative flex items-center rounded-grape px-3 py-1 text-body-sm text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg pointer-coarse:min-h-11";
 ---
 
-<nav aria-label="Design system" data-sidebar>
+<nav aria-label="Design system" class="sidebar" data-sidebar>
   {
     GROUPS.map((group) => (
-      <div class="mb-5 last:mb-0">
-        <p id={`group-${group.toLowerCase()}`} class="mb-1 px-3 text-label-sm text-fg-tertiary">{group}</p>
+      <div>
+        <p id={`group-${group.toLowerCase()}`} class="sidebar-heading">{group}</p>
         <ul role="list" aria-labelledby={`group-${group.toLowerCase()}`}>
           {pages
             .filter((page) => page.group === group)
             .map((page) => (
               <li>
-                <a href={page.path} aria-current={page.path === current ? "page" : undefined} class={link}>{page.name}</a>
+                <a href={page.path} aria-current={page.path === current ? "page" : undefined} class="sidebar-item">{page.name}</a>
               </li>
             ))}
         </ul>

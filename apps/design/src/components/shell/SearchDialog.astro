@@ -1,7 +1,8 @@
 ---
 /**
  * Search, over every page, section, token and class by name. The list is filled by `search.ts` from a file fetched
- * the first time someone reaches for search. Enter copies a token or a class, and opens a page or a section.
+ * the first time someone reaches for search. Enter copies a token or a class, and opens a page or a section. The
+ * Right arrow lists the other ways to copy it, in one menu that the script fills for the row it is opened on.
  *
  * It is the theme's command palette: the classes draw it, and the theme's script opens it on Command K, moves the
  * mark with the arrows and presses the marked row on Enter. The site keeps its own index, formats and rows.
@@ -38,11 +39,12 @@
   {/* Words, and a button to try again when the index could not be fetched. Empty, it takes no room. */}
   <div data-search-status role="status" class="palette-status flex flex-wrap items-center gap-3 empty:hidden"></div>
   <div class="palette-keys" aria-hidden="true">
-    <span><span class="flex gap-0.5"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd></span>Move</span>
+    <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>Move</span>
     <span><kbd class="kbd">Enter</kbd><span data-search-enter>Open</span></span>
-    <span data-search-open-hint hidden><span class="flex gap-0.5"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">Enter</kbd></span>Open</span>
+    <span data-search-actions-hint hidden><kbd class="kbd">→</kbd>Actions</span>
     <span class="ml-auto">Copies as <span data-search-format class="text-fg">Class</span></span>
   </div>
+  <div id="search-actions" data-search-actions popover role="menu" aria-label="Actions" class="popover w-96 max-w-[calc(100vw-2rem)]"></div>
   {/* The marks a row starts with, copied into rows by the script. */}
   <template data-search-marks>
     <span data-mark="class" class="text-fg-tertiary"><span class="icon-code"></span></span>
@@ -52,5 +54,7 @@
     <span data-mark="page" class="text-fg-tertiary"><span class="icon-file-text"></span></span>
     <span data-mark="open" class="text-fg-secondary"><span class="icon-arrow-right"></span></span>
     <span data-mark="copied" class="text-status-normal"><span class="icon-check"></span></span>
+    {/* The keys that open a row's page from the field, shown on that action. */}
+    <span data-mark="open-keys" aria-hidden="true" class="ml-auto flex shrink-0 gap-0.5 pl-3"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">Enter</kbd></span>
   </template>
 </dialog>

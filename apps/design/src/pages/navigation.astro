@@ -17,7 +17,7 @@ const ROWS = [
   <Page>
     <Fragment slot="lead">
       Ways through a page and between pages.
-      A link, a breadcrumb, a list row and a disclosure are each a class on the native element, and need no script.
+      A link, a sidebar, a breadcrumb, a list row and a disclosure are each a class on the native element, and need no script.
       Tabs that swap a panel take the theme's.
     </Fragment>
 
@@ -83,6 +83,35 @@ const ROWS = [
   <a href="/feedback" class="tab">Feedback</a>
 </nav>`}
       />
+    </Section>
+
+    <Section id="sidebar">
+      <p class={p}>
+        Put <code class="code-inline">sidebar</code> on the <code class="code-inline">nav</code>, <code class="code-inline">sidebar-heading</code> on the name of a group and <code class="code-inline">sidebar-item</code> on each link.
+        A sidebar is quieter than the page it leads to, so it sits on the canvas in secondary text.
+        The place a person is in says <code class="code-inline">aria-current="page"</code>. It takes a neutral fill and medium weight, and no colored bar.
+      </p>
+      <Demo
+        previewClass="block"
+        note="Press a place to move the mark. In an app, the page that opens carries it."
+        code={`<nav class="sidebar w-56" aria-label="Shop">
+  <ul role="list">
+    <li><a href="#sidebar" class="sidebar-item">Activity</a></li>
+    <li><a href="#sidebar" class="sidebar-item" aria-current="page">Orders<span class="ml-auto text-label-sm text-fg-secondary tabular-nums">12</span></a></li>
+  </ul>
+  <div>
+    <p class="sidebar-heading" id="stock">Stock</p>
+    <ul role="list" aria-labelledby="stock">
+      <li><a href="#sidebar" class="sidebar-item">Products</a></li>
+      <li><a href="#sidebar" class="sidebar-item">Suppliers</a></li>
+    </ul>
+  </div>
+</nav>`}
+      />
+      <p class={`${p} mt-10`}>
+        Give every item an icon or none. Put a count at the end only where a person acts on it, such as orders to pack.
+        Below <code class="code-inline">lg:</code> the sidebar goes away, and the same links go in a <a href="/overlays#sheet" class="link">sheet</a>. This site does both.
+      </p>
     </Section>
 
     <Section id="breadcrumb">

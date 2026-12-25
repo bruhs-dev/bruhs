@@ -19,11 +19,9 @@ function snippet(html: string, code: string, lang: Language): string {
   return `<div data-snippet class="code-block overflow-hidden p-0">
 <div class="flex items-center justify-between py-1 pr-2 pl-4">
 <span class="text-eyebrow text-fg-tertiary">${LABELS[lang]}</span>
-<button type="button" data-copy-text="${attribute(code)}" data-needs-script class="group/copy btn btn-ghost btn-sm">
-<span class="icon-copy group-data-copied/copy:hidden"></span>
-<span class="icon-check hidden group-data-copied/copy:block"></span>
-<span class="group-data-copied/copy:hidden">Copy</span>
-<span class="hidden group-data-copied/copy:inline">Copied</span>
+<button type="button" data-copy-text="${attribute(code)}" data-needs-script class="btn btn-ghost btn-sm copy-button">
+<span class="copy-idle"><span class="icon-copy"></span>Copy</span>
+<span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>
 </div>
 <div data-scroll class="overflow-x-auto px-4 pb-4 text-(length:--prose-code) leading-[1.6]">${html}</div>

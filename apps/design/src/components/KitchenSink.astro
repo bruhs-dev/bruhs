@@ -121,6 +121,14 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     </div>
     <span class="flex items-center gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
     <code class="code-inline text-body-sm">pnpm check</code>
+    <button type="button" class="btn btn-ghost btn-sm copy-button" data-copy-text="pnpm check">
+      <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
+      <span class="copy-done"><span class="icon-check"></span>Copied</span>
+    </button>
+  </div>
+  <div class="key-hints" aria-hidden="true">
+    <span><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd>Search</span>
+    <span><kbd class="kbd">?</kbd>Keys</span>
   </div>
 
   <!-- Hints on rows that can be hovered are secondary at most: tertiary falls under 4.5:1 on a hovered row. -->
@@ -212,6 +220,17 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
   <p class="text-body-sm text-fg-secondary">
     See <a href="/roles#tones" class="link">every tone</a>, or read the <a href="/start" class="link link-quiet">guide</a>.
   </p>
+
+  <!-- The places of an app, with the one the person is in. -->
+  <nav class="sidebar" aria-label={`Shop, ${label}`}>
+    <div>
+      <p class="sidebar-heading" id={`${id}-stock`}>Stock</p>
+      <ul role="list" aria-labelledby={`${id}-stock`}>
+        <li><a href="/navigation#sidebar" class="sidebar-item" aria-current="page">Products</a></li>
+        <li><a href="/navigation#sidebar" class="sidebar-item">Suppliers</a></li>
+      </ul>
+    </div>
+  </nav>
 
   <!-- Where you are: a breadcrumb, tabs with their panel, and two disclosures on a hairline. -->
   <nav aria-label={`Breadcrumb, ${label}`}>
@@ -326,7 +345,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-normal forced-colors:bg-[CanvasText]"></span>Normal</span>
     <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-warning forced-colors:bg-[CanvasText]"></span>Warning</span>
     <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-critical forced-colors:bg-[CanvasText]"></span>Critical</span>
-    <span class="flex items-center gap-2"><span class="spinner size-3.5" aria-hidden="true"></span>Scanning</span>
+    <span class="show-late flex items-center gap-2"><span class="spinner size-3.5" aria-hidden="true"></span>Scanning</span>
     <span class="flex items-center gap-2">
       <span
         class="braille-meter"

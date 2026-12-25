@@ -15,11 +15,9 @@ const { markdown, class: className } = Astro.props;
 ---
 
 {markdown && <div class:list={["text-body-sm text-fg-secondary", className]}>
-  <button type="button" data-copy-url={markdown} data-needs-script class="group/copy flex items-center gap-2 rounded-grape text-left transition-colors hover:text-fg pointer-coarse:min-h-11">
-    <span class="icon-copy group-data-copied/copy:hidden"></span>
-    <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
-    <span class="group-data-copied/copy:hidden">Copy for an agent</span>
-    <span class="hidden group-data-copied/copy:inline">Copied</span>
+  <button type="button" data-copy-url={markdown} data-needs-script class="copy-button rounded-grape text-left transition-colors hover:text-fg pointer-coarse:min-h-11">
+    <span class="copy-idle gap-2"><span class="icon-copy"></span>Copy for an agent</span>
+    <span class="copy-done gap-2"><span class="icon-check text-status-normal"></span>Copied</span>
   </button>
   <a href={markdown} class="flex items-center gap-2 rounded-grape transition-colors hover:text-fg pointer-coarse:min-h-11"><span class="icon-file-text"></span>View as Markdown</a>
 </div>}

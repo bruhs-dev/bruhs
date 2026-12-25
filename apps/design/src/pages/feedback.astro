@@ -194,6 +194,24 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
       />
     </Section>
 
+    <Section id="waiting">
+      <p class={p}>
+        Most waits are over before a person notices them, and a spinner that shows for a moment makes the app feel slower than showing nothing.
+        Put <code class="code-inline">show-late</code> on the box around a spinner or a skeleton. It holds the room from the start and shows what is inside after 200ms.
+      </p>
+      <Demo
+        previewClass="block"
+        play=".show-late"
+        note="Play starts the wait again. A wait that is over sooner shows nothing."
+        code={`<p class="show-late flex items-center gap-2 text-body-sm text-fg-secondary" role="status">
+  <span class="spinner size-4" aria-hidden="true"></span>Loading orders
+</p>`}
+      />
+      <p class={`${p} mt-10`}>
+        <a href="/behavior#waiting" class="link">Behavior</a> has what to show for a wait of each length.
+      </p>
+    </Section>
+
     <Section id="empty-state">
       <p class={p}>
         Use <code class="code-inline">empty-state</code> to center a message and one action.
@@ -212,7 +230,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="rules">
       <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Show a spinner after a short wait. Skip it when the work finishes immediately.</p>
+        <p class={rule}>Show nothing for a wait under 200ms, and one spinner or one skeleton for a longer one.</p>
         <p class={rule}>Show a skeleton where the content will be, and a progress when you know how far the work has got.</p>
         <p class={rule}>Say what failed and how to fix it.</p>
         <p class={rule}>Use a toast for news that passes, and an alert for what a person must read or act on. A toast is never the only place for either.</p>

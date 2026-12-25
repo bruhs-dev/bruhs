@@ -116,9 +116,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(all.includes('class="badge"'), "no neutral badge");
   });
 
-  test("/navigation has a section for the link, the tabs, the breadcrumb and the disclosure", () => {
+  test("/navigation has a section for the link, the tabs, the sidebar, the breadcrumb and the disclosure", () => {
     const markup = html("/navigation");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "breadcrumb", "list-row", "disclosure"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="link"', 'class="link link-quiet"', 'class="link tone-']) assert.ok(all.includes(text), text);
     // Tabs that swap a panel, with one that is hidden, and tabs that are pages.
@@ -166,7 +166,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/feedback has a section for the alert, for progress and meter and for the skeleton, before the spinner and the empty state", () => {
     const markup = html("/feedback");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "toast", "progress-and-meter", "skeleton", "holding-the-room", "spinner", "empty-state", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "toast", "progress-and-meter", "skeleton", "holding-the-room", "spinner", "waiting", "empty-state", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     // An alert in each of the three tones that mean something, and one with none. Each toned one says what it is
     // with an icon as well, and the one that reports a failure is an alert to a screen reader.
@@ -900,7 +900,11 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const classes = [...sidebar.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attribute(tag, "class"));
     assert.equal(classes.length, pages.filter((page) => page.group !== "Header").length);
     assert.equal(new Set(classes).size, 1, "the current link carries classes of its own");
-    assert.match(stylesheets(), /\[data-sidebar\] a\[aria-current=["']?page["']?\]/);
+    // The mark is the theme's: a neutral fill, with no bar of the site's own beside it.
+    assert.deepEqual([...new Set(classes)], ["sidebar-item"]);
+    assert.doesNotMatch(stylesheets(), /\[data-(?:sidebar|pages-sheet)\][^{]*aria-current/);
+    const sheet = region(html("/colors"), "data-pages-sheet");
+    assert.match(sheet, /<a href="\/colors" aria-current="page" class="sidebar-item min-h-11">/);
   });
 
   test("on a narrow phone the dock's two pickers keep their words and drop their pictures", () => {
@@ -1532,13 +1536,13 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     assert.deepEqual(sidebar.slice(0, 4), ["/", "/start", "/script", "/principles"]);
   });
 
-  test("lists the ten things the script does, in the guide's words, each with the section that shows it", () => {
+  test("lists the thirteen things the script does, in the guide's words, each with the section that shows it", () => {
     const rows = rowsOf(sectionOf("what-it-does"));
-    assert.equal(rows.length, 10);
+    assert.equal(rows.length, 13);
     assert.deepEqual(rows.map((row) => [text(row[0]), text(row[1])]), written("what-it-does"));
     // The third cell leads to a section that exists, on a page that is built.
     const shown = rows.map((row) => attribute(row[2].match(/<a\b[^>]*>/)?.[0] ?? "", "href"));
-    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave"]);
+    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave", "/overlays#command-palette", "/buttons#copy-button", "/buttons#copy-button"]);
     for (const href of shown) {
       const [path, id] = href.split("#");
       assert.ok(headings(html(path)).some((heading) => heading.id === id), `${href} leads nowhere`);
@@ -1552,18 +1556,18 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     assert.match(text(palette.slice(0, palette.indexOf("data-demo"))), /data-hotkey="k"/);
   });
 
-  test("shows the two functions and both ways to load it, each with a button that copies it", () => {
+  test("shows the three functions and both ways to load it, each with a button that copies it", () => {
     const copies = [...page().matchAll(/<button\b[^>]*\sdata-copy-text="([^"]*)"[^>]*>/g)].map((found) => decode(found[1]));
     assert.ok(copies.includes('import "@bruhs/theme/script";'), "the import is not there to copy");
     assert.ok(copies.includes('<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>'), "the script tag is not there to copy");
-    const functions = copies.find((code) => code.startsWith('import { leave, toast } from "@bruhs/theme/script";'));
-    assert.ok(functions, "the two functions are not shown");
+    const functions = copies.find((code) => code.startsWith('import { copy, leave, toast } from "@bruhs/theme/script";'));
+    assert.ok(functions, "the three functions are not shown");
     // A tone is its class, as everywhere.
     assert.match(functions, /tone: "tone-critical"/);
     // The sections they sit in.
     assert.match(sectionOf("how-to-load-it"), /data-copy-text="import &quot;@bruhs\/theme\/script&quot;;"/);
     // And the limit it is held to.
-    assert.match(text(sectionOf("how-to-load-it")), /6 KB compressed/);
+    assert.match(text(sectionOf("how-to-load-it")), /7 KB compressed/);
   });
 
   test("lists the keys as keys, by what they work in, in the guide's words", () => {
@@ -1571,7 +1575,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     const guides = written("the-keys");
     assert.deepEqual(rows.map((row) => [text(row[0]), text(row[2])]), guides.map((row) => [row[0], row[2]]));
     const caps = rows.map((row) => [...row[1].matchAll(/<kbd class="kbd"[^>]*>([^<]+)<\/kbd>/g)].map((cap) => decode(cap[1])));
-    assert.deepEqual(caps, [["←", "→", "Home", "End"], ["↓", "↑", "Home", "End"], ["↓", "↑", "Enter", "⌘", "K", "Ctrl", "K"], ["F8"]]);
+    assert.deepEqual(caps, [["←", "→", "Home", "End"], ["↓", "↑", "Home", "End"], ["↓", "↑", "Enter", "→", "⌘", "K", "Ctrl", "K"], ["F8"]]);
     // An arrow is a sign to the eye and a word to a screen reader, and so are the two keys that are held.
     for (const [sign, word] of [["←", "Left"], ["→", "Right"], ["↓", "Down"], ["↑", "Up"], ["⌘", "Command"], ["Ctrl", "Control"]]) {
       assert.match(sectionOf("the-keys"), new RegExp(`<kbd class="kbd" aria-hidden="true">${sign}</kbd>\\s*<span class="sr-only">${word}</span>`), `${sign} is not read as ${word}`);
@@ -1597,7 +1601,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
   test("says what each piece does without it, in the guide's words", () => {
     const rows = rowsOf(sectionOf("without-it"));
     assert.deepEqual(rows.map((row) => row.map(text)), written("without-it"));
-    assert.equal(rows.length, 7);
+    assert.equal(rows.length, 8);
   });
 
   test("each list is rows that stack on a phone and line up under labels on a wide window, and no part is left unnamed", () => {

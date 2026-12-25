@@ -428,7 +428,7 @@ describe("on a phone", { skip }, () => {
     await phone.run("document.fonts.ready");
     // A press 22px over and under the middle of each link still lands on it, though its words are 14px tall.
     const got = JSON.parse(await phone.run(`JSON.stringify([...document.querySelectorAll("[data-script-row] a.link")].map((link) => { link.scrollIntoView({ block: "center" }); const r = link.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; return [link.textContent, [-21.9, 0, 21.9].map((by) => document.elementFromPoint(x, y + by) === link)]; }))`));
-    assert.equal(got.length, 10);
+    assert.equal(got.length, 13);
     for (const [name, lands] of got) assert.deepEqual(lands, [true, true, true], `${name}: a press beside its words misses it`);
     // And the page is no wider for it.
     assert.deepEqual(JSON.parse(await phone.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])")), [390, 390]);
@@ -462,7 +462,7 @@ describe("on a phone", { skip }, () => {
     await phone.open("/colors", { ...size, block: ["*/_astro/*.js"] });
     assert.equal(await phone.run("document.documentElement.hasAttribute('data-ready')"), false, "the script loaded, so this proves nothing");
     assert.notEqual(await phone.run("getComputedStyle(document.getElementById('pages')).display"), "none", "the list the dock leads to is hidden");
-    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 30);
+    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 31);
     await phone.click("[data-open-pages]", { touch: true });
     assert.equal(await phone.run("location.hash"), "#pages");
   });

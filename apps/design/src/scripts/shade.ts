@@ -89,12 +89,12 @@ function open(shade: HTMLElement, copied: boolean): void {
   shade.setAttribute("aria-expanded", "true");
 }
 
-document.addEventListener("bruhs:copied", (event) => {
+document.addEventListener("bruhs:copy", (event) => {
   const shade = event.target instanceof HTMLElement && event.target.matches("[data-shade]") ? event.target : null;
   if (!shade) return;
   // A press on the open shade puts it away. Escape does too, but only a keyboard has one.
   if (shade.getAttribute("aria-expanded") === "true") close();
-  else open(shade, (event as CustomEvent<{ ok: boolean }>).detail.ok);
+  else open(shade, event.detail.ok);
 });
 
 document.addEventListener("keydown", (event) => {

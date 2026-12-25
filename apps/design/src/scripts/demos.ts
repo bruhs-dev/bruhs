@@ -1,6 +1,6 @@
 /**
  * What a demo needs to respond, each of which is an app's to do: a segmented control that flips its pressed item, a
- * menu whose pressed row becomes the choice made, a table that sorts and lets a row be chosen, and the calls that
+ * menu whose pressed row becomes the choice made, a sidebar whose mark follows a press, a table that sorts and lets a row be chosen, and the calls that
  * make a toast. Nothing here is part of a class, and nothing here is what the theme's script does.
  */
 import { toast } from "@bruhs/theme/script";
@@ -24,7 +24,7 @@ document.addEventListener("click", (event) => {
 
 /** A command that is run says so, since the page has nothing to scan. In an app the row does its own work. */
 document.addEventListener("click", (event) => {
-  const row = event.target instanceof Element ? event.target.closest('[data-demo-preview] .palette [role="option"]') : null;
+  const row = event.target instanceof Element ? event.target.closest('[data-demo-preview] .palette :is([role="option"], [role="menuitem"])') : null;
   const words = [...(row?.childNodes ?? [])].find((node) => node.nodeType === Node.TEXT_NODE)?.textContent?.trim();
   if (row && words) toast(`You chose ${words}`, { icon: row.querySelector("span")?.className });
 });
@@ -42,6 +42,16 @@ document.addEventListener("click", (event) => {
   const menu = row?.closest('[role="menu"]');
   if (!row || !menu) return;
   for (const other of menu.querySelectorAll('[role="menuitemradio"]')) other.setAttribute("aria-checked", String(other === row));
+});
+
+/** A sidebar's mark. In an app each link opens a page, which arrives with its own link marked. */
+document.addEventListener("click", (event) => {
+  const link = event.target instanceof Element ? event.target.closest("[data-demo-preview] .sidebar-item") : null;
+  if (!link) return;
+  for (const other of link.closest(".sidebar")?.querySelectorAll(".sidebar-item") ?? []) {
+    if (other === link) other.setAttribute("aria-current", "page");
+    else other.removeAttribute("aria-current");
+  }
 });
 
 /** A heading that sorts. The page reorders the rows and says which way, as an app would: the class only draws the arrow. */

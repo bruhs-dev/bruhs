@@ -15,11 +15,9 @@ const covered = GROUPS.flatMap((group) => pages.filter((page) => page.group === 
     </Fragment>
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
-      <button type="button" data-copy-url="/llms.txt" data-needs-script class="group/copy btn btn-primary pl-2">
-        <span class="icon-copy group-data-copied/copy:hidden"></span>
-        <span class="icon-check hidden group-data-copied/copy:block"></span>
-        <span class="group-data-copied/copy:hidden">Copy the guide</span>
-        <span class="hidden group-data-copied/copy:inline">Copied</span>
+      <button type="button" data-copy-url="/llms.txt" data-needs-script class="btn btn-primary pl-2 copy-button">
+        <span class="copy-idle"><span class="icon-copy"></span>Copy the guide</span>
+        <span class="copy-done"><span class="icon-check"></span>Copied</span>
       </button>
       <a href="/llms.txt" class="btn btn-outline pr-2">Read plain text<span class="icon-arrow-up-right"></span></a>
     </div>

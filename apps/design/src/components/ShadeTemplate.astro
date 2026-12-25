@@ -22,9 +22,9 @@ const { labels = {} } = Astro.props;
               <dt class="shrink-0 text-label-sm text-fg-tertiary md:w-18">{labels[format] ?? FORMAT_LABELS[format]}</dt>
               <dd data-slot="value" class="min-w-0 flex-1 text-code break-all text-fg select-all"></dd>
             </div>
-            <button type="button" data-slot="copy" class="group/copy btn btn-ghost btn-sm btn-icon shrink-0">
-              <span class="icon-copy group-data-copied/copy:hidden"></span>
-              <span class="hidden items-center gap-1 text-label-sm text-status-normal group-data-copied/copy:flex"><span class="icon-check"></span>Copied</span>
+            <button type="button" data-slot="copy" class="btn btn-ghost btn-sm btn-icon copy-button shrink-0">
+              <span class="copy-idle"><span class="icon-copy"></span></span>
+              <span class="copy-done text-status-normal"><span class="icon-check"></span><span class="sr-only">Copied</span></span>
             </button>
           </div>
         ))
