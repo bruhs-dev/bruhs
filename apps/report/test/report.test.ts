@@ -32,6 +32,20 @@ describe("bug report intake", () => {
     assert.equal(root.permanent, false);
   });
 
+  it("has a page for a missing address that leads to every project's form", () => {
+    const html = readFileSync(new URL("../dist/404.html", import.meta.url), "utf8");
+    assert.match(html, /This page doesn’t exist/);
+    for (const slug of reportProjects.keys()) assert.match(html, new RegExp(`href="/${slug}"`));
+    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)|<style[\s>]|\sstyle="/);
+  });
+
+  it("lets the browser load the manifest it links and the theme's icons, which are data images", () => {
+    const { headers } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+    const policy = headers[0].headers.find(({ key }: { key: string }) => key === "Content-Security-Policy").value;
+    assert.match(policy, /img-src 'self' data:/);
+    assert.match(policy, /manifest-src 'self'/);
+  });
+
   it("blocks unknown projects, off-site posts, honeypot submissions and oversized bodies", async () => {
     const handle = createReportHandler(env, async () => assert.fail("Storage should not be called"));
     assert.equal((await handle(post({ project: "unknown" }))).status, 404);

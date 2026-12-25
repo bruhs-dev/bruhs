@@ -1,7 +1,7 @@
 ---
-import { reportLimits } from "../lib/report-fields";
-import { reportProjects } from "../lib/report-projects";
-import "../styles/report.css";
+import Page from "../layouts/Page.astro";
+import { reportLimits } from "../lib/report-fields.ts";
+import { reportProjects } from "../lib/report-projects.ts";
 
 export function getStaticPaths() {
   return Array.from(reportProjects, ([slug, project]) => ({
@@ -14,156 +14,162 @@ const { slug } = Astro.params;
 const { name } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#141210" />
-    <title>Report a bug · {name}</title>
-    <link rel="icon" href="/favicon.svg?v=2" sizes="any" type="image/svg+xml" />
-  </head>
-  <body>
-    <main class="report">
-      <header class="report-heading">
-        <p class="report-project label"><img src="/favicon.svg?v=2" alt="" width="24" height="24" />{name}</p>
-        <h1 class="display">Report a bug</h1>
-      </header>
+<Page title={`Report a bug in ${name} | Bruhs`}>
+  <main class="mx-auto flex max-w-xl flex-col gap-6 px-4 py-8 sm:py-12">
+    <header class="flex flex-col gap-3">
+      <p class="flex items-center gap-2.5 text-label text-fg-secondary">
+        <img src="/favicon.svg" alt="" width="24" height="24" />{name}
+      </p>
+      <h1 class="text-display-sm text-fg">Report a bug</h1>
+    </header>
 
-      <form id="report-form" class="report-card" method="post" action="/api/report" data-project={slug}>
-        <fieldset id="report-fields" disabled>
-          <div class="field">
-            <label for="report-title">Short title</label>
-            <input id="report-title" name="title" required maxlength={reportLimits.title} />
+    <form id="report-form" class="surface-card p-4 sm:p-6" method="post" action="/api/report" data-project={slug} novalidate>
+      {/* Off until the script is there to send it. */}
+      <fieldset id="report-fields" class="flex min-w-0 flex-col gap-6" disabled>
+        <div class="field">
+          <label for="report-title">Short title</label>
+          <input id="report-title" name="title" class="input" required maxlength={reportLimits.title} />
+          <p id="report-title-error" class="field-error" hidden>Enter a short title.</p>
+        </div>
+        <div class="field">
+          <label for="report-happened">What happened?</label>
+          <textarea id="report-happened" name="happened" class="input" required maxlength={reportLimits.happened} rows="4"></textarea>
+          <p id="report-happened-error" class="field-error" hidden>Say what happened.</p>
+        </div>
+        <div class="field">
+          <label for="report-steps">Steps to reproduce <span class="font-normal text-fg-secondary">(optional)</span></label>
+          <textarea id="report-steps" name="steps" class="input" maxlength={reportLimits.steps} rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="report-email">Contact email <span class="font-normal text-fg-secondary">(optional)</span></label>
+          <input id="report-email" name="email" type="email" class="input" autocomplete="email" maxlength={reportLimits.email} aria-describedby="report-email-help" />
+          <p id="report-email-help" class="field-help">We’ll use it if we need more details.</p>
+          <p id="report-email-error" class="field-error" hidden>Enter an email address, such as name@example.com.</p>
+        </div>
+        <div hidden>
+          <label for="report-website">Leave this field blank</label>
+          <input id="report-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+        <dl id="report-metadata" class="flex flex-col gap-1 border-y border-hairline py-3 text-body-sm" hidden>
+          <div id="report-version-row" class="flex flex-wrap gap-x-4" hidden>
+            <dt class="text-fg-secondary">App version</dt><dd id="report-version" class="min-w-0 wrap-anywhere"></dd>
           </div>
-          <div class="field">
-            <label for="report-happened">What happened?</label>
-            <textarea id="report-happened" name="happened" required maxlength={reportLimits.happened} rows="4"></textarea>
+          <div id="report-platform-row" class="flex flex-wrap gap-x-4" hidden>
+            <dt class="text-fg-secondary">Platform</dt><dd id="report-platform" class="min-w-0 wrap-anywhere"></dd>
           </div>
-          <div class="field">
-            <label for="report-steps">Steps to reproduce <span>Optional</span></label>
-            <textarea id="report-steps" name="steps" maxlength={reportLimits.steps} rows="2"></textarea>
-          </div>
-          <div class="field">
-            <label for="report-email">Contact email <span>Optional</span></label>
-            <input id="report-email" name="email" type="email" autocomplete="email" maxlength={reportLimits.email} aria-describedby="report-email-note" />
-            <p id="report-email-note" class="label">We’ll use it if we need more details.</p>
-          </div>
-          <div hidden>
-            <label for="report-website">Leave this field blank</label>
-            <input id="report-website" name="website" tabindex="-1" autocomplete="off" />
-          </div>
-          <dl id="report-metadata" hidden>
-            <div id="report-version-row" hidden><dt>App version</dt><dd id="report-version"></dd></div>
-            <div id="report-platform-row" hidden><dt>Platform</dt><dd id="report-platform"></dd></div>
-          </dl>
-          <p class="label">Our team can read the details you submit. Leave out passwords and private workspace details.</p>
-          <button type="submit" class="report-submit" id="report-send">Send report</button>
-        </fieldset>
-        <noscript><p>Enable JavaScript and reload to send a report.</p></noscript>
-      </form>
-      <p id="report-status" class="report-status" role="status" tabindex="-1"></p>
-    </main>
-    <script>
-      import { reportMetadata } from "../lib/report-fields";
+        </dl>
+        <p class="text-body-sm text-fg-secondary">Our team can read what you send. Leave out passwords and private workspace details.</p>
+        <p id="report-error" class="alert tone-critical" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary self-start" id="report-send">Send report</button>
+      </fieldset>
+      <noscript><p class="alert tone-warning mt-6">Turn on JavaScript and reload the page to send a report.</p></noscript>
+    </form>
+    <div id="report-sent" class="surface-card empty-state py-12 outline-none" tabindex="-1" hidden>
+      <span class="icon-bruh-happy/24 mb-2 size-16 text-bruh-base" aria-hidden="true"></span>
+      <h2 class="text-h3 text-fg">Report sent</h2>
+      <p class="text-body-sm">Thanks for helping us improve {name}.</p>
+    </div>
+    <p id="report-status" class="sr-only" role="status"></p>
+  </main>
+</Page>
 
-      const form = document.querySelector<HTMLFormElement>("#report-form");
-      const fields = document.querySelector<HTMLFieldSetElement>("#report-fields");
-      const send = document.querySelector<HTMLButtonElement>("#report-send");
-      const status = document.querySelector<HTMLParagraphElement>("#report-status");
-      const details = document.querySelector<HTMLDListElement>("#report-metadata");
-      if (form && fields && send && status && details) {
-        const params = new URLSearchParams(location.search);
-        const metadata = { version: "", platform: "" };
-        for (const field of ["version", "platform"] as const) {
-          const value = reportMetadata(params.get(field) ?? "", field);
-          const row = document.getElementById(`report-${field}-row`);
-          const display = document.getElementById(`report-${field}`);
-          if (value && row && display) {
-            metadata[field] = value;
-            display.textContent = value;
-            row.hidden = false;
-            details.hidden = false;
-          }
-        }
+<script>
+  import { reportMetadata } from "../lib/report-fields.ts";
 
-        const attempt = crypto.randomUUID();
-        const retry = "We couldn’t confirm your report. Try sending it again.";
-        let sending = false;
-        fields.disabled = false;
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          if (sending) return;
-          const data = Object.fromEntries(new FormData(form));
-          sending = true;
-          fields.disabled = true;
-          send.textContent = "Sending…";
-          status.textContent = "Sending your report…";
-          delete status.dataset.state;
-          try {
-            const response = await fetch(form.action, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...data, ...metadata, project: form.dataset.project, attempt }),
-            });
-            const result = await response.json();
-            if (response.ok && result.saved === true) {
-              form.reset();
-              form.hidden = true;
-              status.dataset.state = "sent";
-              status.textContent = "Report sent. Thanks for helping us improve.";
-              status.focus();
-              return;
-            }
-            status.textContent = typeof result.message === "string" ? result.message : retry;
-          } catch {
-            status.textContent = retry;
-          }
-          status.dataset.state = "error";
-          fields.disabled = false;
-          sending = false;
-          send.textContent = "Try again";
-          status.focus();
-        });
+  type Field = HTMLInputElement | HTMLTextAreaElement;
+
+  const form = document.querySelector<HTMLFormElement>("#report-form");
+  const fields = document.querySelector<HTMLFieldSetElement>("#report-fields");
+  const send = document.querySelector<HTMLButtonElement>("#report-send");
+  const status = document.querySelector<HTMLParagraphElement>("#report-status");
+  const problem = document.querySelector<HTMLParagraphElement>("#report-error");
+  const sent = document.querySelector<HTMLDivElement>("#report-sent");
+  const details = document.querySelector<HTMLDListElement>("#report-metadata");
+
+  /** Shows or clears the message under a field. The field names its message only while it shows, and its help otherwise. */
+  function check(field: Field): boolean {
+    const error = document.getElementById(`${field.id}-error`);
+    const help = document.getElementById(`${field.id}-help`);
+    // The browser takes a field of spaces for a filled one.
+    const wrong = !field.checkValidity() || (field.required && field.value.trim() === "");
+    if (!error) return !wrong;
+    error.hidden = !wrong;
+    if (help) help.hidden = wrong;
+    if (wrong) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    const words = wrong ? error : help;
+    if (words) field.setAttribute("aria-describedby", words.id);
+    else field.removeAttribute("aria-describedby");
+    return !wrong;
+  }
+
+  if (form && fields && send && status && problem && sent && details) {
+    const params = new URLSearchParams(location.search);
+    const metadata = { version: "", platform: "" };
+    for (const field of ["version", "platform"] as const) {
+      const value = reportMetadata(params.get(field) ?? "", field);
+      const row = document.getElementById(`report-${field}-row`);
+      const display = document.getElementById(`report-${field}`);
+      if (value && row && display) {
+        metadata[field] = value;
+        display.textContent = value;
+        row.hidden = false;
+        details.hidden = false;
       }
-    </script>
-  </body>
-</html>
+    }
 
-<style>
-  .report { width: min(38rem, 100% - 2rem); margin-inline: auto; padding-block: clamp(1.5rem, 5vw, 3rem); }
-  .report-heading { margin-block-end: 1.5rem; }
-  .report-project { display: flex; align-items: center; gap: .625rem; margin: 0 0 .875rem; }
-  .report-heading .display { font-size: clamp(2rem, 7vw, 3.25rem); }
-  .report-card, .report-status[data-state="sent"] {
-    background: var(--role-surface-card);
-    border: 1px solid var(--role-hairline);
-    border-radius: var(--radius-lychee);
-    padding: clamp(1rem, 4vw, 1.5rem);
+    const attempt = crypto.randomUUID();
+    const retry = "We couldn’t confirm your report. Try sending it again.";
+    let sending = false;
+    const busy = (on: boolean) => {
+      sending = on;
+      for (const name of ["aria-busy", "aria-disabled"]) {
+        if (on) send.setAttribute(name, "true");
+        else send.removeAttribute(name);
+      }
+    };
+    fields.disabled = false;
+
+    form.addEventListener("input", (event) => {
+      const field = event.target as Field;
+      if (field.getAttribute("aria-invalid") === "true") check(field);
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      const wrong = [...form.querySelectorAll<Field>(".input")].filter((field) => !check(field));
+      if (wrong[0]) {
+        wrong[0].focus();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form));
+      busy(true);
+      problem.hidden = true;
+      status.textContent = "Sending your report.";
+      let message = retry;
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, ...metadata, project: form.dataset.project, attempt }),
+        });
+        const result = await response.json();
+        if (response.ok && result.saved === true) {
+          form.reset();
+          form.hidden = true;
+          sent.hidden = false;
+          status.textContent = "";
+          sent.focus();
+          return;
+        }
+        if (typeof result.message === "string") message = result.message;
+      } catch {
+        // Nothing came back, so the words to try again stand.
+      }
+      busy(false);
+      status.textContent = "";
+      problem.textContent = message;
+      problem.hidden = false;
+    });
   }
-  fieldset { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-  .field { display: grid; gap: .375rem; }
-  .field label { font: 550 .9rem/1.4 var(--font-argon); }
-  .field span { margin-inline-start: .35rem; color: var(--role-text-secondary); font-weight: 400; font-size: .8rem; }
-  input, textarea {
-    width: 100%;
-    padding: .625rem .75rem;
-    background: var(--role-canvas);
-    border: 1px solid var(--role-hairline);
-    border-radius: var(--radius-grape);
-    color: var(--role-text);
-    font: inherit;
-  }
-  textarea { resize: vertical; }
-  dl { margin: 0; padding: .75rem 0; border-block: 1px dotted var(--role-hairline); font-size: .8125rem; }
-  dl div:not([hidden]) { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
-  dt { color: var(--role-text-secondary); }
-  dd { margin: 0; overflow-wrap: anywhere; }
-  fieldset p { margin: 0; }
-  button { justify-self: start; }
-  button:disabled { cursor: wait; opacity: .7; }
-  .report-status { margin-block: .875rem 0; }
-  .report-status[data-state="sent"] { color: var(--role-status-normal); }
-  .report-status[data-state="error"] { color: var(--role-status-critical); }
-</style>
+</script>
