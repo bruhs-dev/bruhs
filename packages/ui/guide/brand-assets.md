@@ -51,6 +51,12 @@ Link the files in this order. Give the ICO its size: without it, Chrome takes th
 <link rel="manifest" href="/manifest.webmanifest" />
 ```
 
+Say what color a phone draws around the page: the canvas, as a hex value. `brandColors.ground` from `@bruhs/theme/brand` is the dark one. In an app that supports light, change it with the theme.
+
+```html
+<meta name="theme-color" content="#15110d" />
+```
+
 Pith's lemon slice and Outside's pixel Bruh are drawn by their apps' own scripts. Pith's draws its face with `bruhFeatures()`.
 
 ## Rules

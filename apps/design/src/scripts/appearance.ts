@@ -22,8 +22,11 @@ const theme = (): Theme => readTheme(root.dataset.theme);
 const contrast = (): Contrast | null => readContrast(root.dataset.contrast);
 const increased = (): boolean => (contrast() ? contrast() === "more" : systemContrast.matches);
 
-/** Brings every control, and anything listening, in line with the page. */
+/** Brings every control, the browser's own bar and anything listening in line with the page. */
 function sync(): void {
+  const light = theme() === "light" || (theme() === "system" && !systemScheme.matches);
+  const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (bar) bar.content = (light ? bar.dataset.light : bar.dataset.dark) ?? bar.content;
   for (const button of document.querySelectorAll<HTMLElement>("[data-set-theme]")) button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme()));
   for (const button of document.querySelectorAll<HTMLElement>("[data-toggle-contrast]")) button.setAttribute("aria-pressed", String(increased()));
   document.dispatchEvent(new CustomEvent("bruhs:theme", { detail: { theme: theme(), increased: increased() } }));
@@ -74,5 +77,8 @@ systemContrast.addEventListener("change", () => {
   atOnce();
   sync();
 });
-systemScheme.addEventListener("change", () => atOnce());
+systemScheme.addEventListener("change", () => {
+  atOnce();
+  sync();
+});
 onPage(sync);

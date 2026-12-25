@@ -36,6 +36,9 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
 <html lang="en" class="antialiased">
   <head>
     <meta charset="utf-8" />
+    {/* What a phone draws around the page: the canvas, in the theme the page opens in. The script below and
+        src/scripts/appearance.ts change it with the theme. */}
+    <meta name="theme-color" content={tokenFile.colors["longan-950"].hex} data-dark={tokenFile.colors["longan-950"].hex} data-light={tokenFile.colors["longan-50"].hex} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -75,6 +78,9 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
             const contrast = localStorage.getItem("bruhs-contrast");
             if (theme === "light" || theme === "system") root.dataset.theme = theme;
             if (contrast === "more" || contrast === "standard") root.dataset.contrast = contrast;
+            const light = theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+            const bar = document.querySelector('meta[name="theme-color"]');
+            if (light) bar.content = bar.dataset.light;
           } catch {}
         };
         apply();

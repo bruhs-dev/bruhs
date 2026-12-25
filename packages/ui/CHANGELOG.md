@@ -12,7 +12,7 @@ An audit of the whole system, and its repairs. Most of it is a fault put right. 
 - **A pressed state on every tone of `btn`.** `btn-ghost`, `btn-soft`, `btn-outline` and the two danger tones now show a press, as `btn-primary` did. `--role-danger-fill-active` is the new role behind one of them.
 - **A busy button.** `aria-busy="true"` on a `btn` shows a spinner over its label. The button keeps its size, and a screen reader keeps its name.
 - **The linter's `list` rule.** Safari stops calling a list a list when its bullets are off. The rule asks for `role="list"` on a `ul` or an `ol` that is laid out with utilities or carries one of the theme's classes.
-- **New parts of the guide:** a whole form, a slider, an avatar, pagination, charts, the frame of a page, and how to write numbers and dates.
+- **New parts of the guide:** a whole form, a slider, an avatar, pagination, charts, the frame of a page, the color a phone draws around it, and how to write numbers and dates.
 
 ### Changed
 

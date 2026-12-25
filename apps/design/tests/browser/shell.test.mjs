@@ -25,6 +25,7 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.until("!document.documentElement.hasAttribute('data-switching')");
     await desk.sleep(200);
     assert.equal(await desk.run("document.documentElement.dataset.theme"), "light");
+    assert.equal(await desk.run(`(({ content, dataset }) => content === dataset.light)(document.querySelector('meta[name="theme-color"]'))`), true, "the browser's own bar stayed dark");
     assert.equal(await desk.run("window.__runs"), 0, "something faded behind the rest");
     // Over a link of the sidebar, found where it is: a page added to the list moves every link under it.
     const link = JSON.parse(await desk.run(`JSON.stringify((() => { const r = document.querySelector('[data-sidebar] a[href="/colors"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })())`));

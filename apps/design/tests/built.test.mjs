@@ -1027,6 +1027,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
         ["apple-touch-icon", "/apple-touch-icon.png", ""],
         ["manifest", "/manifest.webmanifest", ""],
       ], path);
+      // What a phone draws around the page is the canvas, and each theme's is there for the switch to use.
+      const bar = head.match(/<meta name="theme-color"[^>]*>/)[0];
+      assert.deepEqual([attribute(bar, "content"), attribute(bar, "data-light")], ["#15110d", "#f7f3ee"], path);
     }
     const logo = region(html("/colors"), "data-header").match(/<svg\b[\s\S]*?<\/svg>/)[0];
     assert.deepEqual([...logo.matchAll(/<ellipse\b[^>]*>/g)].map(([tag]) => Number(attribute(tag, "ry"))), [20, 20, 20]);
