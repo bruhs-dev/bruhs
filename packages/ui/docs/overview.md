@@ -1,6 +1,6 @@
 # Bruhs: a complete design system
 
-**Status:** Approved by Bryant · **Updated:** 2026-11-24
+**Status:** Approved by Bryant · **Updated:** 2026-12-25
 
 Make `@bruhs/theme` a complete design system and make its site, `apps/design`, the best place to look anything up in it. This document sets the whole direction. It is a programme of six projects, each designed, planned and shipped on its own. The first one starts when this is approved.
 
@@ -49,7 +49,7 @@ Bruhs has strong foundations: fruit colour scales, Monaspace type roles, fruit r
 
 ## Constraints
 
-- **Consumers.** Eight web front ends: `design`, `www`, `domains`, `storage`, `ai` and `outside-site` here, plus `bruhs-site` (Astro) and `bruhs-web` (Leptos) in the bruhs-ai repo, which vendors a copy of `dist/bruhs.css`. Pith natively in Swift. Outside in React Native.
+- **Consumers,** as they were when this was written; the root `CLAUDE.md` lists today's apps. Eight web front ends: `design`, `www`, `domains`, `storage`, `ai` and `outside-site` here, plus `bruhs-site` (Astro) and `bruhs-web` (Leptos) in the bruhs-ai repo, which vendors a copy of `dist/bruhs.css`. Pith natively in Swift. Outside in React Native.
 - **Browser floor.** Core styling must work on Tailwind v4's own floor: Safari 16.4, Chrome 111, Firefox 128. Pith's disk map runs in the system web view of macOS 14.0, which is Safari 17.0. Newer CSS (anchor positioning, `light-dark()`, `@starting-style`) may only add polish and must fail soft.
 - **The compiled bundle keeps working.** `dist/bruhs.css` is used from a CDN path and as a vendored file.
 - **Main deploys.** Pushes to main deploy the sites and the production API, so each project lands as small commits with every affected app's `check` green.
@@ -217,7 +217,9 @@ Its design settles: where the Swift package lives and how Pith links it.
 
 **Plain interfaces** (2026-12-24, package 0.11.0). Ten rules for what to leave out, each beside the component it is about, with `list-row`, `row-link` and the linter's `edge` rule to keep them. The site shows five of them as a "Don't" beside a "Do". See [its design](plain-interfaces/design.md) and [plan](plain-interfaces/plan.md).
 
-**App pieces** (2026-12-24, package 0.12.0). What the frame of an app is made of, after a comparison with Linear, Vercel and Raycast: `sidebar`, `copy-button`, `key-hints` and `show-late`, a menu of actions on a palette's row, and rules for waits, changes and addresses. The site runs on all of them, and its sidebar gave up the colored bar 0.11.0 rules out. See [its design](app-pieces/design.md) and [plan](app-pieces/plan.md). Next are tests of whether an agent follows the guide, and then settings rows once an app needs them.
+**App pieces** (2026-12-24, package 0.12.0). What the frame of an app is made of, after a comparison with Linear, Vercel and Raycast: `sidebar`, `copy-button`, `key-hints` and `show-late`, a menu of actions on a palette's row, and rules for waits, changes and addresses. The site runs on all of them, and its sidebar gave up the colored bar 0.11.0 rules out. See [its design](app-pieces/design.md) and [plan](app-pieces/plan.md).
+
+**Repairs** (2026-12-25, package 0.13.0). An audit of the whole system found 56 things, listed in [its findings](audit/findings.md) with what became of each. The guide now opens with a quick start and keeps five subjects in `packages/ui/guide/`, so a section number given above for Native apps, Dither, Brand assets or the script is an old one. The site runs on no framework, and its Overview has the Bruh and the fruit. Next are tests of whether an agent follows the guide, and then settings rows once an app needs them.
 
 ## Risks
 
