@@ -10,6 +10,18 @@
  * at a strength: `--ring-5`, `--ring-10`, `--ring-15` or `--ring-20`.
  */
 
+/* A popover with more in it than either side has room for. */
+@position-try --bruhs-under {
+  position-area: block-end span-inline-end;
+  min-height: 8rem;
+  max-height: calc(100% - --spacing(3));
+}
+@position-try --bruhs-over {
+  position-area: block-start span-inline-end;
+  min-height: 8rem;
+  max-height: calc(100% - --spacing(3));
+}
+
 @layer components {
   /* Buttons — `btn` plus one tone, optionally `btn-sm` or `btn-icon`. */
   .btn {
@@ -36,6 +48,35 @@
   .btn[aria-disabled="true"] {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+  /*
+   * Working: `aria-busy="true"`. The spinner stands where the words were, and the words keep their room, so nothing
+   * beside the button moves. They are still its name to a screen reader. It isn't faded, since it is not refused.
+   */
+  .btn[aria-busy="true"] {
+    opacity: 1;
+    cursor: progress;
+    -webkit-text-fill-color: transparent;
+  }
+  .btn[aria-busy="true"] > * {
+    opacity: 0;
+  }
+  .btn[aria-busy="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: auto;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-orb);
+    animation: bruhs-spin 0.6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn[aria-busy="true"]::before {
+      animation-duration: 1.2s;
+    }
   }
 
   .btn-sm {
@@ -105,9 +146,30 @@
       box-shadow: 0 0 0 1px var(--role-danger-fill-hover);
     }
   }
+  /*
+   * Pressed. Under a finger there is no hover, so this is all that says the press landed. A filled button goes a step
+   * darker. Any other takes its hover fill, or more of it, and a firmer edge.
+   */
   .btn-primary:active:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--role-accent-fill-active);
     box-shadow: 0 0 0 1px var(--role-accent-fill-active);
+  }
+  .btn-danger:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--role-danger-fill-active);
+    box-shadow: 0 0 0 1px var(--role-danger-fill-active);
+  }
+  .btn-soft:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--role-accent-soft-hover);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-accent) 50%, transparent);
+  }
+  .btn-soft-danger:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--role-danger-soft-hover);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 50%, transparent);
+  }
+  .btn-outline:active:not(:disabled, [aria-disabled="true"]),
+  .btn-ghost:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
+    color: var(--role-text);
   }
 
   /* Text input, textarea and bare select. */
@@ -144,6 +206,42 @@
   }
   textarea.input {
     resize: vertical;
+  }
+  /* A file field: the browser's own button, in the look of a quiet one, clear of the file's name. */
+  .input[type="file"] {
+    height: calc(1.6rem + --spacing(4));
+    padding: --spacing(1.5);
+    color: var(--role-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .input::file-selector-button {
+    margin: 0;
+    margin-inline-end: --spacing(3);
+    padding: --spacing(1) --spacing(2.5);
+    border: 0;
+    border-radius: var(--radius-seed);
+    background-color: var(--role-fill-hover);
+    color: var(--role-text);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  /* A slider: the browser's own, in the accent, so its keys, its touch and forced colors are the system's. */
+  .range {
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--role-accent-fill);
+    cursor: pointer;
+  }
+  .range:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
   /* The small field, beside a small button and as tall as one. */
   .input-sm {
@@ -205,7 +303,8 @@
     grid-area: 1 / 1;
     width: 100%;
     appearance: none;
-    padding: --spacing(2) --spacing(8) --spacing(2) --spacing(3);
+    padding-block: --spacing(2);
+    padding-inline: --spacing(3) --spacing(8);
     border: 0;
     border-radius: inherit;
     background-color: transparent;
@@ -223,7 +322,7 @@
     content: "";
     grid-area: 1 / 1;
     justify-self: end;
-    margin-right: --spacing(2.5);
+    margin-inline-end: --spacing(2.5);
     color: var(--role-text-secondary);
     pointer-events: none;
   }
@@ -246,12 +345,13 @@
   }
   .select-sm > select {
     min-height: 1.875rem;
-    padding: --spacing(1) --spacing(7) --spacing(1) --spacing(2.5);
+    padding-block: --spacing(1);
+    padding-inline: --spacing(2.5) --spacing(7);
     font-size: 0.875rem;
     line-height: 1.5;
   }
   .select-sm::after {
-    margin-right: --spacing(2);
+    margin-inline-end: --spacing(2);
   }
 
   /*
@@ -368,7 +468,7 @@
     content: "";
     position: absolute;
     top: 0.125rem;
-    left: 0.125rem;
+    inset-inline-start: 0.125rem;
     width: 1rem;
     height: 1rem;
     border-radius: var(--radius-orb);
@@ -385,6 +485,10 @@
   .toggle:checked::before {
     translate: 1rem 0;
     background-color: var(--role-on-accent-fill);
+  }
+  /* A rule of its own: a browser that doesn't know :dir() drops it, and the rule above stands. */
+  .toggle:checked:dir(rtl)::before {
+    translate: -1rem 0;
   }
   /* What grows and what slides does so only for someone who has not asked for less motion. A fade is left to all. */
   @media (prefers-reduced-motion: no-preference) {
@@ -499,6 +603,23 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
     color: var(--role-text);
   }
+  /* The page holds still behind a dialog or a sheet. */
+  html:has(:is(.dialog, .sheet):modal) {
+    overflow: hidden;
+  }
+  /*
+   * Its scroll bar goes with that, and where a bar takes room the page would widen into it. So the room is kept, but
+   * only on a page that had a bar: the timeline runs on a page that can scroll, held still or not, and on no other.
+   */
+  @supports (animation-timeline: scroll()) {
+    html:has(:is(.dialog, .sheet):modal) {
+      scrollbar-gutter: var(--bruhs-gutter, auto);
+      /* Never as the shorthand: a minifier then folds the timeline into it, and no browser reads that. */
+      animation-name: bruhs-gutter;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self block);
+    }
+  }
   /*
    * ::backdrop inherits variables only in newer engines (Safari 17.4), so the scrim falls back to its dark value.
    * One rule for a dialog and a sheet, so there is one literal to keep true to the role.
@@ -572,6 +693,10 @@
   /* Menus, listboxes and command palettes. Works on a native [popover] or a positioned div. */
   .popover {
     min-width: 12rem;
+    /* A long menu scrolls inside itself, and never runs past the window. */
+    max-height: min(24rem, 100dvh - --spacing(8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: --spacing(1);
     border: 0;
     border-radius: var(--radius-lychee);
@@ -598,7 +723,7 @@
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875rem;
     line-height: 1.5;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
     transition-property: color, background-color;
@@ -625,7 +750,7 @@
   }
   .menu-item:disabled,
   .menu-item[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 
@@ -666,7 +791,7 @@
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875rem;
     line-height: 1.5;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
     transition-property: color, background-color;
@@ -686,7 +811,7 @@
   }
   .list-row:disabled,
   .list-row[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 
@@ -721,7 +846,7 @@
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875rem;
     line-height: 1.5;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
     transition-property: color, background-color;
@@ -776,7 +901,7 @@
     flex-shrink: 0;
     align-items: center;
     gap: --spacing(3);
-    padding: 0 --spacing(2) 0 --spacing(4);
+    padding-inline: --spacing(4) --spacing(2);
     border-bottom: 1px solid var(--role-hairline);
     color: var(--role-text-tertiary);
   }
@@ -889,8 +1014,16 @@
     font-size: 0.75rem;
     line-height: 1.5;
     font-weight: 500;
+    /* It often sits inside a button, whose words never break. */
+    white-space: normal;
+    text-align: start;
+    text-wrap: pretty;
     pointer-events: none;
     z-index: var(--z-tooltip);
+  }
+  /* Put away with Escape. The theme's script sets this on the element around the bubble. */
+  [data-tooltip-off] > .tooltip {
+    visibility: hidden;
   }
 
   .kbd {
@@ -1201,7 +1334,7 @@
     border-bottom: 2px solid var(--role-accent);
   }
   .tab:is(:disabled, [aria-disabled="true"]) {
-    opacity: 0.5;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 
@@ -1226,6 +1359,10 @@
     @apply icon-caret-right;
     content: "";
     color: var(--role-text-tertiary);
+  }
+  .breadcrumb:dir(rtl) > li + li::before,
+  .disclosure:dir(rtl) > summary::before {
+    scale: -1 1;
   }
   /*
    * A long name is cut, with an ellipsis. Two selectors, not one :is(): a link's must stay as light as the rule that
@@ -1285,6 +1422,9 @@
   .disclosure[open] > summary::before {
     rotate: 90deg;
   }
+  .disclosure[open]:dir(rtl) > summary::before {
+    rotate: -90deg;
+  }
   /* The turn is eased only for someone who has not asked for less motion. */
   @media (prefers-reduced-motion: no-preference) {
     .disclosure > summary::before {
@@ -1296,7 +1436,8 @@
    * or an alert set straight inside keeps its own padding and color.
    */
   :where(.disclosure > :not(summary)) {
-    padding: 0 0 --spacing(4) --spacing(6);
+    padding-block: 0 --spacing(4);
+    padding-inline: --spacing(6) 0;
     color: var(--role-text-secondary);
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875rem;
@@ -1359,7 +1500,8 @@
    */
   .toaster {
     position: fixed;
-    inset: auto --spacing(4) calc(--spacing(4) + env(safe-area-inset-bottom)) auto;
+    inset-block: auto calc(--spacing(4) + env(safe-area-inset-bottom));
+    inset-inline: auto --spacing(4);
     z-index: var(--z-toast);
     display: flex;
     width: min(24rem, 100% - --spacing(8));
@@ -1376,7 +1518,7 @@
   }
   @media (width < 40rem) {
     .toaster {
-      left: --spacing(4);
+      inset-inline-start: --spacing(4);
       width: auto;
       align-items: stretch;
     }
@@ -1387,7 +1529,8 @@
     min-height: 2.5rem;
     align-items: center;
     gap: --spacing(2.5);
-    padding: --spacing(1.5) --spacing(1.5) --spacing(1.5) --spacing(3);
+    padding-block: --spacing(1.5);
+    padding-inline: --spacing(3) --spacing(1.5);
     border-radius: var(--radius-lychee);
     background-color: var(--role-surface-floating);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
@@ -1399,7 +1542,7 @@
   }
   /* With no action to end it, its right edge is as far from the words as its left. */
   .toast:not(:has(> :is(button, a, form):last-child)) {
-    padding-right: --spacing(3);
+    padding-inline-end: --spacing(3);
   }
   .toast > :is([class^="icon-"], [class*=" icon-"]):first-child {
     color: var(--tone-ink, var(--role-text-secondary));
@@ -1632,7 +1775,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5em;
-    padding-left: 1.25rem;
+    padding-inline-start: 1.25rem;
   }
   .prose ul:not([class]) {
     list-style: disc;
@@ -1641,7 +1784,7 @@
     list-style: decimal;
     /* Room for a two-digit number: in a monospace face "10. " is four characters, and with less it hangs out
      * past the edge of the text. */
-    padding-left: 4ch;
+    padding-inline-start: 4ch;
   }
   /* A list inside a list sits closer to its item and takes a lighter mark. */
   .prose ul ul:not([class]),
@@ -1699,8 +1842,8 @@
     tab-size: 2;
   }
   .prose blockquote {
-    padding-left: 1rem;
-    border-left: 2px solid color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
     font-family: var(--font-radon), var(--font-fallback);
   }
   .prose hr {
@@ -1725,7 +1868,7 @@
     line-height: 1.5;
   }
   .prose thead {
-    text-align: left;
+    text-align: start;
   }
   .prose th {
     padding: 0.625rem 0.875rem;
@@ -1756,7 +1899,7 @@
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875rem;
     line-height: 1.5;
-    text-align: left;
+    text-align: start;
   }
   /* A caption starts where the cells' words do. */
   table.table caption {
@@ -1764,10 +1907,12 @@
     color: var(--role-text-secondary);
     font-family: var(--font-argon), var(--font-fallback);
     font-weight: 500;
-    text-align: left;
+    text-align: start;
   }
   table.table th {
     padding: --spacing(2) --spacing(3);
+    /* A browser centers a heading unless something around it is set to a side, which `start` is not. */
+    text-align: inherit;
     border-bottom: 1px solid var(--role-hairline);
     color: var(--role-text-secondary);
     font-family: var(--font-argon), var(--font-fallback);
@@ -1948,16 +2093,24 @@
     }
   }
 
+  /* A browser from before popovers would show one open, in the page. It stays hidden there. */
+  @supports not selector(:popover-open) {
+    [popover] {
+      display: none;
+    }
+  }
+
   /*
    * A popover opens under the button that opened it, where the browser can place one thing by another. The button
-   * is its anchor without being named. Near an edge it flips to the side with room.
+   * is its anchor without being named. Near an edge it flips to the side with room. Where neither side has room for
+   * all of it, it takes what room there is under the button, or over it, and scrolls.
    */
   @supports (position-area: block-end) {
     .popover:popover-open {
       inset: auto;
       margin: --spacing(1) 0;
       position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --bruhs-under, --bruhs-over;
     }
   }
 
@@ -2004,7 +2157,8 @@
       translate: -50% -50%;
     }
     .input,
-    .select > select {
+    .select > select,
+    .range {
       min-height: 2.75rem;
     }
     .input-sm,
@@ -2063,6 +2217,9 @@
     }
     .toggle:checked::before {
       translate: 1.25rem 0;
+    }
+    .toggle:checked:dir(rtl)::before {
+      translate: -1.25rem 0;
     }
     /*
      * A choice is a row, with its control still on the first line of its words. The row is the room, and under a
@@ -2151,12 +2308,24 @@
       }
     }
 
+    /* The words can't be made clear here, so they stay, and the spinner would sit on them. The button says it is busy. */
+    .btn[aria-busy="true"] {
+      -webkit-text-fill-color: GrayText;
+    }
+    .btn[aria-busy="true"] > * {
+      opacity: 1;
+    }
+    .btn[aria-busy="true"]::before {
+      display: none;
+    }
+
     /* Greyed, not faded: opacity would lower the contrast this mode exists to raise. */
     .btn:disabled,
     .btn[aria-disabled="true"],
     .input:disabled,
     .select:has(> select:disabled),
     :is(.checkbox, .radio, .toggle):disabled,
+    .range:disabled,
     .menu-item:disabled,
     .menu-item[aria-disabled="true"],
     .list-row:disabled,
@@ -2359,6 +2528,14 @@
     .braille-meter > i:nth-child(n + 5)[data-lit] {
       background-color: CanvasText;
     }
+  }
+}
+
+/* The room of a scroll bar, kept while the page is held still. */
+@keyframes bruhs-gutter {
+  from,
+  to {
+    --bruhs-gutter: stable;
   }
 }
 

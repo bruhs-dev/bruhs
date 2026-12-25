@@ -10,11 +10,11 @@ const theme = readTheme();
 const names = Object.keys(semanticColors) as SemanticColor[];
 
 describe("the role table", () => {
-  test("has 41 roles, 12 of them internal", () => {
-    assert.equal(names.length, 41);
+  test("has 42 roles, 13 of them internal", () => {
+    assert.equal(names.length, 42);
     assert.deepEqual(
       names.filter((n) => "internal" in semanticColors[n]).sort(),
-      ["accentFillActive", "accentFillHover", "accentSoftHover", "controlRaised", "dangerFillHover", "dangerSoftHover", "dot", "meterLeft", "meterRight", "ring", "scrollbarRaised", "scrollbarRaisedHover"],
+      ["accentFillActive", "accentFillHover", "accentSoftHover", "controlRaised", "dangerFillActive", "dangerFillHover", "dangerSoftHover", "dot", "meterLeft", "meterRight", "ring", "scrollbarRaised", "scrollbarRaisedHover"],
     );
   });
   test("names only tokens that exist", () => {

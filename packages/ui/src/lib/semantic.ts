@@ -106,6 +106,8 @@ export const semanticColors = {
   dangerFill: { dark: "lychee-600", light: "lychee-600" },
   /** Lighter in dark only as far as the label still reads at 4.5:1; darker in light. */
   dangerFillHover: { dark: { mix: ["lychee-600", "lychee-500"], weight: 0.6 }, light: "lychee-700", internal: true },
+  /** A step darker than what it follows, in both themes, as the accent's is. */
+  dangerFillActive: { dark: "lychee-700", light: { mix: ["lychee-700", "lychee-800"], weight: 0.5 }, internal: true },
   onDangerFill: { dark: "lychee-50", light: "lychee-50" },
   dangerSoft: { dark: { token: "lychee-500", alpha: 0.16 }, light: { token: "lychee-500", alpha: 0.12 } },
   dangerSoftHover: {
@@ -250,7 +252,7 @@ export const contrastChecks: readonly ContrastCheck[] = [
   ...pairs(["accentSoftText"], ["accentSoft", "accentSoftHover"], surfaceRoles, 4.5),
   ...pairs(["dangerSoftText"], ["dangerSoft", "dangerSoftHover"], surfaceRoles, 4.5),
   ...pairs(["onAccentFill"], ["accentFill", "accentFillHover", "accentFillActive"], ["canvas"], 4.5),
-  ...pairs(["onDangerFill"], ["dangerFill", "dangerFillHover"], ["canvas"], 4.5),
+  ...pairs(["onDangerFill"], ["dangerFill", "dangerFillHover", "dangerFillActive"], ["canvas"], 4.5),
   ...pairs(["text"], ["controlRaised"], ["canvas"], 4.5),
   ...pairs(["scrollbar", "scrollbarHover"], [null], ["canvas", "surface"], 3),
   ...pairs(["scrollbarRaised", "scrollbarRaisedHover"], [null], ["surfaceCard", "surfaceFloating", "surfaceModal"], 3),

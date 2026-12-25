@@ -104,6 +104,23 @@ const terse = exporting({ format: "Holds the first 100,000 files." });
       />
     </Section>
 
+    <Section id="file">
+      <p class={p}>
+        Put <code class="code-inline">input</code> on a file field.
+        The browser's own button takes the look of a quiet one.
+        Say which files work and how large they may be in a <code class="code-inline">field-help</code>.
+      </p>
+      <Demo
+        previewClass="grid max-w-sm"
+        controls={[{ label: "Disabled", on: ".input", attribute: "disabled" }]}
+        code={`<div class="field">
+  <label for="picture">Picture</label>
+  <input type="file" id="picture" name="picture" class="input" accept="image/png, image/jpeg" aria-describedby="picture-help" />
+  <p class="field-help" id="picture-help">A PNG or a JPEG, up to 5 MB.</p>
+</div>`}
+      />
+    </Section>
+
     <Section id="select">
       <p class={p}>
         Put <code class="code-inline">select</code> on an element around a native select.
@@ -248,6 +265,27 @@ const terse = exporting({ format: "Holds the first 100,000 files." });
       />
     </Section>
 
+    <Section id="slider">
+      <p class={p}>
+        Put <code class="code-inline">range</code> on a native slider.
+        Use one where the exact number matters less than the feel of it, and show the number beside the label.
+      </p>
+      <Demo
+        previewClass="grid max-w-sm"
+        controls={[{ label: "Disabled", on: ".range", attribute: "disabled" }]}
+        code={`<div class="field">
+  <div class="flex justify-between">
+    <label for="volume" class="text-label">Volume</label>
+    <output for="volume" class="text-label text-fg-secondary tabular-nums">60%</output>
+  </div>
+  <input type="range" id="volume" name="volume" class="range" min="0" max="100" step="5" value="60" />
+</div>`}
+        script={`document.querySelector("#volume").addEventListener("input", (event) => {
+  document.querySelector('output[for="volume"]').value = \`\${event.target.value}%\`;
+});`}
+      />
+    </Section>
+
     <Section id="segmented-control">
       <p class={p}>
         Use a segmented control to choose one of two to four views.
@@ -259,6 +297,61 @@ const terse = exporting({ format: "Holds the first 100,000 files." });
   <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
   <button type="button" class="segmented-item" aria-pressed="false">Code</button>
 </div>`}
+      />
+    </Section>
+
+    <Section id="a-whole-form">
+      <p class={p}>
+        Check a form when it is sent, not while someone types.
+        Say what is wrong under each field, and move focus to the first one.
+        Clear a message as soon as its field is right.
+        Mark the fields that may be left empty, since most may not.
+      </p>
+      <Demo
+        previewClass="grid max-w-sm"
+        code={`<form class="flex flex-col gap-6" id="account" novalidate>
+  <div class="field">
+    <label for="account-name">Name</label>
+    <input id="account-name" name="name" class="input" autocomplete="name" required />
+    <p class="field-error" id="account-name-error" hidden>Enter your name.</p>
+  </div>
+  <div class="field">
+    <label for="account-email">Email</label>
+    <input type="email" id="account-email" name="email" class="input" autocomplete="email" spellcheck="false" required />
+    <p class="field-error" id="account-email-error" hidden>Enter an email address, such as ada@example.com.</p>
+  </div>
+  <div class="field">
+    <label for="account-note">Note <span class="font-normal text-fg-secondary">(optional)</span></label>
+    <textarea id="account-note" name="note" class="input" rows="3"></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary self-start">Create account</button>
+</form>`}
+        script={`const form = document.querySelector("#account");
+
+/** Shows or clears the message under a field. The field names its message only while it shows. */
+const check = (field) => {
+  const error = document.getElementById(\`\${field.id}-error\`);
+  const wrong = !field.checkValidity();
+  error.hidden = !wrong;
+  if (wrong) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", error.id);
+  } else {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+  return !wrong;
+};
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const wrong = [...form.querySelectorAll("[required]")].filter((field) => !check(field));
+  if (wrong.length) wrong[0].focus();
+  else save(new FormData(form));
+});
+form.addEventListener("input", (event) => {
+  if (event.target.getAttribute("aria-invalid") === "true") check(event.target);
+});`}
       />
     </Section>
 

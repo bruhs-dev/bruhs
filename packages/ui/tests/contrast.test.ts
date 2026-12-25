@@ -10,11 +10,11 @@ import { APPEARANCES, type Appearance, type ContrastCheck, contrastChecks, type 
 const theme = readTheme();
 
 test("every pair passes in every appearance", () => {
-  assert.deepEqual(runContrastChecks(theme), { count: 384, failures: [] });
+  assert.deepEqual(runContrastChecks(theme), { count: 388, failures: [] });
 });
 
-test("there are 96 pairs per appearance", () => {
-  assert.equal(contrastChecks.reduce((n, c) => n + c.surfaces.length, 0), 96);
+test("there are 97 pairs per appearance", () => {
+  assert.equal(contrastChecks.reduce((n, c) => n + c.surfaces.length, 0), 97);
 });
 
 test("today's floating tone is caught", () => {

@@ -47,9 +47,10 @@ function serve() {
 
 /**
  * A headless Chrome on the built site, or null when this machine has no Chrome. `args` adds to Chrome's own command
- * line, for what only a flag turns on, such as `--force-high-contrast` for forced colors.
+ * line, for what only a flag turns on, such as `--force-high-contrast` for forced colors. `scrollBars` draws them, as a desktop does; without it
+ * they take no room.
  */
-export async function launch({ args = [] } = {}) {
+export async function launch({ args = [], scrollBars = false } = {}) {
   const chromePath = findChrome();
   if (!chromePath) return null;
   const server = await serve();
@@ -59,7 +60,7 @@ export async function launch({ args = [] } = {}) {
   // style for a mouse goes missing. The browser is told it has a mouse, as a desktop does; touch emulation still
   // turns it into a finger for a test of the phone.
   const mouse = "--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2";
-  const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", mouse, ...args, "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", ...(scrollBars ? [] : ["--hide-scrollbars"]), "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", mouse, ...args, "about:blank"], { stdio: "ignore" });
 
   // Chrome writes the port it chose into its profile once it is listening.
   let target;

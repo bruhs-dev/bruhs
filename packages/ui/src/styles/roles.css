@@ -35,6 +35,7 @@
     --role-chart-fill: color-mix(in oklab, var(--color-persimmon-500) 16%, transparent);
     --role-danger-fill: var(--color-lychee-600);
     --role-danger-fill-hover: color-mix(in oklab, var(--color-lychee-600) 40%, var(--color-lychee-500));
+    --role-danger-fill-active: var(--color-lychee-700);
     --role-on-danger-fill: var(--color-lychee-50);
     --role-danger-soft: color-mix(in oklab, var(--color-lychee-500) 16%, transparent);
     --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 25%, transparent);
@@ -86,6 +87,7 @@
     --role-chart-fill: color-mix(in oklab, var(--color-persimmon-500) 14%, transparent);
     --role-danger-fill: var(--color-lychee-600);
     --role-danger-fill-hover: var(--color-lychee-700);
+    --role-danger-fill-active: color-mix(in oklab, var(--color-lychee-700) 50%, var(--color-lychee-800));
     --role-on-danger-fill: var(--color-lychee-50);
     --role-danger-soft: color-mix(in oklab, var(--color-lychee-500) 12%, transparent);
     --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 20%, transparent);
@@ -139,6 +141,7 @@
       --role-chart-fill: color-mix(in oklab, var(--color-persimmon-500) 14%, transparent);
       --role-danger-fill: var(--color-lychee-600);
       --role-danger-fill-hover: var(--color-lychee-700);
+      --role-danger-fill-active: color-mix(in oklab, var(--color-lychee-700) 50%, var(--color-lychee-800));
       --role-on-danger-fill: var(--color-lychee-50);
       --role-danger-soft: color-mix(in oklab, var(--color-lychee-500) 12%, transparent);
       --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 20%, transparent);

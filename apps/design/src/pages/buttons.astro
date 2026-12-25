@@ -41,6 +41,20 @@ const rule = "text-body text-pretty text-fg-secondary";
       />
     </Section>
 
+    <Section id="busy">
+      <p class={p}>
+        While its action is running, give a button <code class="code-inline">aria-busy="true"</code> and <code class="code-inline">aria-disabled="true"</code>.
+        A spinner takes the place of its words. Its size and its name stay the same.
+        Don't use <code class="code-inline">disabled</code> for this. It drops keyboard focus.
+      </p>
+      <Demo
+        controls={[{ label: "Busy", on: ".btn", attribute: "aria-busy", value: "true" }]}
+        code={`<button type="button" class="btn btn-primary" aria-busy="true" aria-disabled="true">Save</button>
+<button type="button" class="btn btn-soft" aria-busy="true" aria-disabled="true">Scan again</button>
+<button type="button" class="btn btn-outline pl-2" aria-busy="true" aria-disabled="true"><span class="icon-arrows-clockwise"></span> Refresh</button>`}
+      />
+    </Section>
+
     <Section id="with-icons">
       <p class={p}>
         Match the padding beside the icon to the vertical padding.

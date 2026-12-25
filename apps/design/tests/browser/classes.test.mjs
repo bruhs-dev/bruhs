@@ -409,7 +409,7 @@ describe("a menu's rows, in a browser", { skip }, () => {
   test("a row that is a disabled button looks disabled, and takes no fill under the pointer", async () => {
     await moveTo("#row-off");
     const fill = await fills();
-    assert.equal(fill.offOpacity, "0.5");
+    assert.equal(fill.offOpacity, "0.6");
     assert.equal(fill.off, "rgba(0, 0, 0, 0)");
   });
 });
@@ -478,7 +478,7 @@ describe("tabs, breadcrumb and disclosure, in a browser", { skip }, () => {
     assert.notEqual(got.colors[0], got.colors[1]);
     // A link that says it is not the page is like any other.
     assert.equal(got.colors[3], got.colors[1]);
-    assert.deepEqual(got.opacity, ["1", "1", "0.5", "1"]);
+    assert.deepEqual(got.opacity, ["1", "1", "0.6", "1"]);
     assert.deepEqual(got.lines, ["none", "none", "none", "none"]);
   });
 
@@ -1034,7 +1034,7 @@ describe("the sheet and what newer browsers add, in a browser", { skip }, () => 
     await desk.key("Enter");
     await desk.until(`document.getElementById("share").open`);
     await still(`document.getElementById("share")`);
-    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const sheet = document.getElementById("share"); const style = getComputedStyle(sheet); return { box: ${BOX}(sheet), window: [innerWidth, innerHeight], corners: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius], modal: sheet.matches(":modal"), inside: sheet.contains(document.activeElement) }; })())`));
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const sheet = document.getElementById("share"); const style = getComputedStyle(sheet); return { box: ${BOX}(sheet), window: [document.documentElement.getBoundingClientRect().width, innerHeight], corners: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius], modal: sheet.matches(":modal"), inside: sheet.contains(document.activeElement) }; })())`));
     assert.deepEqual([got.box.left, got.box.width], [0, got.window[0]]);
     assert.ok(Math.abs(got.box.bottom - got.window[1]) < 0.5, `the sheet ends at ${got.box.bottom} in a window ${got.window[1]} tall`);
     assert.deepEqual(got.corners, ["22px", "22px", "0px", "0px"]);
@@ -1296,7 +1296,7 @@ describe("toast and command palette, in a browser", { skip }, () => {
     await desk.key("Enter");
     await desk.until(`document.getElementById("commands").open && document.getElementById("commands").getAnimations().length === 0`);
   };
-  const PALETTE = `JSON.stringify((() => { const palette = document.getElementById("commands"); const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom }; }; const rows = [...palette.querySelectorAll(".palette-list .menu-item")]; const keys = palette.querySelector(".palette-keys"); const list = palette.querySelector(".palette-list"); return { palette: box(palette), window: [innerWidth, innerHeight], field: box(palette.querySelector(".palette-field")).height, rows: [...new Set(rows.map((row) => row.getBoundingClientRect().height))], keys: getComputedStyle(keys).display, status: getComputedStyle(palette.querySelector(".palette-status")).display, list: [list.scrollHeight, list.clientHeight], focus: document.activeElement === palette.querySelector("input"), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => getComputedStyle(row).backgroundColor), plain: getComputedStyle(rows.find((row) => row.getAttribute("aria-selected") !== "true")).backgroundColor, padding: getComputedStyle(palette).padding, input: getComputedStyle(palette.querySelector("input")).fontSize }; })())`;
+  const PALETTE = `JSON.stringify((() => { const palette = document.getElementById("commands"); const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom }; }; const rows = [...palette.querySelectorAll(".palette-list .menu-item")]; const keys = palette.querySelector(".palette-keys"); const list = palette.querySelector(".palette-list"); return { palette: box(palette), window: [document.documentElement.getBoundingClientRect().width, innerHeight], field: box(palette.querySelector(".palette-field")).height, rows: [...new Set(rows.map((row) => row.getBoundingClientRect().height))], keys: getComputedStyle(keys).display, status: getComputedStyle(palette.querySelector(".palette-status")).display, list: [list.scrollHeight, list.clientHeight], focus: document.activeElement === palette.querySelector("input"), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => getComputedStyle(row).backgroundColor), plain: getComputedStyle(rows.find((row) => row.getAttribute("aria-selected") !== "true")).backgroundColor, padding: getComputedStyle(palette).padding, input: getComputedStyle(palette.querySelector("input")).fontSize }; })())`;
 
   test("an open palette is a column near the top of the window: a field 52px tall, rows 40px, and the keys that work in it", async () => {
     await desk.open("/overlays", { width: 1280, height: 900 });
@@ -1344,8 +1344,9 @@ describe("toast and command palette, in a browser", { skip }, () => {
     const got = JSON.parse(await desk.run(PALETTE));
     // A browser holds a dialog 6px and 2em short of the window, which is 19px a side here. The palette keeps that.
     assert.equal(got.palette.top, 16);
-    assert.ok(got.palette.width >= 350 && got.palette.width <= 358, `the palette is ${got.palette.width}px wide in a 390px window`);
-    assert.ok(Math.abs(got.palette.left - (390 - got.palette.width) / 2) < 0.6, "the palette is not in the middle of the window");
+    const room = got.window[0];
+    assert.ok(got.palette.width >= room - 40 && got.palette.width <= room - 32, `the palette is ${got.palette.width}px wide in a window with ${room}px of room`);
+    assert.ok(Math.abs(got.palette.left - (room - got.palette.width) / 2) < 0.6, "the palette is not in the middle of the window");
     assert.equal(got.status, "block");
     // An empty list takes no room, where one with rows has 8px around them.
     const empty = JSON.parse(await desk.run(`JSON.stringify((() => { const list = document.querySelector("#commands .palette-list"); const before = getComputedStyle(list).display; list.replaceChildren(); return [before, getComputedStyle(list).display]; })())`));

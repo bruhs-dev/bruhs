@@ -493,9 +493,9 @@ describe("in forced colours, the theme's own styles", () => {
     const greyed = selectorsHaving("opacity: 1;", "color: GrayText;");
     for (const selector of faded) assert.ok(greyed.has(selector), `${selector} is faded, not greyed, in forced colours`);
     // What is inside keeps the colour the browser forces, so it is greyed too. A field holds nothing, and neither
-    // does a checkbox, a radio or a toggle.
+    // does a slider, a checkbox, a radio or a toggle.
     const within = selectorsHaving("color: GrayText !important;");
-    const empty = (found: string) => found.startsWith(".input") || found.startsWith(":is(.checkbox, .radio, .toggle)");
+    const empty = (found: string) => found.startsWith(".input") || found.startsWith(".range") || found.startsWith(":is(.checkbox, .radio, .toggle)");
     for (const selector of faded.filter((found) => !empty(found))) assert.ok(within.has(`${selector} *`), `what is inside ${selector} isn't greyed in forced colours`);
   });
   test("keep what was drawn with a background alone", () => {
@@ -714,9 +714,9 @@ describe("a toast", () => {
   /** Every declaration of every rule that starts from the toast. */
   const toastRules = (): string => rulesIn(components).filter((rule) => rule.selectors.some((selector) => /^\.toast(?![\w-])/.test(selector))).map((rule) => rule.body).join("\n");
 
-  test("the corner toasts stack in is fixed at the bottom right, above the page, and takes no press itself", () => {
+  test("the corner toasts stack in is fixed at the bottom, at the end of the line, above the page, and takes no press itself", () => {
     const toaster = ruleOf(".toaster");
-    for (const line of ["position: fixed;", "inset: auto --spacing(4) calc(--spacing(4) + env(safe-area-inset-bottom)) auto;", "z-index: var(--z-toast);", "display: flex;", "width: min(24rem, 100% - --spacing(8));", "flex-direction: column;", "align-items: flex-end;", "gap: --spacing(2);", "pointer-events: none;"]) assert.ok(toaster.includes(line), line);
+    for (const line of ["position: fixed;", "inset-block: auto calc(--spacing(4) + env(safe-area-inset-bottom));", "inset-inline: auto --spacing(4);", "z-index: var(--z-toast);", "display: flex;", "width: min(24rem, 100% - --spacing(8));", "flex-direction: column;", "align-items: flex-end;", "gap: --spacing(2);", "pointer-events: none;"]) assert.ok(toaster.includes(line), line);
   });
   test("the corner may be a popover, which sits above an open dialog: it takes none of the box a browser gives one", () => {
     const toaster = ruleOf(".toaster");
@@ -724,7 +724,7 @@ describe("a toast", () => {
   });
   test("on a phone the corner is the whole foot of the window", () => {
     assert.ok(insideQuery("width < 40rem", ".toaster"));
-    assert.match(components, /@media \(width < 40rem\) \{\s*\.toaster \{\s*left: --spacing\(4\);\s*width: auto;\s*align-items: stretch;/);
+    assert.match(components, /@media \(width < 40rem\) \{\s*\.toaster \{\s*inset-inline-start: --spacing\(4\);\s*width: auto;\s*align-items: stretch;/);
   });
   test("a toast is a floating surface, whole: the page would show through a tint", () => {
     const toast = ruleOf(".toast");
@@ -745,11 +745,11 @@ describe("a toast", () => {
     assert.ok(ruleOf(`.toast > ${ICON_FIRST}`).includes("color: var(--tone-ink, var(--role-text-secondary));"));
     assert.deepEqual([...new Set(toastRules().match(/--tone-[a-z-]+/g))], ["--tone-ink"]);
   });
-  test("its words take the room there is, and its right edge is as far from them as its left when no action ends it", () => {
+  test("its words take the room there is, and its end is as far from them as its start when no action ends it", () => {
     const words = ruleOf(".toast > p");
     assert.ok(words.includes("min-width: 0;") && words.includes("flex: 1;"));
-    assert.ok(ruleOf(".toast").includes("padding: --spacing(1.5) --spacing(1.5) --spacing(1.5) --spacing(3);"));
-    assert.ok(ruleOf(".toast:not(:has(> :is(button, a, form):last-child))").includes("padding-right: --spacing(3);"));
+    assert.ok(ruleOf(".toast").includes("padding-inline: --spacing(3) --spacing(1.5);"));
+    assert.ok(ruleOf(".toast:not(:has(> :is(button, a, form):last-child))").includes("padding-inline-end: --spacing(3);"));
   });
   test("a button with nothing in it is the toast's close button, and the class draws its cross", () => {
     // The script makes that button. A class the script named would have no rule in an app whose Tailwind never read it.
@@ -865,8 +865,11 @@ describe("polish that newer browsers add", () => {
   test("a popover opens under the button that opened it and flips near an edge, where a browser can place one thing by another", () => {
     const body = supporting("position-area: block-end");
     assert.ok(body, "the stylesheet asks for no way to place a popover");
-    for (const text of [".popover:popover-open {", "inset: auto;", "margin: --spacing(1) 0;", "position-area: block-end span-inline-end;", "position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;"]) assert.ok(body.includes(text), text);
-    assert.doesNotMatch(components.replace(`@supports (position-area: block-end) {${body}}`, ""), /position-area: [a-z]|position-try/);
+    for (const text of [".popover:popover-open {", "inset: auto;", "margin: --spacing(1) 0;", "position-area: block-end span-inline-end;", "position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --bruhs-under, --bruhs-over;"]) assert.ok(body.includes(text), text);
+    // The two places of last resort are named rules, which only stand at the top of a stylesheet. Nothing outside uses them.
+    const places = /@position-try --bruhs-(?:under|over) \{[^}]*\}/g;
+    assert.equal(components.match(places)?.length, 2);
+    assert.doesNotMatch(components.replace(`@supports (position-area: block-end) {${body}}`, "").replace(places, ""), /position-area: [a-z]|position-try/);
   });
   test("a disclosure eases open and shut, where a browser can size to auto and motion is wanted", () => {
     const body = supporting("interpolate-size: allow-keywords");
@@ -893,7 +896,7 @@ describe("a table", () => {
   });
   test("is the small body type, as wide as its box, with headings in the small label type", () => {
     const table = ruleOf("table.table");
-    for (const line of ["width: 100%;", "border-collapse: collapse;", "color: var(--role-text);", "font-family: var(--font-neon), var(--font-fallback);", "font-size: 0.875rem;", "text-align: left;"]) assert.ok(table.includes(line), line);
+    for (const line of ["width: 100%;", "border-collapse: collapse;", "color: var(--role-text);", "font-family: var(--font-neon), var(--font-fallback);", "font-size: 0.875rem;", "text-align: start;"]) assert.ok(table.includes(line), line);
     // A caption starts where the cells' words do.
     assert.ok(ruleOf("table.table caption").includes("padding: 0 --spacing(3) --spacing(2);"));
     const heading = ruleOf("table.table th");
@@ -989,7 +992,7 @@ describe("a row in a menu", () => {
   });
   test("looks disabled as a disabled button too, and takes no fill under the pointer then", () => {
     const off = ruleOf('.menu-item:disabled,\n  .menu-item[aria-disabled="true"]');
-    assert.ok(off.includes("opacity: 0.5;") && off.includes("cursor: not-allowed;"));
+    assert.ok(off.includes("opacity: 0.6;") && off.includes("cursor: not-allowed;"));
     assert.ok(HOVERED.includes(":not(:disabled,"));
   });
 });
@@ -1021,7 +1024,7 @@ describe("under a finger", () => {
     assert.equal(components.replace(coarse, "").includes(".btn-icon::after"), false);
   });
   test("a field is 44px tall, and a small one is set in type a phone does not zoom for", () => {
-    holds(".input,\n    .select > select", "min-height: 2.75rem;");
+    holds(".input,\n    .select > select,\n    .range", "min-height: 2.75rem;");
     holds(".input-sm,\n    .select-sm > select", "font-size: 1rem;", "line-height: 1.6;");
   });
   test("a row in a stack grows to 44px", () => {
@@ -1090,9 +1093,9 @@ describe("tabs", () => {
     assert.deepEqual(held.flatMap((check) => check.surfaces).toSorted(), [...surfaceRoles].toSorted());
     assert.doesNotMatch(ruleOf(`${CHOSEN_TAB}::after`), /accent-fill/);
   });
-  test("a disabled tab is at half strength, and takes no color under the pointer", () => {
+  test("a disabled tab fades as a disabled button does, and takes no color under the pointer", () => {
     const disabled = ruleOf('.tab:is(:disabled, [aria-disabled="true"])');
-    assert.ok(disabled.includes("opacity: 0.5;") && disabled.includes("cursor: not-allowed;"));
+    assert.ok(disabled.includes("opacity: 0.6;") && disabled.includes("cursor: not-allowed;"));
     assert.ok(insideQuery("hover: hover", '.tab:hover:not(:disabled, [aria-disabled="true"])'), "a tab's hover is not kept to a pointer that hovers");
   });
   test("a tab's focus ring sits inside it, where the list's own scrolling can't cut it", () => {
@@ -1155,7 +1158,7 @@ describe("a disclosure", () => {
     // Inside `:where()`, so it weighs nothing: a button or a badge set straight inside keeps its own padding and color.
     assert.doesNotMatch(components, /\n  \.disclosure > :not\(summary\) \{/);
     const held = ruleOf(":where(.disclosure > :not(summary))");
-    for (const line of ["padding: 0 0 --spacing(4) --spacing(6);", "color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);"]) assert.ok(held.includes(line), line);
+    for (const line of ["padding-block: 0 --spacing(4);", "padding-inline: --spacing(6) 0;", "color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);"]) assert.ok(held.includes(line), line);
   });
   test("several in a group sit on hairlines", () => {
     assert.ok(ruleOf(".disclosure-group > .disclosure + .disclosure").includes("border-top: 1px solid var(--role-hairline);"));
@@ -1215,7 +1218,7 @@ describe("a row that opens something", () => {
     assert.doesNotMatch(css, /\n\s*\.row-link::after/, "a row-link outside a table would cover the page");
   });
   test("a quote's bar is neutral", () => {
-    assert.match(rule(".prose blockquote"), /border-left: 2px solid color-mix\(in oklab, var\(--role-ring\) var\(--ring-20\), transparent\);/);
+    assert.match(rule(".prose blockquote"), /border-inline-start: 2px solid color-mix\(in oklab, var\(--role-ring\) var\(--ring-20\), transparent\);/);
   });
 });
 

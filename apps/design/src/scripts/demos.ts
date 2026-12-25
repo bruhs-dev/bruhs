@@ -1,7 +1,7 @@
 /**
  * What a demo needs to respond, each of which is an app's to do: a segmented control that flips its pressed item, a
- * menu whose pressed row becomes the choice made, a sidebar whose mark follows a press, a table that sorts and lets a row be chosen, and the calls that
- * make a toast. Nothing here is part of a class, and nothing here is what the theme's script does.
+ * menu whose pressed row becomes the choice made, a sidebar whose mark follows a press, a table that sorts and lets a row be chosen, a slider that says its number, a form
+ * that says what is wrong, and the calls that make a toast. Nothing here is part of a class, and nothing here is what the theme's script does.
  */
 import { toast } from "@bruhs/theme/script";
 
@@ -80,4 +80,39 @@ document.addEventListener("click", (event) => {
 document.addEventListener("change", (event) => {
   const box = event.target instanceof HTMLInputElement && event.target.type === "checkbox" ? event.target : null;
   box?.closest("[data-demo-preview] table.table tbody tr")?.setAttribute("aria-selected", String(box.checked));
+});
+
+/** A slider's number, beside its label. */
+document.addEventListener("input", (event) => {
+  const slider = event.target instanceof HTMLInputElement && event.target.matches("[data-demo-preview] .range") ? event.target : null;
+  const number = slider && document.querySelector<HTMLOutputElement>(`output[for="${slider.id}"]`);
+  if (number) number.value = `${slider.value}%`;
+});
+
+/** The form of the Forms page, as its printed script says. Shows or clears the message under a field. */
+function check(field: HTMLInputElement): boolean {
+  const error = document.getElementById(`${field.id}-error`);
+  const wrong = !field.checkValidity();
+  if (!error) return !wrong;
+  error.hidden = !wrong;
+  if (wrong) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", error.id);
+  } else {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+  return !wrong;
+}
+document.addEventListener("submit", (event) => {
+  const form = event.target instanceof HTMLFormElement && event.target.matches("[data-demo-preview] form[novalidate]") ? event.target : null;
+  if (!form) return;
+  event.preventDefault();
+  const wrong = [...form.querySelectorAll<HTMLInputElement>("[required]")].filter((field) => !check(field));
+  if (wrong.length) wrong[0].focus();
+  else toast("Account created", { tone: "tone-normal", icon: "icon-check" });
+  // On the way down: the site's router listens on the document too, and would open the form's address as a page.
+}, true);
+document.addEventListener("input", (event) => {
+  if (event.target instanceof HTMLInputElement && event.target.matches('[data-demo-preview] form[novalidate] [aria-invalid="true"]')) check(event.target);
 });

@@ -53,7 +53,7 @@ const expected = [
   ...["segmented", "segmented-item", "empty-state"],
   ...["dither-rule", "braille-meter"],
   ...["badge", "badge-outline", "link", "link-quiet"],
-  ...["field", "field-help", "field-error", "input-sm", "select", "select-sm", "checkbox", "radio", "toggle", "choice"],
+  ...["field", "field-help", "field-error", "input-sm", "select", "select-sm", "checkbox", "radio", "toggle", "choice", "range"],
   ...["tabs", "tab", "breadcrumb", "disclosure", "disclosure-group"],
   ...["table", "table-hover", "table-compact"],
   ...["alert", "alert-title", "progress", "meter", "skeleton"],

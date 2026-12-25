@@ -59,9 +59,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <button type="button" class="btn btn-danger btn-sm">Delete</button>
     <button type="button" class="btn btn-soft-danger btn-sm">Remove</button>
     <button type="button" class="btn btn-outline btn-sm" disabled>Disabled</button>
-    <button type="button" class="btn btn-soft btn-sm" aria-busy="true">
-      <span class="spinner" aria-hidden="true"></span>Saving
-    </button>
+    <button type="button" class="btn btn-soft btn-sm" aria-busy="true" aria-disabled="true">Save</button>
     <button type="button" class="btn btn-ghost btn-icon" aria-label={`Close, ${label}`}>
       <span class="icon-x"></span>
     </button>
@@ -98,6 +96,12 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
       </span>
       <button type="button" class="btn btn-soft btn-sm">Apply</button>
     </div>
+  </div>
+
+  <!-- A file and a slider, which keep the browser's own parts. -->
+  <div class="flex flex-col gap-3">
+    <input type="file" class="input" name="picture" aria-label={`Picture, ${label}`} />
+    <input type="range" class="range" name="volume" min="0" max="100" value="60" aria-label={`Volume, ${label}`} />
   </div>
 
   <!-- The three choice controls, each off and on. -->

@@ -1074,7 +1074,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/forms draws every control with its class, in the order the guide has them", () => {
     const markup = html("/forms");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "help-text", "text-input", "select", "checkbox", "radio", "toggle", "segmented-control", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "help-text", "text-input", "file", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "a-whole-form", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="field"', 'class="field-help"', 'class="field-error"', 'class="input input-sm', '<span class="select">', '<span class="select select-sm">', 'class="checkbox"', 'class="radio"', 'role="switch"', 'class="toggle"', 'class="choice"', "data-indeterminate"]) assert.ok(all.includes(text), text);
     assert.equal(FRUIT.test(all), false, "a form demo names a raw color");

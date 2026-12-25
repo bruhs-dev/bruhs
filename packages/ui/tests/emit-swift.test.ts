@@ -32,7 +32,7 @@ test("emitSwift writes a mixed role as a literal colour and every role once", ()
   const swift = emitSwift(readTheme());
   assert.ok(swift.includes("    public static let surfaceFloating = appearanceColor(dark: NSColor(displayP3Red: 0.18027, green: 0.16235, blue: 0.14368, alpha: 1), light: BruhsPalette.rambutan50)"));
   assert.ok(swift.includes("    public static let controlRaised = Color(nsColor: BruhsNSColor.controlRaised)"));
-  assert.equal(swift.match(/public static let \w+ = appearanceColor\(/g)?.length, 41);
+  assert.equal(swift.match(/public static let \w+ = appearanceColor\(/g)?.length, 42);
 });
 
 const core: Record<string, string> = JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8"));

@@ -21,6 +21,7 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/forms#checkbox", "checkbox", "choice"),
   ...at("/forms#radio", "radio"),
   ...at("/forms#toggle", "toggle"),
+  ...at("/forms#slider", "range"),
   ...at("/forms#segmented-control", "segmented", "segmented-item"),
   ...at("/surfaces#hierarchy", "surface-panel", "surface-card", "surface-floating", "surface-modal", "surface-well", "surface-interactive"),
   ...at("/overlays#dialog", "dialog"),

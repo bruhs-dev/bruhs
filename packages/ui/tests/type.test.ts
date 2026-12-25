@@ -299,5 +299,5 @@ test("a table in long text keeps the tighter line of the small text roles", () =
 test("a numbered list in long text leaves room for a two-digit number", () => {
   // In a monospace face "10. " is four characters wide. With less room the number hangs out past the text's edge.
   const components = readFileSync(new URL("../src/styles/components.css", import.meta.url), "utf8");
-  assert.match(components, /\.prose ol:not\(\[class\]\) \{[^}]*padding-left: 4ch;/);
+  assert.match(components, /\.prose ol:not\(\[class\]\) \{[^}]*padding-inline-start: 4ch;/);
 });
