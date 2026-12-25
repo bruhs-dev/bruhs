@@ -1,6 +1,6 @@
 # Design system audit
 
-**Date:** 2026-12-25 · **Audited at:** `ea4a444`, package 0.12.0 · **Status:** everything in the design system itself is fixed in 0.13.0, but for what is listed next
+**Date:** 2026-12-25 · **Audited at:** `ea4a444`, package 0.12.0 · **Status:** fixed, in the design system and in the apps, but for what is listed next
 
 Covers the theme (CSS, script, linter, guide), the docs site, and how the apps use it. Three fresh reviewers read the code, the guide and the apps. The built site was measured in headless Chrome.
 
@@ -17,7 +17,7 @@ Paths are from the repository root. `AGENTS.md`, `components.css`, `lint.mjs` an
 
 ## What became of each
 
-Fixed on 2026-12-25, in the package's 0.13.0 and on the site: H1 to H10, M1 to M11, M13, M14, M18 to M20, L1 to L5, L7, L10, L13, L15, L16, L18 to L21. The findings below are as they were written, so their line numbers and section numbers are the old ones.
+Fixed on 2026-12-25, in the package's 0.13.0 and on the site: H1 to H10, M1 to M11, M13, M14, M18 to M20, L1 to L5, L7, L10, L13, L15, L16, L18 to L21. Fixed in the apps the same day: H11, M15 to M17, M21 to M23, L6, L8, L9, L11, L12. The findings below are as they were written, so their line numbers and section numbers are the old ones.
 
 | Not closed | Why |
 |---|---|
@@ -25,7 +25,6 @@ Fixed on 2026-12-25, in the package's 0.13.0 and on the site: H1 to H10, M1 to M
 | L14 | Partly. One disabled opacity is left. The repeated font settings and the forced-colors focus rules stay: joining them saved little and risked a class losing its ring. |
 | L17 | Left. The fonts are WOFF2 already, and each page loads only the families it shows. |
 | M12 | Not a fault in the code: GitHub had no Mac runner. |
-| H11, M15 to M17, M21 to M23, L6, L8, L9, L11, L12 | Each is in one app, and waits for that app. |
 
 ## Critical
 
