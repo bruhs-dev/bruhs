@@ -211,13 +211,15 @@ a.chip {
   height: auto;
 }
 
-/* A name plate under its pin, readable over any terrain. Near an edge it grows inward. */
+/* A name plate under its pin, readable over any terrain. Near an edge it grows inward. On a phone's map a name
+   takes a line for each word, so neighbouring plates never touch. */
 .map-name {
   position: absolute;
   translate: -50% 10px;
+  width: min-content;
   padding: 0 4px;
-  white-space: nowrap;
-  font-size: 10px;
+  text-align: center;
+  font-size: 12px;
   line-height: 14px;
   color: var(--color-rambutan-100);
   background: color-mix(in srgb, var(--color-ink) 72%, transparent);
@@ -225,11 +227,9 @@ a.chip {
   cursor: pointer;
 }
 
-/* On a narrow map, the app's own plate size, so neighbouring plates never touch. */
-@container (max-width: 360px) {
+@container (min-width: 380px) {
   .map-name {
-    font-size: 9px;
-    line-height: 12px;
+    white-space: nowrap;
   }
 }
 
@@ -254,10 +254,6 @@ a.chip {
   outline-offset: 2px;
 }
 
-.map-name-above {
-  translate: -50% calc(-100% - 10px);
-}
-
 .map-name-start {
   translate: -8px 10px;
 }
@@ -266,18 +262,16 @@ a.chip {
   translate: calc(-100% + 8px) 10px;
 }
 
-.map-name-above.map-name-start {
-  translate: -8px calc(-100% - 10px);
-}
-
-.map-name-above.map-name-end {
-  translate: calc(-100% + 8px) calc(-100% - 10px);
+/* Beside its pin, where the map ends too soon below. */
+.map-name-beside {
+  translate: 12px -50%;
+  white-space: nowrap;
 }
 
 .pin-hit {
   position: absolute;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   translate: -50% -50%;
   cursor: pointer;
 }

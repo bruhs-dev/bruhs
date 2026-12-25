@@ -100,6 +100,14 @@ export function tileCenter(id: string): Readonly<{ x: number; y: number }> {
   return { x: (place?.x ?? 0) * MAP_TILE + MAP_TILE / 2, y: (place?.y ?? 0) * MAP_TILE + MAP_TILE / 2 };
 }
 
+// Where a place's name goes: under its pin, or beside it where the map ends too soon below. Near the
+// left or right edge it lines up with the pin on that side and grows inward, so the frame never clips it.
+export function namePlate(id: string): Readonly<{ beside: boolean; align: 'start' | 'center' | 'end' }> {
+  const { x, y } = tileCenter(id);
+  const [left, top] = [x / MAP_WIDTH, y / MAP_HEIGHT];
+  return { beside: top > 0.9, align: left > 0.75 ? 'end' : left < 0.2 ? 'start' : 'center' };
+}
+
 // A road between two places as one-unit dots, every `gap` units.
 export function dottedLine(from: string, to: string, gap = 2): string {
   const a = tileCenter(from);

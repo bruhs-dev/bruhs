@@ -13,7 +13,7 @@ import {
 import { createGame, getSkin, locationBlocker, route } from '@outside/src/game/game.ts';
 import { MAX_LEVEL } from '@outside/src/game/xp.ts';
 import { bruhArt, UI_ART } from '@outside/src/pixel/art.ts';
-import { MAP_HEIGHT, MAP_WIDTH, tileCenter } from '@outside/src/pixel/world.ts';
+import { MAP_HEIGHT, MAP_WIDTH, namePlate, tileCenter } from '@outside/src/pixel/world.ts';
 import { palette } from '@outside/src/theme/palette.ts';
 import Clouds from '../components/Clouds.astro';
 import Header from '../components/Header.astro';
@@ -202,6 +202,7 @@ const live = listings(STORES);
                   const left = (x / MAP_WIDTH) * 100;
                   const top = (y / MAP_HEIGHT) * 100;
                   const at = `left: ${left}%; top: ${top}%`;
+                  const plate = namePlate(place.id);
                   return (
                     <>
                       <input
@@ -217,8 +218,8 @@ const live = listings(STORES);
                         for={`pick-${place.id}`}
                         class:list={[
                           'map-name label',
-                          top > 80 && 'map-name-above',
-                          left > 75 ? 'map-name-end' : left < 20 ? 'map-name-start' : null,
+                          plate.align !== 'center' && `map-name-${plate.align}`,
+                          plate.beside && 'map-name-beside',
                         ]}
                         style={at}
                       >

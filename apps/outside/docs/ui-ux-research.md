@@ -1975,3 +1975,9 @@ Lengths at 390×844 in an early demo save: you 2.0 screens (was 3.8; the demo bu
 The quests tab stacked the missions panel (three periods of three missions) above the 20-quest journal, 2.6 screens at 390×844, so the journal started below the fold. Two views now sit under the title, as on the world tab: journal (open quests, with completed ones folded at the end) and missions. The missions view shows a ready count in its label ("missions · 1"), as the period segments already did. The world tab's "missions ready to collect" button opens the missions view directly; the view it asks for is cleared from the link, so tapping the quests tab later keeps whichever view you last chose. The panels are retitled "open quests" and "daily missions" (and so on) so they don't repeat the view names.
 
 Lengths at 390×844 in an early demo save: journal 2.2 screens, missions 1.0. At 320×640: 3.0 and 1.0. No console errors. Not checked on a device.
+
+## Place names on the map are readable (December 25, 2026)
+
+The map's place names were 9 px and its legend and find levels 10 px, both under the app's own label size. They are now 11 px. A name takes a line for each word, so the bigger plates keep clear of each other on a phone, and starfall crater's sits beside its pin because the map ends below it. `namePlate` in `src/pixel/world.ts` says where a name goes, for the app and the landing page alike, and a test holds the names apart at the smallest map. The landing page's names went from 9 and 10 px to 12, and its pins' touch targets from 28 to 44 px.
+
+Checked in the web build at 320×640 and 390×844, with no name touching another or leaving the map. Not checked on a device, nor with larger text.

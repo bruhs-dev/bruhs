@@ -225,7 +225,7 @@ export function PlaceCard({
 const styles = StyleSheet.create({
   mapBlock: { gap: space.tight },
   body: { fontFamily: font.body, fontSize: 15, lineHeight: 20, color: color.secondary },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
+  small: { fontFamily: font.label, fontSize: 11, lineHeight: 16, color: color.muted, ...shadow },
   note: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.secondary },
   card: { gap: space.tight },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.related },

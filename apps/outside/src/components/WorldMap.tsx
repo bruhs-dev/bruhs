@@ -4,7 +4,15 @@ import Svg, { G, Path } from 'react-native-svg';
 import { LOCATIONS, type SkinId } from '../game/content';
 import { bruhArt } from '../pixel/art';
 import { artPaths } from '../pixel/Sprite';
-import { dottedLine, MAP_HEIGHT, MAP_WIDTH, roadPath, terrainPaths, tileCenter } from '../pixel/world';
+import {
+  dottedLine,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  namePlate,
+  roadPath,
+  terrainPaths,
+  tileCenter,
+} from '../pixel/world';
 import { palette } from '../theme/palette';
 import { color, font, layout, shadow } from '../theme/theme';
 
@@ -90,6 +98,7 @@ export function WorldMap({
         const left = (x / W) * 100;
         const top = (y / H) * 100;
         const isSelected = place.id === selected;
+        const plate = namePlate(place.id);
         return (
           <Pressable
             key={place.id}
@@ -103,12 +112,14 @@ export function WorldMap({
             <View
               style={[
                 styles.labelBox,
-                top > 80 ? styles.labelAbove : null,
-                // Near an edge, the plate grows inward so the map frame never clips it.
-                left > 75 ? styles.labelEnd : left < 15 ? styles.labelStart : null,
+                plate.align === 'end' ? styles.labelEnd : plate.align === 'start' ? styles.labelStart : null,
+                plate.beside && styles.labelBeside,
               ]}
             >
-              <Text style={[styles.label, isSelected && styles.labelSelected]}>{place.name}</Text>
+              {/* A word to a line under a pin, so names this size keep clear of each other on a phone's map. */}
+              <Text style={[styles.label, isSelected && styles.labelSelected]}>
+                {plate.beside ? place.name : place.name.replace(' ', '\n')}
+              </Text>
             </View>
           </Pressable>
         );
@@ -169,8 +180,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
     backgroundColor: 'rgba(10,8,6,0.72)',
     fontFamily: font.label,
-    fontSize: 9,
-    lineHeight: 12,
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: 'center',
     color: color.text,
     ...shadow,
   },
@@ -180,7 +192,7 @@ const styles = StyleSheet.create({
     color: color.ink,
     textShadowColor: 'transparent',
   },
-  labelAbove: { top: -4 },
   labelStart: { left: -4, alignItems: 'flex-start' },
   labelEnd: { left: -72, alignItems: 'flex-end' },
+  labelBeside: { top: 15, left: 32, alignItems: 'flex-start' },
 });
