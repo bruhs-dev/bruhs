@@ -5,75 +5,106 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 import { type Group, pages } from "@/site/pages";
 
-const inGroup = (group: Group) => pages.filter((page) => page.group === group);
-const fruit = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"];
+const inGroup = (group: Group) => pages.filter((page) => page.group === group && page.kind !== "home");
+/**
+ * The nine fruits in the order of the Colors page, each with its icon's class written whole for Tailwind to find. The palette is the subject, so a color is the raw shade and stays as it is in light.
+ */
+const fruit = [
+  { key: "lychee", icon: "icon-lychee/24", ground: "lychee-600", ink: "lychee-50" },
+  { key: "persimmon", icon: "icon-persimmon/24", ground: "persimmon-500", ink: "persimmon-950" },
+  { key: "durian", icon: "icon-durian/24", ground: "durian-500", ink: "durian-950" },
+  { key: "pandan", icon: "icon-pandan/24", ground: "pandan-500", ink: "pandan-950" },
+  { key: "blueberry", icon: "icon-blueberry/24", ground: "blueberry-500", ink: "blueberry-950" },
+  { key: "mangosteen", icon: "icon-mangosteen/24", ground: "mangosteen-500", ink: "mangosteen-950" },
+  { key: "dragonfruit", icon: "icon-dragonfruit/24", ground: "dragonfruit-500", ink: "dragonfruit-50" },
+  { key: "rambutan", icon: "icon-rambutan/24", ground: "rambutan-300", ink: "rambutan-950" },
+  { key: "longan", icon: "icon-longan/24", ground: "longan-700", ink: "longan-50" },
+];
+const nameOf = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 
-/** A small drawing for each tile, 32px tall. Every one is built from roles, so the tiles follow the theme. */
-const previews: Record<string, string> = {
-  "/colors": `<span class="flex h-8 w-full gap-1">${fruit.map((key) => `<span class="flex-1 first:rounded-l-grape last:rounded-r-grape" style="background:var(--color-${key}-500)"></span>`).join("")}</span>`,
-  "/roles": `<span class="flex h-8 items-center gap-2">${["bg-canvas", "bg-surface", "bg-surface-card", "bg-accent-fill"].map((tone) => `<span class="size-6 rounded-grape ${tone} inset-ring inset-ring-hairline"></span>`).join("")}</span>`,
-  "/appearance": `<span class="flex h-8 items-center gap-2">${[`data-theme="dark"`, `data-theme="light"`, `data-theme="light" data-contrast="more"`].map((island) => `<span ${island} class="flex h-8 w-12 items-center justify-center rounded-grape bg-canvas text-label text-fg inset-ring inset-ring-hairline">Aa</span>`).join("")}</span>`,
-  "/typography": `<span class="flex h-8 items-end gap-2 overflow-hidden leading-none"><span class="font-krypton text-h2 leading-none text-fg">Kr</span><span class="font-xenon text-h3 leading-none text-fg-secondary">Xe</span><span class="font-neon text-h4 leading-none text-fg-secondary">Ne</span><span class="font-argon text-body leading-none text-fg-tertiary">Ar</span><span class="font-radon text-body leading-none text-fg-tertiary">Ra</span></span>`,
-  "/radius": `<span class="flex h-8 items-end gap-2">${["rounded-tl-seed", "rounded-tl-grape", "rounded-tl-lychee", "rounded-tl-mango", "rounded-tl-orb"].map((corner) => `<span class="size-8 ${corner} border-t-2 border-l-2 border-accent"></span>`).join("")}</span>`,
-  "/spacing": `<span class="flex h-8 items-center gap-1">${["w-1.5", "w-2", "w-4", "w-6", "w-8"].map((width) => `<span class="h-4 ${width} rounded-seed bg-accent-soft inset-ring inset-ring-hairline"></span>`).join("")}</span>`,
-  "/elevation": `<span class="flex h-8 items-center gap-3">${["surface-panel", "surface-card", "surface-floating"].map((surface) => `<span class="${surface} size-6 rounded-grape"></span>`).join("")}</span>`,
-  "/surfaces": `<span class="grid h-8 w-full grid-cols-3 gap-2"><span class="flex flex-col justify-center gap-1.5"><span class="h-1 w-3/4 rounded-orb bg-fill-hover"></span><span class="h-1 w-1/2 rounded-orb bg-fill"></span></span><span class="flex flex-col justify-center gap-1.5"><span class="h-1 w-3/4 rounded-orb bg-fill-hover"></span><span class="border-t border-hairline"></span><span class="h-1 w-1/2 rounded-orb bg-fill"></span></span><span class="surface-card flex flex-col justify-center gap-1.5 rounded-grape px-2"><span class="h-1 w-3/4 rounded-orb bg-fill-hover"></span><span class="h-1 w-1/2 rounded-orb bg-fill"></span></span></span>`,
-  "/motion": `<span class="flex h-8 w-full items-center"><span class="relative h-2 w-full rounded-orb bg-fill"><span class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill transition-[left] duration-standard ease-standard motion-safe:group-hover:left-[calc(100%-0.75rem)]"></span></span></span>`,
-  "/buttons": `<span class="flex h-8 items-center gap-2"><span class="btn btn-primary btn-sm">Primary</span><span class="btn btn-soft btn-sm">Soft</span></span>`,
-  "/forms": `<span class="flex h-8 w-full items-center gap-2"><span class="block h-6 flex-1 rounded-grape bg-fill inset-ring inset-ring-hairline"></span><span class="inline-grid size-4 place-items-center rounded-seed bg-accent-fill text-on-accent-fill"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" class="size-3"><path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>`,
-  "/badges": `<span class="flex h-8 flex-wrap items-center gap-1.5"><span class="inline-flex rounded-grape bg-accent-soft px-2 py-1 text-label-sm text-accent-soft-text">Live</span><span class="inline-flex rounded-grape bg-danger-soft px-2 py-1 text-label-sm text-danger-soft-text">New</span><span class="inline-flex rounded-grape px-2 py-1 text-label-sm text-fg-secondary inset-ring inset-ring-hairline">Draft</span></span>`,
-  "/overlays": `<span class="flex h-8 items-center"><span class="surface-floating flex w-24 flex-col gap-1 rounded-grape p-1"><span class="h-1.5 rounded-orb bg-fill-hover"></span><span class="h-1.5 w-2/3 rounded-orb bg-fill-hover"></span></span></span>`,
-  "/feedback": `<span class="flex h-8 items-center text-accent"><span class="spinner size-5"></span></span>`,
-  "/code": `<span class="flex h-8 items-center gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>`,
-  "/dither": `<span class="flex h-8 w-full items-center"><span class="dither-rule w-full"></span></span>`,
+const line = (width: string, tone = "bg-fill-hover") => `<span class="h-1 ${width} rounded-orb ${tone}"></span>`;
+/** A small drawing for each row, 32px tall and at most 112px wide. Each is built from roles, so it follows the theme. */
+const drawings: Record<string, string> = {
+  "/colors": `<span class="flex h-8 w-full gap-0.5">${fruit.slice(0, 7).map(({ key }) => `<span class="flex-1 first:rounded-l-grape last:rounded-r-grape" style="background:var(--color-${key}-500)"></span>`).join("")}</span>`,
+  "/roles": `<span class="flex gap-1">${["bg-canvas", "bg-surface", "bg-surface-card", "bg-accent-fill"].map((tone) => `<span class="size-6 rounded-grape ${tone} inset-ring inset-ring-hairline"></span>`).join("")}</span>`,
+  "/appearance": `<span class="flex gap-1.5">${[`data-theme="dark"`, `data-theme="light"`, `data-theme="light" data-contrast="more"`].map((island) => `<span ${island} class="flex size-8 items-center justify-center rounded-grape bg-canvas text-label text-fg inset-ring inset-ring-hairline">Aa</span>`).join("")}</span>`,
+  "/typography": `<span class="flex items-end gap-2 leading-none"><span class="font-krypton text-h2 leading-none text-fg">Kr</span><span class="font-xenon text-h3 leading-none text-fg-secondary">Xe</span><span class="font-radon text-h4 leading-none text-fg-secondary">Ra</span></span>`,
+  "/icons": `<span class="flex items-center gap-3 text-fg"><span class="icon-magnifying-glass/20"></span><span class="icon-copy/20"></span><span class="icon-bruh-wink/20"></span></span>`,
+  "/radius": `<span class="flex gap-2">${["rounded-tl-seed", "rounded-tl-grape", "rounded-tl-mango", "rounded-tl-orb"].map((corner) => `<span class="size-5 ${corner} border-t-2 border-l-2 border-accent"></span>`).join("")}</span>`,
+  "/spacing": `<span class="flex gap-1">${["w-1.5", "w-2", "w-4", "w-6", "w-8"].map((width) => `<span class="h-4 ${width} rounded-seed bg-accent-soft inset-ring inset-ring-hairline"></span>`).join("")}</span>`,
+  "/elevation": `<span class="flex gap-3">${["surface-panel", "surface-card", "surface-floating"].map((surface) => `<span class="${surface} size-6 rounded-grape"></span>`).join("")}</span>`,
+  "/surfaces": `<span class="grid w-full grid-cols-2 items-center gap-3"><span class="flex flex-col gap-1.5">${line("w-full")}<span class="border-t border-hairline"></span>${line("w-2/3", "bg-fill")}</span><span class="surface-card flex h-8 flex-col justify-center gap-1.5 rounded-grape px-2">${line("w-full")}${line("w-2/3", "bg-fill")}</span></span>`,
+  "/motion": `<span class="relative h-2 w-full rounded-orb bg-fill"><span class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill transition-[left] duration-standard ease-standard motion-safe:group-hover:left-[calc(100%-0.75rem)]"></span></span>`,
+  "/buttons": `<span class="btn btn-primary btn-sm mx-px">Save</span>`,
+  "/forms": `<span class="flex w-full items-center gap-2"><span class="block h-6 flex-1 rounded-grape bg-fill inset-ring inset-ring-hairline"></span><span class="grid size-4 place-items-center rounded-seed bg-accent-fill text-on-accent-fill"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" class="size-3"><path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>`,
+  "/badges": `<span class="flex gap-1.5"><span class="badge tone-pandan">Live</span><span class="badge badge-outline">Draft</span></span>`,
+  "/navigation": `<span class="flex gap-3 text-label-sm"><span class="border-b-2 border-accent pb-1 text-fg">Files</span><span class="pb-1 text-fg-secondary">Notes</span></span>`,
+  "/tables": `<span class="flex w-full flex-col gap-1.5">${[0, 1, 2].map((row) => `<span class="flex justify-between">${line("w-10", row ? "bg-fill" : "bg-fill-hover")}${line("w-5", row ? "bg-fill" : "bg-fill-hover")}</span>`).join("")}</span>`,
+  "/overlays": `<span class="surface-floating flex w-24 flex-col gap-1.5 rounded-grape p-2">${line("w-full")}${line("w-2/3")}</span>`,
+  "/feedback": `<span class="flex w-full items-center gap-3"><span class="icon-check text-status-normal"></span><span class="relative h-1.5 flex-1 rounded-orb bg-fill"><span class="absolute inset-y-0 left-0 w-2/3 rounded-orb bg-accent-fill"></span></span></span>`,
+  "/code": `<span class="flex gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>`,
+  "/dither": `<span class="dither-rule w-full"></span>`,
 };
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      A
-      <a href="https://bnle.me" class="font-medium text-fg underline decoration-hairline underline-offset-4 transition-colors hover:decoration-accent">personal</a>
+      A <a href="https://bnle.me" class="link">personal</a>
       design system with colors named after fruit and type set in Monaspace.
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="/start" class="btn btn-primary">Get started</a>
+        <button type="button" data-copy-url="/llms.txt" data-needs-script class="btn btn-outline pl-2 copy-button">
+          <span class="copy-idle"><span class="icon-copy"></span>Copy the guide</span>
+          <span class="copy-done"><span class="icon-check"></span>Copied</span>
+        </button>
+      </div>
     </Fragment>
+    <canvas slot="art" class="aspect-square w-36 shrink-0 max-md:-ml-3 md:w-64 xl:w-72" data-dither-bruh aria-hidden="true"></canvas>
+
+    {/* From edge to edge, as the bands of the Colors page are. Three rows of three on a phone. */}
+    <nav aria-label="Colors" data-fruit class="-mx-6 mt-10 md:-mx-10">
+      <ul role="list" class="grid grid-cols-3 md:grid-cols-9">
+        {
+          fruit.map(({ key, icon, ground, ink }) => (
+            <li class="min-w-0">
+              <a href={`/colors#${key}`} class="flex h-24 flex-col items-center justify-center gap-2 text-label-sm outline-offset-[-3px] forced-color-adjust-none focus-visible:outline-current md:h-28" style={`background: var(--color-${ground}); color: var(--color-${ink})`}>
+                <span class:list={[icon, "size-8"]} />
+                <span class="max-w-full truncate px-1">{nameOf(key)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
 
     {
       (["Start", "Foundations", "Components", "Guidelines", "Brand"] as const).map((group) => (
         <Section id={group.toLowerCase()}>
-          {group === "Start" || group === "Guidelines" ? (
-            <ul role="list" class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {inGroup(group)
-                .filter((page) => page.kind !== "home")
-                .map((page) => (
-                  <li>
-                    <a href={page.path} class="surface-panel surface-interactive flex h-full items-start justify-between gap-3 p-5">
-                      <span class="min-w-0 wrap-anywhere">
-                        <span class="block text-h4 text-fg">{page.name}</span>
-                        <span class="mt-1 block text-body-sm text-fg-secondary">{page.line}</span>
-                      </span>
-                      <span class="icon-arrow-right mt-1.5 text-fg-tertiary"></span>
-                    </a>
-                  </li>
-                ))}
-            </ul>
-          ) : (
-            <ul role="list" class="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {inGroup(group).map((page) => (
-                <li>
-                  <a href={page.path} class="group surface-panel surface-interactive block h-full p-5">
-                    {/* A drawing is cut at its tile's edge when the text is large enough to outgrow the tile. */}
-                    <span class="mb-4 flex h-8 items-center overflow-x-clip forced-color-adjust-none" aria-hidden="true">
-                      {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : page.path === "/icons" ? <span class="flex items-center gap-3 text-accent"><span class="icon-magnifying-glass"></span><span class="icon-copy/20"></span><span class="icon-link-simple/20"></span></span> : <Fragment set:html={previews[page.path]} />}
+          <ul role="list" class="-mx-3 grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
+            {inGroup(group).map((page) => (
+              <li class="min-w-0">
+                <a href={page.path} class="group list-row h-full gap-5">
+                  {/* A drawing is cut at its own edge when the text is large enough to outgrow it. */}
+                  {(page.path === "/bruhs" || drawings[page.path]) && (
+                    <span data-drawing class="flex h-8 w-28 shrink-0 items-center overflow-x-clip forced-color-adjust-none" aria-hidden="true">
+                      {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : <Fragment set:html={drawings[page.path]} />}
                     </span>
-                    <span class="block text-h3 text-fg">{page.name}</span>
-                    <span class="mt-1 block text-body-sm text-fg-secondary">{page.line}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+                  )}
+                  <span class="min-w-0 flex-1 wrap-anywhere">
+                    <span class="block text-label-lg text-fg">{page.name}</span>
+                    <span class="block text-body-sm text-pretty text-fg-secondary">{page.line}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </Section>
       ))
     }
   </Page>
 </Shell>
+
+<script>
+  import "@/scripts/dither-bruh";
+</script>

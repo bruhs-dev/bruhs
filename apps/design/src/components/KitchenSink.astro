@@ -196,7 +196,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <div class="palette-field">
       <span class="icon-magnifying-glass"></span>
       <input type="text" role="combobox" aria-expanded="true" aria-controls={`${id}-commands`} aria-autocomplete="list" aria-activedescendant={`${id}-command-scan`} aria-label={`Search commands, ${label}`} placeholder="Search commands" />
-      <button type="button" class="btn btn-ghost btn-sm" aria-label={`Close commands, ${label}`}><kbd class="kbd">Esc</kbd></button>
+      <button type="button" class="btn btn-ghost btn-sm" aria-label={`Esc, close commands, ${label}`}><kbd class="kbd">Esc</kbd></button>
     </div>
     <div class="palette-list" id={`${id}-commands`} role="listbox" aria-label={`Commands, ${label}`}>
       <p class="palette-heading" role="presentation">Scan</p>

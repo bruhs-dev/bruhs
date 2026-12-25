@@ -15,7 +15,9 @@ const inline = "block py-1 text-fg-secondary hover:text-fg pointer-coarse:py-3";
 ---
 
 <div class="px-6 pt-9 pb-16 md:px-10">
-  <header>
+  {/* Overview has a picture beside its title. It stands over the title on a phone. */}
+  <header class={Astro.slots.has("art") ? "flex flex-col-reverse gap-x-10 gap-y-6 md:flex-row md:items-center md:justify-between" : undefined}>
+  <div class="min-w-0">
     {page.group !== "Header" && <p class="mb-2 text-label-sm text-fg-tertiary">{page.group}</p>}
     <h1 class:list={["text-balance wrap-anywhere text-fg", large ? "text-display-lg" : "text-display-sm"]}>{page.kind === "home" ? "Bruhs" : page.name}</h1>
     {Astro.slots.has("lead") && <div class="mt-3 max-w-[58ch] text-body-lg text-pretty text-fg-secondary"><slot name="lead" /></div>}
@@ -41,6 +43,8 @@ const inline = "block py-1 text-fg-secondary hover:text-fg pointer-coarse:py-3";
         <PageText markdown={plainTextOf(page)} class="mt-5 hidden flex-wrap gap-x-6 gap-y-2 lg:flex xl:hidden" />
       )
     }
+  </div>
+  <slot name="art" />
   </header>
   {/* Outside the title's block: a sticky box stays inside its parent, and this one sticks for the whole page. */}
   <slot name="toolbar" />

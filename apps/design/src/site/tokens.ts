@@ -66,10 +66,10 @@ export interface RoleRow extends TokenRow {
 /** The nine scales in the order the site shows them: red first, the neutrals last. */
 const SCALES: readonly (readonly [key: string, name: string, use: string])[] = [
   ["lychee", "Lychee", "Use for errors and destructive actions."],
-  ["persimmon", "Persimmon", "Reserve for primary actions and focus states."],
+  ["persimmon", "Persimmon", "Use for actions, links and focus."],
   ["durian", "Durian", "Use for warnings and important highlights."],
   ["pandan", "Pandan", "Use for success and availability."],
-  ["blueberry", "Blueberry", "Use for information and links."],
+  ["blueberry", "Blueberry", "Use for information."],
   ["mangosteen", "Mangosteen", "Use for decorative accents."],
   ["dragonfruit", "Dragonfruit", "Use for playful highlights."],
   ["rambutan", "Rambutan", "Use for text and foreground details."],

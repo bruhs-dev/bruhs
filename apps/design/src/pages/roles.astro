@@ -30,7 +30,7 @@ const tones = toneRows(tokenFile).map((tone) => {
   return { ...tone, words };
 });
 // A tone's samples are small, so its words get the room the roles' values take.
-const tonesTemplate = "md:grid-cols-[10.5rem_6rem_6rem_minmax(0,1fr)]";
+const tonesTemplate = "md:grid-cols-[minmax(0,10.5rem)_minmax(0,6rem)_minmax(0,6rem)_minmax(8rem,1fr)]";
 const sections = pageAt("/roles").sections ?? [];
 const rowsOf = (group: string): Row[] =>
   roles
@@ -140,7 +140,7 @@ const rowsOf = (group: string): Row[] =>
                 </div>
               </>
             ) : (
-              <TokenRows labelledby={`${section.id}-name`} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
+              <TokenRows labelledby={`${section.id}-name`} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[minmax(0,9.5rem)_minmax(0,11rem)_minmax(0,11rem)_minmax(8rem,1fr)]" />
             )}
           </Section>
         ))

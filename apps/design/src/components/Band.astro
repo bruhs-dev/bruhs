@@ -42,8 +42,9 @@ const fruit = FRUIT[scale.key];
 {/* Forced colors replace every background, which would turn a band into eleven boxes of one gray. The shades are
     what the band is for, so it keeps its colors there, and the words under it follow the system again. */}
 <section data-band aria-labelledby={scale.key} class="relative -mx-6 forced-color-adjust-none md:-mx-10">
-  {/* The name starts on the lightest shades, at a size that reads on every shade it can reach. */}
-  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-20 items-center gap-[0.3em] text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}`}>
+  {/* The name starts on the lightest shades, at a size that reads on every shade it can reach. The size is the type
+      role's own, held to the window's width for someone whose text is set large. */}
+  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-20 items-center gap-[0.3em] text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}; font-size: min(clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem), 10vw)`}>
     {/* The fruit the color is named for, in that color. A picture with its name beside it needs none of its own. */}
     {fruit && <span class:list={[fruit, "size-[1em]"]} style={`color: ${colorOf(`${scale.key}-700`)}`} />}
     {scale.name}
@@ -83,7 +84,7 @@ const fruit = FRUIT[scale.key];
           class="group/copy relative h-18 w-full min-w-0 scroll-mt-32 outline-offset-[-3px] focus-visible:outline-current sm:h-26"
           style={`background: var(--color-${shade.name}); color: ${colorOf(shade.ink)}`}
         >
-          <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums">{shade.step}</span>
+          <span class="absolute bottom-2 left-2 text-label-sm tabular-nums">{shade.step}</span>
           {/* At the foot, beside the step: the top of a shade may sit under the band's name, its use or its link. */}
           <span class="absolute right-2 bottom-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block"><span class="icon-check"></span></span>
           <span class="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-current group-aria-expanded/copy:block"></span>

@@ -8,7 +8,7 @@ export type LogoCodeValues = {
   variant: string;
 };
 
-/** Placeholders used to highlight the sample once at build time. */
+/** A placeholder for each value, for a sample whose values are filled in after it is highlighted. */
 export const LOGO_CODE_PLACEHOLDERS: LogoCodeValues = {
   baseColor: "__BASE_COLOR__",
   eyeColor: "__EYE_COLOR__",
@@ -54,29 +54,4 @@ ${faceLines}
 };
 
 export default BruhsSVG;`;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-/**
- * Put real values into the placeholder code. With `html`, the template is highlighted
- * markup and the values are HTML-escaped.
- */
-export function fillLogoCode(
-  template: string,
-  values: LogoCodeValues,
-  { html }: { html: boolean },
-): string {
-  let out = template;
-  for (const key of Object.keys(values) as (keyof LogoCodeValues)[]) {
-    const value = html ? escapeHtml(values[key]) : values[key];
-    out = out.replaceAll(LOGO_CODE_PLACEHOLDERS[key], value);
-  }
-  return out;
 }

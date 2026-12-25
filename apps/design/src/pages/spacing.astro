@@ -33,7 +33,7 @@ const patterns = [
               type="button"
               data-copy={JSON.stringify({ class: pattern.cls })}
               data-filter={`${pattern.context} ${pattern.cls}`.toLowerCase()}
-              class="group/copy grid w-full gap-x-6 gap-y-3 px-5 py-4 text-left transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection md:grid-cols-[18rem_minmax(0,1fr)] md:items-center"
+              class="group/copy grid w-full gap-x-6 gap-y-3 px-5 py-4 text-left transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection md:grid-cols-[minmax(0,18rem)_minmax(8rem,1fr)] md:items-center"
             >
               <span class="flex flex-col gap-0.5">
                 <span class="text-body-sm text-fg">{pattern.context}</span>

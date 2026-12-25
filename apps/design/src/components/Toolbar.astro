@@ -34,9 +34,9 @@ const { filter, formats, labels = {}, tight = false } = Astro.props;
   {/* A control of the page's own, such as the size of its icons. */}
   <slot />
   {/* One format is no choice: the control stays out, and the page copies as that format. */}
-  <div data-needs-script class:list={["hidden items-center gap-3 lg:ml-auto", formats.length > 1 && "lg:flex"]}>
+  <div data-needs-script class:list={["hidden min-w-0 flex-wrap items-center gap-x-3 gap-y-2 lg:ml-auto", formats.length > 1 && "lg:flex"]}>
     <span id="copy-as" class:list={["text-label text-fg-secondary", tight && "sr-only min-[90rem]:not-sr-only"]}>Copy as</span>
-    <div class="segmented gap-0.5 p-0.5" role="group" aria-labelledby="copy-as">
+    <div class="segmented max-w-full flex-wrap gap-0.5 p-0.5" role="group" aria-labelledby="copy-as">
       {
         formats.map((format, index) => (
           <button type="button" data-set-format={format} aria-pressed={index === 0 ? "true" : "false"} class="segmented-item justify-center px-2.5 py-1 text-button-sm">

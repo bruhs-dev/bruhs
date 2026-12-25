@@ -35,6 +35,7 @@ An audit of the whole system, and its repairs. Most of it is a fault put right. 
 - **The theme reads right to left.** Every rule that named the left or the right side is logical.
 - **`./logo`, `./brand`, `./brand/card`, `./dither`, `./oklch`, `./semantic` and `./icons` load in plain Node.** The installed package points at built files.
 - **The guide's starting page has a doctype, a title and a viewport tag.** Without them a phone laid it out at a desktop's width.
+- **A long name in `code-inline` breaks at the end of its line,** where it ran out of a narrow one.
 - **The guide gives links and selection their true color,** persimmon, and names the variables a page can use.
 
 ## 0.12.0 (2026-12-24)

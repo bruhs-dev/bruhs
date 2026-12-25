@@ -132,7 +132,7 @@ See Page frame in section 12 for why each part is there.
 
 | For | Classes | See |
 |---|---|---|
-| Buttons | `btn`, with `btn-primary`, `btn-soft`, `btn-outline`, `btn-ghost`, `btn-danger` or `btn-soft-danger`. `btn-sm`, `btn-icon` | 10.1 |
+| Buttons | `btn`, with `btn-primary`, `btn-soft`, `btn-outline`, `btn-ghost`, `btn-danger` or `btn-soft-danger`, and `btn-sm` or `btn-icon` | 10.1 |
 | Copying | `copy-button`, `copy-idle`, `copy-done` | 10.30 |
 | Fields | `field`, `field-help`, `field-error`, `input`, `input-sm`, `select`, `select-sm`, `range` | 10.2, 10.13, 10.14, 10.32 |
 | Choices | `choice` around `checkbox`, `radio` or `toggle`. `segmented`, `segmented-item` | 10.7, 10.15 to 10.17 |

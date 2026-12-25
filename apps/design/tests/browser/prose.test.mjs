@@ -91,6 +91,17 @@ describe("long text, in a browser", { skip }, () => {
     assert.ok(got.seen >= 6, `a block sits ${got.seen}px under the words above it`);
   });
 
+  test("a long name in code breaks at the end of its line, outside long text too", async () => {
+    const [wide, room] = await inPage(`<p>Import it from <code class="code-inline">${"@bruhs/theme/icons".repeat(4)}</code>.</p>`, `(host) => [host.scrollWidth, host.clientWidth]`);
+    assert.ok(wide <= room, `the line is ${wide}px wide in ${room}px`);
+  });
+
+  test("a table's heading starts where its column does, and one Markdown aligns stays aligned", async () => {
+    const got = await inPage('<div class="prose"><table><thead><tr><th>Piece</th><th align="right">Size</th></tr></thead><tbody><tr><td>A long enough cell</td><td align="right">12</td></tr></tbody></table></div>', '(host) => [...host.querySelectorAll("th")].map((cell) => { const range = document.createRange(); range.selectNodeContents(cell); const words = range.getBoundingClientRect(); const box = cell.getBoundingClientRect(); return [Math.round(words.left - box.left), Math.round(box.right - words.right)]; })');
+    assert.equal(got[0][0], 14, "the first heading is not at the start of its column");
+    assert.equal(got[1][1], 14, "the heading Markdown set to the right is not there");
+  });
+
   test("a word too long for its line breaks, in a heading as in a paragraph", async () => {
     const word = "packages/ui/src/styles/".repeat(8);
     const widths = await inPage(`<div class="prose"><h2>${word}</h2><p>${word}</p><ul><li>${word}</li></ul><blockquote><p>${word}</p></blockquote></div>`, `(host) => [host.scrollWidth, host.clientWidth]`);

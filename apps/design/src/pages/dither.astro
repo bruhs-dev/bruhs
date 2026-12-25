@@ -50,95 +50,20 @@ const ruleCode = `<hr class="dither-rule" />`;
 </Shell>
 
 <script>
-  import { bruhDots, drawDots, meterDots, type BrailleBruh } from "@bruhs/theme/dither";
+  import { meterDots } from "@bruhs/theme/dither";
+  import "@/scripts/dither-bruh";
   import { onPage } from "@/scripts/page";
 
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let meterTimer = 0;
-  /** Ends what one arrival started: its listeners and its observer. Without it each visit left its own behind. */
-  let leave: AbortController | undefined;
-  document.addEventListener("astro:before-swap", () => {
-    leave?.abort();
-    clearInterval(meterTimer);
-  });
+  let timer = 0;
+  document.addEventListener("astro:before-swap", () => clearInterval(timer));
 
-  // Runs on every arrival, since the router swaps the page without loading this module again.
+  // A sample level, so the meter has something to show. Runs on every arrival, as the router keeps this module.
   onPage(() => {
-  clearInterval(meterTimer);
-  leave?.abort();
-  leave = new AbortController();
-  const { signal } = leave;
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-dither-bruh]");
-  const ctx = canvas?.getContext("2d");
-  if (canvas && ctx) {
-    const css = getComputedStyle(document.documentElement);
-    const colors = {
-      face: css.getPropertyValue("--color-bruh-base").trim(),
-      mouth: css.getPropertyValue("--color-bruh-mouth").trim(),
-    };
-    let face: BrailleBruh = { cx: 0, cy: 0, r: 1 };
-    let size = 0;
-    const draw = () => {
-      drawDots(ctx, size, size, bruhDots(size, size, face), colors);
-    };
-    const sized = new ResizeObserver(() => {
-      size = canvas.clientWidth;
-      const scale = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = canvas.height = Math.round(size * scale);
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      face = { ...face, cx: size / 2, cy: size / 2, r: size * 0.42 };
-      draw();
-    });
-    sized.observe(canvas);
-    signal.addEventListener("abort", () => sized.disconnect());
-    // Ease toward where the pointer is, frame-rate independent: each frame
-    // covers 1 - e^(-dt/70ms) of the remaining turn (about 200ms to settle).
-    let target = { x: 0, y: 0 };
-    let frame = 0;
-    let last = 0;
-    const turn = (now: number) => {
-      frame = 0;
-      const dt = last ? Math.min(64, now - last) : 16;
-      last = now;
-      const k = 1 - Math.exp(-dt / 70);
-      const dx = target.x - (face.lookX ?? 0);
-      const dy = target.y - (face.lookY ?? 0);
-      if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
-        last = 0;
-        return;
-      }
-      face = { ...face, lookX: (face.lookX ?? 0) + dx * k, lookY: (face.lookY ?? 0) + dy * k };
-      draw();
-      frame = requestAnimationFrame(turn);
-    };
-    document.addEventListener(
-      "pointermove",
-      (event) => {
-      if (event.pointerType !== "mouse" || reduced) return;
-      const rect = canvas.getBoundingClientRect();
-      target = {
-        x: Math.max(-1, Math.min(1, (event.clientX - rect.left - face.cx) / 480)) * 0.7,
-        y: Math.max(-1, Math.min(1, (event.clientY - rect.top - face.cy) / 360)) * 0.7,
-      };
-      frame ||= requestAnimationFrame(turn);
-      },
-      { signal },
-    );
-    document.documentElement.addEventListener(
-      "mouseleave",
-      () => {
-        target = { x: 0, y: 0 };
-        frame ||= requestAnimationFrame(turn);
-      },
-      { signal },
-    );
-  }
-
-  // A sample level so the meter has something to show.
-  const meter = document.querySelector("[data-demo-preview] .braille-meter");
-  if (meter && !reduced) {
+    clearInterval(timer);
+    const meter = document.querySelector("[data-demo-preview] .braille-meter");
+    if (!meter || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const dots = [...meter.children];
-    meterTimer = window.setInterval(() => {
+    timer = window.setInterval(() => {
       const t = performance.now() / 1000;
       const levels = [Math.abs(Math.sin(t * 2.3)) * 0.8, Math.abs(Math.sin(t * 1.1 + 1)) * 0.5];
       const lit = levels.map((level) => meterDots(level));
@@ -149,6 +74,5 @@ const ruleCode = `<hr class="dither-rule" />`;
       meter.setAttribute("aria-valuenow", String(Math.max(...lit)));
       meter.setAttribute("aria-valuetext", `Microphone ${lit[0]} of 4, system audio ${lit[1]} of 4`);
     }, 120);
-  }
   });
 </script>

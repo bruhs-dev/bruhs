@@ -64,8 +64,28 @@ const single = `<div>
     <h2 id="trash-title" class="text-h3">Empty the Trash?</h2>
     <p class="text-body-sm text-fg-secondary">This deletes 3 files for good.</p>
     <div class="flex justify-end gap-3">
-      <button value="cancel" class="btn btn-ghost">Cancel</button>
-      <button value="confirm" class="btn btn-danger">Empty Trash</button>
+      <button type="button" class="btn btn-ghost" onclick="trash.close()">Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Empty Trash</button>
+    </div>
+  </form>
+</dialog>`}
+      />
+      <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
+        Enter in a field presses the first button that submits. So Cancel is a plain button, and the one that goes ahead is the only one that submits.
+        The form keeps the dialog open while a required field is empty.
+      </p>
+      <Demo
+        code={`<button type="button" class="btn btn-outline" onclick="rename.showModal()">Rename</button>
+<dialog id="rename" class="dialog" aria-labelledby="rename-title">
+  <form method="dialog" class="flex flex-col gap-4">
+    <h2 id="rename-title" class="text-h3">Rename the folder</h2>
+    <div class="field">
+      <label for="folder-name">Name</label>
+      <input id="folder-name" name="name" value="Caches" class="input" autocomplete="off" required autofocus />
+    </div>
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn btn-ghost" onclick="rename.close()">Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-primary">Rename</button>
     </div>
   </form>
 </dialog>`}
@@ -95,10 +115,10 @@ const single = `<div>
 <dialog id="share" class="sheet sm:mx-auto sm:max-w-md" aria-labelledby="share-title" closedby="any">
   <form method="dialog" class="flex flex-col gap-1 p-2">
     <h2 id="share-title" class="px-3 pt-3 pb-1 text-label text-fg-secondary">Final cut of the trip</h2>
-    <button value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
-    <button value="name" class="menu-item"><span class="icon-copy"></span>Copy name</button>
-    <button value="trash" class="menu-item menu-item-danger"><span class="icon-trash"></span>Move to Trash</button>
-    <button value="cancel" class="btn btn-soft mt-2">Cancel</button>
+    <button type="submit" value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
+    <button type="submit" value="name" class="menu-item"><span class="icon-copy"></span>Copy name</button>
+    <button type="submit" value="trash" class="menu-item menu-item-danger"><span class="icon-trash"></span>Move to Trash</button>
+    <button type="button" class="btn btn-soft mt-2" onclick="share.close()">Cancel</button>
   </form>
 </dialog>`}
       />
@@ -142,13 +162,15 @@ const single = `<div>
     <Section id="tooltip">
       <p class={p}>
         Use <code class="code-inline">tooltip</code> for the bubble. Show it on hover and keyboard focus.
-        Label the trigger with <code class="code-inline">aria-label</code> or connect it to the tooltip with <code class="code-inline">aria-describedby</code>.
+        Name the button with <code class="code-inline">aria-label</code>, and hide a bubble that says the same from a screen reader.
+        A bubble that says more takes <code class="code-inline">role="tooltip"</code> and an <code class="code-inline">id</code> for the button's <code class="code-inline">aria-describedby</code>.
+        With the theme's script, Escape puts it away.
       </p>
       <Demo
         previewClass="flex pt-14"
-        code={`<button type="button" class="group relative btn btn-ghost btn-icon" aria-describedby="tip-copy">
+        code={`<button type="button" class="group relative btn btn-ghost btn-icon" aria-label="Copy link">
   <span class="icon-link-simple"></span>
-  <span id="tip-copy" role="tooltip" class="tooltip absolute bottom-full left-1/2 mb-2 -translate-x-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+  <span aria-hidden="true" class="tooltip absolute bottom-full left-1/2 mb-2 -translate-x-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
     Copy link
   </span>
 </button>`}
@@ -179,7 +201,7 @@ const single = `<div>
     <span class="icon-magnifying-glass"></span>
     <input type="text" role="combobox" aria-expanded="true" aria-controls="command-list" aria-autocomplete="list" aria-activedescendant="command-scan" aria-label="Search commands" placeholder="Search commands" autocomplete="off" spellcheck="false" />
     <form method="dialog">
-      <button class="btn btn-ghost btn-sm" aria-label="Close"><kbd class="kbd pointer-coarse:hidden">Esc</kbd><span class="icon-x hidden pointer-coarse:block"></span></button>
+      <button type="submit" class="btn btn-ghost btn-sm" aria-label="Esc, close"><kbd class="kbd pointer-coarse:hidden">Esc</kbd><span class="icon-x hidden pointer-coarse:block"></span></button>
     </form>
   </div>
   <div class="palette-list" id="command-list" role="listbox" aria-label="Commands">
@@ -216,7 +238,7 @@ const single = `<div>
       </p>
       {/* Rows, like every other token: a press copies the layer's class, and search lands on its row. */}
       <div data-rove>
-        <TokenRows labelledby="layers-name" columns={["Class", "Value", "Use for"]} rows={layers} template="md:grid-cols-[11rem_6rem_minmax(0,1fr)]" />
+        <TokenRows labelledby="layers-name" columns={["Class", "Value", "Use for"]} rows={layers} template="md:grid-cols-[minmax(0,11rem)_minmax(0,6rem)_minmax(8rem,1fr)]" />
       </div>
     </Section>
   </Page>

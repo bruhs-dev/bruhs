@@ -1,0 +1,81 @@
+---
+/**
+ * The Bruh in any of its expressions and palettes, and the code that draws the one on show. All three faces are drawn
+ * here, and `scripts/logo.ts` shows one, sets three colors and writes the same values into the code.
+ */
+import { bruhGeometry } from "@bruhs/theme/logo";
+import { colorVariations, logoVariants } from "@/data/branding";
+import { highlight } from "@/site/highlight";
+import { tokenFile } from "@/site/load";
+import { buildLogoCode, LOGO_CODE_PLACEHOLDERS, type LogoCodeValues } from "@/utils/logo-code";
+
+/** A color's literal value, for code that must work without the theme. */
+function colorOf(name: string): string {
+  const value = tokenFile.colors[name]?.value;
+  if (!value) throw new Error(`The token file has no color named ${name}.`);
+  return value;
+}
+
+const palettes = colorVariations.map((one) => ({ id: one.id, name: one.name, base: colorOf(one.base), eyes: colorOf(one.eyes), mouth: colorOf(one.mouth) }));
+const first = palettes[0];
+const start: LogoCodeValues = { baseColor: first.base, eyeColor: first.eyes, mouthColor: first.mouth, variant: "original" };
+const code = buildLogoCode(start);
+// Highlighted once with a placeholder for each value, which then becomes a span the script can write in.
+let html = await highlight(buildLogoCode(LOGO_CODE_PLACEHOLDERS), "tsx");
+for (const key of Object.keys(start) as (keyof LogoCodeValues)[]) html = html.replaceAll(LOGO_CODE_PLACEHOLDERS[key], `<span data-logo-value="${key}">${start[key]}</span>`);
+
+const { base, eye, mouth, faces, viewBox } = bruhGeometry;
+const colors = `--logo-base: ${first.base}; --logo-eyes: ${first.eyes}; --logo-mouth: ${first.mouth}`;
+---
+
+<div data-logo class="surface-panel overflow-hidden">
+  <div class="flex flex-col items-center gap-8 px-6 pt-10 pb-8">
+    <svg viewBox={viewBox} fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Bruh, original, in Classic" class="size-40 forced-color-adjust-none md:size-56" style={colors}>
+      <circle data-logo-base cx={base.cx} cy={base.cy} r={base.r} class="fill-(--logo-base)"></circle>
+      {
+        logoVariants.map(({ id }) => (
+          <g data-logo-face={id} class={id === "original" ? undefined : "hidden"}>
+            <ellipse cx={faces[id].leftEye.x} cy={faces[id].leftEye.y} rx={eye.rx} ry={eye.ry} class="fill-(--logo-eyes)" />
+            <ellipse cx={faces[id].rightEye.x} cy={faces[id].rightEye.y} rx={eye.rx} ry={eye.ry} class="fill-(--logo-eyes)" />
+            <ellipse cx={faces[id].mouth.x} cy={faces[id].mouth.y} rx={mouth.rx} ry={mouth.ry} class="fill-(--logo-mouth)" />
+          </g>
+        ))
+      }
+    </svg>
+    <div data-needs-script class="flex flex-col items-center gap-5">
+      <div class="segmented" role="group" aria-label="Expression">
+        {logoVariants.map(({ id, name }) => <button type="button" data-logo-expression={id} aria-pressed={id === "original" ? "true" : "false"} class="segmented-item">{name}</button>)}
+      </div>
+      <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Palette">
+        {
+          palettes.map((one) => (
+            <button type="button" data-logo-palette={one.id} data-colors={JSON.stringify({ baseColor: one.base, eyeColor: one.eyes, mouthColor: one.mouth })} aria-pressed={one === first ? "true" : "false"} class="btn btn-outline btn-sm aria-pressed:bg-selection">
+              <span class="size-3 rounded-orb forced-color-adjust-none" style={`background: ${one.base}`} />
+              {one.name}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div data-snippet class="border-t border-hairline">
+    <div class="flex items-center justify-between py-1 pr-2 pl-4">
+      <span class="text-eyebrow text-fg-tertiary">React</span>
+      <button type="button" data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button">
+        <span class="copy-idle"><span class="icon-copy"></span>Copy code</span>
+        <span class="copy-done"><span class="icon-check"></span>Copied</span>
+      </button>
+    </div>
+    <details class="group/code">
+      <summary class="cursor-pointer px-4 pb-3 text-label-sm text-fg-secondary hover:text-fg pointer-coarse:min-h-11 pointer-coarse:content-center pointer-coarse:pb-0">
+        <span class="group-open/code:hidden">Show all {code.split("\n").length} lines</span>
+        <span class="hidden group-open/code:inline">Hide the code</span>
+      </summary>
+      <div data-scroll data-logo-code class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
+    </details>
+  </div>
+</div>
+
+<script>
+  import "@/scripts/logo";
+</script>

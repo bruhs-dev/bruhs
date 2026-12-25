@@ -1092,6 +1092,8 @@
     color: var(--role-text);
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875em;
+    /* A name wider than its line breaks. It still counts whole toward a column's width. */
+    overflow-wrap: break-word;
   }
 
   /*
@@ -1876,6 +1878,11 @@
     color: var(--role-text);
     font-weight: 500;
     white-space: nowrap;
+  }
+  /* A browser centers a heading unless something around it is set to a side, which `start` is not. Markdown sets a
+     column to a side with the attribute, which this leaves alone. */
+  .prose th:not([align]) {
+    text-align: inherit;
   }
   .prose td {
     padding: 0.5rem 0.875rem;

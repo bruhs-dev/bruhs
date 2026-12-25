@@ -1025,7 +1025,7 @@ describe("the command palette, with the keyboard alone", { skip }, () => {
     await open();
     await desk.run(`window.__pressed = []; document.getElementById("commands").addEventListener("click", (event) => { const row = event.target.closest('[role="option"]'); if (row) window.__pressed.push(row.id); })`);
     await desk.key("Tab");
-    assert.equal(await desk.run(`document.activeElement.getAttribute("aria-label")`), "Close");
+    assert.equal(await desk.run(`document.activeElement.getAttribute("aria-label")`), "Esc, close");
     await desk.key("Enter");
     await desk.until(`!document.getElementById("commands").open`);
     assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(window.__pressed)`)), []);

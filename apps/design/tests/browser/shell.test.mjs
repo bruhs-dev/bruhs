@@ -106,7 +106,11 @@ describe("with a mouse and a keyboard", { skip }, () => {
 
   test("a code block that fits adds no stop to the Tab order", async () => {
     await desk.open("/start");
-    assert.equal(await desk.run("document.querySelectorAll('[data-page-main] :is(pre, [data-scroll])[tabindex]').length"), 0);
+    // One example there is a whole page, whose long lines do scroll. Every other block fits.
+    const blocks = JSON.parse(await desk.run("JSON.stringify([...document.querySelectorAll('[data-page-main] :is(pre, [data-scroll])')].map((box) => [box.hasAttribute('tabindex'), box.scrollWidth > box.clientWidth]))"));
+    assert.ok(blocks.length >= 10);
+    assert.equal(blocks.filter(([stop, scrolls]) => stop && !scrolls).length, 0, "a block that fits is a stop");
+    assert.ok(blocks.filter(([stop]) => stop).length <= 1, "more than one block is a stop");
   });
 
   test("a filter leaves whole rows, never a row without its name", async () => {
@@ -179,15 +183,16 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.open("/start");
     const buttons = await desk.run(`[...document.querySelectorAll('[data-page-main] .prose [data-snippet] [data-copy-text]')].map((button) => button.dataset.copyText)`);
     assert.ok(buttons.length >= 5, `only ${buttons.length} code blocks on Get started`);
-    const at = buttons.indexOf('"check": "tsc && bruhs-theme-lint src"');
-    assert.ok(at >= 0, "the line for a check script is not there to copy");
+    const line = '@import "tailwindcss";\n@import "@bruhs/theme/styles/index.css";';
+    const at = buttons.indexOf(line);
+    assert.ok(at >= 0, "the two imports are not there to copy");
     await desk.run(`document.querySelectorAll('[data-page-main] .prose [data-snippet] [data-copy-text]')[${at}].setAttribute('data-test-copy', '')`);
     await desk.click("[data-test-copy]");
     await desk.until(`document.querySelector('[data-test-copy]').hasAttribute('data-copied')`);
-    assert.equal(await desk.run("window.__copied.at(-1)"), '"check": "tsc && bruhs-theme-lint src"');
+    assert.equal(await desk.run("window.__copied.at(-1)"), line);
     assert.equal(await desk.run(`document.querySelector('[data-test-copy]').innerText.trim()`), "Copied");
     // A block of three lines is copied with its lines.
-    assert.equal(buttons[0], '/* your-app.css */\n@import "tailwindcss";\n@import "@bruhs/theme/styles/index.css";');
+    assert.ok(buttons.includes('/* your-app.css */\n@import "tailwindcss";\n@import "@bruhs/theme/styles/index.css";'));
     // The code is in one frame: the frame long text gives a block of code is not drawn again inside it.
     const frames = await desk.run(`(() => { const box = document.querySelector('[data-page-main] .prose [data-snippet]'); const pre = box.querySelector('pre'); const s = getComputedStyle(pre); return { ring: s.boxShadow, pad: s.paddingLeft, size: s.fontSize, lead: s.lineHeight, box: getComputedStyle(box).boxShadow }; })()`);
     assert.equal(frames.ring, "none");
@@ -402,11 +407,19 @@ describe("with a mouse and a keyboard", { skip }, () => {
     assert.equal(await desk.run("document.documentElement.dataset.theme ?? 'dark'"), "dark");
   });
 
-  test("the Logo page's code can be scrolled from the keyboard", async () => {
+  test("the Logo page changes the face, its colors and the code together, and copies what it shows", async () => {
     await desk.open("/bruhs");
-    await desk.run(`[...document.querySelectorAll('[data-page-main] button')].find((button) => button.textContent.trim() === 'Code').click()`);
-    const box = await desk.until(`(() => { const pre = document.querySelector('[data-page-main] pre'); const box = pre?.closest('[tabindex]'); return box && { tab: box.tabIndex, name: box.getAttribute('aria-label'), scrolls: box.scrollHeight > box.clientHeight }; })()`);
-    assert.deepEqual(box, { tab: 0, name: "Code", scrolls: true });
+    const now = () => desk.run(`(() => { const box = document.querySelector("[data-logo]"); const shown = [...box.querySelectorAll("[data-logo-face]")].filter((face) => getComputedStyle(face).display !== "none"); const code = box.querySelector("[data-logo-code]").textContent; return { faces: shown.map((face) => face.dataset.logoFace), base: getComputedStyle(box.querySelector("[data-logo-base]")).fill, name: box.querySelector("svg").getAttribute("aria-label"), variant: code.match(/variant = "([^"]*)"/)[1], color: code.match(/baseColor = "([^"]*)"/)[1], copies: box.querySelector("[data-copy-text]").dataset.copyText === code.trimEnd() }; })()`);
+    const before = await now();
+    assert.deepEqual([before.faces, before.variant, before.copies], [["original"], "original", true]);
+    await desk.run(`document.querySelector('[data-logo-expression="left"]').click(); document.querySelector('[data-logo-palette="pandan"]').click()`);
+    const after = await now();
+    assert.deepEqual([after.faces, after.variant, after.copies], [["left"], "left", true]);
+    assert.notEqual(after.base, before.base);
+    assert.notEqual(after.color, before.color);
+    assert.match(after.name, /left/i);
+    const pressed = await desk.run(`JSON.stringify([...document.querySelectorAll('[data-logo] [aria-pressed="true"]')].map((button) => button.textContent.trim()))`);
+    assert.deepEqual(JSON.parse(pressed).toSorted(), ["Left", "Pandan"]);
   });
 
   test("no page throws", async () => {
@@ -428,7 +441,7 @@ describe("on a phone", { skip }, () => {
     await phone.run("document.fonts.ready");
     // A press 22px over and under the middle of each link still lands on it, though its words are 14px tall.
     const got = JSON.parse(await phone.run(`JSON.stringify([...document.querySelectorAll("[data-script-row] a.link")].map((link) => { link.scrollIntoView({ block: "center" }); const r = link.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; return [link.textContent, [-21.9, 0, 21.9].map((by) => document.elementFromPoint(x, y + by) === link)]; }))`));
-    assert.equal(got.length, 13);
+    assert.equal(got.length, 14);
     for (const [name, lands] of got) assert.deepEqual(lands, [true, true, true], `${name}: a press beside its words misses it`);
     // And the page is no wider for it.
     assert.deepEqual(JSON.parse(await phone.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])")), [390, 390]);

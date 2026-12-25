@@ -5,8 +5,9 @@ import Page from "@/components/Page.astro";
 import Prose from "@/components/Prose.astro";
 import Shell from "@/layouts/Shell.astro";
 import { expand } from "@/site/guide";
-import { guide } from "@/site/load";
+import { guide, tokenFile } from "@/site/load";
 import { pageAt, pages } from "@/site/pages";
+import { unpublished } from "@/site/published";
 
 export function getStaticPaths() {
   return pages.filter((page) => page.kind === "guide").map((page) => ({ params: { guide: page.path.slice(1) } }));
@@ -17,12 +18,24 @@ const blocks = expand(page.guide, guide.blocks);
 const sections = blocks.filter((block) => block.depth === 2);
 // A page on one section prints that section's own text first, with no heading: it would repeat the page's title.
 const alone = sections.length === 1 && blocks.every((block) => block === sections[0] || block.address.startsWith(`${sections[0].address}/`));
+const behind = page.path === "/start" ? unpublished(tokenFile.version) : undefined;
 const rest = alone ? blocks.filter((block) => block !== sections[0]) : blocks;
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">{page.line}.</Fragment>
+    {
+      behind && (
+        <div data-unpublished class="alert tone-warning mt-8 max-w-[72ch]">
+          <span class="icon-warning" />
+          <div>
+            <p class="alert-title">Not on npm yet</p>
+            <p>{behind}</p>
+          </div>
+        </div>
+      )
+    }
     {alone && sections[0].markdown && <div class="mt-10"><Prose markdown={sections[0].markdown} /></div>}
     <GuideBlocks addresses={rest.map((block) => block.address)} />
   </Page>

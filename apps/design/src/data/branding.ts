@@ -3,28 +3,20 @@ import type { BruhVariant } from "@bruhs/theme/logo";
 export type LogoVariant = {
   id: BruhVariant;
   name: string;
-  fileName: string;
-  description: string;
 };
 
 export const logoVariants: LogoVariant[] = [
   {
     id: "left",
     name: "Left",
-    fileName: "left.svg",
-    description: "Suspicious sideways glance",
   },
   {
     id: "original",
     name: "Original",
-    fileName: "original.svg",
-    description: "Classic deadpan expression",
   },
   {
     id: "right",
     name: "Right",
-    fileName: "right.svg",
-    description: "Skeptical glance to the right",
   }
 ];
 
@@ -35,15 +27,6 @@ export type ColorVariation = {
   base: string;
   eyes: string;
   mouth: string;
-};
-
-/** A colourway with its tokens resolved to literal colours. */
-export type ResolvedColorVariation = {
-  id: string;
-  name: string;
-  baseColor: string;
-  eyeColor: string;
-  mouthColor: string;
 };
 
 // Eyes and mouth are chosen per base colour for contrast: dark features on warm bases,

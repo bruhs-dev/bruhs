@@ -1,33 +1,11 @@
 ---
 import GuideBlocks from "@/components/GuideBlocks.astro";
-import LogoShowcase from "@/components/LogoShowcase";
+import LogoPicker from "@/components/LogoPicker.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
-import { colorVariations, logoVariants, type ResolvedColorVariation } from "@/data/branding";
 import Shell from "@/layouts/Shell.astro";
-import { highlight } from "@/site/highlight";
-import { tokenFile } from "@/site/load";
 import { pageAt } from "@/site/pages";
-import { buildLogoCode, LOGO_CODE_PLACEHOLDERS } from "@/utils/logo-code";
 
-/** A color token's literal value, for a code sample that must work without the theme. */
-function colorToken(name: string): string {
-  const value = tokenFile.colors[name]?.value;
-  if (!value) throw new Error(`The token file has no color named ${name}.`);
-  return value;
-}
-
-// Resolve color tokens and highlight the code sample here, at build time, so the
-// island ships neither the theme stylesheet nor the highlighter.
-const colors: ResolvedColorVariation[] = colorVariations.map((c) => ({
-  id: c.id,
-  name: c.name,
-  baseColor: colorToken(c.base),
-  eyeColor: colorToken(c.eyes),
-  mouthColor: colorToken(c.mouth),
-}));
-const code = buildLogoCode(LOGO_CODE_PLACEHOLDERS);
-const html = await highlight(code, "tsx");
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 /** The small cut at each size it is for, then the large cut. Each is the file bruhs-theme-brand writes for this site. */
 const smalls = [16, 20, 32, 64];
@@ -38,10 +16,10 @@ const files = ["left", "original", "right"].flatMap((variant) => [`${variant}.sv
   <Page>
     <Fragment slot="lead">
       Choose an expression and a palette for the Bruhs face.
-      Open Code to copy a React component with no extra dependencies.
+      The code draws the one on show, as a React component with no dependencies.
     </Fragment>
     <Section id="expressions-and-palettes">
-      <LogoShowcase client:visible variants={logoVariants} colors={colors} codeTemplate={{ code, html }} />
+      <LogoPicker />
     </Section>
 
     <Section id="sizes">

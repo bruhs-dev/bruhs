@@ -11,6 +11,7 @@ import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
 import { highlight } from "../src/site/highlight.ts";
 import { FACE_ICONS, FRUIT_ICONS } from "../src/site/icons.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
+import { PUBLISHED, unpublished } from "../src/site/published.ts";
 
 const OUT = new URL("../dist/", import.meta.url);
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -199,7 +200,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(sheet, "no demo holds a sheet");
     for (const text of ['onclick="share.showModal()"', '<dialog id="share" class="sheet', 'aria-labelledby="share-title"', 'id="share-title"', '<form method="dialog"']) assert.ok(sheet.code.includes(text), text);
     // Every row in it closes it: each is a button of the form.
-    assert.ok((sheet.code.match(/<button value="[a-z]+" class="menu-item/g) ?? []).length >= 2, "the sheet holds no rows");
+    assert.ok((sheet.code.match(/<button type="submit" value="[a-z]+" class="menu-item/g) ?? []).length >= 2, "the sheet holds no rows");
     // The site's own stylesheet no longer writes the class: the page's sheet of pages is the theme's.
     assert.match(markup, /<dialog\b[^>]*\sdata-pages-sheet\b[^>]*\sclass="sheet"/);
   });
@@ -714,16 +715,15 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // The fold over a long demo's code, not a disclosure a demo shows. On classes, one demo is still that long.
     every("/forms", /(?<=<details class="group\/code">\s*)<summary\b[^>]*>/g, 1);
     every("/agents", /<(?:button|a)\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g, 2);
-    every("/agents", /<a\b[^>]*\shref="\/[a-z]+(?:\.md)?"[^>]*class="[^"]*\bunderline\b[^"]*"[^>]*>/g, 40);
-    every("/bruhs", /<button\b[^>]*aria-label="Use [A-Z][a-z]+ palette"[^>]*>/g, 8, (tag) => tall(tag) && wide(tag));
-    every("/bruhs", /<button\b[^>]*class="[^"]*\bsegmented-item\b[^"]*"[^>]*>/g, 2);
-    // The arrows are the 44px way to change the expression. The dots under them are a second way, at 24px.
-    every("/bruhs", /<button\b[^>]*class="(?:[^"]* )?absolute(?: [^"]*)?"[^>]*aria-label="Use [A-Z][a-z]+ expression"[^>]*>/g, 2, (tag) => /(?:^| )size-11(?: |$)/.test(attribute(tag, "class")));
+    every("/agents", /<a\b[^>]*\shref="\/[a-z]+(?:\.md)?"[^>]*class="[^"]*\blink\b[^"]*"[^>]*>/g, 40);
+    // Every way to change the logo is a class of the theme's, which has the room. The expressions were 24px dots once.
+    every("/bruhs", /<button\b[^>]*\sdata-logo-palette="[a-z]+"[^>]*>/g, 8);
+    every("/bruhs", /<button\b[^>]*\sdata-logo-expression="[a-z]+"[^>]*>/g, 3);
     const search = region(html("/colors"), "data-search-dialog");
     // Its row is the palette's field, 52px tall, which the field fills by the theme's own rule.
     assert.match(search, /<div class="palette-field">[\s\S]*?<input\b[^>]*\sdata-search-input\b/);
     assert.equal(attribute(search.match(/<input\b[^>]*\sdata-search-input\b[^>]*>/)[0], "class"), undefined, "the search field sizes itself by hand");
-    const close = search.match(/<button\b[^>]*aria-label="Close search"[^>]*>/)[0];
+    const close = search.match(/<button\b[^>]*aria-label="Esc, close search"[^>]*>/)[0];
     assert.ok(tall(close) && wide(close), "the search's close is under 44px");
   });
 
@@ -819,12 +819,12 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.ok(names.includes("flex-wrap") && names.includes("wrap-anywhere"), tag.slice(0, 90));
     }
     assert.ok(attribute(main.match(/<h1\b[^>]*>/)[0], "class").split(" ").includes("wrap-anywhere"));
-    // A tile's drawing is cut at the tile's edge, and a tile's words give way to its arrow.
+    // A row's drawing is cut at its own edge, and a row's words break before they widen it.
     const home = region(html("/"), "data-page-main");
     const drawings = [...home.matchAll(/<span\b[^>]*class="([^"]*)"[^>]*aria-hidden="true"[^>]*>/g)].map((match) => match[1].split(" ")).filter((names) => names.includes("h-8"));
     assert.ok(drawings.length >= 15);
     for (const names of drawings) assert.ok(names.includes("overflow-x-clip"), names.join(" "));
-    assert.match(home, /<a\b[^>]*\shref="\/start"[^>]*>\s*<span class="min-w-0 wrap-anywhere">/);
+    assert.match(home, /<a\b[^>]*\shref="\/start"[^>]*>\s*<span class="[^"]*\bmin-w-0\b[^"]*\bwrap-anywhere\b/);
   });
 
   test("in forced colors a page still shows what it is about", () => {
@@ -851,6 +851,74 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(has(region(html("/elevation"), 'aria-labelledby="bloom-name"').match(/<div\b[^>]*\srole="img"[^>]*>/)[0], "forced-color-adjust-none"));
     const drawings = [...region(html("/"), "data-page-main").matchAll(/<span\b[^>]*class="([^"]*)"[^>]*aria-hidden="true"[^>]*>/g)].map((match) => match[1].split(" ")).filter((names) => names.includes("h-8"));
     for (const names of drawings) assert.ok(names.includes("forced-color-adjust-none"), "a tile's drawing is blank");
+  });
+
+  test("Overview opens with the Bruh and the nine fruits, and lists every page with a row", () => {
+    const home = region(html("/"), "data-page-main");
+    // The face is the brand's own dots, and says nothing to a screen reader: the title beside it is its name.
+    assert.match(home, /<canvas\b[^>]*\sdata-dither-bruh\b[^>]*aria-hidden="true"/);
+    const fruit = [...region(home, "data-fruit").matchAll(/<a\b[^>]*\shref="\/colors#([a-z]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(fruit.map((match) => match[1]), ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"]);
+    for (const [, key, inside] of fruit) assert.ok(inside.includes(`icon-${key}/24`) && text(inside).toLowerCase() === key, key);
+    const rows = [...home.matchAll(/<a\b[^>]*\shref="(\/[a-z]+)"[^>]*class="[^"]*\blist-row\b/g)].map((match) => match[1]);
+    assert.deepEqual(rows, pages.filter((page) => page.group !== "Header" && page.path !== "/").map((page) => page.path));
+    // A row for a foundation, a component or the brand has a drawing with something in it.
+    for (const group of ["foundations", "components", "brand"]) {
+      const part = region(home, `aria-labelledby="${group}-name"`);
+      const drawings = [...part.matchAll(/<span\b[^>]*\sdata-drawing\b[^>]*>\s*(<\w+)?/g)];
+      assert.equal(drawings.length, [...part.matchAll(/\blist-row\b/g)].length, group);
+      for (const [tag, inside] of drawings) assert.ok(inside, `${group}: ${tag.slice(0, 80)} is empty`);
+    }
+  });
+
+  test("the home page's title says what the site is, and no other page shares it", () => {
+    const titles = pages.map((page) => html(page.path).match(/<title>([^<]*)<\/title>/)[1]);
+    assert.equal(titles[0], "Bruhs design system");
+    assert.equal(new Set(titles).size, titles.length);
+  });
+
+  test("Get started and the guide's plain text say when npm lacks this version, and nothing once it has it", () => {
+    const { version } = JSON.parse(read("../../../packages/ui/package.json"));
+    assert.equal(unpublished("1.2.0", "1.2.0"), undefined);
+    assert.match(unpublished("1.2.0", "1.1.0"), /version 1\.2\.0\. npm still has 1\.1\.0/);
+    const says = version !== PUBLISHED;
+    assert.equal(html("/start").includes("data-unpublished"), says);
+    for (const file of ["llms.txt", "start.md"]) assert.equal(readFileSync(new URL(file, OUT), "utf8").includes("npm still has"), says, file);
+  });
+
+  test("a sitemap lists every page, and robots.txt points at it", () => {
+    const map = readFileSync(new URL("sitemap.xml", OUT), "utf8");
+    assert.deepEqual([...map.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]), pages.map((page) => `https://design.bruhs.dev${page.path}`));
+    const robots = readFileSync(new URL("robots.txt", OUT), "utf8");
+    assert.match(robots, /^User-agent: \*\nAllow: \/$/m);
+    assert.match(robots, /^Sitemap: https:\/\/design\.bruhs\.dev\/sitemap\.xml$/m);
+  });
+
+  test("a link in the site's own words is the theme's", () => {
+    // Underlined by hand, a link has a rule of its own to fall behind.
+    for (const page of pages) {
+      const main = region(html(page.path), "data-page-main");
+      for (const [tag] of main.matchAll(/<a\b[^>]*>/g)) assert.ok(!/(?:^| )underline(?: |$)/.test(attribute(tag, "class") ?? ""), `${page.path}: ${tag.slice(0, 160)}`);
+    }
+  });
+
+  test("a dialog's Cancel is a plain button, so Enter in a field never presses it", () => {
+    const all = pages.flatMap((page) => demos(html(page.path))).map((demo) => demo.code);
+    const forms = all.flatMap((code) => [...code.matchAll(/<form method="dialog"[\s\S]*?<\/form>/g)].map((match) => match[0]));
+    assert.ok(forms.length >= 3);
+    for (const form of forms) for (const [tag] of form.matchAll(/<button\b[^>]*>/g)) assert.match(tag, /\stype="(?:button|submit)"/, tag);
+    const cancels = all.flatMap((code) => [...code.matchAll(/<button\b([^>]*)>Cancel</g)].map((match) => match[1]));
+    assert.ok(cancels.length >= 3);
+    for (const tag of cancels) assert.match(tag, /type="button"/, tag);
+  });
+
+  test("a button that shows Esc has a name that starts with it", () => {
+    for (const page of pages) {
+      for (const [, tag, inside] of html(page.path).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+        const name = tag.match(/\saria-label="([^"]*)"/)?.[1];
+        if (name && text(inside).replace(/\s/g, "") === "Esc") assert.match(name, /^Esc\b/, `${page.path}: ${name}`);
+      }
+    }
   });
 
   test("the page has its place before the column after it arrives", () => {
@@ -982,7 +1050,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("every page has a description, a canonical address and what a shared link needs", () => {
     for (const page of pages) {
       const markup = html(page.path);
-      const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
+      const title = page.kind === "home" ? "Bruhs design system" : `${page.name} | Bruhs`;
       assert.equal(decode(attribute(meta(markup, "description"), "content")), `${page.line}.`, page.path);
       assert.equal(attribute(markup.match(/<link\b[^>]*rel="canonical"[^>]*>/)[0], "href"), `${SITE}${page.path}`, page.path);
       assert.equal(decode(attribute(meta(markup, "og:title"), "content")), title, page.path);
@@ -1026,7 +1094,6 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("a page that is not a tool ships under 30KB of script, compressed", () => {
     const sizes = [];
     for (const page of pages) {
-      if (page.path === "/bruhs") continue;
       const { files, inline } = scriptsOf(html(page.path));
       const total = [...files.values(), inline].reduce((sum, source) => sum + gzipSync(source).length, 0);
       sizes.push(`${page.path} ${total}`);
@@ -1035,12 +1102,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(sizes.length >= 26);
   });
 
-  test("only the logo page loads a framework", () => {
+  test("no page loads a framework", () => {
     for (const page of pages) {
-      const islands = [...html(page.path).matchAll(/<astro-island\b/g)].length;
-      if (page.path === "/bruhs") assert.ok(islands >= 1, "the logo's showcase is an island");
-      else assert.equal(islands, 0, `${page.path} has ${islands} islands`);
-      if (page.path === "/bruhs") continue;
+      assert.equal([...html(page.path).matchAll(/<astro-island\b/g)].length, 0, `${page.path} has an island`);
       for (const [address, source] of scriptsOf(html(page.path)).files) assert.doesNotMatch(source, /react-dom|__SECRET_INTERNALS|createRoot/, `${page.path} loads React through ${address}`);
     }
   });
@@ -1101,7 +1165,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.match(markup, /<body\b[^>]*\sdata-shell(?=[\s=>])/);
       const titles = [...markup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((match) => text(match[1]));
       assert.deepEqual(titles, [page.kind === "home" ? "Bruhs" : page.name]);
-      assert.equal(text(markup.match(/<title>([\s\S]*?)<\/title>/)[1]), page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`);
+      assert.equal(text(markup.match(/<title>([\s\S]*?)<\/title>/)[1]), page.kind === "home" ? "Bruhs design system" : `${page.name} | Bruhs`);
     });
 
     test(`${path} starts with a link that skips to its content`, () => {
