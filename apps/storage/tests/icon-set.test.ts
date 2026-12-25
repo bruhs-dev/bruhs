@@ -258,7 +258,10 @@ describe("the web app's controls", () => {
         onTrashed() {},
       },
     );
-    assert.deepEqual(icons(dialog), ["icon-trash", "icon-warning"]);
+    assert.deepEqual(icons(dialog), [
+      "icon-trash",
+      "icon-warning/24 text-status-critical shrink-0",
+    ]);
     assert.doesNotMatch(dialog, /<svg/);
   });
 
@@ -267,8 +270,8 @@ describe("the web app's controls", () => {
     const page = renderToStaticMarkup(createElement(Route.options.component));
     assert.deepEqual(icons(page), [
       "icon-hard-drive",
-      "icon-hard-drive",
-      "icon-hard-drive/24",
+      "icon-hard-drive/24 text-fg-secondary",
+      "icon-hard-drive/24 text-fg-tertiary size-10",
       "icon-magnifying-glass",
     ]);
     assert.doesNotMatch(page, /<svg/);

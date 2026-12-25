@@ -16,6 +16,7 @@
  */
 @media (prefers-color-scheme: light) {
   :root {
+    /* bruhs-theme-ignore: written for light alone, where no role is this shade. */
     --kind-other: var(--color-longan-300);
   }
 }

@@ -87,9 +87,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
     >
       <div className="p-6">
         <div className="flex items-start gap-3">
-          <span className="tone-critical rounded-grape flex size-9 shrink-0 items-center justify-center bg-(--tone-soft) text-(--tone-ink)">
-            <span className="icon-warning" />
-          </span>
+          <span className="icon-warning/24 text-status-critical shrink-0" />
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-h4 text-rambutan-50 text-balance">
               Move to Trash?

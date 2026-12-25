@@ -14,7 +14,8 @@ export function ScanControls({ scanning, progress, onScan, onCancel }: Props) {
     <div className="flex items-center gap-3">
       {scanning ? (
         <>
-          <div className="text-body-sm flex items-center gap-2" role="status">
+          {/* Plain text: these figures change several times a second, too often to be read out. ScanStatus says what matters. */}
+          <div className="text-body-sm flex items-center gap-2">
             <span
               aria-hidden="true"
               className="spinner text-pandan-400 size-4"

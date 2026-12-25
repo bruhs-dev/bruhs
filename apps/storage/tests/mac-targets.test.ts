@@ -137,7 +137,11 @@ describe("Mac build targets", () => {
       () => macTargets("amd64", "arm64"),
       /Unknown Pith architecture/,
     );
-    assert.throws(() => macTargets("native", "riscv"), /host architecture/);
+    assert.throws(
+      // @ts-expect-error: Pith isn't built on this one, which is what the check is for.
+      () => macTargets("native", "riscv"),
+      /host architecture/,
+    );
   });
   test("command-line architecture takes precedence over the environment and malformed flags fail", () => {
     assert.equal(buildArchitecture(["--release"]), "universal");

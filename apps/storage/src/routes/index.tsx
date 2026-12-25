@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { DeleteDialog } from "~/components/delete-dialog";
 import { LargestFiles } from "~/components/largest-files";
 import { ScanControls } from "~/components/scan-controls";
+import { ScanStatus } from "~/components/scan-status";
 import { TreemapCanvas } from "~/components/treemap-canvas";
 import { TypeBreakdown } from "~/components/type-breakdown";
 import { useScan } from "~/hooks/useScan";
@@ -24,10 +25,8 @@ function Home() {
   return (
     <div className="bg-longan-950 isolate flex h-dvh flex-col">
       <header className="border-longan-800/70 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b px-6 py-4">
-        <div className="flex items-center gap-2.5">
-          <span className="tone-blueberry rounded-grape flex size-7 items-center justify-center bg-(--tone-soft) text-(--tone-ink)">
-            <span className="icon-hard-drive" />
-          </span>
+        <div className="flex items-center gap-3">
+          <span className="icon-hard-drive/24 text-fg-secondary" />
           <div>
             <h1 className="text-h4 text-rambutan-50">Storage</h1>
             <p className="text-eyebrow text-rambutan-500">Disk profiler</p>
@@ -42,6 +41,8 @@ function Home() {
           />
         </div>
       </header>
+
+      <ScanStatus state={state} />
 
       {/* Across the page, edge to edge: the alert keeps its tint and its ring, and gives up its corners. */}
       {state.status === "error" && (
@@ -324,9 +325,7 @@ function EmptyState({
 }) {
   return (
     <div className="empty-state size-full">
-      <span className="tone-blueberry rounded-mango flex size-14 items-center justify-center bg-(--tone-soft) text-(--tone-ink) ring-1 ring-(--tone-ring)">
-        <span className="icon-hard-drive/24" />
-      </span>
+      <span className="icon-hard-drive/24 text-fg-tertiary size-10" />
       <h2 className="text-h3 text-rambutan-100 mt-3 text-balance">
         {scanning ? "Scanning your disk…" : "Profile your disk"}
       </h2>

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import { brandColors } from "@bruhs/theme/brand";
 import {
   createRootRoute,
   HeadContent,
@@ -15,6 +16,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: brandColors.ground },
       { title: "Storage | Bruhs" },
       {
         name: "description",

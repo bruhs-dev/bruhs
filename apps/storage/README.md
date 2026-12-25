@@ -26,7 +26,7 @@ Two units with a clean process boundary:
 ```bash
 # from the repo root
 pnpm dev:storage        # dev server at https://storage-bruhs.localhost (via portless)
-pnpm check:storage      # biome lint + format check
+pnpm check:storage      # biome, theme lint, icons, types, tests
 ```
 
 The dev script runs through [portless](https://github.com/vercel-labs/portless), which
