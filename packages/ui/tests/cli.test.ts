@@ -9,17 +9,113 @@ import { fileURLToPath } from "node:url";
 const script = (name: string) => fileURLToPath(new URL(`../scripts/${name}`, import.meta.url));
 
 /** Runs commands in an empty folder of their own, then removes it. */
-function inFolder<T>(body: (run: (name: string, args: readonly string[]) => { status: number | null; stderr: string }, folder: string) => T): T {
+function inFolder<T>(body: (run: (name: string, args: readonly string[]) => { status: number | null; stdout: string; stderr: string }, folder: string) => T): T {
   const folder = mkdtempSync(path.join(tmpdir(), "bruhs-theme-cli-"));
   try {
     return body((name, args) => {
-      const { status, stderr } = spawnSync(process.execPath, [script(name), ...args], { cwd: folder, encoding: "utf8" });
-      return { status, stderr };
+      const { status, stdout, stderr } = spawnSync(process.execPath, [script(name), ...args], { cwd: folder, encoding: "utf8" });
+      return { status, stdout, stderr };
     }, folder);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
 }
+
+/** Each command, its script, and arguments it accepts. bruhs-theme-lint reads its own and has its own tests. */
+const COMMANDS = [
+  ["bruhs-theme-brand", "brand.mjs", ["public", "--name", "Domains"]],
+  ["bruhs-theme-fonts", "copy-fonts.mjs", ["public/fonts"]],
+  ["bruhs-theme-lint-native", "lint-native.mjs", ["Sources"]],
+  ["bruhs-theme-swift", "swift-tokens.mjs", ["Tokens.swift"]],
+  ["bruhs-theme-tokens", "tokens.mjs", ["palette-ts", "palette.ts"]],
+] as const;
+
+test("every command says how it is used when asked, and does nothing else", () => {
+  for (const [command, name, args] of COMMANDS) {
+    for (const asked of [["--help"], ["-h"], [...args, "--help"]]) {
+      inFolder((run, folder) => {
+        const out = run(name, asked);
+        const said = `${command} ${asked.join(" ")}`;
+        assert.equal(out.status, 0, `${said}: ${out.stderr}`);
+        assert.match(out.stdout, new RegExp(`^Usage: ${command} `), said);
+        assert.match(out.stdout, /--help/, said);
+        assert.equal(out.stderr, "", said);
+        assert.deepEqual(readdirSync(folder), [], `${said} wrote something`);
+      });
+    }
+  }
+});
+
+test("every command refuses a flag it doesn't have, names it and writes nothing", () => {
+  // A mistyped --check used to write the files and pass, so a check in CI checked nothing.
+  for (const [command, name, args] of COMMANDS) {
+    for (const flags of [["--chekc"], ["--check", "--force"], ["-x"]]) {
+      inFolder((run, folder) => {
+        const out = run(name, [...args, ...flags]);
+        const said = `${command} ${[...args, ...flags].join(" ")}`;
+        // Only the commands that have a --check get past it to the next one.
+        const named = flags.at(-1) === "--force" && (command === "bruhs-theme-fonts" || command === "bruhs-theme-lint-native") ? "--check" : flags.at(-1);
+        assert.equal(out.status, 2, said);
+        assert.match(out.stderr, new RegExp(`^${command}: .*${named}(?![\\w-])`), said);
+        assert.match(out.stderr, new RegExp(`^Usage: ${command} `, "m"), said);
+        assert.doesNotMatch(out.stderr, /^\s+at /m, `${said} shows a stack`);
+        assert.deepEqual(readdirSync(folder), [], `${said} wrote something`);
+      });
+    }
+  }
+});
+
+test("a command given more than it takes says so and writes nothing", () => {
+  for (const [name, args, extra] of [["copy-fonts.mjs", ["one", "two"], "two"], ["swift-tokens.mjs", ["A.swift", "B.swift"], "B\\.swift"], ["tokens.mjs", ["json", "a.json", "b.json"], "b\\.json"], ["brand.mjs", ["public", "more", "--name", "Domains"], "more"]] as const) {
+    inFolder((run, folder) => {
+      const out = run(name, args);
+      assert.equal(out.status, 2, `${name} ${args.join(" ")}`);
+      assert.match(out.stderr, new RegExp(extra));
+      assert.deepEqual(readdirSync(folder), []);
+    });
+  }
+});
+
+test("bruhs-theme-tokens names a target it doesn't have, and a file it needs", () => {
+  inFolder((run) => {
+    assert.match(run("tokens.mjs", ["palete-ts", "palette.ts"]).stderr, /^bruhs-theme-tokens: there is no target called palete-ts/);
+    assert.match(run("tokens.mjs", ["palette-ts"]).stderr, /^bruhs-theme-tokens: palette-ts needs a file to write/);
+  });
+});
+
+test("a folder that isn't there is one plain sentence", () => {
+  inFolder((run, folder) => {
+    const missing = run("lint-native.mjs", ["Sources"]);
+    assert.equal(missing.status, 2);
+    assert.equal(missing.stderr, "bruhs-theme-lint-native: there is no folder at Sources.\n");
+    writeFileSync(path.join(folder, "Sources"), "");
+    const file = run("lint-native.mjs", ["Sources"]);
+    assert.equal(file.status, 2);
+    assert.equal(file.stderr, "bruhs-theme-lint-native: Sources is a file, and a folder is needed.\n");
+  });
+});
+
+test("an output's folder is made when it isn't there", () => {
+  for (const [name, args] of [["tokens.mjs", ["palette-ts", "src/theme/palette.ts"]], ["swift-tokens.mjs", ["Sources/Theme/Tokens.swift"]]] as const) {
+    inFolder((run, folder) => {
+      const out = run(name, args);
+      assert.equal(out.status, 0, out.stderr);
+      assert.ok(readFileSync(path.join(folder, args[args.length - 1]), "utf8").length > 1000);
+    });
+  }
+});
+
+test("a place that can't be written is one plain sentence", () => {
+  for (const [name, args] of [["tokens.mjs", ["palette-ts", "taken/palette.ts"]], ["swift-tokens.mjs", ["taken/Tokens.swift"]], ["copy-fonts.mjs", ["taken"]], ["brand.mjs", ["taken", "--name", "Domains"]]] as const) {
+    inFolder((run, folder) => {
+      writeFileSync(path.join(folder, "taken"), "");
+      const out = run(name, args);
+      assert.equal(out.status, 1, `${name}: ${out.stderr}`);
+      assert.match(out.stderr, /taken\S* can't be written: /, name);
+      assert.doesNotMatch(out.stderr, /^\s+at /m, `${name} shows a stack`);
+    });
+  }
+});
 
 test("bruhs-theme-tokens refuses a flag it doesn't know and writes nothing", () => {
   // A mistyped --check must not become the name of the file to write: the check would pass without checking.
@@ -27,7 +123,7 @@ test("bruhs-theme-tokens refuses a flag it doesn't know and writes nothing", () 
     inFolder((run, folder) => {
       const out = run("tokens.mjs", args);
       assert.equal(out.status, 2, args.join(" "));
-      assert.match(out.stderr, /^usage: bruhs-theme-tokens/, args.join(" "));
+      assert.match(out.stderr, /^Usage: bruhs-theme-tokens/m, args.join(" "));
       assert.deepEqual(readdirSync(folder), [], args.join(" "));
     });
   }
@@ -50,7 +146,7 @@ test("bruhs-theme-swift refuses a flag where the file belongs and writes nothing
     inFolder((run, folder) => {
       const out = run("swift-tokens.mjs", args);
       assert.equal(out.status, 2, args.join(" "));
-      assert.match(out.stderr, /^usage: bruhs-theme-swift/, args.join(" "));
+      assert.match(out.stderr, /^Usage: bruhs-theme-swift/m, args.join(" "));
       assert.deepEqual(readdirSync(folder), [], args.join(" "));
     });
   }
@@ -144,5 +240,24 @@ test("a checkout never runs a compiled copy, which may be older than its sources
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("publishing is refused to anything but pnpm, in a sentence", () => {
+  // The manifest a package ships takes its exports from publishConfig.exports. pnpm puts them in place and npm does
+  // not: npm would publish a package whose modules are TypeScript, which Node won't load once it is installed.
+  const { scripts } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.match(scripts.prepublishOnly, /^node scripts\/only-pnpm\.mjs && /, "publishing builds before it asks what is publishing");
+  const as = (agent: string | undefined) => {
+    const env = { ...process.env };
+    delete env.npm_config_user_agent;
+    if (agent) env.npm_config_user_agent = agent;
+    return spawnSync(process.execPath, [script("only-pnpm.mjs")], { env, encoding: "utf8" });
+  };
+  assert.equal(as("pnpm/12.30.1 npm/? node/v26.13.0 darwin arm64").status, 0);
+  for (const agent of ["npm/11.20.0 node/v26.13.0 darwin arm64 workspaces/false", "yarn/4.9.0 npm/? node/v26.13.0", undefined]) {
+    const refused = as(agent);
+    assert.equal(refused.status, 1, agent);
+    assert.match(refused.stderr, /^Publish @bruhs\/theme with `pnpm publish`\./, agent);
   }
 });

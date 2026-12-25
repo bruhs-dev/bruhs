@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -68,6 +68,22 @@ test("bruhs-theme-fonts copies the extended folder, and nothing on a second run"
     assert.ok(existsSync(path.join(target, "extended/MonaspaceNeonVariable.woff2")));
     assert.ok(!existsSync(path.join(target, "SOURCES.json")), "the list of sources is the package's own business");
     assert.equal(run(), "");
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("bruhs-theme-fonts replaces a file of the same size that is not the same file", () => {
+  // A download cut and padded, or a font of another release that happens to weigh the same, used to be left in place.
+  const target = mkdtempSync(path.join(tmpdir(), "bruhs-fonts-"));
+  try {
+    const run = () => execFileSync(process.execPath, [script, target], { encoding: "utf8" });
+    run();
+    const font = path.join(target, "MonaspaceNeonVariable.woff2");
+    const right = readFileSync(font);
+    writeFileSync(font, Buffer.alloc(right.length));
+    assert.match(run(), /copied 1 file\(s\)/);
+    assert.ok(readFileSync(font).equals(right));
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

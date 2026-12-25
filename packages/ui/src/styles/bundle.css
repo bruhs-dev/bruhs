@@ -1,19 +1,18 @@
 /*
- * Bruhs — precompiled distribution bundle.
+ * Bruhs, compiled: the entry point for dist/bruhs.css, for a page with no build of its own.
  *
- * Entry point for the zero-build static CSS output (`dist/bruhs.css`).
- * Consumers with a Tailwind v4 pipeline should import "@bruhs/theme/styles/index.css"
- * instead and bring their own content scan.
+ * A project with a Tailwind v4 pipeline imports "@bruhs/theme/styles/index.css" instead, and gets the classes its own
+ * source names. A page on this file has no Tailwind to write a class when it is used, so it gets what is listed here
+ * and nothing else.
  *
- * This file imports the canonical tokens + utilities, overrides @font-face with
- * relative URLs (so fonts resolve alongside the bundle wherever it's hosted),
- * and safelists the Bruhs utility surface so valid class names are pre-generated.
+ * source(none) turns Tailwind's own scan off. It used to read the whole package, so a class shipped because the guide
+ * mentioned it: rounded-full and animate-bounce, which the linter refuses, were in, and mx-auto was not.
+ *
+ * Every class the guide's examples use must be here. tests/bundle.test.ts builds this file and holds it to that, and
+ * runs the theme's linter over every class in it. scripts/verify-bundle.mjs holds the size.
  */
 
-@import "tailwindcss";
-/* Tailwind reads the package's own files for class names. A class only a test or a doc names has no place in the bundle. */
-@source not "../../tests";
-@source not "../../docs";
+@import "tailwindcss" source(none);
 @import "./index.css";
 /* The font rules again, with paths beside the bundle (./fonts/): the consumer serves dist/bruhs.css and dist/fonts/*
  * from one folder, which is also what jsDelivr does for an npm package. Generated: `bruhs-theme-tokens
@@ -21,76 +20,136 @@
  * scripts/finish-bundle.mjs takes them out of the built file. */
 @import "./fonts-bundle.css";
 
-/*
- * Safelist — precompile every valid Bruhs utility.
- *
- * Scoped tight: base utilities + the four interactive state variants that
- * zero-build consumers actually need (hover, focus-visible, active, disabled).
- * Group and peer variants are not pre-generated — consumers who need those
- * should use the Tailwind v4 pipeline via `@bruhs/theme/styles/index.css`.
- */
+/* ---- Color ---- */
 
-/* Base color utilities — full scale × core properties */
+/* The palette, whole: each shade of each fruit, on each property a color goes on. */
 @source inline("{bg,text,border,fill,stroke,outline,ring,inset-ring,divide,placeholder,accent,caret,decoration}-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}");
-
-/* Interactive state variants for common surface/text properties */
+/* The same shades in the four states a control has. */
 @source inline("{hover:,focus-visible:,active:,disabled:}{bg,text,border,ring,inset-ring,outline}-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}");
 
-/* Opacity modifiers for soft fills, rings, and scrims */
-@source inline("{bg,text,border,ring,inset-ring,outline,divide,fill,stroke}-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}/{5,10,15,20,25,30,40,50,60,70,75,80,90,95}");
+/* Tints, on what the guide tints: a fill, its text, its border and its ring. Each step of opacity adds a rule for all
+ * 99 shades, and each rule is written twice, for a browser that can't mix colors. Fourteen steps on nine properties
+ * with their states were 3 of the file's 5 MB. A tint in a state is a role's job (bg-fill-hover) or a tone's. */
+@source inline("{bg,text,border,inset-ring}-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}/{5,10,15,20,30,50,80}");
+/* Lines between items are drawn in a neutral. */
+@source inline("divide-rambutan-{50,{100..900..100},950}/{5,10,15,20}");
+/* White at low strengths, for the rings of a dark-only app. Black is outside the vocabulary: a scrim is bg-scrim. */
+@source inline("{,hover:,focus-visible:}{bg,text,border,ring,inset-ring,outline,divide}-white/{2,5,10,15,20,25,30,40,50,60,70,80}");
 
-@source inline("{hover:,focus-visible:,}{bg,text,ring,inset-ring}-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}/{5,10,15,20,25,30,40,50}");
-
-/*
- * Role utilities — what a colour is for, in dark, light and increased contrast (roles.css).
- * An app that supports light uses these instead of raw longan and rambutan utilities.
- * tests/styles.test.ts holds each list below to the role table.
- */
+/* Roles: what a color is for, in dark, light and increased contrast (roles.css). An app that supports light uses these
+ * and no raw longan or rambutan. tests/styles.test.ts holds each list below to the role table. */
 @source inline("{bg,text,border,ring,inset-ring,outline,divide,fill,stroke,decoration}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}");
 @source inline("{hover:,focus-visible:,active:,disabled:}{bg,text,border,ring,inset-ring,outline}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}");
-@source inline("{bg,text,border,ring,inset-ring}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}/{5,10,15,20,25,30,40,50}");
+@source inline("{bg,text,border,inset-ring}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}/{5,10,15,20,30,50,80}");
 
-/* Tones: a fruit as four colors, for a badge, an alert, a link or a meter. The seven fruits and the four meanings. */
+/* Tones: a fruit as four colors, for a badge, an alert, a link or a meter. The seven fruits and the four meanings, and
+ * the four colors by name for a shape of the page's own. */
 @source inline("tone-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical,none}");
+@source inline("{bg-(--tone-soft),text-(--tone-soft-text),text-(--tone-ink),bg-(--tone-ink),inset-ring-(--tone-ring),border-(--tone-ring)}");
 
-/* Type: italics with the font's own slant, and a class for each of Monaspace's joined-symbol sets. */
+/* The Bruh's own three colors, and no color at all. */
+@source inline("{bg,text,border,ring,inset-ring,outline,fill,stroke}-bruh-{base,eye,mouth}");
+@source inline("{bg,text,border,fill,stroke}-{transparent,current,inherit}");
+
+/* ---- Edges and corners ---- */
+
+@source inline("rounded-{seed,grape,lychee,mango,pomelo,orb,none}");
+@source inline("rounded-{t,r,b,l,tl,tr,br,bl,s,e,ss,se,ee,es}-{seed,grape,lychee,mango,pomelo,orb,none}");
+/* A corner inside a padded one, as the guide's Nested corners writes it. */
+@source inline("rounded-[calc(var(--radius)-var(--padding))] [--radius:var(--radius-mango)] [--padding:--spacing(4)] [box-shadow:var(--shadow-bloom)]");
+@source inline("border{,-t,-r,-b,-l,-x,-y,-s,-e}{,-0,-2}");
+@source inline("border-{solid,dashed,dotted,none}");
+@source inline("divide-{x,y}{,-0}");
+@source inline("{ring,inset-ring}{,-0,-2} outline{,-0,-2,-none,-hidden} {,-}outline-offset-{0,1,2,4}");
+@source inline("{focus-visible:,hover:}{ring,inset-ring}{,-2} focus-visible:outline{,-2} focus-visible:{,-}outline-offset-{0,1,2}");
+/* Ring strengths, which a surface's hover raises by one step. */
+@source inline("{,hover:}[--surface-ring:var(--ring-{5,10,15,20})]");
+
+/* ---- Type ---- */
+
+@source inline("text-{display-lg,display-md,display-sm,h1,h2,h3,h4,body-lg,body,body-sm,label-lg,label,label-sm,code-lg,code,code-sm,button-lg,button,button-sm,callout,eyebrow}");
+@source inline("font-{argon,krypton,neon,radon,xenon,mono,sans,light,normal,medium,semibold}");
+/* Italics with the font's own slant, and a class for each of Monaspace's joined-symbol sets. */
 @source inline("{italic,not-italic}");
 @source inline("font-ss0{1..9}");
 @source inline("font-ligatures{,-none}");
+@source inline("{,sm:,md:,lg:,xl:}text-{left,center,right,start,end,justify}");
+@source inline("{truncate,text-ellipsis,text-clip,text-wrap,text-nowrap,text-balance,text-pretty,line-clamp-{1..6},line-clamp-none}");
+@source inline("whitespace-{normal,nowrap,pre,pre-line,pre-wrap,break-spaces} {break-normal,break-words,break-all,break-keep,wrap-break-word,wrap-anywhere}");
+@source inline("{tabular-nums,normal-nums,slashed-zero,uppercase,lowercase,capitalize,normal-case,underline,line-through,no-underline,hover:underline,underline-offset-{1,2,4}}");
+@source inline("list-{none,disc,decimal,inside,outside} align-{baseline,top,middle,bottom}");
+
+/* ---- Icons ---- */
 
 /* Icons: the core list, then the Bruh's faces and the fruits, each at 16, 20 and 24. An app with Tailwind gets any of
  * Phosphor's 1,512 by writing its class. A page on this bundle has no Tailwind, so it gets the icons the apps use and
  * the ones no other library has. tests/styles.test.ts holds this line to src/lib/icons/core.json and bruhs.json. */
 @source inline("icon-{archive,arrow-down,arrow-elbow-left-up,arrow-left,arrow-right,arrow-up,arrow-up-right,binary,caret-down,caret-right,caret-up-down,check,circle-half,clock-counter-clockwise,code,copy,dots-three,file-text,film-strip,funnel-simple,gear,hard-drive,hash,image,info,key,keyboard,leaf,link-simple,list,lock,lock-open,magnifying-glass,monitor,moon,music-notes,pause,play,pulse,question,shield-warning,sun,text-aa,trash,warning,warning-circle,x,bruh,bruh-happy,bruh-sad,bruh-surprised,bruh-wink,bruh-asleep,bruh-dead,lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}{,/20,/24}");
 
-/* Forced colours — the two things the guide asks of an app there: outline a surface built from utilities, and give
- * a mark drawn with a background a system colour. */
+/* ---- Layout, at every width ---- */
+
+/* What a page is laid out with, plain and from each breakpoint up. Everything else here comes in one width. */
+@source inline("{,sm:,md:,lg:,xl:}{block,inline-block,inline,flow-root,contents,hidden,flex,inline-flex,grid,inline-grid}");
+@source inline("{,sm:,md:,lg:,xl:}flex-{row,row-reverse,col,col-reverse,wrap,wrap-reverse,nowrap,1,auto,initial,none}");
+@source inline("{,sm:,md:,lg:,xl:}{items-{start,center,end,baseline,stretch},justify-{normal,start,center,end,between,around,evenly,stretch},content-{normal,start,center,end,between,around,evenly,stretch}}");
+@source inline("{,sm:,md:,lg:,xl:}{self,justify-self,place-self}-{auto,start,center,end,stretch} {,sm:,md:,lg:,xl:}self-baseline");
+@source inline("{,sm:,md:,lg:,xl:}{justify-items,place-items,place-content}-{start,center,end,stretch} {,sm:,md:,lg:,xl:}place-content-between");
+@source inline("{,sm:,md:,lg:,xl:}{grow,shrink}{,-0} {,sm:,md:,lg:,xl:}basis-{0,auto,full,1/2,1/3,2/3,1/4,3/4}");
+@source inline("{,sm:,md:,lg:,xl:}{grid-cols,grid-rows}-{{1..12},none,subgrid}");
+@source inline("{,sm:,md:,lg:,xl:}{col,row}-span-{{1..12},full} {,sm:,md:,lg:,xl:}{col,row}-{start,end}-{{1..13},auto} {,sm:,md:,lg:,xl:}{col,row}-auto");
+@source inline("{,sm:,md:,lg:,xl:}grid-flow-{row,col,dense} {auto-cols,auto-rows}-{auto,min,max,fr}");
+@source inline("{,sm:,md:,lg:,xl:}order-{{1..12},first,last,none}");
+@source inline("{,sm:,md:,lg:,xl:}{gap,gap-x,gap-y}-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24}");
+@source inline("{,sm:,md:,lg:,xl:}p{,x,y,t,r,b,l,s,e}-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24}");
+@source inline("{,sm:,md:,lg:,xl:}w-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24,auto,full,fit,min,max,1/2,1/3,2/3,1/4,3/4}");
+
+/* ---- Layout, in one width ---- */
+
+/* The guide spaces with a gap on the parent, so a margin is for the odd nudge, and for auto. */
+@source inline("m{,x,y,t,r,b,l,s,e}-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24}");
+@source inline("{,sm:,md:,lg:,xl:}m{,x,y,t,r,b,l,s,e}-auto");
+@source inline("-m{,x,y,t,r,b,l,s,e}-{px,0.5,1,1.5,2,3,4,5,6,8}");
+@source inline("w-{28,32,36,40,44,48,52,56,60,64,72,80,96,screen}");
+@source inline("h-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24,28,32,36,40,44,48,52,56,60,64,72,80,96,auto,full,fit,min,max,screen,dvh,1/2}");
+@source inline("size-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24,auto,full,fit}");
+@source inline("min-w-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24,32,40,48,56,64,full,fit,min,max} min-h-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24,32,40,48,64,full,fit,screen,dvh,svh}");
+@source inline("max-w-{0,none,full,fit,min,max,screen,3xs,2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,prose,[65ch],[72ch]} max-h-{32,40,48,56,64,72,80,96,none,full,fit,screen,dvh}");
+/* A sheet on a wide window: the guide centers it and gives it a width. */
+@source inline("{sm:,md:,lg:,xl:}max-w-{none,sm,md,lg,xl,2xl,3xl,4xl,5xl}");
+@source inline("aspect-{auto,square,video}");
+@source inline("object-{contain,cover,fill,none,scale-down,center,top,bottom,left,right}");
+
+@source inline("{static,relative,absolute,fixed} {,sm:,md:,lg:,xl:}{static,sticky}");
+@source inline("{inset,inset-x,inset-y,top,right,bottom,left,start,end}-{0,px,0.5,1,1.5,2,3,4,5,6,8,auto,full,1/2}");
+@source inline("-{top,right,bottom,left}-{px,0.5,1,2} {,-}translate-{x,y}-{0,px,1/2,full}");
+/* Stacking is by role. A number is outside the vocabulary. */
+@source inline("z-{raised,sticky,overlay,modal,popover,toast,tooltip} {isolate,isolation-auto}");
+@source inline("overflow{,-x,-y}-{auto,hidden,clip,visible,scroll} overscroll-{auto,contain,none}");
+@source inline("{visible,invisible,sr-only,not-sr-only,focus:not-sr-only}");
+
+/* ---- Behaviour ---- */
+
+@source inline("pointer-events-{none,auto} select-{none,text,all,auto} touch-manipulation resize{,-none,-x,-y}");
+@source inline("cursor-{auto,default,pointer,text,wait,help,move,grab,grabbing,not-allowed} disabled:cursor-not-allowed");
+@source inline("opacity-{0,30,50,60,70,80,100} {hover:opacity-100,disabled:opacity-60} active:scale-[0.98]");
+/* What shows for a pointer and hides for a finger, and the other way round. */
+@source inline("pointer-coarse:{block,flex,hidden,min-h-11,min-w-11}");
+/* What a parent's state shows, as the guide's tooltip does. These two, and no other group or peer variant: there is one
+ * for every class here. An app that needs more has Tailwind write them. */
+@source inline("{group-hover:,group-focus-visible:}opacity-100");
+/* The rule between the cells of a three-column grid, as the guide's Dividers write it. */
+@source inline("[&:not(:nth-child(3n+1))]:{border-l,border-hairline}");
+/* Forced colors: the two things the guide asks of an app there. Outline a surface built from utilities, and give a mark
+ * drawn with a background a system color. */
 @source inline("forced-colors:{outline,-outline-offset-1,bg-[CanvasText]}");
 
-/* White + black opacity helpers (elevation rings, scrims) */
-@source inline("{bg,text,border,ring,inset-ring,outline,divide,fill,stroke}-{white,black}/{2,5,10,15,20,25,30,40,50,60,70,75,80,90,95}");
-@source inline("{hover:,focus-visible:}{bg,ring,inset-ring}-{white,black}/{5,10,15,20,25,30,40}");
+/* ---- Motion ---- */
 
-/* Bruh mascot tokens */
-@source inline("{bg,text,border,ring,inset-ring,outline,fill,stroke}-bruh-{base,eye,mouth}");
-
-/* Fruit radius scale with directional variants */
-@source inline("rounded-{seed,grape,lychee,mango,pomelo,orb}");
-@source inline("rounded-{t,r,b,l,tl,tr,br,bl,s,e,ss,se,ee,es}-{seed,grape,lychee,mango,pomelo,orb}");
-
-/* Monaspace font utilities */
-@source inline("font-{argon,krypton,neon,radon,xenon}");
-
-/* Typography role utilities */
-@source inline("text-{display-lg,display-md,display-sm,h1,h2,h3,h4,body-lg,body,body-sm,label-lg,label,label-sm,code-lg,code,code-sm,button-lg,button,button-sm,callout,eyebrow}");
-
-/* Stacking layers */
-@source inline("z-{raised,sticky,overlay,modal,popover,toast,tooltip}");
-
-/* Motion tokens */
+@source inline("transition{,-colors,-opacity,-transform,-none}");
 @source inline("duration-{blink,fast,standard,slow,bloom}");
 @source inline("ease-{standard,entrance,exit,bloom}");
 /* Enter and leave: four named pairs. */
-@source inline("animate-{fade,rise,drop,pop}-{in,out}");
+@source inline("animate-{fade,rise,drop,pop}-{in,out} animate-none");
 /* And each leaving in the form a script sets it off by: the class waits on the element until `data-leaving` is set. */
 @source inline("data-leaving:animate-{fade,rise,drop,pop}-out");
+@source inline("data-leaving:duration-{blink,fast,standard,slow,bloom}");

@@ -25,3 +25,15 @@ export function compile(classes: string, { css = "", files = {}, sheet = "index"
     rmSync(folder, { recursive: true, force: true });
   }
 }
+
+/** The compiled bundle as the build writes it from src/styles/bundle.css now, before finish-bundle.mjs. */
+export function compileBundle(): string {
+  mkdirSync(path.join(root, "dist"), { recursive: true });
+  const folder = mkdtempSync(path.join(root, "dist", ".compile-"));
+  try {
+    execFileSync(path.join(root, "node_modules/.bin/tailwindcss"), ["-i", path.join(root, "src/styles/bundle.css"), "-o", path.join(folder, "out.css"), "--minify"], { cwd: root, stdio: "pipe" });
+    return readFileSync(path.join(folder, "out.css"), "utf8");
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}

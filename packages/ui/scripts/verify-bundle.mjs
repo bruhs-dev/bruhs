@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Fails when a class the docs promise compiles to nothing. Tailwind drops unknown
- * utilities silently, which is how `duration-fast` shipped without any CSS behind it.
- * Run after `pnpm build`, against the precompiled bundle.
+ * Fails when a class the docs promise compiles to nothing, and when a built file weighs more than it may. Tailwind
+ * drops unknown utilities silently, which is how `duration-fast` shipped without any CSS behind it. What else the
+ * stylesheet holds, and what it must not, is tests/bundle.test.ts's to say. Run after `pnpm build`.
  */
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -21,6 +21,16 @@ if (script.toString() !== shipped(readFileSync(new URL("../src/script/index.mjs"
 const scriptSize = gzipSync(script, { level: 9 }).length;
 if (scriptSize > SCRIPT_LIMIT) {
   console.error(`dist/bruhs.js is ${scriptSize} bytes compressed. The limit is ${SCRIPT_LIMIT}: make it smaller, or raise the limit and say so in the changelog.`);
+  process.exit(1);
+}
+
+// The stylesheet is held to a size of its own, which every page on it pays. Each step of opacity added to the palette's
+// tints in bundle.css is about 80 KB, and 4 KB compressed.
+const STYLESHEET_LIMIT = { whole: 1_800_000, compressed: 160_000 };
+const stylesheet = { whole: Buffer.byteLength(css), compressed: gzipSync(css, { level: 9 }).length };
+for (const kind of ["whole", "compressed"]) {
+  if (stylesheet[kind] <= STYLESHEET_LIMIT[kind]) continue;
+  console.error(`dist/bruhs.css is ${stylesheet[kind]} bytes ${kind}. The limit is ${STYLESHEET_LIMIT[kind]}: list fewer classes in src/styles/bundle.css, or raise the limit and say so in the changelog.`);
   process.exit(1);
 }
 
@@ -108,14 +118,9 @@ if (missingIcons.length) {
 const carried = [...core, ...own];
 const strays = [...iconClasses].filter((name) => !carried.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "").replace(/-fill$/, "")) && !carried.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "")));
 if (strays.length) {
-  console.error(`dist/bruhs.css holds ${strays.length} icon class(es) it should not: ${strays.slice(0, 8).join(", ")}. The bundle carries the core icons and Bruhs' own, and no other; find where the build's scan met them.`);
+  console.error(`dist/bruhs.css holds ${strays.length} icon class(es) it should not: ${strays.slice(0, 8).join(", ")}. The bundle carries the core icons and Bruhs' own, and no other: look for them in src/styles/bundle.css.`);
   process.exit(1);
 }
-// The build's scan reads the package's own files. A class only a test names has no business in the bundle.
-if (css.includes(".md\\:font-ss02")) {
-  console.error("dist/bruhs.css holds md:font-ss02, which only the package's tests name. Keep tests out of the bundle's scan: @source not in bundle.css.");
-  process.exit(1);
-}
-
 console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} icon classes: ${core.length} core icons and ${own.length} of Bruhs' own, at three sizes`);
 console.log(`verify-bundle: dist/bruhs.js is ${script.length} bytes, ${scriptSize} compressed, of ${SCRIPT_LIMIT} allowed`);
+console.log(`verify-bundle: dist/bruhs.css is ${stylesheet.whole} bytes, ${stylesheet.compressed} compressed, of ${STYLESHEET_LIMIT.whole} and ${STYLESHEET_LIMIT.compressed} allowed`);

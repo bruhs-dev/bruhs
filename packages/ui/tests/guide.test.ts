@@ -114,7 +114,8 @@ test("the readme says whose the fonts are and where their license is", () => {
   const license = readme.slice(readme.indexOf("## License"));
   // The package is MIT. The fonts in it are not: they are GitHub Next's, under the SIL Open Font License.
   assert.match(license, /SIL Open Font License/);
-  assert.match(license, /`fonts\/OFL\.txt`/);
+  // An installed copy has the fonts in dist/fonts alone.
+  assert.match(license, /`(?:dist\/)?fonts\/OFL\.txt`/);
 });
 
 test("the guide and the readme say the extended fonts need serving too", () => {
@@ -138,7 +139,7 @@ test("the guide's icons section describes the classes, and no other set", () => 
   }
   // The set it described before, and the markup that went with it.
   assert.doesNotMatch(section, /Heroicons|viewBox|<svg/);
-  // A reader copies these, and the compiled bundle's build reads the guide for class names: each is an icon the bundle has.
+  // A reader copies these, on a page with the compiled bundle too: each is an icon the bundle has.
   const shown = [...section.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)].map((match) => match[1]);
   assert.ok(shown.length >= 8, `section 11 shows only ${shown.length} icon classes`);
   for (const name of shown) assert.ok(carried(name), `section 11 shows icon-${name}, which the compiled bundle does not hold`);
@@ -207,7 +208,7 @@ test("the 0.7.0 entry tells an app that took the old guide's icon set what chang
 test("every example in the guide writes an icon as a class, and names a core icon", () => {
   // A placeholder for an inline SVG says to paste a drawing in, which is what the Icons section says not to do.
   assert.deepEqual(guide.match(/<svg\b[^>]*>\s*<!-- icon -->\s*<\/svg>/g) ?? [], []);
-  // The compiled bundle's build reads this file for class names, and the bundle carries the core icons only.
+  // A page on the compiled bundle has the core icons, the faces and the fruits, and no others.
   // A file name such as icon-192.png, which the brand assets write, is not a class.
   const shown = [...guide.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-]|\.png)/g)].map((match) => match[1]).filter((name) => !["only", "set", "unknown"].includes(name));
   assert.ok(shown.length >= 60, `the guide shows only ${shown.length} icon classes`);

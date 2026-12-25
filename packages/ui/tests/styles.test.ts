@@ -1190,11 +1190,6 @@ describe("the compiled bundle", () => {
     assert.equal(read("bundle.css").match(/@source inline\("[^"]*icon-/g)?.length, 1, "bundle.css safelists icons in more than one place");
   });
 
-  test("keeps the package's tests out of its scan", () => {
-    // Tailwind reads the package's own files for class names, and a class only a test names would ship in the bundle.
-    assert.match(read("bundle.css"), /^@source not "\.\.\/\.\.\/tests";$/m);
-  });
-
   test("is finished by taking the theme's root-path font rules out", () => {
     const scripts = JSON.parse(read("../../package.json")).scripts;
     for (const name of ["build", "build:unminified"]) assert.match(scripts[name], /tailwindcss -i \.\/src\/styles\/bundle\.css -o \.\/dist\/bruhs\.css(?: --minify)? && node scripts\/finish-bundle\.mjs/, `${name} does not finish the bundle`);

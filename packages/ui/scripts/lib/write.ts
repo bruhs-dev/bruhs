@@ -1,12 +1,19 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
 /**
- * Writes a generated file, or with `check` leaves it alone and exits 1 when it differs from `content`, naming the
+ * Writes a generated file, making its folder if there is none, or with `check` leaves it alone and exits 1 when it differs from `content`, naming the
  * command that regenerates it.
  */
 export function writeOrCheck(file: string, content: string, check: boolean, regenerate: string): void {
   if (!check) {
-    writeFileSync(file, content);
+    try {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    } catch (error) {
+      console.error(`${file} can't be written: ${(error as Error).message}`);
+      process.exit(1);
+    }
     return;
   }
   let current: string | null = null;

@@ -22,9 +22,17 @@
   ],
   "files": [
     "src/",
-    "fonts/",
-    "scripts/",
+    "scripts/*.mjs",
+    "scripts/lib/*.mjs",
+    "scripts/lib/*.d.mts",
+    "!scripts/build-script.mjs",
+    "!scripts/finish-bundle.mjs",
+    "!scripts/only-pnpm.mjs",
+    "!scripts/script-file.mjs",
+    "!scripts/verify-*.mjs",
     "dist/",
+    "!dist/.*",
+    "!dist/tokens/scripts/**/*.d.ts",
     "AGENTS.md",
     "CHANGELOG.md",
     "README.md",
@@ -56,13 +64,13 @@
     "./dist/bruhs.js": "./dist/bruhs.js",
     "./dist/fonts/*": "./dist/fonts/*",
     "./AGENTS.md": "./AGENTS.md",
-    "./CHANGELOG.md": "./CHANGELOG.md"
+    "./CHANGELOG.md": "./CHANGELOG.md",
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css --minify && node scripts/finish-bundle.mjs && node scripts/build-script.mjs && pnpm run copy-fonts && rm -rf ./dist/tokens && tsc -p tsconfig.build.json",
-    "copy-fonts": "rm -rf ./dist/fonts && cp -r ./fonts ./dist/fonts",
-    "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && node scripts/finish-bundle.mjs && node scripts/build-script.mjs && pnpm run copy-fonts",
-    "prepublishOnly": "pnpm run build",
+    "build": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css --minify && node scripts/finish-bundle.mjs && node scripts/build-script.mjs && rm -rf ./dist/fonts && cp -r ./fonts ./dist/fonts && rm -rf ./dist/tokens && tsc -p tsconfig.build.json",
+    "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && node scripts/finish-bundle.mjs && node scripts/build-script.mjs && rm -rf ./dist/fonts && cp -r ./fonts ./dist/fonts",
+    "prepublishOnly": "node scripts/only-pnpm.mjs && pnpm run build",
     "test": "node --test 'tests/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json",
     "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && node scripts/tokens.mjs json --check && node scripts/tokens.mjs fonts-css --check && node scripts/tokens.mjs fonts-bundle-css --check && node scripts/tokens.mjs icons --check && node scripts/tokens.mjs icons-own --check && node scripts/tokens.mjs icons-module --check && node scripts/swift-tokens.mjs ../swift/Sources/BruhsTheme/BruhsTokens.swift --check && pnpm run typecheck && pnpm run test"
@@ -89,6 +97,48 @@
     }
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      "./styles/*": "./src/styles/*",
+      "./logo": {
+        "types": "./dist/tokens/src/lib/logo.d.ts",
+        "default": "./dist/tokens/src/lib/logo.js"
+      },
+      "./brand": {
+        "types": "./dist/tokens/src/lib/brand.d.ts",
+        "default": "./dist/tokens/src/lib/brand.js"
+      },
+      "./brand/card": {
+        "types": "./dist/tokens/src/lib/brand-card.d.ts",
+        "default": "./dist/tokens/src/lib/brand-card.js"
+      },
+      "./lint-native": "./scripts/lib/lint-native.mjs",
+      "./dither": {
+        "types": "./dist/tokens/src/lib/dither.d.ts",
+        "default": "./dist/tokens/src/lib/dither.js"
+      },
+      "./oklch": {
+        "types": "./dist/tokens/src/lib/oklch.d.ts",
+        "default": "./dist/tokens/src/lib/oklch.js"
+      },
+      "./semantic": {
+        "types": "./dist/tokens/src/lib/semantic.d.ts",
+        "default": "./dist/tokens/src/lib/semantic.js"
+      },
+      "./tokens.json": "./src/lib/tokens.json",
+      "./icons": {
+        "types": "./dist/tokens/src/lib/icons/index.d.ts",
+        "default": "./dist/tokens/src/lib/icons/index.js"
+      },
+      "./icons/*": "./src/lib/icons/*",
+      "./script": "./src/script/index.mjs",
+      "./fonts/*": "./dist/fonts/*",
+      "./dist/bruhs.css": "./dist/bruhs.css",
+      "./dist/bruhs.js": "./dist/bruhs.js",
+      "./dist/fonts/*": "./dist/fonts/*",
+      "./AGENTS.md": "./AGENTS.md",
+      "./CHANGELOG.md": "./CHANGELOG.md",
+      "./package.json": "./package.json"
+    }
   }
 }

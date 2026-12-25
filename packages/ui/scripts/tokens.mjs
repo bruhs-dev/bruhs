@@ -22,8 +22,30 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadTables } from "../src/lib/icons/load.mjs";
+import { readArguments } from "./lib/arguments.mjs";
 import { emitIconsModule } from "./lib/emit-icons-module.mjs";
+import { fontsFolder } from "./lib/fonts-folder.mjs";
 import { load } from "./load.mjs";
+
+const { words, flags, refuse } = readArguments({
+  command: "bruhs-theme-tokens",
+  usage: `<target> [file] [--check]
+  roles-css [file]         the roles as CSS variables (default: src/styles/roles.css in the package)
+  json [file]              every token as JSON (default: src/lib/tokens.json in the package)
+  fonts-css [file]         every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css in the package)
+  fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css in the package)
+  icons [file]             every Phosphor icon's drawing (default: src/lib/icons/phosphor.json in the package), in a checkout only
+  icons-own [file]         Bruhs' own drawings (default: src/lib/icons/bruhs.json in the package)
+  icons-module [file]      the core icons as a module, for a canvas (default: src/lib/icons/index.ts in the package)
+  swift <file>             colours, roles, radii and motion for native Mac apps
+  palette-ts <file>        the palette as sRGB hex in a TypeScript module, for React Native
+  react-native <file>      the palette, the roles in each appearance, radii, motion and fonts, for React Native
+  --check                  write nothing, and fail when the file differs from the tokens`,
+  flags: { check: "flag" },
+  most: 2,
+});
+const [target, named] = words;
+const { check = false } = flags;
 
 const { emitFontFaces } = await load("scripts/lib/emit-font-faces");
 const { emitIcons, phosphorDir } = await load("scripts/lib/emit-icons");
@@ -48,8 +70,8 @@ const quoted = (text) => (/\s/.test(text) ? JSON.stringify(text) : text);
 const TARGETS = {
   "roles-css": { emit: () => emitRolesCss(), file: inPackage("src/styles/roles.css") },
   json: { emit: (theme) => emitTokensJson(theme, version()), file: inPackage("src/lib/tokens.json") },
-  "fonts-css": { emit: () => emitFontFaces("/fonts/"), file: inPackage("src/styles/fonts.css") },
-  "fonts-bundle-css": { emit: () => emitFontFaces("./fonts/"), file: inPackage("src/styles/fonts-bundle.css") },
+  "fonts-css": { emit: () => emitFontFaces("/fonts/", fontsFolder()), file: inPackage("src/styles/fonts.css") },
+  "fonts-bundle-css": { emit: () => emitFontFaces("./fonts/", fontsFolder()), file: inPackage("src/styles/fonts-bundle.css") },
   icons: { emit: () => emitIcons(phosphorDir()), file: inPackage("src/lib/icons/phosphor.json") },
   "icons-own": { emit: () => emitOwnIcons(), file: inPackage("src/lib/icons/bruhs.json") },
   "icons-module": { emit: () => emitIconsModule(loadTables()), file: inPackage("src/lib/icons/index.ts") },
@@ -58,31 +80,11 @@ const TARGETS = {
   "react-native": { emit: (theme) => emitReactNative(theme) },
 };
 
-const [target, ...rest] = process.argv.slice(2);
-const check = rest.includes("--check");
-// Anything else that starts with a dash is a flag this command doesn't have, never the file: a mistyped --check
-// would otherwise be written as a file and pass.
-const unknown = rest.some((arg) => arg.startsWith("-") && arg !== "--check");
-const named = rest.find((arg) => !arg.startsWith("-"));
+if (!target) refuse("it needs a target");
+if (!Object.hasOwn(TARGETS, target)) refuse(`there is no target called ${target}`);
 const spec = TARGETS[target];
-const file = named ?? spec?.file;
-if (!spec || !file || unknown || rest.length > (named ? 1 : 0) + (check ? 1 : 0)) {
-  console.error(
-    [
-      "usage: bruhs-theme-tokens <target> [file] [--check]",
-      "  roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)",
-      "  json [file]        every token as JSON (default: src/lib/tokens.json in the package)",
-      "  fonts-css [file]   every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css in the package)",
-      "  fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css in the package)",
-      "  icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json in the package), in a checkout only",
-      "  icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts in the package)",
-      "  swift <file>       colours, roles, radii and motion for native Mac apps",
-      "  palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native",
-      "  react-native <file>  the palette, the roles in each appearance, radii, motion and fonts, for React Native",
-    ].join("\n"),
-  );
-  process.exit(2);
-}
+const file = named ?? spec.file;
+if (!file) refuse(`${target} needs a file to write`);
 
 const theme = readTheme();
 assertRolesExist(theme);

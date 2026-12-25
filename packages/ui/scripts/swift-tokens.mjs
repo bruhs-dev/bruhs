@@ -9,7 +9,20 @@
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readArguments } from "./lib/arguments.mjs";
 import { load } from "./load.mjs";
+
+const { words, flags, refuse } = readArguments({
+  command: "bruhs-theme-swift",
+  usage: `<output.swift> [--check]
+  <output.swift>  the file to write
+  --check         write nothing, and fail when the file differs from the tokens`,
+  flags: { check: "flag" },
+  most: 1,
+});
+const [output] = words;
+const { check = false } = flags;
+if (!output) refuse("it needs a file to write");
 
 const { semanticColors } = await load("src/lib/semantic");
 const { emitSwift } = await load("scripts/lib/emit-swift");
@@ -17,16 +30,8 @@ const { assertRolesExist } = await load("scripts/lib/roles");
 const { readTheme } = await load("scripts/lib/theme");
 const { writeOrCheck } = await load("scripts/lib/write");
 
-const [output, flag, ...extra] = process.argv.slice(2);
-// A flag where the file belongs is a mistake, never the file's name.
-if (!output || output.startsWith("-") || (flag && flag !== "--check") || extra.length) {
-  console.error("usage: bruhs-theme-swift <output.swift> [--check]");
-  process.exit(2);
-}
-
 const theme = readTheme();
 assertRolesExist(theme);
-const check = flag === "--check";
 // The hint runs from the folder this command was run in, so it names this script and the file from there.
 const quoted = (text) => (/\s/.test(text) ? JSON.stringify(text) : text);
 writeOrCheck(output, emitSwift(theme), check, `node ${quoted(path.relative(process.cwd(), fileURLToPath(import.meta.url)))} ${quoted(output)}`);

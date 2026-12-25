@@ -1,9 +1,11 @@
 {
-  // Compiles the token writers to dist/tokens for an installed copy: under node_modules Node won't run TypeScript.
-  // A checkout runs the sources as they are.
+  // Compiles the package's TypeScript to dist/tokens for an installed copy: under node_modules Node won't run it. The
+  // commands load the writers from there (scripts/load.mjs), and publishConfig.exports in package.json points each
+  // module an app imports at its compiled file and the types beside it. A checkout runs the sources as they are.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
+    "declaration": true,
     "outDir": "dist/tokens",
     "rootDir": ".",
     "rewriteRelativeImportExtensions": true

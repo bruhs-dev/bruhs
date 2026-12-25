@@ -13,44 +13,41 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readArguments } from "./lib/arguments.mjs";
+import { fontsFolder } from "./lib/fonts-folder.mjs";
 import { load } from "./load.mjs";
 
-const usage = "Usage: bruhs-theme-brand <folder> --name <name> [--short-name <name>] [--logos] [--card <line>] [--check]";
-const args = process.argv.slice(2);
-const usageError = () => {
-  console.error(usage);
-  process.exit(2);
-};
-/** A flag's value, or undefined when the flag is absent. A flag with no value, or another flag after it, is a mistake. */
-const option = (flag) => {
-  const at = args.indexOf(flag);
-  if (at < 0) return undefined;
-  const value = args[at + 1];
-  if (value === undefined || value.startsWith("--")) usageError();
-  return value;
-};
-const folder = args[0] && !args[0].startsWith("--") ? args[0] : undefined;
-const name = option("--name");
-if (!folder || !name) usageError();
-const shortName = option("--short-name");
-const line = option("--card");
-const logos = args.includes("--logos");
-const check = args.includes("--check");
-
-const { CARD_LAYOUT, brandPlan, isCurrent, loadRenderer, sourceOf, stamp } = await load("scripts/lib/brand-files");
+const { words, flags, refuse } = readArguments({
+  command: "bruhs-theme-brand",
+  usage: `<folder> --name <name> [--short-name <name>] [--logos] [--card <line>] [--check]
+  <folder>             the app's public folder
+  --name <name>        the app's name
+  --short-name <name>  the name under a home screen icon, when the name is too long for one
+  --logos              add each expression as an SVG, under bruhs/
+  --card <line>        add card.png, the card for a shared link, with this line under the name
+  --check              write nothing, and fail when a file is not what the tokens draw`,
+  flags: { name: "value", "short-name": "value", card: "value", logos: "flag", check: "flag" },
+  most: 1,
+});
+const [folder] = words;
+const { name, "short-name": shortName, card: line, logos = false, check = false } = flags;
+if (!folder) refuse("it needs the app's public folder");
+if (!name) refuse("it needs the app's name, as --name");
 
 /** Ends the command with one line, for a fault of the setup rather than of the command. */
-function fail(message) {
+function stop(message) {
   console.error(message);
   process.exit(1);
 }
+
+const { CARD_LAYOUT, brandPlan, isCurrent, loadRenderer, sourceOf, stamp } = await load("scripts/lib/brand-files");
 const { icoOf } = await load("src/lib/brand");
 
 /** What the card is drawn from: the app's name and line, in the design site's card, over the nine scales' middle shades. */
 async function cardInput() {
   const tokens = JSON.parse(readFileSync(fileURLToPath(new URL("../src/lib/tokens.json", import.meta.url)), "utf8"));
   const hex = (token) => tokens.colors[token].hex;
-  const font = (family) => readFileSync(fileURLToPath(new URL(`../fonts/Monaspace${family}Variable.woff`, import.meta.url)));
+  const font = (family) => readFileSync(path.join(fontsFolder(), `Monaspace${family}Variable.woff`));
   const { bruhSvg } = await load("src/lib/brand");
   const scales = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"];
   return {
@@ -71,6 +68,18 @@ const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 // The card's stamp: everything it is drawn from, with the fonts by their hashes.
 const cardKey = card && JSON.stringify({ layout: CARD_LAYOUT, input: card.input, fonts: { krypton: digest(card.fonts.krypton), neon: digest(card.fonts.neon) } });
 const plan = brandPlan({ name, shortName, logos }, cardKey);
+
+/** Writes one of the app's files, making the folder it goes in. */
+function write(file, bytes) {
+  const target = path.join(folder, file);
+  try {
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, bytes);
+  } catch (error) {
+    stop(`bruhs-theme-brand: ${target} can't be written: ${error.message}`);
+  }
+}
+
 const read = (file) => {
   try {
     return readFileSync(path.join(folder, file));
@@ -88,24 +97,22 @@ if (check) {
   }
   console.log(`bruhs-theme-brand: ${plan.length} files in ${folder} match the tokens`);
 } else {
-  const render = plan.some((entry) => "svg" in entry || "card" in entry) ? await loadRenderer().catch((error) => fail(error.message)) : undefined;
+  const render = plan.some((entry) => "svg" in entry || "card" in entry) ? await loadRenderer().catch((error) => stop(error.message)) : undefined;
   for (const entry of plan) {
-    const target = path.join(folder, entry.path);
-    mkdirSync(path.dirname(target), { recursive: true });
     if ("text" in entry) {
-      writeFileSync(target, entry.text);
+      write(entry.path, entry.text);
       continue;
     }
     if ("card" in entry) {
       const { cardSvg } = await load("src/lib/brand-card").catch((error) => {
         if (error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
-        fail("bruhs-theme-brand lays a card out with satori and draws it with @resvg/resvg-js. Add both to the app's development dependencies.");
+        stop("bruhs-theme-brand lays a card out with satori and draws it with @resvg/resvg-js. Add both to the app's development dependencies.");
       });
-      writeFileSync(target, stamp(render(await cardSvg(card.input, card.fonts), entry.width), sourceOf(entry)));
+      write(entry.path, stamp(render(await cardSvg(card.input, card.fonts), entry.width), sourceOf(entry)));
       continue;
     }
     const png = stamp(render(entry.svg, entry.width), sourceOf(entry));
-    writeFileSync(target, entry.ico ? icoOf([{ size: entry.width, data: png }]) : png);
+    write(entry.path, entry.ico ? icoOf([{ size: entry.width, data: png }]) : png);
   }
   console.log(`bruhs-theme-brand: wrote ${plan.length} files to ${folder}`);
 }

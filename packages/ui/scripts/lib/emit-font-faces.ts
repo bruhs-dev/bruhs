@@ -53,8 +53,8 @@ function standIns(): string[] {
   });
 }
 
-export function emitFontFaces(prefix: FontPrefix): string {
-  const fonts = path.join(packageRoot(), "fonts");
+/** `fonts` is the folder the files are read from. A published copy keeps them elsewhere: see fonts-folder.mjs. */
+export function emitFontFaces(prefix: FontPrefix, fonts: string = path.join(packageRoot(), "fonts")): string {
   const file = (family: string) => `Monaspace${family}Variable`;
   const core = FAMILIES.map((family) => face(family, `url("${prefix}${file(family)}.woff2") format("woff2"),\n    url("${prefix}${file(family)}.woff") format("woff")`));
   const extended = FAMILIES.map((family) =>

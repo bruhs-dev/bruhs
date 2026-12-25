@@ -312,8 +312,8 @@ describe("the icons no library has", () => {
   test("the compiled stylesheet holds all sixteen at the three sizes, beside the core icons", () => {
     const bundle = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
-    // 47 core icons and these sixteen, each at three sizes. The fill cuts the guide shows compile beside them.
+    // 47 core icons and these sixteen, each at three sizes, and no fill cut.
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.filter((name) => !/-fill(?:\\\/\d+)?$/.test(name)).length, 189);
+    assert.equal(classes.length, 189);
   });
 });
