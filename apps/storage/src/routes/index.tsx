@@ -230,7 +230,7 @@ function StatStrip({ summary }: { summary: ScanSummary }) {
       <Stat
         label="Scan time"
         value={`${summary.elapsedMs.toLocaleString()} ms`}
-        badge={summary.engine === "bulk" ? "Bulk" : "Standard"}
+        badge={summary.engine === "bulk" ? undefined : "Standard"}
       />
     </div>
   );

@@ -97,7 +97,7 @@ describe("the web app's page, on the theme's classes", () => {
     );
   });
 
-  test("the hint beside the map is a neutral alert with its icon, and the engine's name is a badge in words", () => {
+  test("the hint beside the map is a neutral alert with its icon, and only the slower engine is a badge, in words", () => {
     const page = source();
     assert.ok(
       page.includes(
@@ -109,7 +109,10 @@ describe("the web app's page, on the theme's classes", () => {
     // to the row, so the four figures stand on one line. With less, this one stood lower than the other three.
     assert.ok(page.includes('<span className="badge -my-1.5">{badge}</span>'));
     assert.ok(
-      page.includes('badge={summary.engine === "bulk" ? "Bulk" : "Standard"}'),
+      page.includes(
+        'badge={summary.engine === "bulk" ? undefined : "Standard"}',
+      ),
+      "a badge marks the slower engine alone, not every scan",
     );
     assert.doesNotMatch(page, /surface-well text-body-sm/);
   });
