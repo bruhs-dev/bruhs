@@ -58,7 +58,7 @@ export function KindLegend({ bytes, glyphs, active, onToggle }: Props) {
       >
         By kind
       </h2>
-      <ul className="-mx-2 space-y-px">
+      <ul role="list" className="-mx-2 space-y-px">
         {rows.map((kind) => (
           <li key={kind}>
             <button

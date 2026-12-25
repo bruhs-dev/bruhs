@@ -30,7 +30,7 @@ const day = sampleDay;
       </div>
     ))
   }
-  <ul class="flex flex-col gap-1">
+  <ul role="list" class="flex flex-col gap-1">
     {
       day.xp.map(({ skill, amount }) => (
         <li class="flex items-center gap-2">
@@ -41,7 +41,7 @@ const day = sampleDay;
       ))
     }
   </ul>
-  <ul class="flex flex-wrap justify-center gap-1.5" aria-label="loot">
+  <ul role="list" class="flex flex-wrap justify-center gap-1.5" aria-label="loot">
     {
       day.loot.map((stack) => (
         <li class="well slot" aria-label={stack.label}>

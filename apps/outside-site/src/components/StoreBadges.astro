@@ -15,7 +15,7 @@ const BADGES = {
 
 {
   stores.length > 0 && (
-    <ul class="flex flex-wrap items-center gap-4" aria-label="get outside">
+    <ul role="list" class="flex flex-wrap items-center gap-4" aria-label="get outside">
       {stores.map((store) => {
         const badge = BADGES[store.id];
         return (

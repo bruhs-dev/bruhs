@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -476,4 +476,288 @@ test("edge: a corner, a zero width and a neighbor's color pass, in classes and i
 
 test("edge: CSS that names the theme's own color variables, or sets the parts apart, fails", () => {
   assert.equal(edges({ "a.css": `.a { border-left: 3px solid var(--color-accent); }\n.b { border-left-width: 4px; border-color: var(--color-lychee-500); }\n.c { box-shadow: 3px 0 0 var(--color-danger-fill) inset; }\n.d { box-shadow: inset var(--tone-ink) 3px 0; }\n` }), 4);
+});
+
+/** The lines of one file that fail, as `line rule`, in order. Many cases go in one file, since each run is a process. */
+function failing(name: string, lines: readonly string[], flags: readonly string[] = []): string[] {
+  const { stderr } = lint({ [name]: `${lines.join("\n")}\n` }, flags);
+  return stderr.split("\n").flatMap((line) => line.match(/^\S+?:(\d+):\d+ {2}([\w-]+) {2}/)?.slice(1).join(" ") ?? []);
+}
+/** Checks that each of these lines fails that rule once, and that nothing else does. */
+function eachFails(rule: string, name: string, lines: readonly string[]): void {
+  assert.deepEqual(failing(name, lines), lines.map((_, index) => `${index + 1} ${rule}`), lines.join("\n"));
+}
+const allPass = (name: string, lines: readonly string[]): void => assert.deepEqual(failing(name, lines), [], lines.join("\n"));
+
+test("color: a raw color fails on a line that also links or names something", () => {
+  eachFails("color", "page.html", [
+    `<a href="/x" class="bg-[#123456]">a</a>`,
+    `<button id="save" class="bg-[#123456]">b</button>`,
+    `<div data-id="3" style="color:#123456">c</div>`,
+    `<a href="#add" style="border: 1px solid #0a0a0a">d</a>`,
+  ]);
+});
+
+test("color: a hash that names an element is no color", () => {
+  allPass("page.tsx", [
+    `document.querySelector("#add"); document.querySelectorAll<HTMLElement>(".x, #feed"); row.closest("#bed"); row.matches('#face');`,
+    `const A = <a href="#add">a</a>;`,
+    `const B = <Link to={open ? "#add" : "#feed"}>b</Link>;`,
+    `const C = <svg fill="url(#add)"><use xlinkHref="#fade" xlink:href="#fade" href='#fade' /></svg>;`,
+    `const items = [{ href: "#add", label: "Add" }];`,
+    `if (location.hash === "#add") open();`,
+    `const issue = "#123"; const later = ["#4821", "#123"];`,
+    `const D = <p>Fixed by Ann (#123456), and #add.</p>;`,
+    "const css = `.a, #feed{}\\nmain #face{}`;",
+  ]);
+  allPass("a.css", [`.a, #feed{}`, `main #face{}`, `:is(#add, #feed) { margin: 0; }`, `.b { fill: url(#add); }`, `a:hover, #bed {`, `}`]);
+});
+
+test("color: a raw color still fails wherever one is written", () => {
+  eachFails("color", "a.ts", [
+    `export const ink = "#abc";`,
+    `export const line = { color: "#123" };`,
+    `export const black = "#000";`,
+    `export const all = ["#facade", ""];`,
+    `export const fade = "linear-gradient(#abc, transparent)";`,
+    "export const box = `<rect fill=\"#123\"/>`;",
+    "export const mix = `rgb(${red} 0 0)`;",
+    `export const wide = "color(display-p3 1 0 0)";`,
+    `export const lab = "lab(50% 0 0)";`,
+  ]);
+  eachFails("color", "a.css", [
+    `.a { color: #123; }`,
+    `#add { border: 1px solid #0a0a0a; }`,
+    `.b { color: hwb(0 0% 0%); }`,
+    `.c { color: lab(50% 0 0); }`,
+    `.d { color: lch(50% 0 0); }`,
+    `.e { color: color(display-p3 1 0 0); }`,
+    `.f { @apply bg-[#123456]; }`,
+  ]);
+  eachFails("color", "b.tsx", [
+    `export const A = () => <i style={{ color: "#abc" }} />;`,
+    `export const B = () => <i style={{ border: "1px solid #abc" }} />;`,
+    `export const C = () => <Ridge from="#abcdef" />;`,
+    `export const D = () => <i className={\`p-4 \${open ? "bg-[#abc]" : ""}\`} />;`,
+  ]);
+});
+
+test("color: a mix of tokens and a function that is only called color pass", () => {
+  allPass("a.css", [`.a { color: color-mix(in oklab, var(--role-text) 50%, transparent); }`]);
+  allPass("a.ts", [`const ink = color(name);`, `const other = lab(name) + lch(name);`]);
+});
+
+test("a slash and a star inside a string open no comment", () => {
+  eachFails("recipe", "page.html", [`<input accept="image/*"><i class="bg-pandan-500/15 inset-ring-pandan-400/20 text-label-sm"></i> <i title="*/"></i>`]);
+  assert.deepEqual(
+    failing("a.ts", [`const posts = glob("./posts/*.md");`, `const late = "animate-pulse";`, `const all = "https://x/*";`, `const spin = 'animate-spin';`, `const deep = "./**/*.ts"; /* over */`]),
+    ["2 animation", "4 animation"],
+  );
+  assert.deepEqual(failing("a.css", [`@import "./all/*.css";`, `.a { background: url(https://x.dev/*); color: #123456; }`, `/* .b { color: #123456; } */`]), ["2 color"]);
+});
+
+test("an apostrophe in text, or a quote in a regular expression, swallows nothing", () => {
+  assert.deepEqual(
+    failing("page.tsx", [
+      `export const A = () => <p>don't</p>; // animate-pulse isn't here`,
+      `export const B = () => <p>It's <b className="animate-pulse">late</b>, isn't it?</p>;`,
+      `const quote = /["'\`]/g; const half = total / 2; const ratio = (a + b) / c; // animate-spin`,
+      `const spin = "animate-spin";`,
+      `const inside = /[/"]/.test(line) ? "animate-bounce" : \`it's \${late ? "animate-ping" : "" /* animate-spin */}\`;`,
+      `/* don't: animate-pulse */ const last = "it's";`,
+    ]),
+    ["2 animation", "4 animation", "5 animation", "5 animation"],
+  );
+  assert.deepEqual(
+    failing("page.astro", [`---`, `// don't`, `const a = "x";`, `---`, `<p>It's a comma, isn't it? <!-- animate-pulse --></p>`, `{/* animate-pulse */}`, `{open && <p>don't <i class="animate-pulse" /></p>}`, `<p title="it's">x</p>`]),
+    ["7 animation"],
+  );
+  assert.deepEqual(
+    failing("card.svelte", [`<p class="p-4 {open ? "animate-pulse" : ""}">it's {#if open}<b>x</b>{/if} late</p>`, `<i class="p-4 {late ? "rounded" : ""}"></i>`, `<style>`, `  .a { color: #123456; &:hover #add { margin: 0; } }`, `</style>`]),
+    ["1 animation", "2 radius", "4 color"],
+  );
+});
+
+test("palette: Tailwind's colors fail on one side's border and in a shadow", () => {
+  eachFails("palette", "page.html", [
+    `<i class="border-t-red-500"></i>`,
+    `<i class="border-x-gray-200"></i>`,
+    `<i class="hover:border-s-black"></i>`,
+    `<i class="shadow-red-500"></i>`,
+    `<i class="drop-shadow-black/50"></i>`,
+    `<i class="bg-taupe-500"></i>`,
+  ]);
+});
+
+test("shadow: a drop shadow fails however it is written, and one drawn inside passes", () => {
+  eachFails("shadow", "page.html", [
+    `<i class="shadow"></i>`,
+    `<i class="hover:shadow p-4"></i>`,
+    `<i class="drop-shadow"></i>`,
+    `<i class="drop-shadow-md"></i>`,
+    `<i class="shadow-[0_4px_12px_black]"></i>`,
+    `<i class="shadow-[inset_0_1px_0_white,0_4px_12px_var(--role-scrim)]"></i>`,
+    `<i class="drop-shadow-[0_1px_2px_black]"></i>`,
+  ]);
+  allPass("page.html", [
+    `<i class="shadow-[inset_0_1px_0_white]"></i>`,
+    `<i class="shadow-[var(--shadow-bloom)] shadow-(--shadow-bloom) shadow-none shadow-bloom"></i>`,
+    `<i class="inset-shadow-[0_1px_2px_black]"></i>`,
+    `<i class="shadow-[0_0_0_1px_var(--role-hairline)]"></i>`,
+    `<i class="[box-shadow:var(--shadow-bloom)]"></i>`,
+  ]);
+});
+
+test("a number written out in brackets fails, as its class would", () => {
+  eachFails("radius", "page.html", [`<i class="rounded-[6px]"></i>`, `<i class="rounded-tl-[.5rem]"></i>`, `<i class="rounded-[6px_2px]"></i>`, `<i class="rounded-[calc(6px*2)]"></i>`]);
+  eachFails("z-index", "page.html", [`<i class="z-[999]"></i>`, `<i class="md:-z-[1]"></i>`, `<i class="z-[-1]"></i>`]);
+  eachFails("motion", "page.html", [`<i class="duration-[250ms]"></i>`, `<i class="duration-[.25s]"></i>`, `<i class="ease-[cubic-bezier(0.4,0,0.2,1)]"></i>`]);
+  eachFails("type", "page.html", [`<i class="text-[length:13px]"></i>`, `<i class="text-[.8rem]"></i>`, `<i class="text-[13px]/5"></i>`, `<i class="text-[calc(1rem+2px)]"></i>`]);
+  eachFails("weight", "page.html", [`<i class="font-[700]"></i>`]);
+});
+
+test("a value in brackets that follows something else passes", () => {
+  allPass("page.html", [
+    `<i class="rounded-[calc(var(--radius)-var(--padding))] rounded-[inherit] rounded-[50%] rounded-[0.5em] rounded-(--radius-lychee) rounded-[0]"></i>`,
+    `<i class="z-[var(--z-modal)] z-[calc(var(--z-modal)+1)] z-(--z-toast) z-[auto] z-0"></i>`,
+    `<i class="duration-[var(--duration-fast)] duration-(--duration-fast) ease-[var(--ease-exit)]"></i>`,
+    `<i class="text-[color:var(--tone-ink)] text-[length:var(--size)] text-[clamp(1rem,4vw,2rem)] text-(--tone-ink)"></i>`,
+  ]);
+  allPass("a.ts", [`const words = /rounded-[0-9]+ z-[0-9]+ duration-[1-9]/;`]);
+});
+
+test("a style block is read as CSS, on its own lines", () => {
+  const block = [
+    `<p class="text-fg">white, and #123456</p>`,
+    `<style>`,
+    `  /* a white card, border: 1px solid #123456 */`,
+    `  .a, #feed { color: var(--role-text); }`,
+    `  .b { border: 1px solid #123456; }`,
+    `  .c { @apply rounded; }`,
+    `</style>`,
+    `<p class="rounded">x</p>`,
+  ];
+  for (const name of ["page.astro", "page.svelte", "page.vue", "page.html"]) assert.deepEqual(failing(name, block), ["5 color", "6 radius", "8 radius"], name);
+  assert.deepEqual(failing("page.astro", [`<style>`, `  .white { color: white; }`, `</style>`], ["--light"]), ["2 neutral"]);
+});
+
+test("a short word that is also English or a name fails only as a class", () => {
+  allPass("card.tsx", [
+    `export function Card({ rounded = true, shadow }: Props) {`,
+    `  const area = Math.round(rounded ? 1 : 2); // rounded, with a shadow`,
+    `  const kind = "rounded"; const said = "The corners are rounded, with no shadow.";`,
+    `  return <Card rounded shadow={shadow} className={cn(rounded && "rounded-seed", button({ rounded: true }))}>The corners are rounded, ease-in and all.</Card>;`,
+    `}`,
+    `const card = cva("p-4", { variants: { rounded: { true: "rounded-seed" } } });`,
+  ]);
+  allPass("a.css", [`.a::before { content: "rounded"; }`, `.rounded { margin: 0; }`, `.ease-in { opacity: 0; }`]);
+});
+
+test("a short word fails wherever a class is evidently written", () => {
+  eachFails("radius", "card.tsx", [
+    `export const shape = "px-3 rounded border";`,
+    `export const A = () => <i className="rounded" />;`,
+    `export const B = () => <i className={cn("p-4", open && "rounded")} />;`,
+    `export const C = () => <i className={open ? "rounded" : ""} />;`,
+    `export const D = () => <i className={clsx({ rounded: open })} />;`,
+    `export const cardClass = "rounded";`,
+    `node.classList.add("rounded");`,
+    `export const row = "The best class is rounded-lg";`,
+    "export const html = `<p class=\"rounded\">${open}</p>`;",
+  ]);
+  eachFails("motion", "a.ts", [`const move = { easing: "ease-in" };`, `const css = "transition ease-in-out p-4";`]);
+  eachFails("motion", "a.css", [`.a { transition: opacity var(--duration-fast) ease-in; }`]);
+});
+
+test("list: a list with its markers gone and no role fails, and the message says what to add and why", () => {
+  const out = lint({ "page.html": `<ul class="flex">\n<li>a</li>\n</ul>\n<ol\n  class="grid"\n  id="x"\n>\n<li>b</li>\n</ol>\n` });
+  assert.equal(out.status, 1);
+  const found = of("list", out.stderr);
+  assert.equal(found.length, 2, out.stderr);
+  assert.match(found[0], /page\.html:1:1 {2}list {2}"<ul>": .*Safari.*role="list"/);
+  assert.match(found[1], /page\.html:4:1 {2}list {2}"<ol>": /);
+  eachFails("list", "app.tsx", [
+    `export const A = () => <ul className="flex">{rows.map((row) => <li key={row}>{row}</li>)}</ul>;`,
+    `export const B = () => open && <ul><li>b</li></ul>;`,
+    "export const html = `<ul class=\"flex\">${rows}</ul>`;",
+  ]);
+});
+
+test("list: a list with a role, with markers, in a nav or in long text passes", () => {
+  allPass("page.astro", [
+    `<ul role="list"><li>a</li></ul>`,
+    `<ul`,
+    `  class="flex"`,
+    `  role="list"`,
+    `><li>a</li></ul>`,
+    `<ul role="tree"></ul><ul {...rest}></ul>`,
+    `<ul class="ml-4 list-disc"><li>a</li></ul><ol class="list-decimal"><li>b</li></ol>`,
+    `<nav aria-label="Pages"><div><br><ul class="flex"><li>a</li></ul></div></nav>`,
+    `<article class="prose prose-sm"><ul><li>a</li></ul></article>`,
+    `<!-- <ul class="flex"> --> {/* <ul class="flex"> */}`,
+    `<p>{"Write a <ul> for a list."}</p>`,
+  ]);
+  allPass("post.mdx", [`# A post`, `<ul>`, `<li>a</li>`, `</ul>`]);
+  // The nav has closed by here.
+  assert.deepEqual(failing("page.html", [`<nav><a href="/">Home</a></nav>`, `<ul class="flex"><li>a</li></ul>`]), ["2 list"]);
+});
+
+test("an ignore comment at the end of a line of code silences that line alone", () => {
+  assert.deepEqual(
+    failing("a.css", [`.a { color: #123456; } /* bruhs-theme-ignore: a brand's own */`, `.b { color: #123456; }`, `/* bruhs-theme-ignore: a brand's own */`, `.c { color: #123456; }`, `.d { color: #123456; }`]),
+    ["2 color", "5 color"],
+  );
+  assert.deepEqual(
+    failing("a.tsx", [
+      `const a = "#123456"; // bruhs-theme-ignore: a brand's own`,
+      `const b = "#123456";`,
+      `// bruhs-theme-ignore: a brand's own,`,
+      `// which its rules ask for`,
+      `const c = "#123456";`,
+      `const D = () => (`,
+      `  <p>`,
+      `    {/* bruhs-theme-ignore: a brand's own,`,
+      `        which its rules ask for */}`,
+      `    <i className="bg-[#123456]" />`,
+      `    <i className="bg-[#123456]" />`,
+      `  </p>`,
+      `);`,
+    ]),
+    ["2 color", "11 color"],
+  );
+});
+
+test("--help says how to use it, and a flag it doesn't know is an error", () => {
+  for (const flag of ["--help", "-h"]) {
+    const out = lint({}, [flag]);
+    assert.equal(out.status, 0, out.stderr);
+    for (const word of ["--light", "--skip", "--ignore", "bruhs-theme-ignore"]) assert.ok(out.stdout.includes(word), `${flag} leaves out ${word}`);
+  }
+  for (const flag of ["--lihgt", "-l", "--light=yes"]) {
+    const out = lint(RAW, [flag]);
+    assert.equal(out.status, 2, flag);
+    assert.ok(out.stderr.includes(`"${flag}"`), out.stderr);
+  }
+  for (const flag of ["--skip", "--ignore"]) assert.equal(lint(RAW, [flag]).status, 2, `${flag} with nothing after it`);
+});
+
+test("--skip and --ignore take their value after an equals sign too", () => {
+  const files = { "dark.html": `<i class="z-10 rounded-lg"></i>\n` };
+  assert.equal(lint(files).status, 1);
+  assert.equal(lint(files, ["--skip=z-index,radius"]).status, 0);
+  assert.equal(lint(files, ["--ignore=dark"]).status, 0);
+  assert.equal(lint(files, ["--skip=nothing"]).status, 2);
+});
+
+test("a link to a file that is gone is left out, and a path that is gone is an error", () => {
+  const folder = mkdtempSync(path.join(tmpdir(), "bruhs-theme-lint-"));
+  try {
+    writeFileSync(path.join(folder, "a.css"), ".a { margin: 0; }\n");
+    symlinkSync(path.join(folder, "gone.css"), path.join(folder, "link.css"));
+    const run = (where: string) => spawnSync(process.execPath, [linter, where], { cwd: folder, encoding: "utf8" });
+    assert.equal(run(".").status, 0, run(".").stderr);
+    assert.equal(run("gone").status, 2);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

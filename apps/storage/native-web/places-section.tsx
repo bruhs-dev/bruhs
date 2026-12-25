@@ -58,7 +58,7 @@ export function Places({
       >
         Places
       </h2>
-      <ul className="-mx-2 space-y-px">
+      <ul role="list" className="-mx-2 space-y-px">
         {places.map((place) => {
           const row = (
             <>

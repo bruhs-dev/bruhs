@@ -147,7 +147,6 @@ function ScanView({ result }: { result: ResultEvent }) {
               aria-label="Folder path"
               className="min-w-0 flex-1 overflow-x-auto"
             >
-              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops a list's role once its markers are styled away */}
               <ol role="list" className="breadcrumb text-code flex-nowrap">
                 {stack.map((p, i) => {
                   const node = findByPath(tree, p);

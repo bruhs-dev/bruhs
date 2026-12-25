@@ -12,7 +12,7 @@ import { products } from "@/lib/worlds";
         <h1 class="text-h3 text-fg">Bruhs</h1>
         <p class="max-w-sm text-body text-balance text-fg-secondary">Apps, games and tools with one face.</p>
       </header>
-      <ul class="flex flex-col">
+      <ul role="list" class="flex flex-col">
         {products.map(({ id, name, href, about }) => (
           <li data-to={id} class="product relative flex flex-col gap-1 py-3">
             <a href={href} class="text-display-sm text-fg-secondary">{name}</a>
@@ -22,7 +22,7 @@ import { products } from "@/lib/worlds";
       </ul>
       <footer class="flex max-w-sm flex-col gap-1 text-body-sm text-fg-secondary">
         <p class="text-balance">A Bruhs account keeps your progress in Bruhs games.</p>
-        <ul class="flex gap-5">
+        <ul role="list" class="flex gap-5">
           <li><a class="link link-quiet inline-block py-2" href="/privacy">Privacy</a></li>
           <li><a class="link link-quiet inline-block py-2" href="https://github.com/bruhs-dev/bruhs">GitHub</a></li>
           <li><a class="link link-quiet inline-block py-2" href="https://bnle.me">bnle.me</a></li>

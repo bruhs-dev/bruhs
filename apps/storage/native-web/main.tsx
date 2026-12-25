@@ -563,7 +563,7 @@ function DiskMap() {
                 >
                   Grew since {growth.since}
                 </h2>
-                <ul className="-mx-2 space-y-px">
+                <ul role="list" className="-mx-2 space-y-px">
                   {grew.map((row) => (
                     <li key={row.path}>
                       <PathRow
@@ -612,7 +612,7 @@ function DiskMap() {
                 >
                   {writersHeading(growth.since, growth.writersSince)}
                 </h2>
-                <ul className="space-y-px">
+                <ul role="list" className="space-y-px">
                   {growth.writers.map((writer, index) => (
                     <li
                       key={writer.name}
@@ -649,7 +649,7 @@ function DiskMap() {
                 >
                   Couldn’t read
                 </h2>
-                <ul className="space-y-0.5">
+                <ul role="list" className="space-y-0.5">
                   {unreadable.slice(0, UNREADABLE_SHOWN).map((folder) => (
                     <li
                       key={folder.path}

@@ -145,7 +145,7 @@ const live = listings(STORES);
       <div class="mx-auto flex max-w-5xl flex-col gap-8 px-5">
         <p class="text-lg leading-relaxed text-rambutan-300 md:hidden">{pitch}</p>
         <h2 id="how" class="text-3xl font-bold text-durian-400 shadowed">how it works</h2>
-        <ol class="grid gap-6 md:grid-cols-3">
+        <ol role="list" class="grid gap-6 md:grid-cols-3">
           {
             steps.map((step, index) => (
               <li class="panel flex flex-col gap-3 p-5">
@@ -231,7 +231,7 @@ const live = listings(STORES);
                 })
               }
             </fieldset>
-            <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-rambutan-500">
+            <ul role="list" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-rambutan-500">
               {
                 pinKey.map((pin) => (
                   <li class="flex items-center gap-2">
@@ -257,7 +257,7 @@ const live = listings(STORES);
                       {blocker ? <p class="leading-relaxed text-lychee-400">{blocker}</p> : null}
                     </div>
                     {finds.length ? (
-                      <ul class="flex flex-wrap gap-3">
+                      <ul role="list" class="flex flex-wrap gap-3">
                         <li class="sr-only">to gather here:</li>
                         {finds.map((find) => (
                           <li class="flex flex-col items-center gap-1" title={find.label}>
@@ -298,7 +298,7 @@ const live = listings(STORES);
               steps.
             </p>
           </div>
-          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul role="list" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {
               SKILLS.map((skill) => (
                 <li class="well flex items-center gap-3 p-3">
@@ -320,7 +320,7 @@ const live = listings(STORES);
               food make every step go further.
             </p>
           </div>
-          <ul class="panel grid grid-cols-3 gap-4 p-5 sm:grid-cols-6" aria-label="outfits">
+          <ul role="list" class="panel grid grid-cols-3 gap-4 p-5 sm:grid-cols-6" aria-label="outfits">
             {
               SKINS.map((skin) => (
                 <li class="flex flex-col items-center gap-2 text-center">
@@ -343,7 +343,7 @@ const live = listings(STORES);
             <p class="leading-relaxed text-rambutan-300">
               start a party and share its invite code. each week, members race on daily step totals.
             </p>
-            <ul class="mt-auto flex items-end gap-3 pt-2" aria-label="a party of bruhs">
+            <ul role="list" class="mt-auto flex items-end gap-3 pt-2" aria-label="a party of bruhs">
               {
                 PARTY.map((skin) => (
                   <li set:html={spriteSvg(bruhArt(skin), 48, getSkin(skin).name)} />

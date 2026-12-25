@@ -9,6 +9,18 @@
     // the ignore file is in use. `files.includes` already limits checks to src/.
     "useIgnoreFile": false
   },
+  "linter": {
+    "rules": {
+      "a11y": {
+        // Safari drops a list's role once its markers are styled away, as the
+        // theme does, so bruhs-theme-lint asks for role="list" on each one.
+        "noRedundantRoles": {
+          "level": "error",
+          "options": { "ignoreElements": ["ul", "ol"] }
+        }
+      }
+    }
+  },
   "files": {
     "includes": [
       "src/**",
