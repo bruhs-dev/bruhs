@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "@bruhs/theme/styles/index.css";
+/* The tokens and the type. The game draws its own buttons and panels, so it leaves out the theme's component classes. */
+@import "@bruhs/theme/styles/base.css";
 
 /* Tailwind writes a rule for every class it reads, and the sketches in the docs name plenty. */
 @source not "../../docs";
@@ -435,6 +436,13 @@
   .post .row { display: flex; flex-wrap: wrap; gap: 8px; padding: 3px; }
   .post .key { flex: 1 0 auto; display: grid; place-content: center; min-height: 48px; }
   @media (min-width: 700px) { .post { grid-template-columns: auto minmax(0, 1fr); } .post .row { flex-direction: column; } }
+
+  /* The page for an address that isn't there: the raft from the app's icon, with nothing around it. */
+  .lost { --ink: var(--color-longan-950); display: grid; align-content: center; justify-items: center; gap: 12px; min-height: 100dvh; padding: 32px 16px; text-align: center; font-size: 16px; line-height: 1.5; color: var(--color-rambutan-50); }
+  .lost img { margin-bottom: 12px; image-rendering: pixelated; }
+  .lost h1 { font: 700 40px/1.05 var(--font-pixel); color: var(--color-durian-200); text-wrap: balance; }
+  .lost .key { display: grid; place-content: center; margin-top: 12px; }
+  .lost .key:focus-visible { outline: 3px solid var(--color-durian-200); outline-offset: 5px; }
 
   /* Where the lists come from. */
   .credits { --ink: var(--color-longan-950); display: grid; gap: 28px; max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: 32px 16px 48px; font-size: 16px; line-height: 1.5; color: var(--color-rambutan-50); }

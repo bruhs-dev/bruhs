@@ -7,12 +7,13 @@
   },
   "scripts": {
     "dev": "bruhs-theme-fonts && portless run astro dev",
-    "build": "bruhs-theme-fonts && astro build",
+    "build": "bruhs-theme-fonts && astro build && cp dist/longidude/404.html dist/404.html",
     "preview": "astro preview",
     "brand": "node scripts/icons.ts",
     "card": "node scripts/card.ts",
-    "check": "astro check && bruhs-theme-lint src && pnpm run brand --check && pnpm run test && pnpm run build",
+    "check": "astro check && bruhs-theme-lint src && pnpm run brand --check && pnpm run test && pnpm run build && pnpm run test:built",
     "test": "node --test 'test/*.test.ts'",
+    "test:built": "node --test test/built/*.test.ts",
     "astro": "astro"
   },
   "portless": {

@@ -9,7 +9,7 @@ The design and its reasons are in [`apps/longidude/docs/design.md`](docs/design.
 ```bash
 pnpm dev:longidude              # longidude-bruhs.localhost
 PORTLESS=0 pnpm dev:longidude   # a plain port
-pnpm check:longidude            # types, theme lint, icons, tests, build
+pnpm check:longidude            # types, theme lint, icons, tests, build, what was built
 ```
 
 In development, `?day=3` opens any day.
