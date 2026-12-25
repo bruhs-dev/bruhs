@@ -691,6 +691,59 @@
   }
 
   /*
+   * Sidebar: the places of an app, on the canvas and quieter than what they lead to. `sidebar` goes on the `nav`,
+   * `sidebar-heading` names a group and `sidebar-item` is a link. The place the person is in is the link with
+   * `aria-current`. Its mark is neutral, not the selection tint, since it is on show the whole time. Medium is as
+   * wide as regular in Monaspace, so the mark moves nothing.
+   */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(5);
+  }
+  .sidebar-heading {
+    padding: 0 --spacing(3) --spacing(1);
+    color: var(--role-text-tertiary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+  }
+  .sidebar-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: --spacing(2);
+    padding: --spacing(1) --spacing(3);
+    border-radius: var(--radius-grape);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: var(--duration-blink);
+    transition-timing-function: var(--ease-standard);
+  }
+  .sidebar-item:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .sidebar-item:hover {
+      background-color: var(--role-fill);
+      color: var(--role-text);
+    }
+  }
+  .sidebar-item[aria-current]:not([aria-current="false"]) {
+    background-color: var(--role-fill-hover);
+    color: var(--role-text);
+    font-weight: 500;
+  }
+
+  /*
    * Command palette: `palette` beside `dialog`. A field, a list of `menu-item` rows under headings, a line for when
    * nothing matches, and the keys that work in it. Focus stays in the field: the row the arrow keys are on is
    * marked `aria-selected="true"`, and takes the selection tint.
@@ -783,15 +836,15 @@
     font-size: 0.875rem;
     line-height: 1.5;
   }
-  /* The keys that work in it, shown only where there is a keyboard to press. */
+  /*
+   * Key hints: a line of keys and what each does, shown only where there is a keyboard to press. `palette-keys` is
+   * the same line at the foot of a palette.
+   */
+  .key-hints,
   .palette-keys {
     display: none;
-    height: 2.5rem;
-    flex-shrink: 0;
     align-items: center;
     gap: --spacing(5);
-    padding: 0 --spacing(4);
-    border-top: 1px solid var(--role-hairline);
     color: var(--role-text-secondary);
     font-family: var(--font-argon), var(--font-fallback);
     font-size: 0.75rem;
@@ -800,15 +853,26 @@
     letter-spacing: 0.025em;
     white-space: nowrap;
   }
+  .palette-keys {
+    height: 2.5rem;
+    flex-shrink: 0;
+    padding: 0 --spacing(4);
+    border-top: 1px solid var(--role-hairline);
+  }
   @media (pointer: fine) {
+    .key-hints,
     .palette-keys {
       display: flex;
     }
   }
-  .palette-keys > span {
+  :is(.key-hints, .palette-keys) > span {
     display: inline-flex;
     align-items: center;
     gap: --spacing(1.5);
+  }
+  /* The caps of one combination sit closer than a cap and its word. */
+  :is(.key-hints, .palette-keys) > span > .kbd + .kbd {
+    margin-inline-start: --spacing(-1);
   }
 
   /* The tooltip bubble. Show it from the trigger (group-hover, popover or JS); keep an
@@ -848,6 +912,33 @@
     line-height: 1;
   }
 
+  /*
+   * Copy button: `copy-button` beside `btn`, or alone, with what it says before and after as `copy-idle` and
+   * `copy-done`. Both sit in one cell, so it is as wide as the longer one and changes no size when it is pressed.
+   * The theme's script copies and marks it `data-copied` for a moment.
+   */
+  .copy-button {
+    display: inline-grid;
+    align-items: center;
+  }
+  .copy-idle,
+  .copy-done {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: --spacing(1.5);
+  }
+  .btn.copy-button > :is(.copy-idle, .copy-done) {
+    justify-content: center;
+  }
+  .copy-done,
+  .copy-button[data-copied] > .copy-idle {
+    visibility: hidden;
+  }
+  .copy-button[data-copied] > .copy-done {
+    visibility: visible;
+  }
+
   .code-block {
     display: block;
     overflow-x: auto;
@@ -868,6 +959,15 @@
     color: var(--role-text);
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 0.875em;
+  }
+
+  /*
+   * What waits before it shows: put `show-late` on the box around a spinner or a skeleton, and a wait that is over in
+   * 200ms shows neither. Its room is held from the start. It goes on the box, since both have an animation of
+   * their own.
+   */
+  .show-late {
+    animation: bruhs-late 200ms step-end;
   }
 
   /* Inherits its size from font-size or a size-* utility and its colour from currentColor.
@@ -1921,6 +2021,7 @@
     }
     .tab,
     .list-row,
+    .sidebar-item,
     .disclosure > summary {
       min-height: 2.75rem;
     }
@@ -2087,12 +2188,14 @@
      */
     .menu-item,
     .list-row,
+    .sidebar-item,
     .segmented-item {
       position: relative;
     }
     .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]:not([data-selected="false"]))::after,
     .menu-item[data-highlighted]::after,
     .list-row:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"])::after,
+    .sidebar-item[aria-current]:not([aria-current="false"])::after,
     .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])::after {
       content: "";
       position: absolute;
@@ -2103,7 +2206,8 @@
     }
     @media (hover: hover) {
       .menu-item:hover:not(:disabled, [aria-disabled="true"])::after,
-      .list-row:hover:not(:disabled, [aria-disabled="true"])::after {
+      .list-row:hover:not(:disabled, [aria-disabled="true"])::after,
+      .sidebar-item:hover::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -2175,7 +2279,8 @@
     }
     /* A row's focus ring sits inside the row, just within its frame. */
     .menu-item:focus-visible,
-    .list-row:focus-visible {
+    .list-row:focus-visible,
+    .sidebar-item:focus-visible {
       outline-offset: -4px;
     }
     /* A linked row under the pointer takes a frame, and the ring round the one with focus the system's color. */
@@ -2257,6 +2362,12 @@
   }
 }
 
+/* Nothing to see until it ends, and its room held. */
+@keyframes bruhs-late {
+  from {
+    visibility: hidden;
+  }
+}
 @keyframes bruhs-spin {
   to {
     rotate: 360deg;

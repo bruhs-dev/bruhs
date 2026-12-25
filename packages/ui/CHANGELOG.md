@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.12.0 (2026-12-24)
+
+App pieces. What the frame of an app is made of, and what it does while a person waits. Nothing an app already has looks different.
+
+### Added
+
+- **`sidebar`, `sidebar-heading` and `sidebar-item`.** The places of an app, on the canvas and quieter than the page they lead to. The current one is marked by `aria-current` with a neutral fill and medium weight. Each is 44px tall under a finger.
+- **`copy-button`, with `copy-idle` and `copy-done`.** Both faces sit in one place, so the button never changes size. With the script, `data-copy-text` or `data-copy-from` copies, the button says "Copied", a screen reader hears it, and a refused copy is said in a toast. `bruhs:copy` lets an app say it in its own words.
+- **`copy()` in the script.** It copies text, or a promise of it, which is the one way Safari takes text that is still being fetched.
+- **`data-actions` on a palette's row.** The Right arrow opens a menu of what else the row can do. `bruhs:actions` lets one menu serve every row.
+- **`key-hints`.** A line of keys and what each does, shown only where there is a keyboard. It is `palette-keys` for any place.
+- **`show-late`.** What is inside waits 200ms before it shows and holds its room, so a short wait shows no spinner.
+- **Waiting, Changes and The address,** three parts of section 16: when to show a wait, when to show a change before it is saved, and what a page keeps in its address.
+
+### Changed
+
+- **The script is held to 7 KB compressed,** where it was 6. It is 6.1 KB now, from 5.3.
+- **`palette-keys` sets the caps of one combination closer together,** so they need no wrapper.
+- **Divided grid is section 10.31,** after Sidebar and Copy button.
+
 ## 0.11.0 (2026-12-24)
 
 Plain interfaces. Rules for what to leave out, and what an app needs to keep them. A quote in long text is the one thing that looks different.

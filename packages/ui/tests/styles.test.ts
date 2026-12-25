@@ -819,9 +819,9 @@ describe("a command palette", () => {
     for (const line of ["color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);", "font-size: 0.875rem;"]) assert.ok(status.includes(line), line);
   });
   test("the keys that work in it show only where there is a keyboard to press", () => {
-    assert.ok(ruleOf(".palette-keys").includes("display: none;"));
+    assert.match(components, /\n  \.key-hints,\n  \.palette-keys \{\n    display: none;/);
     assert.ok(insideQuery("pointer: fine", ".palette-keys"));
-    assert.match(components, /@media \(pointer: fine\) \{\s*\.palette-keys \{\s*display: flex;/);
+    assert.match(components, /@media \(pointer: fine\) \{\s*\.key-hints,\s*\.palette-keys \{\s*display: flex;/);
   });
 });
 
@@ -1099,7 +1099,7 @@ describe("tabs", () => {
     assert.ok(ruleOf(".tab:focus-visible").includes("outline-offset: -2px;"));
   });
   test("under a finger a tab is a row 44px tall", () => {
-    assert.ok(coarseRule(".tab,\n    .list-row,\n    .disclosure > summary").includes("min-height: 2.75rem;"));
+    assert.ok(coarseRule(".tab,\n    .list-row,\n    .sidebar-item,\n    .disclosure > summary").includes("min-height: 2.75rem;"));
   });
   test("in forced colors the mark is the system's highlight, and a disabled tab is grayed at full strength", () => {
     const rules = rulesIn(forced);
@@ -1221,5 +1221,21 @@ describe("a row that opens something", () => {
   });
   test("a quote's bar is neutral", () => {
     assert.match(rule(".prose blockquote"), /border-left: 2px solid color-mix\(in oklab, var\(--role-ring\) var\(--ring-20\), transparent\);/);
+  });
+});
+
+describe("the pieces of an app's frame", () => {
+  const css = components;
+  test("a sidebar marks its place with a neutral fill, and with no bar", () => {
+    assert.match(css, /\.sidebar-item\[aria-current\]:not\(\[aria-current="false"\]\) \{\s*background-color: var\(--role-fill-hover\);\s*color: var\(--role-text\);\s*font-weight: 500;/);
+    assert.doesNotMatch(css, /\.sidebar-item[^{]*::before/);
+  });
+  test("a copy button's two faces share one cell, and one of them is always out of sight and out of its name", () => {
+    assert.match(css, /\.copy-idle,\s*\.copy-done \{[^}]*grid-area: 1 \/ 1;/);
+    assert.match(css, /\.copy-done,\s*\.copy-button\[data-copied\] > \.copy-idle \{\s*visibility: hidden;/);
+  });
+  test("what shows late holds its room, and shows at last whatever happens", () => {
+    assert.match(css, /\.show-late \{\s*animation: bruhs-late 200ms step-end;/);
+    assert.match(css, /@keyframes bruhs-late \{\s*from \{\s*visibility: hidden;\s*\}\s*\}/);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * @bruhs/theme/script: the theme's one optional script. Importing it once is all a page does: it listens on the
- * document for the markup the guide describes. These two functions are what an app calls itself.
+ * document for the markup the guide describes. These three functions are what an app calls itself.
  */
 
 /** One of the theme's eleven tones: a fruit, or what a color means. */
@@ -40,9 +40,20 @@ export function leave(element: Element): Promise<void>;
  */
 export function toast(text: string, options?: ToastOptions): ToastHandle;
 
+/**
+ * Copies text and says whether it did. Text still on its way, such as a page being fetched, is handed over as a
+ * promise, inside the press: Safari refuses a write that waited. Given a button, it marks that button `data-copied`
+ * for a moment, tells a screen reader, and says it where it can be seen when the browser refuses.
+ */
+export function copy(text: string | Promise<string>, button?: HTMLElement): Promise<boolean>;
+
 declare global {
   interface GlobalEventHandlersEventMap {
     /** Fired on a tab list, or a palette's list, after the script changes its choice. */
     "bruhs:select": CustomEvent<{ item: Element }>;
+    /** Fired on a button after a copy. Refuse it to say how it went in the app's own words. */
+    "bruhs:copy": CustomEvent<{ ok: boolean; text: string }>;
+    /** Fired on a palette's row before its menu of actions opens. Fill the menu here, or refuse it. */
+    "bruhs:actions": CustomEvent<{ item: HTMLElement; menu: HTMLElement }>;
   }
 }

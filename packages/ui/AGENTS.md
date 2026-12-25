@@ -584,7 +584,7 @@ With a coarse pointer the theme sizes its own controls. A touch screen is known 
 | Kind | What happens | Which |
 |------|--------------|-------|
 | A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`, and the button in a heading of a `table`. `btn-icon` takes 48px both ways. |
-| A row in a stack | Grows to 44px | `menu-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
+| A row in a stack | Grows to 44px | `menu-item`, `sidebar-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
 | A field | 44px tall | `input`, `select`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
 | A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
 
@@ -600,7 +600,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.29.
+Adjust dividers when the column count changes. See section 10.31.
 
 ---
 
@@ -793,6 +793,17 @@ Where the browser can tie one thing to another, the raised part slides from the 
 
 Use `code-block` for horizontal scrolling instead of wrapping. Remove the syntax highlighter's background so the block's background shows.
 
+`key-hints` is a line of keys and what each does. It shows only where there is a fine pointer, and so a keyboard. Two caps side by side read as one combination.
+
+```html
+<div class="key-hints" aria-hidden="true">
+  <span><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd>Search</span>
+  <span><kbd class="kbd">?</kbd>Keys</span>
+</div>
+```
+
+Name the keys that work here and now, five at most, and put the whole list behind `?`. A hint repeats what can be done some other way, so it is hidden from a screen reader. In a palette the line is `palette-keys`.
+
 ### 10.9 Spinner
 
 ```html
@@ -802,6 +813,8 @@ Use `code-block` for horizontal scrolling instead of wrapping. Remove the syntax
 Set the spinner's size with `size-*` or the font size. Set its color with a text color class. Use `--spinner-width` to change the default 2px stroke.
 
 Pair it with visible text or label its button. The spinner slows down for reduced motion.
+
+Put `show-late` on the box around it, so a short wait never shows one: see Waiting in section 16.
 
 ### 10.10 Empty, error and 404 states
 
@@ -1343,6 +1356,19 @@ Say what a row is with words, such as "Current" at its end, and not with a secon
 
 The palette opens near the top of the window and is 34rem tall at most. Its list scrolls. On a phone it sits clear of the keyboard and its rows are 44px. The close button says Esc where there is a key for it and shows a cross under a finger, by the two utilities on what it holds.
 
+Enter runs the main thing a row does. Where a row can do more, such as copy as well as open, name a menu with `data-actions` on the row, inside the palette:
+
+```html
+<button type="button" class="menu-item" role="option" id="file-report" tabindex="-1" aria-selected="true" data-actions="file-actions"><span class="icon-file-text"></span>Report.pdf</button>
+
+<div class="popover w-56" id="file-actions" popover role="menu" aria-label="Actions">
+  <button type="button" class="menu-item" role="menuitem">Copy the path</button>
+  <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
+</div>
+```
+
+With the theme's script, the Right arrow opens that menu under the marked row, once the caret is at the end of what is typed. Left or Escape goes back to the row. A press on an action closes the menu and the palette, unless the action is marked `data-keep-open`. Every row can name the same menu: the script fires `bruhs:actions` on the row first, with the row as `detail.item` and the menu as `detail.menu`, so an app can fill it. Say so in `palette-keys`, with the key and the word "Actions". Safari before 17 has no `popover`, and there the key does nothing.
+
 Everything a palette offers must be reachable some other way as well.
 
 ### 10.28 List row
@@ -1369,7 +1395,61 @@ It takes the plain fill under the pointer. The row that is open now takes the se
 
 A link can't hold a button. A row with an action of its own as well, such as a menu, is a `table` row with a `row-link`: see section 10.21. In a floating menu, use `menu-item`.
 
-### 10.29 Divided grid
+### 10.29 Sidebar
+
+Put `sidebar` on the `nav`, `sidebar-heading` on the name of a group and `sidebar-item` on each link. Mark the place the person is in with `aria-current="page"`.
+
+```html
+<nav class="sidebar w-56" aria-label="Shop">
+  <ul role="list">
+    <li><a href="/" class="sidebar-item">Activity</a></li>
+    <li><a href="/orders" class="sidebar-item" aria-current="page">Orders<span class="ml-auto text-label-sm text-fg-secondary tabular-nums">12</span></a></li>
+  </ul>
+  <div>
+    <p class="sidebar-heading" id="stock">Stock</p>
+    <ul role="list" aria-labelledby="stock">
+      <li><a href="/products" class="sidebar-item">Products</a></li>
+      <li><a href="/suppliers" class="sidebar-item">Suppliers</a></li>
+    </ul>
+  </div>
+</nav>
+```
+
+A sidebar is quieter than the page it leads to. It sits on the canvas in secondary text, with a `border-hairline` between the two and no fill of its own. The current place takes a neutral fill, the full text color and medium weight. It doesn't take the selection tint, since it is on show the whole time, and it has no colored bar.
+
+Give every item an icon or none. Put a count at the end only where the person acts on it, such as orders to pack. Cut a long name with `min-w-0 truncate` on a span around it.
+
+Below `lg:` the sidebar goes away. Put the same links in a `sheet` that a button opens. Under a finger each is 44px tall.
+
+### 10.30 Copy button
+
+Put `copy-button` beside `btn`. `copy-idle` holds what it says at rest and `copy-done` what it says once it has copied.
+
+```html
+<button type="button" class="btn btn-ghost btn-sm copy-button" data-copy-text="pnpm add @bruhs/theme">
+  <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
+  <span class="copy-done"><span class="icon-check"></span>Copied</span>
+</button>
+```
+
+Both sit in the same place, so the button is as wide as the longer one and never changes size.
+
+With the theme's script a press copies `data-copy-text`. `data-copy-from="install"` copies the words of the element with that `id` instead, and is the better one where the text is on the page. The script marks the button `data-copied` for a moment and tells a screen reader what `copy-done` says. When the browser refuses, a toast says so, and the text `data-copy-from` names is selected for the person to copy.
+
+A button with only an icon has an `aria-label` and a word for a screen reader in `copy-done`:
+
+```html
+<button type="button" class="btn btn-ghost btn-icon copy-button" aria-label="Copy link" data-copy-text="https://design.bruhs.dev">
+  <span class="copy-idle"><span class="icon-link-simple"></span></span>
+  <span class="copy-done"><span class="icon-check"></span><span class="sr-only">Copied</span></span>
+</button>
+```
+
+The script fires `bruhs:copy` on the button after each try, with `detail.ok` and `detail.text`. Call `preventDefault()` on it to say how it went in your own words. An app that works out the text at the press calls `copy()`: see section 21.1.
+
+Say "Copied" on the button and nowhere else. Without the script the button does nothing, so show it only once the script has loaded.
+
+### 10.31 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">
@@ -1594,6 +1674,51 @@ A row has two fills. `bg-fill-hover` is where the pointer or the arrow keys are.
 The `btn` classes carry their own pressed state. For a custom filled control, darken the fill by less than a full step: the accent's label on `bg-persimmon-600` is 4.22:1. Use `active:scale-[0.98]` for subtle size feedback.
 
 Use `opacity-60` and `cursor-not-allowed` for disabled styles. Apply the `disabled:` variant to interactive children.
+
+### Waiting
+
+Most waits are over before a person notices them. A spinner that shows for a tenth of a second makes the app feel slower than showing nothing.
+
+| The wait | Show |
+|---|---|
+| Under 200ms | Nothing |
+| Longer | A `skeleton` where the shape is known, a `spinner` where it is not |
+| Longer than ten seconds, or of a known length | A `progress` with what is being done, and a way to stop it |
+
+`show-late` does the first row. Put it on the box around the spinner or the skeleton. It holds the room from the start and shows what is inside after 200ms.
+
+```html
+<p class="show-late flex items-center gap-2 text-body-sm text-fg-secondary" role="status">
+  <span class="spinner size-4" aria-hidden="true"></span>Loading orders
+</p>
+```
+
+Once it shows, keep it for 300ms, even if the data arrives sooner. Something that appears and goes at once reads as a fault.
+
+A button that is working keeps its label and its width, and takes a spinner beside the label. It can't be pressed twice. Leave Save pressable while a form is incomplete, and say what is missing when it is pressed.
+
+### Changes
+
+Show a change at once when it nearly always succeeds, such as a star, a rename or a new order of rows. Send it behind the scenes. If it fails, put back what was there and say so in a toast with "Try again".
+
+Wait for the answer when a wrong one would cost something: a payment, a message to someone else, a name that must be free.
+
+Offer Undo for what can be undone, and ask first only for what can't.
+
+### The address
+
+Someone who reloads the page, goes back or sends the link should see what they were looking at. Keep in the address whatever changes what the page shows:
+
+| Keep in the address | Leave out |
+|---|---|
+| A search, a filter and a sort | What is typed and not sent |
+| The open tab or panel | An open menu or tooltip |
+| The page of a long list | Where the pointer or focus is |
+| The thing that is open beside a list | Anything private, such as an email address |
+
+Add a step to the history for what a person would go back from, such as opening a panel. Replace the address for what they adjust, such as each letter of a search.
+
+Going back also brings back the scroll position and what was typed in a form.
 
 ---
 
@@ -1965,11 +2090,14 @@ It acts on the markup the table below names, wherever that is on the page: any t
 | Shows a checkbox as partly chosen | `input[data-indeterminate]` |
 | Makes a toast, and queues it | `toast()` |
 | Waits for something to leave | `leave()` |
+| Opens the menu of what else a palette's row can do | `[role="option"][data-actions]` in a `dialog.palette`. It names the menu's `id`. |
+| Copies text, says "Copied" on the button, and says when it couldn't | `[data-copy-text]` and `[data-copy-from]` |
+| Copies text the app has, or a promise of it | `copy()` |
 
-The two functions are an app's to call:
+The three functions are an app's to call:
 
 ```js
-import { leave, toast } from "@bruhs/theme/script";
+import { copy, leave, toast } from "@bruhs/theme/script";
 
 const sent = toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
 sent.dismiss();
@@ -1978,11 +2106,15 @@ toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-cir
 
 await leave(row);
 row.remove();
+
+if (await copy(link)) note.textContent = "Copied";
 ```
+
+`copy()` gives back whether it copied. Pass the button after the text, as in `copy(text, button)`, and it shows how it went as section 10.30 says. Text that has to be fetched goes in as a promise, inside the press: Safari refuses a copy that waited for something first.
 
 `toast()` is section 10.26. `leave()` sets `data-leaving` on an element and waits for its animations to end, and no longer than they last. With nothing to play, as for someone who asked for reduced motion, it is over at once.
 
-The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden` and `data-leaving`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, and writes inline styles on a popover it places and on a toast it moves. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
+The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving` and `data-copied`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
 
 It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone. To refuse a press, call `preventDefault()` on it. The script never draws a component, holds an app's data, fetches, or styles anything.
 
@@ -2010,7 +2142,7 @@ There is no global. A page with no build calls `toast()` from a module of its ow
 </script>
 ```
 
-It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 6 KB compressed.
+It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 7 KB compressed.
 
 ### 21.3 The keys
 
@@ -2018,7 +2150,7 @@ It is plain JavaScript with its types beside it, so nothing has to compile it. I
 |---|---|---|
 | Tabs | Left, Right, Home, End | Choose the tab before, the tab after, the first or the last, and move focus to it. Left and Right go round at each end, and change places in a list that reads right to left. A tab that can't be chosen is passed over. |
 | A menu or a list | Down, Up, Home, End, a letter | Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types. |
-| A command palette | Down, Up, Enter, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. |
+| A command palette | Down, Up, Enter, Right, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. Right opens the marked row's actions, where it has some, and Left goes back. |
 | Toasts | F8 | Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. |
 
 Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are.
@@ -2033,6 +2165,7 @@ Escape closes a menu, a dialog and a palette, and gives focus back to what opene
 | A menu on `[popover]` | Opens, closes on Escape or a press outside, and gives focus back. Tab moves through its rows, where the arrows would. Where the browser can't place it, it opens in the middle of the window. |
 | A dialog with `closedby="any"` | Closes on a press outside it where the browser does that itself, and on Escape and its own buttons everywhere |
 | Toast | None can be made. One written into the page shows, and stays. |
+| Copy button | Does nothing. Show it once the script has loaded. |
 | Command palette | Opens when the app calls `showModal()`. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry `tabindex="-1"`: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway. |
 
 ---
@@ -2060,6 +2193,7 @@ Look at the finished screen and ask of each thing on it: what would a person mis
 | A badge on every row | Keep it on the exception |
 | A "View" button on every row | Make the row the target |
 | Two filled buttons | Keep the main one filled |
+| A spinner that flashes | Put `show-late` around it |
 | Something that jumps as the page loads | Hold its room |
 
 ---

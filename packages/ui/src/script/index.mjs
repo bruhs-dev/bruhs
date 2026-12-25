@@ -8,7 +8,7 @@
  * does nothing.
  */
 
-/** Whether there is a page. Without one the module only exports its two functions, which then do nothing. */
+/** Whether there is a page. Without one the module only exports its three functions, which then do nothing. */
 const HAS_PAGE = typeof document !== "undefined";
 /**
  * Set on the document by the first copy of this module to start, so a second copy adds no listeners. It holds the
@@ -26,6 +26,7 @@ const SOME = 'input[data-indeterminate]:not([data-indeterminate="false"])';
 const OFF = '[data-bruhs="off"]';
 const PALETTE = "dialog.palette";
 const OPTION = '[role="option"]';
+const COPIES = "[data-copy-text], [data-copy-from]";
 
 /**
  * Starts an element's leaving and waits for it: sets `data-leaving`, then waits for every animation that started or
@@ -227,6 +228,55 @@ function settle(strays) {
   lift(box);
 }
 
+/* ---------------------------------------------------------------- copying */
+
+/** The clock of each button that says it has copied, so a second press starts it over. */
+const said = new WeakMap();
+
+/** Says something to a screen reader alone, inside the open dialog if there is one: what is behind it is not read. */
+function tell(words) {
+  const box = document.createElement("div");
+  box.setAttribute("role", "status");
+  box.style.cssText = "position:fixed;clip-path:inset(50%)";
+  (modal() ?? document.body).append(box);
+  // A status is read when it changes, and not for what it arrives with.
+  setTimeout(() => (box.textContent = words), 100);
+  setTimeout(() => box.remove(), 2000);
+}
+
+/**
+ * Copies text, or text still on its way, and says whether it did. Safari refuses a write that waited for a fetch and
+ * takes one that holds the promise, so a promise is handed over inside the press. With a button it shows how it went
+ * there: the button's second face, or words where a person can see them. An app that has its own words refuses
+ * `bruhs:copy`.
+ */
+export async function copy(text, button) {
+  const clipboard = globalThis.navigator?.clipboard;
+  const late = typeof text !== "string" && clipboard?.write && window.ClipboardItem;
+  let ok = true;
+  try {
+    if (late) await clipboard.write([new late({ "text/plain": text.then((body) => new Blob([body], { type: "text/plain" })) })]);
+    else await clipboard.writeText(await text);
+  } catch {
+    ok = false;
+  }
+  if (!button) return ok;
+  if (ok) {
+    clearTimeout(said.get(button));
+    button.setAttribute("data-copied", "");
+    said.set(button, setTimeout(() => button.removeAttribute("data-copied"), 1500));
+  }
+  const words = await Promise.resolve(text).catch(() => "");
+  if (!button.dispatchEvent(new CustomEvent("bruhs:copy", { bubbles: true, cancelable: true, detail: { ok, text: words } }))) return ok;
+  if (ok) tell(button.querySelector(".copy-done")?.textContent.trim() || "Copied");
+  else {
+    const source = document.getElementById(button.dataset.copyFrom);
+    if (source) getSelection().selectAllChildren(source);
+    toast(`Couldn't copy. ${source ? "The text is selected." : "Select the text and copy it."}`);
+  }
+  return ok;
+}
+
 /** The element an event came from, or its nearest ancestor that matches, unless it is inside what is marked off. */
 const from = (event, selector) => {
   const found = event.target instanceof Element ? event.target.closest(selector) : null;
@@ -234,6 +284,8 @@ const from = (event, selector) => {
 };
 /** Whether a tab or a row can be chosen: not disabled, and drawn. One that a class hides takes no room. */
 const usable = (item) => !item.disabled && !item.hidden && item.getAttribute("aria-disabled") !== "true" && item.getClientRects().length > 0;
+/** The arrow that goes the way the words do. */
+const ahead = (element) => (getComputedStyle(element).direction === "rtl" ? "ArrowLeft" : "ArrowRight");
 /** Writes an attribute only when it would change, so an app that renders the same value sees nothing happen. */
 const write = (element, name, value) => {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
@@ -262,8 +314,7 @@ function tabKey(event, tab) {
   const list = tab.closest(TABLIST);
   if (!list) return;
   const tabs = own(list, TAB, TABLIST).filter(usable);
-  const forward = getComputedStyle(list).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
-  const step = event.key === forward ? 1 : event.key === "ArrowLeft" || event.key === "ArrowRight" ? -1 : 0;
+  const step = event.key === ahead(list) ? 1 : event.key === "ArrowLeft" || event.key === "ArrowRight" ? -1 : 0;
   const to = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs.at(-1) : step ? tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length] : null;
   if (!to) return;
   event.preventDefault();
@@ -357,11 +408,28 @@ function paletteKey(event, palette) {
   const at = rows.findIndex(marked);
   const field = fieldOf(palette);
   const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? (at < 0 ? 0 : -1) : null;
+  // Past the end of what is typed the forward arrow has nowhere to go, so it goes into the marked row.
+  if (event.key === ahead(palette) && event.target === field && field.selectionStart === field.value.length && rows[at]?.dataset.actions) return actions(event, rows[at]);
   if (step !== null && rows.length) mark(palette, rows[(at + step + rows.length) % rows.length]);
   else if (event.key === "Enter" && event.target === field && rows[at]) rows[at].click();
   else return;
   event.preventDefault();
   if (palette.open) field?.focus();
+}
+
+/** The menu of actions that was last opened, and the row it is for. */
+let acting = {};
+const acts = () => acting.menu?.matches(":popover-open");
+
+/** Opens the menu a palette's row names, under the row. One menu can serve every row: the app fills it when asked. */
+function actions(event, row) {
+  const menu = document.getElementById(row.dataset.actions);
+  if (!menu?.showPopover || !row.dispatchEvent(new CustomEvent("bruhs:actions", { bubbles: true, cancelable: true, detail: { item: row, menu } }))) return;
+  event.preventDefault();
+  acting = { menu, row };
+  menu.showPopover();
+  place(menu, row);
+  rowsOf(menu)[0]?.focus();
 }
 
 /* ---------------------------------------------------------------- where a popover opens */
@@ -378,16 +446,16 @@ const places = (popover) => !CSS.supports("position-area: block-end") && popover
 const placed = new WeakSet();
 
 /** Puts a popover 4px under its button from the button's start edge, or over it, or ending at its end, where that fits. */
-function place(popover) {
+function place(popover, by) {
   placed.add(popover);
-  const button = opener.getBoundingClientRect();
+  const button = by.getBoundingClientRect();
   const box = popover.getBoundingClientRect();
   const wide = document.documentElement.clientWidth;
   const under = button.bottom + 4;
   const over = button.top - 4 - box.height;
   const start = getComputedStyle(popover).direction === "rtl" ? button.right - box.width : button.left;
   const left = start < 0 || start + box.width > wide ? (start < 0 ? button.left : button.right - box.width) : start;
-  Object.assign(popover.style, { inset: "auto", margin: "0", top: `${under + box.height > innerHeight && over >= 0 ? over : under}px`, left: `${Math.max(0, Math.min(left, wide - box.width))}px` });
+  Object.assign(popover.style, { positionArea: "none", inset: "auto", margin: "0", top: `${under + box.height > innerHeight && over >= 0 ? over : under}px`, left: `${Math.max(0, Math.min(left, wide - box.width))}px` });
 }
 
 function onBeforeToggle(event) {
@@ -410,12 +478,12 @@ function onToggle(event) {
   if (event.newState !== "open") {
     // A closed popover carries no place the script worked out: an app or a page that reads it back gets its markup.
     if (placed.delete(popover)) {
-      for (const property of ["inset", "margin"]) popover.style.removeProperty(property);
+      for (const property of ["position-area", "inset", "margin"]) popover.style.removeProperty(property);
       if (!popover.style.length) popover.removeAttribute("style");
     }
     return;
   }
-  if (mine && places(popover)) place(popover);
+  if (mine && places(popover)) place(popover, opener);
   // A menu that its button opened opens with focus on the row that is the choice made, or on its first. One that a
   // script showed, such as a list under a field, and one that opened with focus already inside it, keep theirs.
   if (opener?.popoverTargetElement !== popover || popover.contains(document.activeElement)) return;
@@ -424,10 +492,11 @@ function onToggle(event) {
   (rows.find((row) => row.matches('[aria-checked="true"], [aria-selected="true"]')) ?? rows[0])?.focus();
 }
 
-/** A popover the script placed follows its button as the page scrolls or the window changes size. */
+/** A popover the script placed follows its button, or its row, as the page scrolls or the window changes size. */
 function onMove() {
   const popover = opener?.popoverTargetElement;
-  if (popover && places(popover) && popover.matches(":popover-open")) place(popover);
+  if (popover && places(popover) && popover.matches(":popover-open")) place(popover, opener);
+  if (acts()) place(acting.menu, acting.row);
 }
 
 /* ---------------------------------------------------------------- presses and keys */
@@ -440,7 +509,15 @@ function onClick(event) {
     if (option.hasAttribute("data-keep-open")) fieldOf(option.closest(PALETTE))?.focus();
     else option.closest(PALETTE).close();
   }
+  // So does a press on one of a row's actions, which puts its menu away first.
+  const action = from(event, `${PALETTE} [popover] :is(${ROW})`);
+  if (action && usable(action)) {
+    action.closest("[popover]").hidePopover();
+    if (!action.hasAttribute("data-keep-open")) action.closest(PALETTE).close();
+  }
   if (event.defaultPrevented) return;
+  const copier = from(event, COPIES);
+  if (copier) copy(copier.dataset.copyText ?? document.getElementById(copier.dataset.copyFrom)?.textContent.trim() ?? "", copier);
   opener = from(event, "[popovertarget]") ?? opener;
   const tab = from(event, TAB);
   if (tab && usable(tab)) choose(tab);
@@ -475,11 +552,13 @@ function onKeydown(event) {
   }
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const palette = from(event, PALETTE);
-  if (palette) return paletteKey(event, palette);
+  if (palette && !from(event, "[popover]")) return paletteKey(event, palette);
   const tab = from(event, TAB);
   if (tab) return tabKey(event, tab);
   const menu = from(event, MENU);
-  if (menu) menuKey(event, menu);
+  // Back from a row's actions to the row.
+  if (menu && acts() && /^Arrow[LR]/.test(event.key) && event.key !== ahead(menu)) acting.menu.hidePopover();
+  else if (menu) menuKey(event, menu);
 }
 
 /* ---------------------------------------------------------------- a partly chosen box */
@@ -534,7 +613,7 @@ function start() {
   // one under a finger, which is scrolling the list or about to press.
   document.addEventListener("pointermove", (event) => {
     const option = event.pointerType !== "touch" && (event.movementX || event.movementY) ? from(event, `${PALETTE} ${OPTION}`) : null;
-    if (option && usable(option) && !marked(option)) mark(option.closest(PALETTE), option, false);
+    if (option && usable(option) && !marked(option) && !acts()) mark(option.closest(PALETTE), option, false);
   });
   // Each toast keeps its own clock, and hears here that the page was hidden or shown.
   document.addEventListener("visibilitychange", () => {

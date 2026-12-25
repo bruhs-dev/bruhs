@@ -217,6 +217,8 @@ Its design settles: where the Swift package lives and how Pith links it.
 
 **Plain interfaces** (2026-12-24, package 0.11.0). Ten rules for what to leave out, each beside the component it is about, with `list-row`, `row-link` and the linter's `edge` rule to keep them. The site shows five of them as a "Don't" beside a "Do". See [its design](plain-interfaces/design.md) and [plan](plain-interfaces/plan.md).
 
+**App pieces** (2026-12-24, package 0.12.0). What the frame of an app is made of, after a comparison with Linear, Vercel and Raycast: `sidebar`, `copy-button`, `key-hints` and `show-late`, a menu of actions on a palette's row, and rules for waits, changes and addresses. The site runs on all of them, and its sidebar gave up the colored bar 0.11.0 rules out. See [its design](app-pieces/design.md) and [plan](app-pieces/plan.md). Next are tests of whether an agent follows the guide, and then settings rows once an app needs them.
+
 ## Risks
 
 | Risk | Held by |

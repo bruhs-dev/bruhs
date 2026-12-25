@@ -614,14 +614,14 @@ test("the script has a section of its own after the brand assets, and When in do
 
 test("the script's section names everything the script reads and offers, both ways to load it, and its size", () => {
   const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
-  for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "6 KB"]) {
+  for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "7 KB", "`copy()`", "[data-copy-text]", "[data-copy-from]", "[data-actions]"]) {
     assert.ok(section.includes(text), `the section lacks ${text}`);
   }
-  // What it does, as the design has it: ten rows, each with what it is for.
+  // What it does, as the design has it: thirteen rows, each with what it is for.
   const does = tableOf("21.1 What it does");
-  assert.equal(does.length, 10, `${does.length} rows`);
+  assert.equal(does.length, 13, `${does.length} rows`);
   for (const row of does) assert.equal(row.length, 2, row.join(" | "));
-  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`"]);
+  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`", '`[role="option"][data-actions]`', "`[data-copy-text]`", "`copy()`"]);
   // The keys, by what they work in.
   const keys = tableOf("21.3 The keys");
   assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette", "Toasts"]);
@@ -629,7 +629,7 @@ test("the script's section names everything the script reads and offers, both wa
   for (const text of ["Left", "Right", "Home", "End", "Down", "Up", "a letter", "Enter", "Command K", "Control K"]) assert.ok(keys.flat().join(" ").includes(text), `the keys lack ${text}`);
   // What each piece does without it.
   const without = tableOf("21.4 Without it");
-  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Command palette"]);
+  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Copy button", "Command palette"]);
   // It is honest about a palette: without the script its rows are out of the keyboard's reach as they are written.
   assert.match(without.at(-1)?.[1] ?? "", /tabindex="-1"/);
 });
@@ -637,7 +637,7 @@ test("the script's section names everything the script reads and offers, both wa
 test("the script's section says what it keeps, what it never does, and how it sits beside a framework", () => {
   const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
   // The two functions, with a tone as its class.
-  assert.ok(section.includes('import { leave, toast } from "@bruhs/theme/script";'));
+  assert.ok(section.includes('import { copy, leave, toast } from "@bruhs/theme/script";'));
   assert.ok(section.includes('tone: "tone-critical"'));
   assert.doesNotMatch(section, /tone: "(?!tone-)/);
   for (const text of ["on a server", "twice", "framework", "`preventDefault()`", "never"]) assert.ok(section.includes(text), `the section lacks ${text}`);
@@ -716,4 +716,18 @@ test("no table in the guide puts a badge on every row", () => {
     const marked = rows.filter((row) => row.includes('class="badge')).length;
     if (rows.length > 1) assert.ok(marked < rows.length, "a badge on every row marks none of them");
   }
+});
+
+test("the sidebar, the copy button and the key hints are classes in the guide, and the readme names them", () => {
+  for (const text of ['class="sidebar', 'class="sidebar-heading"', 'class="sidebar-item"', 'aria-current="page"', "no colored bar"]) assert.ok(bodyOf("10.29 Sidebar").includes(text), `10.29 lacks ${text}`);
+  for (const text of ["copy-button", 'class="copy-idle"', 'class="copy-done"', "`data-copy-from", "`bruhs:copy`", "`preventDefault()`", "aria-label"]) assert.ok(bodyOf("10.30 Copy button").includes(text), `10.30 lacks ${text}`);
+  assert.ok(bodyOf("10.8 Code and keys").includes('class="key-hints"'));
+  for (const text of ["`data-actions`", "Right arrow", "`bruhs:actions`", "`data-keep-open`"]) assert.ok(bodyOf("10.27 Command palette").includes(text), `10.27 lacks ${text}`);
+  for (const name of ["sidebar", "sidebar-heading", "sidebar-item", "copy-button", "key-hints", "show-late"]) assert.ok(readmeClasses.includes(`\`${name}\``), `the readme's classes lack ${name}`);
+});
+
+test("the guide says when to show a wait, when to show a change, and what the address keeps", () => {
+  for (const text of ["200ms", "300ms", "`show-late`", "ten seconds"]) assert.ok(bodyOf("Waiting").includes(text), `Waiting lacks ${text}`);
+  for (const text of ["at once", "put back", "Undo"]) assert.ok(bodyOf("Changes").includes(text), `Changes lacks ${text}`);
+  for (const text of ["A search, a filter and a sort", "private", "scroll position"]) assert.ok(bodyOf("The address").includes(text), `The address lacks ${text}`);
 });

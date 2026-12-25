@@ -8,13 +8,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { leave, toast, type ToastHandle, type ToastOptions } from "../src/script/index.mjs";
+import { copy, leave, toast, type ToastHandle, type ToastOptions } from "../src/script/index.mjs";
 
 const root = new URL("../", import.meta.url);
 const source = readFileSync(new URL("src/script/index.mjs", root), "utf8");
 const pack = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
 
-test("on a server it does nothing: importing it throws nothing, adds no global, and its two functions are safe to call", () => {
+test("on a server it does nothing: importing it throws nothing, adds no global, and its three functions are safe to call", () => {
   const program = `
     const before = Object.getOwnPropertyNames(globalThis).sort().join();
     const script = await import(${JSON.stringify(new URL("src/script/index.mjs", root).href)});
@@ -22,15 +22,17 @@ test("on a server it does nothing: importing it throws nothing, adds no global, 
     handle.dismiss();
     handle.dismiss();
     const left = await script.leave({});
-    console.log(JSON.stringify({ same: before === Object.getOwnPropertyNames(globalThis).sort().join(), names: Object.keys(script).sort(), handle: Object.keys(handle), left: left === undefined }));
+    const copied = await script.copy("Saved");
+    console.log(JSON.stringify({ same: before === Object.getOwnPropertyNames(globalThis).sort().join(), names: Object.keys(script).sort(), handle: Object.keys(handle), left: left === undefined, copied }));
   `;
   const out = spawnSync(process.execPath, ["--input-type=module", "-e", program], { encoding: "utf8" });
   assert.equal(out.status, 0, out.stderr);
   assert.equal(out.stderr, "");
-  assert.deepEqual(JSON.parse(out.stdout), { same: true, names: ["leave", "toast"], handle: ["dismiss"], left: true });
+  assert.deepEqual(JSON.parse(out.stdout), { same: true, names: ["copy", "leave", "toast"], handle: ["dismiss"], left: true, copied: false });
 });
 
-test("its two functions are typed: a toast takes a tone, an icon, an action and a time, and gives back a handle", () => {
+test("its three functions are typed: a toast takes a tone, an icon, an action and a time, and gives back a handle", () => {
+  assert.equal(typeof copy, "function");
   assert.equal(typeof leave, "function");
   assert.equal(typeof toast, "function");
   const options: ToastOptions = { tone: "tone-critical", icon: "icon-warning-circle", action: { label: "Try again", run() {} }, duration: 0 };
@@ -76,7 +78,7 @@ test("the one file is the module without its comments and nothing else changed, 
   assert.ok(source.split("\n").filter((line) => /^\s*(?:\/\/|\/\*)/.test(line)).length > 40, "the source has lost its comments");
 });
 
-test("the one file loads as a module and offers the same two functions", () => {
+test("the one file loads as a module and offers the same three functions", () => {
   shipped();
   const program = `
     const script = await import(${JSON.stringify(new URL("dist/bruhs.js", root).href)});
@@ -85,7 +87,7 @@ test("the one file loads as a module and offers the same two functions", () => {
   `;
   const out = spawnSync(process.execPath, ["--input-type=module", "-e", program], { encoding: "utf8" });
   assert.equal(out.status, 0, out.stderr);
-  assert.deepEqual(JSON.parse(out.stdout), { names: ["leave", "toast"], left: true });
+  assert.deepEqual(JSON.parse(out.stdout), { names: ["copy", "leave", "toast"], left: true });
 });
 
 test("the build stops at a comment it cannot be sure of, and at text that runs over lines", () => {
@@ -109,9 +111,9 @@ test("it makes a toast from classes every stylesheet has, and names no class of 
     for (const name of ["toaster", "toast", "btn btn-ghost btn-sm"]) assert.ok(source.includes(`"${name}"`), `the script no longer writes ${name}`);
 });
 
-test("as shipped it is 6 KB or less compressed, and depends on nothing", () => {
+test("as shipped it is 7 KB or less compressed, and depends on nothing", () => {
   const size = gzipSync(shipped(), { level: 9 }).length;
-  assert.ok(size <= 6144, `the script is ${size} bytes compressed`);
+  assert.ok(size <= 7168, `the script is ${size} bytes compressed`);
   assert.doesNotMatch(source, /^\s*import\s|\bimport\(|\brequire\(/m, "the script loads something");
 });
 
