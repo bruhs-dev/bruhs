@@ -46,6 +46,13 @@ describe("bug report intake", () => {
     assert.match(policy, /manifest-src 'self'/);
   });
 
+  // Vercel compiles api/ with this app's own TypeScript. Version 6 leaves `.ts` in the imports of the JavaScript it
+  // writes, so the function can't start and every report fails.
+  it("stays on the TypeScript that Vercel can compile the function with", () => {
+    const { devDependencies } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    assert.match(devDependencies.typescript, /^7\./);
+  });
+
   it("blocks unknown projects, off-site posts, honeypot submissions and oversized bodies", async () => {
     const handle = createReportHandler(env, async () => assert.fail("Storage should not be called"));
     assert.equal((await handle(post({ project: "unknown" }))).status, 404);

@@ -503,9 +503,6 @@ importers:
 
   apps/report:
     dependencies:
-      '@astrojs/check':
-        specifier: 0.9.12
-        version: 0.9.12(prettier@3.9.10)(typescript@6.0.3)
       '@bruhs/theme':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -523,8 +520,8 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       typescript:
-        specifier: 6.0.3
-        version: 6.0.3
+        specifier: 7.1.2
+        version: 7.1.2
 
   apps/storage:
     dependencies:

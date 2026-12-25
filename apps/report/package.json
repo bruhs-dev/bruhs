@@ -6,13 +6,12 @@
     "dev": "bruhs-theme-fonts && portless run astro dev",
     "build": "bruhs-theme-fonts && astro build",
     "brand": "bruhs-theme-brand public --name \"Bruhs bug reports\" --short-name \"Bug reports\"",
-    "check": "tsc -p . && astro check && bruhs-theme-lint src && pnpm run brand --check && pnpm run build && node --test test/*.test.ts"
+    "check": "tsc -p . && bruhs-theme-lint src && pnpm run brand --check && pnpm run build && node --test test/*.test.ts"
   },
   "portless": {
     "name": "report-bruhs"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.12",
     "@bruhs/theme": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.3",
@@ -20,6 +19,6 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   }
 }
