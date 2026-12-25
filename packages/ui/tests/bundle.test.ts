@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
@@ -14,7 +14,7 @@ import { compileBundle } from "./compile.ts";
 
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 const bundle = read("src/styles/bundle.css");
-const guide = read("AGENTS.md");
+const guide = ["AGENTS.md", ...readdirSync(new URL("../guide/", import.meta.url)).map((name) => `guide/${name}`)].map(read).join("\n");
 const css = compileBundle();
 
 /** Every class the stylesheet has a rule for, as a page writes it: `md\:p-8` in the file is `md:p-8`. */

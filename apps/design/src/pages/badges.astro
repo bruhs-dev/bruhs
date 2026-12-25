@@ -1,9 +1,11 @@
 ---
 import Demo from "@/components/Demo.astro";
+import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
+import { pageAt } from "@/site/pages";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const row = "flex flex-wrap gap-2";
@@ -105,5 +107,7 @@ const crates = (marked: (index: number) => boolean) =>
 <span class="badge rounded-orb tabular-nums">1,284</span>`}
       />
     </Section>
+
+    <GuideBlocks addresses={pageAt("/badges").renders ?? []} />
   </Page>
 </Shell>

@@ -4,6 +4,11 @@ import { test } from "node:test";
 
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 const guide = read("AGENTS.md");
+/** The guide's files beside AGENTS.md, each a subject few pages need. */
+const SIDE = ["script", "type-details", "native-apps", "dither", "brand-assets"];
+const side = (name: string): string => read(`guide/${name}.md`);
+/** Everything the guide says, in one string. */
+const whole = [guide, ...SIDE.map(side)].join("\n");
 
 /** What a recipe says while its colours are tuned for dark alone. The docs site shows such a recipe in a dark island. */
 const DARK_ONLY = "This recipe is dark-only until it becomes a class.";
@@ -24,7 +29,7 @@ const fenced = (body: string): string[] => [...body.matchAll(/```[^\n]*\n([\s\S]
 test("no snippet in the guide holds a raw neutral", () => {
   // Every recipe that was tuned for dark is a class now, so nothing in the guide is excused.
   const found: string[] = [];
-  for (const { title, body } of sections(guide)) {
+  for (const { title, body } of sections(whole)) {
     for (const line of fenced(body)) if (RAW_NEUTRAL.test(line)) found.push(`${title}: ${line.trim().slice(0, 90)}`);
   }
   assert.deepEqual(found, []);
@@ -34,7 +39,7 @@ test("the guide's words name a raw neutral utility only where the palette is the
   // Advice such as "text-rambutan-200 is fine on inline code" sends a reader to a class the linter then flags.
   const utility = /`[^`]*\b(?:bg|text|border|ring|inset-ring|outline|fill|stroke|divide|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?[^`]*`/;
   const found: string[] = [];
-  for (const { title, body } of sections(guide)) {
+  for (const { title, body } of sections(whole)) {
     if (title === "Utilities") continue;
     for (const line of body.replace(/```[^\n]*\n[\s\S]*?```/g, "").split("\n")) if (utility.test(line)) found.push(`${title}: ${line.trim().slice(0, 90)}`);
   }
@@ -42,7 +47,7 @@ test("the guide's words name a raw neutral utility only where the palette is the
 });
 
 test("the guide, the readme and the changelog spell color one way", () => {
-  for (const [name, text] of [["AGENTS.md", guide], ["README.md", read("README.md")], ["CHANGELOG.md", read("CHANGELOG.md")]] as const) {
+  for (const [name, text] of [["AGENTS.md", guide], ...SIDE.map((file) => [`guide/${file}.md`, side(file)] as const), ["README.md", read("README.md")], ["CHANGELOG.md", read("CHANGELOG.md")]] as const) {
     const lines = text.split("\n").flatMap((line, index) => (/colour|\bgrey/i.test(line) ? [`${name}:${index + 1}`] : []));
     assert.deepEqual(lines, []);
   }
@@ -50,23 +55,24 @@ test("the guide, the readme and the changelog spell color one way", () => {
 
 test("the guide names every type class the theme has, and none it lacks", () => {
   const section = guide.slice(guide.indexOf("## 5. Typography"), guide.indexOf("## 6. Elevation"));
-  for (const heading of ["### Characters", "### Italics", "### Joined symbols", "### Long text", "### Before the font loads"]) assert.ok(section.includes(`\n${heading}\n`), `section 5 has no ${heading}`);
+  assert.ok(section.includes("\n### Long text\n"), "section 5 has no Long text");
+  const details = side("type-details");
+  for (const heading of ["## Characters", "## Italics", "## Joined symbols", "## Before the font loads"]) assert.ok(details.includes(`\n${heading}\n`), `type-details.md has no ${heading}`);
+  const type = section + details;
   for (const name of ["font-ss01", "font-ss02", "font-ss03", "font-ss04", "font-ss05", "font-ss06", "font-ss07", "font-ss08", "font-ss09", "font-ligatures", "font-ligatures-none", "prose", "prose-sm", "italic", "not-italic"]) {
-    assert.ok(section.includes(`\`${name}\``), `section 5 doesn't name ${name}`);
+    assert.ok(type.includes(`\`${name}\``), `the guide's type doesn't name ${name}`);
   }
-  for (const named of section.match(/`font-ss\d\d`/g) ?? []) assert.match(named, /^`font-ss0[1-9]`$/, `${named} is not a set the font has`);
+  for (const named of type.match(/`font-ss\d\d`/g) ?? []) assert.match(named, /^`font-ss0[1-9]`$/, `${named} is not a set the font has`);
   // A stack an app writes for itself ends in the stand-ins, as the theme's do.
-  assert.equal(guide.match(/ui-monospace, Menlo, monospace/g), null);
-  assert.ok(section.includes("var(--font-fallback)"));
+  assert.equal(whole.match(/ui-monospace, Menlo, monospace/g), null);
+  assert.ok(type.includes("var(--font-fallback)"));
 });
 
-/** One part of section 5, from its heading to the next. */
+/** One part of the guide's type, from its heading to the next: long text is in section 5, the rest in type-details.md. */
 function typePart(heading: string): string {
-  const section = guide.slice(guide.indexOf("## 5. Typography"), guide.indexOf("## 6. Elevation"));
-  const from = section.indexOf(`\n### ${heading}\n`);
-  assert.ok(from >= 0, `section 5 has no ${heading}`);
-  const to = section.indexOf("\n### ", from + 5);
-  return section.slice(from, to < 0 ? undefined : to);
+  const part = sections(whole).find((section) => section.title === heading);
+  assert.ok(part, `the guide's type has no ${heading}`);
+  return part.body;
 }
 
 test("the guide says what an extended file costs and which signs never fetch one", () => {
@@ -148,24 +154,24 @@ test("the guide's icons section describes the classes, and no other set", () => 
 });
 
 test("the guide lists each core icon with its SF Symbol", () => {
-  const section = guide.slice(guide.indexOf("## 18. Native apps"), guide.indexOf("## 19. "));
-  assert.ok(section.includes("\n### Symbols\n"), "section 18 has no Symbols part");
+  const section = side("native-apps");
+  assert.ok(section.includes("\n## Symbols\n"), "native-apps.md has no Symbols part");
   assert.ok(section.includes("`BruhsSymbol`") && section.includes("Image(systemName: BruhsSymbol.magnifyingGlass)"));
   const rows = [...section.matchAll(/^\| `icon-([a-z0-9-]+)` \| `([a-z0-9.]+)` \|$/gm)].map((match) => [match[1], match[2]]);
   assert.deepEqual(rows, Object.entries(core));
 });
 
-test("section 18 gives a Mac app the Swift package and the native lint, and a React Native app its tokens", () => {
-  const section = guide.slice(guide.indexOf("## 18. Native apps"), guide.indexOf("## 19. "));
-  for (const heading of ["### The Swift package", "### Tokens", "### Rules", "### Symbols", "### React Native"]) assert.ok(section.includes(`\n${heading}\n`), `section 18 has no ${heading}`);
+test("the guide gives a Mac app the Swift package and the native lint, and a React Native app its tokens", () => {
+  const section = side("native-apps");
+  for (const heading of ["## The Swift package", "## Tokens", "## Rules", "## Symbols", "## React Native"]) assert.ok(section.includes(`\n${heading}\n`), `native-apps.md has no ${heading}`);
   const swift = readFileSync(new URL("../../swift/Package.swift", import.meta.url), "utf8");
   const product = swift.match(/\.library\(name: "(\w+)"/)?.[1];
   assert.equal(product, "BruhsTheme");
-  for (const text of ["`packages/swift`", '.product(name: "BruhsTheme", package: "swift")', "@_exported import BruhsTheme", "BruhsFonts.register(folder:", "BruhsType.scale", "`BruhsSidePanel`", "`BruhsScroller`", "`BruhsSkeleton`", "`BruhsBadge`", "bruhs-theme-lint-native", "@bruhs/theme/lint-native"]) assert.ok(section.includes(text), `section 18 lacks ${text}`);
+  for (const text of ["`packages/swift`", '.product(name: "BruhsTheme", package: "swift")', "@_exported import BruhsTheme", "BruhsFonts.register(folder:", "BruhsType.scale", "`BruhsSidePanel`", "`BruhsScroller`", "`BruhsSkeleton`", "`BruhsBadge`", "bruhs-theme-lint-native", "@bruhs/theme/lint-native"]) assert.ok(section.includes(text), `native-apps.md lacks ${text}`);
   // Every public piece the guide names is one the package declares.
   const sources = readdirSync(new URL("../../swift/Sources/BruhsTheme/", import.meta.url)).map((file) => readFileSync(new URL(`../../swift/Sources/BruhsTheme/${file}`, import.meta.url), "utf8")).join("\n");
   for (const name of ["BruhsFonts", "BruhsType", "BruhsBadge", "BruhsSidePanel", "BruhsScroller", "BruhsSkeleton", "bruhsWell", "bruhsScrollers", "bruhsSoft"]) assert.match(sources, new RegExp(`public (?:enum|struct|final class|func|static var) ${name}\\b`), name);
-  const native = section.slice(section.indexOf("### React Native"), section.indexOf("### Symbols") > section.indexOf("### React Native") ? section.indexOf("### Symbols") : undefined);
+  const native = sections(section).find((part) => part.title === "React Native")?.body ?? "";
   for (const text of ["bruhs-theme-tokens react-native", "--check", "`palette`", "`roles`", "`radius`", "`motion`", "`fonts`", "`darkContrast`", "palette-ts"]) assert.ok(native.includes(text), `the React Native part lacks ${text}`);
   // The package ships web fonts, which a native app can't load: the part says where the files come from instead.
   assert.match(native, /OTF or TTF/);
@@ -441,13 +447,13 @@ const added080 = entry080.slice(entry080.indexOf("### Added"), entry080.indexOf(
 const changed080 = entry080.slice(entry080.indexOf("### Changed"));
 const readmeClasses = readme.match(/^- \*\*Component classes:\*\* (.*)$/m)?.[1] ?? "";
 
-test("the divided grid closes the component patterns, and what points at it carries its number", () => {
+test("the component patterns are numbered in order, and every number the guide gives is a section it has", () => {
   const titles = [...guide.matchAll(/^### (10\.\d+) (.+)$/gm)].map((match) => [match[1], match[2]]);
   assert.deepEqual(titles.map(([number]) => number), titles.map((_, index) => `10.${index + 1}`), "section 10's numbers skip or repeat");
-  const [number, title] = titles.at(-1) ?? [];
-  // It is a pattern with no class of its own, so the classes come before it.
-  assert.equal(title, "Divided grid");
-  assert.ok(guide.includes(`See section ${number}.`), `nothing points at section ${number}`);
+  const have = new Set([...guide.matchAll(/^#{2,3} (\d+(?:\.\d+)?)\.? /gm)].map((match) => match[1]));
+  const told = [...(whole + readme).matchAll(/\bsections? (\d+(?:\.\d+)?)/g)].map((match) => match[1]);
+  assert.ok(told.length > 20, `only ${told.length} numbers were read`);
+  assert.deepEqual(told.filter((number) => !have.has(number)), []);
 });
 
 test("tabs, breadcrumb and disclosure are classes in the guide, after the form controls", () => {
@@ -507,7 +513,7 @@ test("alert, progress and meter, and skeleton are classes in the guide", () => {
   for (const text of ['<progress id="scan" class="progress" value="40" max="100">', '<label for="scan">', '<meter class="meter"', 'low="700" high="900" optimum="0"', "6px", "`tone-"]) assert.ok(bodyOf("10.23 Progress and meter").includes(text), `10.23 lacks ${text}`);
   // What a meter's color says, its words say too.
   assert.match(bodyOf("10.23 Progress and meter"), /words beside it/);
-  for (const text of ['class="skeleton h-3 w-2/3" aria-hidden="true"', 'aria-busy="true"', "Loading"]) assert.ok(bodyOf("10.24 Skeleton").includes(text), `10.24 lacks ${text}`);
+  for (const text of ['class="skeleton h-3 w-2/3"', 'aria-hidden="true"', 'aria-busy="true"', "Loading"]) assert.ok(bodyOf("10.24 Skeleton").includes(text), `10.24 lacks ${text}`);
   // Motion's own section says what loops, and that it holds still for reduced motion.
   const motion = guide.slice(guide.indexOf("## 7. Motion"), guide.indexOf("## 8. Spacing"));
   assert.ok(motion.includes("`skeleton`") && motion.includes("`progress`"), "section 7 does not name the two loops");
@@ -597,46 +603,47 @@ test("the guide says what the theme's script does to tabs, a menu, a dialog and 
   assert.match(dialog, /theme's script/);
 });
 
-/** The rows of the first table under a heading of the guide, without its header: each row's cells, trimmed. */
+/** The rows of the first table under a heading of the script's file, without its header: each row's cells, trimmed. */
 function tableOf(title: string): string[][] {
-  const lines = bodyOf(title).split("\n").filter((line) => line.startsWith("|"));
+  const body = sections(side("script")).find((section) => section.title === title)?.body ?? "";
+  const lines = body.split("\n").filter((line) => line.startsWith("|"));
   return lines.slice(2).map((line) => line.slice(1, -1).split(" | ").map((cell) => cell.trim()));
 }
 
-test("the script has a section of its own after the brand assets, and When in doubt still closes the guide", () => {
+test("the script has a file of its own in four parts, and When in doubt closes the guide", () => {
   const tops = [...guide.matchAll(/^## (\d+)\. (.+)$/gm)].map((match) => `${match[1]}. ${match[2]}`);
-  assert.deepEqual(tops.slice(-4), ["19. Dither", "20. Brand assets", "21. The script", "22. When in doubt"]);
-  // Its four parts, which are the sections of the site's page.
-  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
-  assert.deepEqual([...section.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["21.1 What it does", "21.2 How to load it", "21.3 The keys", "21.4 Without it"]);
-  // Nothing in the guide or the readme still points at an old number.
-  assert.doesNotMatch(guide + readme, /section 2[01]\b(?!\.)/);
+  assert.deepEqual(tops.map((top) => Number.parseInt(top, 10)), tops.map((_, index) => index + 1), "the sections skip or repeat a number");
+  assert.deepEqual(tops.slice(-2), ["17. Writing", "18. When in doubt"]);
+  // Its four parts are the sections of the site's page.
+  assert.deepEqual([...side("script").matchAll(/^## (.+)$/gm)].map((match) => match[1]), ["What it does", "How to load it", "The keys", "Without it"]);
+  // The guide itself says what loads it, so a reader who never opens the file has the script.
+  assert.match(bodyOf("The script"), /import "@bruhs\/theme\/script";/);
 });
 
 test("the script's section names everything the script reads and offers, both ways to load it, and its size", () => {
-  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
+  const section = side("script");
   for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "7 KB", "`copy()`", "[data-copy-text]", "[data-copy-from]", "[data-actions]"]) {
     assert.ok(section.includes(text), `the section lacks ${text}`);
   }
-  // What it does, as the design has it: thirteen rows, each with what it is for.
-  const does = tableOf("21.1 What it does");
-  assert.equal(does.length, 13, `${does.length} rows`);
+  // What it does, as the design has it: fourteen rows, each with what it is for.
+  const does = tableOf("What it does");
+  assert.equal(does.length, 14, `${does.length} rows`);
   for (const row of does) assert.equal(row.length, 2, row.join(" | "));
-  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`", '`[role="option"][data-actions]`', "`[data-copy-text]`", "`copy()`"]);
+  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`", '`[role="option"][data-actions]`', "`[data-copy-text]`", "`copy()`", "`.tooltip`"]);
   // The keys, by what they work in.
-  const keys = tableOf("21.3 The keys");
+  const keys = tableOf("The keys");
   assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette", "Toasts"]);
   assert.ok(keys[3][1] === "F8", `the toasts' key is written ${keys[3][1]}`);
   for (const text of ["Left", "Right", "Home", "End", "Down", "Up", "a letter", "Enter", "Command K", "Control K"]) assert.ok(keys.flat().join(" ").includes(text), `the keys lack ${text}`);
   // What each piece does without it.
-  const without = tableOf("21.4 Without it");
-  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Copy button", "Command palette"]);
+  const without = tableOf("Without it");
+  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Tooltip", "Copy button", "Command palette"]);
   // It is honest about a palette: without the script its rows are out of the keyboard's reach as they are written.
   assert.match(without.at(-1)?.[1] ?? "", /tabindex="-1"/);
 });
 
 test("the script's section says what it keeps, what it never does, and how it sits beside a framework", () => {
-  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
+  const section = side("script");
   // The two functions, with a tone as its class.
   assert.ok(section.includes('import { copy, leave, toast } from "@bruhs/theme/script";'));
   assert.ok(section.includes('tone: "tone-critical"'));
@@ -674,7 +681,7 @@ test("the guide and the changelog say what a popover that carries the class now 
 });
 
 test("the guide says what the script acts on, how to keep it off, what it writes, and how a page with no build calls it", () => {
-  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
+  const section = side("script");
   // It acts on any tab list, menu or list by its role, whoever wrote it. The guide no longer says otherwise.
   assert.doesNotMatch(section, /acts only on markup that asks for it/);
   for (const text of ['`data-bruhs="off"`', "by its role", "another library"]) assert.ok(section.includes(text), `the section lacks ${text}`);
@@ -712,7 +719,7 @@ test("the guide writes a rule for each habit that makes an interface look machin
 });
 
 test("no table in the guide puts a badge on every row", () => {
-  for (const [, body] of guide.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
+  for (const [, body] of whole.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)) {
     const rows = body.split("<tr").slice(1);
     const marked = rows.filter((row) => row.includes('class="badge')).length;
     if (rows.length > 1) assert.ok(marked < rows.length, "a badge on every row marks none of them");
@@ -731,4 +738,56 @@ test("the guide says when to show a wait, when to show a change, and what the ad
   for (const text of ["200ms", "300ms", "`show-late`", "ten seconds"]) assert.ok(bodyOf("Waiting").includes(text), `Waiting lacks ${text}`);
   for (const text of ["at once", "put back", "Undo"]) assert.ok(bodyOf("Changes").includes(text), `Changes lacks ${text}`);
   for (const text of ["A search, a filter and a sort", "private", "scroll position"]) assert.ok(bodyOf("The address").includes(text), `The address lacks ${text}`);
+});
+
+/** The unnumbered part that opens the guide: what an agent reads before it writes a page. */
+const quick = guide.slice(guide.indexOf("## Quick start"), guide.indexOf("## 1. "));
+
+test("the guide opens with a Quick start, and is short enough to read", () => {
+  assert.equal(guide.match(/^## (.+)$/m)?.[1], "Quick start");
+  assert.deepEqual([...quick.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["Set it up", "A whole page", "Ten rules", "Every class"]);
+  // It was 116 KB with everything in one file. A subject few pages need goes in guide/, not here.
+  assert.ok(Buffer.byteLength(guide) <= 112_000, `AGENTS.md is ${Buffer.byteLength(guide)} bytes`);
+  assert.ok(Buffer.byteLength(guide.slice(0, guide.indexOf("## 1. "))) <= 12_000, "the opening is too long to be quick");
+});
+
+test("the Quick start names every component class, and points at a section that shows it", () => {
+  const css = read("src/styles/components.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const table = sections(quick).find((section) => section.title === "Every class")?.body ?? "";
+  const named = new Set([...table.matchAll(/`([a-z][\w-]*)`/g)].map((match) => match[1]));
+  const layer = css.slice(css.indexOf("@layer components"));
+  const defined = new Set([...layer.matchAll(/^\s{2}\.([a-z][\w-]*)/gm)].map((match) => match[1]).filter((name) => !name.startsWith("tone-")));
+  assert.ok(defined.size > 60, `only ${defined.size} classes were read from components.css`);
+  assert.deepEqual([...defined].filter((name) => !named.has(name)), [], "components.css has a class the table lacks");
+  for (const name of named) assert.ok(layer.includes(`.${name}`), `the table names ${name}, which the theme has no rule for`);
+});
+
+test("the Quick start's page is a whole one", () => {
+  const page = sections(quick).find((section) => section.title === "A whole page")?.body ?? "";
+  for (const text of ["<!doctype html>", '<html lang="en">', '<meta charset="utf-8" />', '<meta name="viewport" content="width=device-width, initial-scale=1" />', "<title>", 'href="#content"', '<main id="content"', "<h1 "]) assert.ok(page.includes(text), `the page lacks ${text}`);
+  // A phone has the same places, in a sheet.
+  assert.match(page, /<dialog id="places" class="sheet"/);
+});
+
+test("the guide names no variable the theme lacks", () => {
+  // A role is `--role-fg` in the source and `--color-fg` to a page. Both exist; a name of neither kind sets nothing.
+  const css = readdirSync(new URL("../src/styles/", import.meta.url)).map((file) => read(`src/styles/${file}`)).join("\n");
+  const examples = [...whole.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((match) => match[1]).join("\n");
+  const used = new Set([...whole.matchAll(/var\((--[a-z][\w-]*[a-z0-9])\)/g)].map((match) => match[1]));
+  assert.ok(used.size > 10, `only ${used.size} variables were read`);
+  // Tailwind's own unit, which the theme leaves as it is.
+  used.delete("--spacing");
+  assert.deepEqual([...used].filter((name) => !css.includes(`${name}:`) && !examples.includes(`${name}:`)), []);
+});
+
+test("each file beside the guide is there, linked and whole", () => {
+  assert.deepEqual(readdirSync(new URL("../guide/", import.meta.url)).toSorted(), SIDE.map((name) => `${name}.md`).toSorted());
+  const opening = guide.slice(0, guide.indexOf("## Quick start"));
+  for (const name of SIDE) {
+    assert.ok(opening.includes(`(guide/${name}.md)`), `the opening doesn't link ${name}.md`);
+    assert.match(side(name), /^# .+\n/, `${name}.md has no title`);
+  }
+  for (const [, link] of whole.matchAll(/\]\((?:guide\/)?([\w-]+\.md)\)/g)) assert.ok(link === "AGENTS.md" || SIDE.includes(link.replace(".md", "")), `nothing is at ${link}`);
+  // The package carries them: AGENTS.md links to them by path.
+  assert.ok(JSON.parse(read("package.json")).files.includes("guide/"));
 });

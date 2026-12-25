@@ -1,8 +1,10 @@
 ---
 import Demo from "@/components/Demo.astro";
+import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
+import { pageAt } from "@/site/pages";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 
@@ -199,5 +201,7 @@ ${ROWS.map(
 </div>`}
       />
     </Section>
+
+    <GuideBlocks addresses={pageAt("/navigation").renders ?? []} />
   </Page>
 </Shell>

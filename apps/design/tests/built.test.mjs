@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, test } from "node:test";
+import { guideText } from "./guide-text.mjs";
 import { gzipSync } from "node:zlib";
 import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
 import { colorHtml } from "../src/site/color-html.ts";
@@ -13,7 +14,7 @@ import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const OUT = new URL("../dist/", import.meta.url);
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const guide = cutGuide(read("../../../packages/ui/AGENTS.md"));
+const guide = cutGuide(guideText);
 const changelog = read("../../../packages/ui/CHANGELOG.md");
 const outline = (page) => outlineOf(page, guide.blocks, changelog);
 
@@ -118,7 +119,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/navigation has a section for the link, the tabs, the sidebar, the breadcrumb and the disclosure", () => {
     const markup = html("/navigation");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure", "pagination"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="link"', 'class="link link-quiet"', 'class="link tone-']) assert.ok(all.includes(text), text);
     // Tabs that swap a panel, with one that is hidden, and tabs that are pages.
@@ -1536,13 +1537,13 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     assert.deepEqual(sidebar.slice(0, 4), ["/", "/start", "/script", "/principles"]);
   });
 
-  test("lists the thirteen things the script does, in the guide's words, each with the section that shows it", () => {
+  test("lists the fourteen things the script does, in the guide's words, each with the section that shows it", () => {
     const rows = rowsOf(sectionOf("what-it-does"));
-    assert.equal(rows.length, 13);
+    assert.equal(rows.length, 14);
     assert.deepEqual(rows.map((row) => [text(row[0]), text(row[1])]), written("what-it-does"));
     // The third cell leads to a section that exists, on a page that is built.
     const shown = rows.map((row) => attribute(row[2].match(/<a\b[^>]*>/)?.[0] ?? "", "href"));
-    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave", "/overlays#command-palette", "/buttons#copy-button", "/buttons#copy-button"]);
+    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave", "/overlays#command-palette", "/buttons#copy-button", "/buttons#copy-button", "/overlays#tooltip"]);
     for (const href of shown) {
       const [path, id] = href.split("#");
       assert.ok(headings(html(path)).some((heading) => heading.id === id), `${href} leads nowhere`);
@@ -1601,7 +1602,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
   test("says what each piece does without it, in the guide's words", () => {
     const rows = rowsOf(sectionOf("without-it"));
     assert.deepEqual(rows.map((row) => row.map(text)), written("without-it"));
-    assert.equal(rows.length, 8);
+    assert.equal(rows.length, 9);
   });
 
   test("each list is rows that stack on a phone and line up under labels on a wide window, and no part is left unnamed", () => {
@@ -1625,7 +1626,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
 
   test("its plain text is the guide's section, and search finds its sections", () => {
     const plain = readFileSync(new URL("script.md", OUT), "utf8");
-    for (const heading of ["What it does", "How to load it", "The keys", "Without it"]) assert.match(plain, new RegExp(`^### 21\\.\\d ${heading}$`, "m"), heading);
+    for (const heading of ["What it does", "How to load it", "The keys", "Without it"]) assert.match(plain, new RegExp(`^### ${heading}$`, "m"), heading);
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     assert.ok(index.some((record) => record.u === "/script#the-keys" || (record.p === "/script" && record.n === "The keys")), "search has no record for The keys");
   });
@@ -1713,7 +1714,7 @@ describe("code to read and to copy", { skip: built ? false : "there is no build 
     // The frame is the theme's code block, so long text draws no second frame round the code inside it.
     assert.match(guides, /^<div\b[^>]*class="[^"]*\bcode-block\b/);
     // It says what the code is, as a snippet does.
-    assert.match(text(guides), /^CSS Copy Copied/);
+    assert.match(text(guides), /^Shell Copy Copied/);
     assert.deepEqual(regions(html("/mac"), "data-snippet").map((snippet) => text(snippet.markup).split(" ")[0]), ["Swift", "Swift", "Swift", "Shell", "Swift", "Shell", "Script"]);
   });
 

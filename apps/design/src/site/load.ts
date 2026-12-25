@@ -3,6 +3,11 @@
  * and Node can't, so everything else stays testable with `node --test`.
  */
 import agents from "@bruhs/theme/AGENTS.md?raw";
+import brandAssets from "@bruhs/theme/guide/brand-assets.md?raw";
+import dither from "@bruhs/theme/guide/dither.md?raw";
+import nativeApps from "@bruhs/theme/guide/native-apps.md?raw";
+import script from "@bruhs/theme/guide/script.md?raw";
+import typeDetails from "@bruhs/theme/guide/type-details.md?raw";
 import changelogText from "@bruhs/theme/CHANGELOG.md?raw";
 import coreIcons from "@bruhs/theme/icons/core.json";
 import base from "@bruhs/theme/styles/base.css?raw";
@@ -11,12 +16,12 @@ import roles from "@bruhs/theme/styles/roles.css?raw";
 import tokens from "@bruhs/theme/tokens.json";
 import { classesIn, utilitiesIn } from "./classes.ts";
 import { FACE_ICONS, FRUIT_ICONS } from "./icons.ts";
-import { cutGuide, outlineOf } from "./guide.ts";
+import { cutGuide, joinGuide, outlineOf } from "./guide.ts";
 import { type PageEntry, pages, type SectionEntry } from "./pages.ts";
 import { buildIndex } from "./search-index.ts";
 import { allTokens, type TokenFile } from "./tokens.ts";
 
-export const guide = cutGuide(agents);
+export const guide = cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "brand-assets": brandAssets }));
 export const tokenFile = tokens as unknown as TokenFile;
 export const componentsCss: string = components;
 export const changelog: string = changelogText;

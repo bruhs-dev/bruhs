@@ -45,7 +45,7 @@
 /* Tones: a fruit as four colors, for a badge, an alert, a link or a meter. The seven fruits and the four meanings, and
  * the four colors by name for a shape of the page's own. */
 @source inline("tone-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical,none}");
-@source inline("{bg-(--tone-soft),text-(--tone-soft-text),text-(--tone-ink),bg-(--tone-ink),inset-ring-(--tone-ring),border-(--tone-ring)}");
+@source inline("{bg-(--tone-soft),text-(--tone-soft-text),text-(--tone-ink),bg-(--tone-ink),stroke-(--tone-ink),inset-ring-(--tone-ring),border-(--tone-ring)}");
 
 /* The Bruh's own three colors, and no color at all. */
 @source inline("{bg,text,border,ring,inset-ring,outline,fill,stroke}-bruh-{base,eye,mouth}");
@@ -126,6 +126,8 @@
 @source inline("z-{raised,sticky,overlay,modal,popover,toast,tooltip} {isolate,isolation-auto}");
 @source inline("overflow{,-x,-y}-{auto,hidden,clip,visible,scroll} overscroll-{auto,contain,none}");
 @source inline("{visible,invisible,sr-only,not-sr-only,focus:not-sr-only}");
+/* The way past the header for the keyboard, as the guide's Quick start writes it. */
+@source inline("focus:{fixed,top-2,left-2,z-tooltip}");
 
 /* ---- Behaviour ---- */
 

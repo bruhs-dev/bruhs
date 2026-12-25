@@ -6,7 +6,147 @@ Bruhs works anywhere Tailwind CSS v4 runs. A compiled CSS bundle also works in p
 
 Use the tokens and classes in this guide. Keep custom values within the documented scales.
 
+Read the Quick start first. It is enough to build a page. The rest is for looking things up.
+
 This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each page there is plain text at its address plus `.md`, for when you need one topic. The first page's is `/index.md`.
+
+| Section | Holds |
+|---|---|
+| 1 Adoption | Installing, the linter, a page with no build, the script, browsers |
+| 3 Color vocabulary | The palette, roles, tones, light and dark, charts |
+| 4 to 9 | Radius, type, elevation, motion, spacing, breakpoints |
+| 10 Component patterns | Markup for every class |
+| 11 Icons | Names, sizes and rules |
+| 12 to 16 | The document, accessibility, required rules, opacity, states |
+| 17 Writing | The words, numbers and dates |
+| 18 When in doubt | What to check before you ship |
+
+Five subjects have files of their own beside this one.
+
+| File | Holds |
+|---|---|
+| [The script](guide/script.md) | Every key, attribute and event of `@bruhs/theme/script` |
+| [Type details](guide/type-details.md) | Characters, italics, joined symbols, what shows before the font loads |
+| [Native apps](guide/native-apps.md) | The Swift package for the Mac, and React Native |
+| [Dither](guide/dither.md) | The brand's dots |
+| [Brand assets](guide/brand-assets.md) | Favicons, the manifest and the logo |
+
+---
+
+## Quick start
+
+### Set it up
+
+```sh
+pnpm add @bruhs/theme
+```
+
+```css
+@import "tailwindcss";
+@import "@bruhs/theme/styles/index.css";
+```
+
+```json
+"scripts": {
+  "dev": "bruhs-theme-fonts && vite",
+  "build": "bruhs-theme-fonts && vite build",
+  "check": "tsc && bruhs-theme-lint src"
+}
+```
+
+`bruhs-theme-fonts` puts the fonts in `public/fonts/`. `bruhs-theme-lint` finds the values this guide doesn't allow, so run it after every change. Import `@bruhs/theme/script` once for the keys in tabs and menus, for toasts and for copying.
+
+### A whole page
+
+Start from this. It has a header that stays, a sidebar that becomes a sheet on a phone, and a way past both for the keyboard.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders</title>
+    <link rel="preload" href="/fonts/MonaspaceNeonVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a href="#content" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip">Skip to the content</a>
+    <div class="isolate flex min-h-dvh flex-col">
+      <header class="sticky top-0 z-sticky flex h-14 items-center gap-2 border-b border-hairline bg-canvas px-4">
+        <button type="button" class="btn btn-ghost btn-icon lg:hidden" aria-label="Menu" aria-haspopup="dialog" onclick="places.showModal()"><span class="icon-list"></span></button>
+        <a href="/" class="text-label text-fg">Shop</a>
+      </header>
+      <div class="flex flex-1">
+        <nav class="sidebar hidden w-56 shrink-0 border-r border-hairline p-3 lg:flex" aria-label="Shop">
+          <ul role="list">
+            <li><a href="/orders" class="sidebar-item" aria-current="page">Orders</a></li>
+            <li><a href="/products" class="sidebar-item">Products</a></li>
+          </ul>
+        </nav>
+        <main id="content" tabindex="-1" class="flex min-w-0 flex-1 flex-col gap-6 p-6 outline-none md:p-8">
+          <div class="flex items-center justify-between gap-4">
+            <h1 class="text-h1">Orders</h1>
+            <button type="button" class="btn btn-primary">New order</button>
+          </div>
+          <ul role="list" class="-mx-3 flex flex-col">
+            <li><a href="/orders/1284" class="list-row"><span class="min-w-0 flex-1 truncate">Antwerp to Bergen</span><span class="icon-caret-right text-fg-secondary"></span></a></li>
+          </ul>
+        </main>
+      </div>
+    </div>
+    <dialog id="places" class="sheet" aria-label="Menu" closedby="any">
+      <div class="flex flex-col gap-2 p-3">
+        <nav class="sidebar" aria-label="Shop">
+          <ul role="list">
+            <li><a href="/orders" class="sidebar-item" aria-current="page">Orders</a></li>
+            <li><a href="/products" class="sidebar-item">Products</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="btn btn-soft" onclick="places.close()">Close</button>
+      </div>
+    </dialog>
+  </body>
+</html>
+```
+
+See Page frame in section 12 for why each part is there.
+
+### Ten rules
+
+| Do | Not |
+|---|---|
+| Color by role: `bg-canvas`, `text-fg-secondary`, `border-hairline` | A hex value, or `gray-500` |
+| Show depth with `surface-card` and the other surface classes | A drop shadow |
+| Set type with one role, such as `text-body-sm` or `text-h2` | `text-sm`, `font-bold`, or a font beside a role |
+| Round with a fruit: `rounded-grape`, `rounded-lychee`, `rounded-orb` | `rounded-md`, `rounded-full` |
+| Give a page or a dialog one `btn-primary` | Two filled buttons |
+| Draw an icon with a class: `icon-copy`. Name its button with `aria-label` | Another icon set, or an icon in a tinted box |
+| Make a whole row the target, with `list-row` or `row-link` | A "View" button on every row |
+| Put a `badge` on the exception, and say every state in words | A badge on every row, or a colored bar down one side |
+| Hold the room for what loads late, with `skeleton` and `show-late` | A page that jumps, or a spinner that flashes |
+| Write short sentences in sentence case. Name the action on a button | A greeting, or help that repeats its label |
+
+### Every class
+
+| For | Classes | See |
+|---|---|---|
+| Buttons | `btn`, with `btn-primary`, `btn-soft`, `btn-outline`, `btn-ghost`, `btn-danger` or `btn-soft-danger`. `btn-sm`, `btn-icon` | 10.1 |
+| Copying | `copy-button`, `copy-idle`, `copy-done` | 10.30 |
+| Fields | `field`, `field-help`, `field-error`, `input`, `input-sm`, `select`, `select-sm`, `range` | 10.2, 10.13, 10.14, 10.32 |
+| Choices | `choice` around `checkbox`, `radio` or `toggle`. `segmented`, `segmented-item` | 10.7, 10.15 to 10.17 |
+| Surfaces | `surface-panel`, `surface-card`, `surface-floating`, `surface-modal`, `surface-well`, `surface-interactive` | 6, 10.3 |
+| Over the page | `dialog`, `sheet`, `popover`, `tooltip` | 10.4 to 10.6, 10.25 |
+| Menus | `menu-item`, `menu-item-danger` | 10.5 |
+| Command palette | `palette`, `palette-field`, `palette-list`, `palette-heading`, `palette-status`, `palette-keys` | 10.27 |
+| Getting about | `sidebar`, `sidebar-heading`, `sidebar-item`, `tabs`, `tab`, `breadcrumb`, `link`, `link-quiet` | 10.12, 10.18, 10.19, 10.29 |
+| Lists and tables | `list-row`, `table`, `table-hover`, `table-compact`, `row-link`, `disclosure`, `disclosure-group` | 10.20, 10.21, 10.28 |
+| Status | `badge`, `badge-outline`, `alert`, `alert-title`, `toast`, `toaster`, `empty-state` | 10.10, 10.11, 10.22, 10.26 |
+| Waiting | `skeleton`, `spinner`, `show-late`, `progress`, `meter` | 10.9, 10.23, 10.24, 16 |
+| Code and keys | `code-block`, `code-inline`, `kbd`, `key-hints` | 10.8 |
+| Long text | `prose`, `prose-sm` | 5 |
+| Brand | `dither-rule`, `braille-meter` | [Dither](guide/dither.md) |
 
 ---
 
@@ -20,7 +160,7 @@ This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each 
 @import "@bruhs/theme/styles/index.css";
 ```
 
-Serve the fonts at `/fonts/`, where the theme loads them from. Run `bruhs-theme-fonts` before your dev server and your build. It copies `@bruhs/theme/fonts/` into `public/fonts/`, with its `extended` folder. See Characters in section 5.
+Serve the fonts at `/fonts/`, where the theme loads them from. Run `bruhs-theme-fonts` before your dev server and your build. It copies the package's `dist/fonts/` into `public/fonts/`, with its `extended` folder, and replaces any file whose contents differ. See [Type details](guide/type-details.md).
 
 The import sets the page colors and Monaspace Neon as the default font. It also sets the `font-mono` family and persimmon focus ring. See section 12 for document defaults.
 
@@ -41,11 +181,9 @@ It gets the colors, the roles, the type, the utilities and the icons, and none o
 
 Add `bruhs-theme-lint` to your `check` script. It checks the rules in section 14 and rejects raw values that bypass the tokens.
 
-```json
-"check": "tsc && bruhs-theme-lint src"
-```
+The linter reads classes, strings, `style` attributes, stylesheets and `<style>` blocks. A number written out in brackets, such as `rounded-[6px]` or `z-[999]`, fails as its class would. One that follows a variable, as in `rounded-[calc(var(--radius)-var(--padding))]`, passes. It doesn't read comments, and it leaves plain CSS such as `border-radius: 8px` to you. `bruhs-theme-lint --help` lists the flags and the rules.
 
-Use `--skip type,weight` when a project deliberately uses different type rules. Mark a local exception with a `bruhs-theme-ignore` comment on that line or the line above. Explain why it is needed.
+Mark a local exception with a `bruhs-theme-ignore` comment, and explain in it why it is needed. At the end of a line of code it silences that line alone. On a line of its own it silences the next line of code. Use `--skip type,weight` when a project deliberately uses different type rules.
 
 In an app that supports light, add `--light`. It adds the `neutral` rule, which sends raw `longan`, `rambutan` and `white` to a role, since a raw neutral is one tone in every appearance and so is wrong in one of them. Use `--ignore` with part of a path to leave out files that are dark on purpose.
 
@@ -55,11 +193,40 @@ In an app that supports light, add `--light`. It adds the `neutral` rule, which 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.css">
 ```
 
-Add this stylesheet to any HTML document. The CDN serves the compiled utilities and fonts.
+Add this stylesheet to any HTML document. The CDN serves the fonts too.
+
+It holds every theme class, the palette, the roles and a set of layout utilities. Display, flex, grid, gap, padding, width, order and text alignment also come with `sm:`, `md:`, `lg:` and `xl:`. Tints come at 5, 10, 15, 20, 30, 50 and 80. It has no arbitrary values beyond this guide's examples, and only two group variants, `group-hover:opacity-100` and `group-focus-visible:opacity-100`. For anything else, use Tailwind. It is 1.7 MB, about 150 KB compressed.
 
 ### Option C: Host the files
 
 Download `dist/bruhs.css` and the `dist/fonts/` directory from the package, with its `extended` folder. Serve both from your own host, the fonts beside the stylesheet.
+
+### The other commands
+
+| Command | Writes |
+|---|---|
+| `bruhs-theme-fonts` | The fonts, into `public/fonts/` |
+| `bruhs-theme-brand` | Favicons, app icons and the manifest |
+| `bruhs-theme-tokens` | The tokens as Swift, React Native, TypeScript or JSON |
+| `bruhs-theme-lint-native` | Nothing: it checks a Mac app's views |
+
+Each answers `--help`. A flag it doesn't have ends it with exit code 2, and it writes nothing. An output's folder is made if it is missing.
+
+### The script
+
+`@bruhs/theme/script` is one optional file, 7 KB compressed, with no dependencies. Nothing in the stylesheet needs it. It gives tabs, menus and a command palette their arrow keys, filters a palette, places a menu where the browser can't, and copies. It has three functions: `toast()`, `copy()` and `leave()`.
+
+```js
+import "@bruhs/theme/script";
+```
+
+Import it once, anywhere that runs in the browser. It works beside a framework, on markup that arrives later too. To keep it off something, put `data-bruhs="off"` on it. [The script](guide/script.md) has every key, attribute and event, and what each piece does without it.
+
+### Browsers
+
+Bruhs is whole from Chrome 111, Firefox 128 and Safari 16.4, which is where Tailwind v4 starts. A menu on `[popover]` needs Chrome 114, Firefox 125 or Safari 17. Before those the menu stays hidden, so offer its actions some other way if you support Safari 16.
+
+What a newer browser adds, such as a tab's line that slides, is missing in an older one and nothing else changes.
 
 ---
 
@@ -73,7 +240,7 @@ Show depth with background tones and `inset-ring`. Bruhs omits `shadow-xs` throu
 
 Dark is the default. The same classes render in light and with increased contrast. See Appearance in section 3.
 
-Reserve persimmon for primary actions and focus. Use it sparingly to draw attention.
+Reserve persimmon for primary actions, links, focus and the choice made. Use it sparingly to draw attention.
 
 ---
 
@@ -84,10 +251,10 @@ The palette has seven accent scales and two neutral scales, plus mascot colors. 
 | Token | Role | Tint |
 |-------|------|------|
 | `lychee` | Errors, destructive actions, critical alerts | Red |
-| `persimmon` | Primary actions, brand, focus, bloom | Orange |
+| `persimmon` | Primary actions, brand, focus, links, selection, bloom | Orange |
 | `durian` | Warnings, attention highlights | Yellow |
 | `pandan` | Success, live indicators, positive states | Green |
-| `blueberry` | Informational, links, selection | Blue |
+| `blueberry` | Information, a series in a chart | Blue |
 | `mangosteen` | Decorative, secondary accents | Purple |
 | `dragonfruit` | Decorative, tertiary accents | Pink |
 | `rambutan` | Foreground text, UI surfaces | Warm gray |
@@ -146,7 +313,9 @@ A role says what a color is for. It holds a value for each appearance, so one cl
 
 Use role utilities in any app that supports light. Raw longan and rambutan utilities and white rings are dark-only. Fruit accents stay for data and decoration.
 
-Roles are defined in `src/lib/semantic.ts`. `bruhs-theme-tokens` writes them as CSS variables named `--role-*`, as Swift and as JSON. The component classes in section 10 use them already.
+Roles are defined in `src/lib/semantic.ts`. `bruhs-theme-tokens` writes them as CSS variables, as Swift and as JSON. The component classes in section 10 use them already.
+
+In CSS of your own, a role is `var(--role-<name>)`, such as `var(--role-surface-card)`. The three text roles have longer names there: `--role-text`, `--role-text-secondary` and `--role-text-tertiary`. There is no `--role-fg`, and a variable that doesn't exist gives no color and no error.
 
 ### Tones
 
@@ -217,6 +386,26 @@ A shadow root that loads the theme starts again: dark, at the system's contrast.
 
 The theme's classes and the role utilities follow the appearance. Raw fruit utilities stay as written.
 
+To let a person choose, offer System, Light and Dark, and keep the choice. Set it in the head, before anything is drawn, or the page flashes the other way first.
+
+```html
+<script>
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "system";
+  } catch {}
+</script>
+```
+
+```html
+<div class="segmented" role="group" aria-label="Appearance">
+  <button type="button" class="segmented-item" aria-pressed="true" data-choice="system">System</button>
+  <button type="button" class="segmented-item" aria-pressed="false" data-choice="light">Light</button>
+  <button type="button" class="segmented-item" aria-pressed="false" data-choice="dark">Dark</button>
+</div>
+```
+
+On a press, write the choice to `localStorage` and to `data-theme` on `<html>`, and move `aria-pressed`. When the page loads, set `aria-pressed` from what was kept.
+
 ### Paper
 
 A page or an island that follows the system prints in light. A page that is dark by default or by choice prints as it is, because its raw dark utilities would not follow the roles. To print one in light, set `data-theme="light"` on `<html>` in a `beforeprint` listener and put it back in `afterprint`.
@@ -238,6 +427,26 @@ A mark drawn with a background alone, such as a status dot, takes the canvas col
 ```html
 <span class="size-2 rounded-orb bg-status-critical forced-colors:bg-[CanvasText]"></span>
 ```
+
+### Charts
+
+Draw one series in `accent`, with `chart-fill` under a line. Give each further series a tone and draw it in `--tone-ink`, which stays at 3:1 on every surface in dark and in light.
+
+| Series | Tone |
+|---|---|
+| First | `tone-persimmon` |
+| Second | `tone-blueberry` |
+| Third | `tone-pandan` |
+| Fourth | `tone-mangosteen` |
+
+```html
+<svg viewBox="0 0 320 120" class="w-full" role="img" aria-label="Orders rose from 40 to 96 while returns stayed near 12">
+  <polyline points="0,90 160,60 320,20" fill="none" stroke-width="2" class="tone-persimmon stroke-(--tone-ink)" />
+  <polyline points="0,108 160,106 320,108" fill="none" stroke-width="2" stroke-dasharray="4 4" class="tone-blueberry stroke-(--tone-ink)" />
+</svg>
+```
+
+Write each series' name at the end of its line, and tell them apart by a dash or a shape as well as by color. Past four, draw small charts side by side. Keep lychee and durian for a value that failed or needs a look. Say what the chart shows in its `aria-label`, and give the numbers in a table where they matter.
 
 ### Canvas / panel / card tones
 
@@ -317,54 +526,6 @@ Limit prose width with `max-w-[65ch]` or `max-w-[72ch]`. Use `tabular-nums` for 
 
 Let inline elements inherit their parent's text role. A color class such as `text-fg` is fine on inline code. Reserve `text-code-*` roles for block code.
 
-### Characters
-
-Monaspace draws Latin, Greek, Cyrillic and Vietnamese, with arrows, math signs, box lines and blocks.
-
-The fonts come in two folders. The five files in `fonts/` hold the characters most pages use. The five in `fonts/extended/` hold the rest, and a page fetches one only when it shows a character from it. Serve both folders.
-
-An extended file weighs 445 to 796 KB. The browser fetches it once and keeps it. Greek, Cyrillic and box lines are in it. So are some everyday marks: the check mark `✓`, the filled circle `●`, the star `★`, and the shift and return signs `⇧` `↵`. One of them on a page brings the whole file.
-
-Emoji stay with the system's emoji font. A sign that can be written as an emoji stays with the system too, such as the warning sign, with a variation selector after it or without. Chinese, Japanese and Korean stay with the system's font.
-
-### Italics
-
-Write `<em>`, or add `italic`. The text takes Monaspace's own slant, 11 degrees, with the letter shapes drawn for it. Add `not-italic` to stand text upright inside emphasis.
-
-`<i>`, `<cite>`, `<dfn>`, `<var>` and `<address>` slant the same way. Weight and width still come from `font-semibold` and the like.
-
-Text a highlighter sets italic with an inline style takes the slant too.
-
-The browser never fakes a slant. A font with no italic of its own stays upright. So does Monaspace under `font-style: italic` written in a stylesheet of your own: add `italic` to the element, or set `font-variation-settings: "slnt" -11` beside it.
-
-Leave `font-variation-settings` to the theme anywhere else. The slant is set there, and a value of your own replaces it.
-
-### Joined symbols
-
-Monaspace can draw a run of symbols as one, for code. It has nine sets. All are off until a class asks.
-
-| Class | Set | Joins |
-|-------|-----|-------|
-| `font-ss01` | Equal symbols | `!=` `===` `=~` |
-| `font-ss02` | Comparisons | `>=` `<=` |
-| `font-ss03` | Arrows | `->` `<-` `-->` |
-| `font-ss04` | HTML tags | `</` `/>` |
-| `font-ss05` | F# shapes | `\|>` `<\|` |
-| `font-ss06` | Markdown strings | `###` `+++` |
-| `font-ss07` | Centered colon | `::` `:=` |
-| `font-ss08` | Centered period | `..=` `..<` |
-| `font-ss09` | Double arrows | `=>` `<=>` |
-
-Add `font-ligatures` for all nine. Add `font-ligatures-none` to turn them off inside an element that turned them on.
-
-The classes add up. Two on one element give both sets, and a class on a child keeps what its parent set. A class on a block reaches the code inside it.
-
-```html
-<pre class="code-block font-ligatures"><code>const next = (a) => a !== b;</code></pre>
-```
-
-Leave `font-feature-settings` to the theme, as with the slant.
-
 ### Long text
 
 Put `prose` on the element that holds a guide, an article or a chat answer. Write plain HTML inside it.
@@ -390,19 +551,9 @@ A block inside a list item or a quote, such as a code block under a step, keeps 
 
 A utility on an element inside wins over `prose`, with one exception: a code block's ground is always the theme's, whatever a highlighter writes on it. Keep a highlighter's own stylesheet in a layer, or its rules outrank the spacing here.
 
-### Before the font loads
+### More about the font
 
-Monaspace is wider than the monospace fonts systems carry. Until it loads, the theme shows a system font resized to Monaspace's width and line height. Text keeps its line breaks when Monaspace arrives. There is nothing to set: every text role ends in the stand-ins, and so does a family class such as `font-krypton`.
-
-Safari resizes the width and not the height. There the lines hold and the text shifts by a pixel. Safari before 17 resizes neither and shows the system font as it is.
-
-End a font stack of your own in the same stand-ins.
-
-```css
-font-family: var(--font-neon), var(--font-fallback);
-```
-
-A character no Monaspace file has, such as a key sign, is drawn by the stand-in at Monaspace's width.
+Monaspace draws Latin, Greek, Cyrillic and Vietnamese. Some everyday marks, such as the check mark and the filled circle, sit in a second file of 445 to 796 KB, so draw them with an icon. Write `<em>` or `italic` for a slant. `font-ligatures` joins symbols in code, and `font-ss01` to `font-ss09` join one kind each. End a font stack of your own in `var(--font-fallback)`, which holds the lines while Monaspace loads. [Type details](guide/type-details.md) has the rest.
 
 ---
 
@@ -508,7 +659,7 @@ With reduced motion no named animation runs. The new state lands at once, as the
 
 Use `transition` for the default duration. Name the changing property when possible, as in `transition-colors`.
 
-Use an ease-out curve for anything entering or leaving view, `ease-entrance` or `ease-exit`. An ease-in curve starts slowly, which reads as lag at the moment someone is watching. Keep routine UI motion under 300ms; `duration-slow` and `duration-bloom` are for page transitions and brand moments.
+Use an ease-out curve for anything entering or leaving view, `ease-entrance` or `ease-exit`. An ease-in curve starts slowly, which reads as lag at the moment someone is watching. Keep routine motion at 250ms or less, which is `duration-standard`. `duration-slow` and `duration-bloom` are for page transitions and brand moments.
 
 Pair each duration with a suitable easing. Use `duration-standard ease-standard` for expanding content. Reserve `duration-bloom ease-bloom` for brand accents.
 
@@ -518,7 +669,7 @@ Use a named animation for anything that enters or leaves. `bruhs-theme-lint` rep
 
 Three things loop, and each says work is under way: a `spinner` turns, a `skeleton` breathes, and a `progress` with no value has a part that crosses its track. With reduced motion a skeleton and a progress hold still, and a spinner slows. Loop nothing else.
 
-Keep routine transitions at 400ms or less. Durations over 1000ms are reserved for splash screens or onboarding.
+Keep anything over a second for a splash screen or onboarding.
 
 ---
 
@@ -573,9 +724,9 @@ Start with the mobile layout. Use Tailwind's default breakpoints to adapt it for
 
 ### Typography
 
-Display roles and `text-h1` use `clamp()` to scale with the viewport. Other heading roles use fixed sizes. Keep the size set by each role instead of adding `md:text-*` overrides.
+Display roles and `text-h1` use `clamp()` to scale with the viewport. Other heading roles use fixed sizes. Keep the size set by each role instead of giving it another at a breakpoint.
 
-Body text uses a fixed size. If a dense layout uses `text-body-sm`, enlarge it on mobile with `max-sm:text-base/6`.
+Body text uses a fixed size. A dense layout that uses `text-body-sm` for text people read at length takes `text-body` on a phone, as in `text-body-sm max-sm:text-body`.
 
 ### Under a finger
 
@@ -584,8 +735,8 @@ With a coarse pointer the theme sizes its own controls. A touch screen is known 
 | Kind | What happens | Which |
 |------|--------------|-------|
 | A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`, and the button in a heading of a `table`. `btn-icon` takes 48px both ways. |
-| A row in a stack | Grows to 44px | `menu-item`, `sidebar-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
-| A field | 44px tall | `input`, `select`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
+| A row in a stack | Grows to 44px | `menu-item`, `list-row`, `sidebar-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
+| A field | 44px tall | `input`, `select`, `range`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
 | A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
 
 A checkbox, a radio or a toggle takes no room it does not draw. Set it in a `choice`, whose row is the room and is as wide as its column under a finger. Outside one, give it a row 44px tall of your own.
@@ -632,6 +783,14 @@ The default button is about 37px tall. `btn-sm` is about 30px. Use at most two s
 
 Set `disabled` on a button to prevent activation and show disabled styles. With `aria-disabled="true"`, the styles apply but your code must prevent activation. This also applies to links with `class="btn"`.
 
+A button that is working carries `aria-busy="true"` and `aria-disabled="true"`. A spinner stands where its words were. Its size stays the same, and so does its name for a screen reader.
+
+```html
+<button type="button" class="btn btn-primary" aria-busy="true" aria-disabled="true">Save</button>
+```
+
+Set both when the work starts, take both off when it ends, and ignore a press between the two. Don't use `disabled` here: it drops keyboard focus. Say how it went beside the button or in a toast. Write no spinner inside, and don't change the words to "Saving".
+
 Match the padding beside an icon to the vertical padding. Use `pl-2` for a leading icon or `pr-2` for a trailing icon.
 
 Give icon buttons an `aria-label`. On a touch screen a button keeps its size and takes room around it that draws nothing: 44px tall, and 48px both ways for `btn-icon`. See Under a finger in section 9.
@@ -659,7 +818,10 @@ Put `input` on a text field or a textarea. Set it in a `field` with its label: s
   <label for="email">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
 </div>
-<textarea id="bio" name="bio" rows="3" class="input"></textarea>
+<div class="field">
+  <label for="bio">Bio</label>
+  <textarea id="bio" name="bio" rows="3" class="input"></textarea>
+</div>
 ```
 
 Set `aria-invalid="true"` for the lychee error state. Point `aria-describedby` to the error message. The focus ring stays inside the field.
@@ -670,13 +832,34 @@ Add `input-sm` for a small field beside a small button. It is as tall as `btn-sm
 <input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm" />
 ```
 
+An icon inside a field sits over it. Move the field's text clear of the icon, and let a press on the icon reach the field.
+
+```html
+<div class="relative">
+  <span class="icon-magnifying-glass pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-secondary"></span>
+  <input type="search" name="search" aria-label="Search orders" placeholder="Search orders" class="input pl-9" />
+</div>
+```
+
+A file field takes the same class. Say which files work and how large they may be under it.
+
+```html
+<div class="field">
+  <label for="picture">Picture</label>
+  <input type="file" id="picture" name="picture" accept="image/png, image/jpeg" class="input" aria-describedby="picture-help" />
+  <p id="picture-help" class="field-help">A PNG or a JPEG, up to 5 MB.</p>
+</div>
+```
+
+A date, a time and a number keep the browser's own controls inside the same class.
+
 ### 10.3 Surfaces
 
 Choose a surface class from section 6 to set its background and ring.
 
 ```html
-<div class="surface-card p-6">
-  <h3 class="text-h3 text-fg mb-2">Card title</h3>
+<div class="surface-card flex flex-col gap-2 p-6">
+  <h3 class="text-h3 text-fg">Card title</h3>
   <p class="text-body text-fg-secondary">Card body.</p>
 </div>
 <a href="/settings" class="surface-panel surface-interactive block p-5">Settings</a>
@@ -692,12 +875,44 @@ Add `dialog` to a native `<dialog>` and open it with `showModal()`. The class se
     <h2 id="trash-title" class="text-h3">Empty the Trash?</h2>
     <p class="text-body-sm text-fg-secondary">This deletes 3 files for good.</p>
     <div class="flex justify-end gap-3">
-      <button type="submit" value="cancel" class="btn btn-ghost">Cancel</button>
+      <button type="button" class="btn btn-ghost" onclick="trash.close()">Cancel</button>
       <button type="submit" value="confirm" class="btn btn-danger">Empty Trash</button>
     </div>
   </form>
 </dialog>
 ```
+
+Only the button that goes ahead submits. Enter in a field presses the first submit button there is, so a Cancel that submits takes every Enter. Cancel is a plain button that closes the dialog.
+
+The form closes the dialog without sending anything, and leaves the button's `value` in the dialog's `returnValue`. Cancel and Escape leave there what was there before, so empty it as you open.
+
+```js
+trash.returnValue = "";
+trash.showModal();
+trash.addEventListener("close", () => {
+  if (trash.returnValue === "confirm") emptyTrash();
+}, { once: true });
+```
+
+In a dialog with a field, put `autofocus` on the field. The form keeps the dialog open while a `required` field is empty.
+
+```html
+<dialog id="rename" class="dialog" aria-labelledby="rename-title">
+  <form method="dialog" class="flex flex-col gap-4">
+    <h2 id="rename-title" class="text-h3">Rename the folder</h2>
+    <div class="field">
+      <label for="folder-name">Name</label>
+      <input id="folder-name" name="name" value="Caches" class="input" required autofocus />
+    </div>
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn btn-ghost" onclick="rename.close()">Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-primary">Rename</button>
+    </div>
+  </form>
+</dialog>
+```
+
+The page behind an open dialog or sheet doesn't scroll. The class sees to that.
 
 Open one dialog at a time. A dialog over a dialog hides what the first one was for, and leaves two ways out of two things. Keep a further step in the dialog that is open:
 
@@ -755,20 +970,28 @@ Where the browser can place one thing by another, the menu opens under the butto
 
 A popover shown by a script alone, with no button that opened it, has nothing to open under. Where the browser can place one thing by another it then opens at the top left corner of the window, 4px down, and not in the middle. For such a popover, and for one your own script places, write `position-area: none` on it and place it yourself. With `inset: 0` and `margin: auto` beside that, it opens in the middle, as a browser's own popover does.
 
+A long menu scrolls inside itself. It is 24rem tall at most, and never taller than the window.
+
 A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
 Add `menu-item-danger` to a destructive row. It rests in the critical color and takes the soft danger fill when highlighted. Don't color a row with a text utility instead: the critical color alone is 3.50:1 on a highlighted row in dark.
 
 ### 10.6 Tooltip
 
-Use `tooltip` for the bubble. Show it on hover and keyboard focus. Give the trigger an `aria-label` or connect it to the tooltip with `aria-describedby`.
+Use `tooltip` for the bubble. Show it on hover and keyboard focus. Name the button itself with `aria-label`, and hide a bubble that says the same from a screen reader.
 
 ```html
-<button type="button" class="group relative btn btn-ghost btn-icon" aria-describedby="tip">
+<button type="button" class="group relative btn btn-ghost btn-icon" aria-label="Copy link">
   <span class="icon-link-simple"></span>
-  <span id="tip" role="tooltip" class="tooltip absolute bottom-full left-1/2 mb-2 -translate-x-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Copy link</span>
+  <span aria-hidden="true" class="tooltip absolute bottom-full left-1/2 mb-2 -translate-x-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Copy link</span>
 </button>
 ```
+
+A bubble that says more than the name is not hidden. Give it an `id` and `role="tooltip"`, and point the button's `aria-describedby` at it. Long words break over several lines.
+
+With the theme's script, Escape puts away a tooltip that is showing. It sets `data-tooltip-off` on the element around the bubble, and takes it off when the pointer and focus have left.
+
+A finger has no hover. Don't keep in a tooltip anything a person needs.
 
 ### 10.7 Segmented control
 
@@ -921,6 +1144,8 @@ A group of choices is a `fieldset` with the same class. Its `legend` is the labe
 
 A label with a class keeps its own type, so `sr-only` still hides one.
 
+For a form with a Save button and its errors, see section 10.33.
+
 ### 10.14 Select
 
 Put `select` on an element around a native `<select>`. The wrapper draws the field and the caret. The control inside keeps its own menu, its keyboard and its place in a form.
@@ -1052,6 +1277,8 @@ Tabs that swap a panel are buttons with `role="tab"`. The chosen one carries `ar
 The theme's script, `@bruhs/theme/script`, chooses a tab on a press, and on Left, Right, Home and End, which also move focus. It sets `aria-selected`, `tabindex` and `hidden`, and passes over a tab that can't be chosen. Then it fires `bruhs:select` on the list, with the tab as `detail.item`. Without the script, leave `hidden` off and every panel shows.
 
 An app that owns the choice changes nothing: it handles the press and renders the same attributes, and an arrow key reaches it as a press. To refuse a choice, call `preventDefault()` on the click.
+
+Tabs can share one panel: name the same `id` in each `aria-controls`. Where the chosen tab's panel isn't on the page, the script hides nothing, so an app can draw one panel whose `id` changes.
 
 Tabs that are pages are links in a `nav`, and need no script. Mark the page with `aria-current="page"`.
 
@@ -1236,12 +1463,14 @@ Use `skeleton` to hold a place while something loads. Size it with utilities.
 ```html
 <section aria-label="Largest files" aria-busy="true">
   <p class="sr-only">Loading</p>
-  <div class="skeleton h-3 w-2/3" aria-hidden="true"></div>
-  <div class="skeleton mt-3 h-3 w-1/2" aria-hidden="true"></div>
+  <div class="flex flex-col gap-3" aria-hidden="true">
+    <div class="skeleton h-3 w-2/3"></div>
+    <div class="skeleton h-3 w-1/2"></div>
+  </div>
 </section>
 ```
 
-A skeleton is decoration. Hide each one from a screen reader, and say "Loading" once in the region it sits in, with `aria-busy="true"` on the region. It breathes, and holds still for reduced motion.
+A skeleton is decoration. Hide it from a screen reader, and say "Loading" once in the region it sits in, with `aria-busy="true"` on the region. It breathes, and holds still for reduced motion.
 
 Show a skeleton where the shape of what is coming is known. Use a `spinner` where it is not.
 
@@ -1253,7 +1482,8 @@ Nothing on the page moves because something arrived. Hold its room from the star
 |---|---|
 | A picture or a video | `width` and `height` on the element, or an `aspect-*` utility on its box |
 | A list or a card | A skeleton as tall as it will be |
-| A label that changes, such as Save to Saving… | A `min-w-*` on the button that fits the longer one |
+| A button's spinner | `aria-busy` on the button, which keeps its size: see section 10.1 |
+| A label that changes, such as Follow to Following | A `min-w-*` on the button that fits the longer one |
 | A banner | A `toast`, which sits over the page and pushes nothing |
 
 ### 10.25 Sheet
@@ -1264,8 +1494,9 @@ Put `sheet` on a native `dialog` in place of `dialog`. It sits at the foot of th
 <dialog id="share" class="sheet" aria-labelledby="share-title">
   <form method="dialog" class="flex flex-col gap-1 p-2">
     <h2 id="share-title" class="px-3 pt-3 pb-1 text-label text-fg-secondary">Final cut of the trip</h2>
-    <button value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
-    <button value="cancel" class="btn btn-soft mt-2">Cancel</button>
+    <button type="submit" value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
+    <button type="submit" value="trash" class="menu-item menu-item-danger"><span class="icon-trash"></span>Move to Trash</button>
+    <button type="button" class="btn btn-soft" onclick="share.close()">Cancel</button>
   </form>
 </dialog>
 ```
@@ -1308,11 +1539,11 @@ toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-cir
 
 `tone` and `icon` are classes, written whole: Tailwind writes a tone's rule and an icon's only where it reads the class in your own source. A toast with `tone-critical` is an alert, and any other is a status.
 
-Three show at once and the rest wait their turn. A toast stays 5 seconds, or 10 with an action, and `duration` sets another length in milliseconds. At `duration: 0` it stays until it is dismissed, and has a close button named "Dismiss", or what the toaster's `data-dismiss` says. The clock stops while the pointer or focus is on a toast and while the page is hidden. `toast()` gives back a handle, and its `dismiss()` takes the toast away.
+Three show at once and the rest wait their turn. A toast stays 5 seconds, or 10 with an action, and `duration` sets another length in milliseconds. At `duration: 0` or `Infinity` it stays until it is dismissed, and has a close button named "Dismiss", or what the toaster's `data-dismiss` says. The clock stops while the pointer or focus is on a toast and while the page is hidden. `toast()` gives back a handle, and its `dismiss()` takes the toast away.
 
-The script uses the page's `toaster` where it is fixed to the window, and makes one at the end of `body` when there is none. While a dialog is open over the page, everything outside it is out of reach of a press and of a screen reader. So a toast then goes into a corner inside the dialog: the dialog's own `toaster`, or one the script makes there, which stands where the page's does and is gone when it empties. When the dialog closes, a toast still on show comes back to the page's corner. A toast also comes along when a router swaps the page.
+The script uses the page's `toaster` where it is fixed to the window, and makes one at the end of `body` when there is none. While a dialog is open over the page, everything outside it is out of reach of a press and of a screen reader. So a toast then goes into a corner inside the dialog: the dialog's own `toaster`, or one the script makes there, which stands where the page's does and is gone when it empties. With two dialogs open, a toast goes in the last one opened. When the dialog closes, a toast still on show comes back to the page's corner. A toast also comes along when a router swaps the page.
 
-F8 moves focus to the newest toast's button, or to the corner when no toast has one. A toast's clock stops while focus is on it, and focus goes back where it came from when the toast leaves.
+F8 moves focus to the newest toast's button, or to the corner when no toast has one. While the corner has focus, the clock of every toast in it stops. F8 again, or the last toast leaving, gives focus back to where it was.
 
 Write one short sentence, and one action at most. A toast is never the only place for something a person must act on: that is an alert, which stays.
 
@@ -1326,9 +1557,9 @@ Put `palette` beside `dialog` for a list of commands or results that a person se
 <dialog class="dialog palette" aria-label="Commands">
   <div class="palette-field">
     <span class="icon-magnifying-glass"></span>
-    <input type="text" role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-activedescendant="command-scan" aria-label="Search commands" placeholder="Search commands" />
+    <input type="text" name="command" role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-activedescendant="command-scan" aria-label="Search commands" placeholder="Search commands" />
     <form method="dialog">
-      <button class="btn btn-ghost btn-sm" aria-label="Close"><kbd class="kbd pointer-coarse:hidden">Esc</kbd><span class="icon-x hidden pointer-coarse:block"></span></button>
+      <button type="submit" class="btn btn-ghost btn-sm" aria-label="Esc, close"><kbd class="kbd pointer-coarse:hidden">Esc</kbd><span class="icon-x hidden pointer-coarse:block"></span></button>
     </form>
   </div>
   <div class="palette-list" id="commands" role="listbox" aria-label="Commands">
@@ -1346,9 +1577,9 @@ Put `palette` beside `dialog` for a list of commands or results that a person se
 
 Focus stays in the field. The row the arrow keys are on carries `aria-selected="true"` and takes the selection tint, and the field names it with `aria-activedescendant`. A row is any element with `role="option"`. One that acts by itself is a button or a link with `tabindex="-1"`, so Tab passes the list by.
 
-With the theme's script, Down and Up move that mark through the rows on show and go round at each end. Enter in the field presses the marked row, and a press on a row closes the palette, unless the row is marked `data-keep-open`. The pointer marks the row it moves over. After the mark moves, the script fires `bruhs:select` on the `palette-list`, with the row as `detail.item`. `data-hotkey="k"` on the palette opens and closes it on Command K or Control K.
+With the theme's script, Down and Up move that mark through the rows on show and go round at each end. Enter in the field presses the marked row, and a press on a row closes the palette, unless the row is marked `data-keep-open`. The pointer marks the row it moves over. After the mark moves, the script fires `bruhs:select` on the `palette-list`, with the row as `detail.item`. `data-hotkey="k"` on the palette opens and closes it on Command K or Control K. Held down, the keys toggle it once. On a keyboard that types another script, the key in that letter's place works. A palette inside `data-bruhs="off"` opens on no key.
 
-Add `data-filter` to the palette and the script filters it. Typing leaves the rows that hold every word typed, in their own words or in their `data-keywords`. A heading with no row left under it is hidden, and when no row is left, `palette-status` says "Nothing matches" and what was typed. Opening the palette empties the field and marks the first row. Without `data-filter` the rows are yours to draw: the script keeps one marked as they change, and leaves the field to you.
+Add `data-filter` to the palette and the script filters it. Typing leaves the rows that hold every word typed, in their own words or in their `data-keywords`. A heading with no row left under it is hidden, and when no row is left, `palette-status` says "Nothing matches" and what was typed. Opening the palette empties the field and marks the first row. Rows that arrive while it is open are filtered too. With nothing typed, the script writes nothing in `palette-status`. Without `data-filter` the rows are yours to draw: the script keeps one marked as they change, and leaves the field to you.
 
 Without the script, leave `tabindex="-1"` off the rows, so that Tab reaches them.
 
@@ -1434,7 +1665,9 @@ Put `copy-button` beside `btn`. `copy-idle` holds what it says at rest and `copy
 
 Both sit in the same place, so the button is as wide as the longer one and never changes size.
 
-With the theme's script a press copies `data-copy-text`. `data-copy-from="install"` copies the words of the element with that `id` instead, and is the better one where the text is on the page. The script marks the button `data-copied` for a moment and tells a screen reader what `copy-done` says. When the browser refuses, a toast says so, and the text `data-copy-from` names is selected for the person to copy.
+With the theme's script a press copies `data-copy-text`. `data-copy-from="install"` names an element by its `id` instead, and is the better one where the text is on the page. It copies what is in a field, or an element's words as a person sees them: with their lines and first indent, and without what is hidden or can't be selected. The script marks the button `data-copied` for a moment and tells a screen reader what `copy-done` says.
+
+With no text, or an `id` that isn't on the page, nothing is copied and the clipboard is left as it was. `bruhs:copy` then says `ok: false`. When the browser refuses, a toast says so, and the text `data-copy-from` names is selected for the person to copy. A button with `aria-disabled="true"` copies nothing.
 
 A button with only an icon has an `aria-label` and a word for a screen reader in `copy-done`:
 
@@ -1445,7 +1678,7 @@ A button with only an icon has an `aria-label` and a word for a screen reader in
 </button>
 ```
 
-The script fires `bruhs:copy` on the button after each try, with `detail.ok` and `detail.text`. Call `preventDefault()` on it to say how it went in your own words. An app that works out the text at the press calls `copy()`: see section 21.1.
+The script fires `bruhs:copy` on the button after each try, with `detail.ok` and `detail.text`. Call `preventDefault()` on it to say how it went in your own words. An app that works out the text at the press calls `copy()`: see [The script](guide/script.md).
 
 Say "Copied" on the button and nowhere else. Without the script the button does nothing, so show it only once the script has loaded.
 
@@ -1461,6 +1694,105 @@ Say "Copied" on the button and nowhere else. Without the script the button does 
 
 Adjust dividers when the column count changes at a breakpoint.
 
+### 10.32 Slider
+
+Put `range` on a native slider. It is the browser's own, in the accent, so its keys and its touch are the system's. It fills the width it is given.
+
+```html
+<div class="field">
+  <div class="flex justify-between">
+    <label for="volume" class="text-label">Volume</label>
+    <output for="volume" class="text-label text-fg-secondary tabular-nums">60%</output>
+  </div>
+  <input type="range" id="volume" name="volume" min="0" max="100" step="5" value="60" class="range" />
+</div>
+```
+
+Use one where the feel of a value matters more than the exact number, and show the number beside the label. Update the `output` on the slider's `input` event. For an exact number, use a field.
+
+### 10.33 A whole form
+
+Check a form when it is sent, not while someone types. Say what is wrong under each field, and move focus to the first one. Clear a message as soon as its field is right. Leave Save pressable while the form is incomplete.
+
+```html
+<form id="account" class="flex flex-col gap-6" novalidate>
+  <div class="field">
+    <label for="account-name">Name</label>
+    <input id="account-name" name="name" autocomplete="name" required class="input" />
+    <p id="account-name-error" class="field-error" hidden>Enter your name.</p>
+  </div>
+  <div class="field">
+    <label for="account-note">Note <span class="font-normal text-fg-secondary">(optional)</span></label>
+    <textarea id="account-note" name="note" rows="3" class="input"></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary self-start">Create account</button>
+</form>
+```
+
+```js
+const form = document.querySelector("#account");
+
+/** Shows or clears the message under a field. The field names its message only while it shows. */
+const check = (field) => {
+  const error = document.getElementById(`${field.id}-error`);
+  const wrong = !field.checkValidity();
+  error.hidden = !wrong;
+  if (wrong) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", error.id);
+  } else {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+  return !wrong;
+};
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const wrong = [...form.querySelectorAll("[required]")].filter((field) => !check(field));
+  if (wrong.length) wrong[0].focus();
+  else save(new FormData(form));
+});
+form.addEventListener("input", (event) => {
+  if (event.target.getAttribute("aria-invalid") === "true") check(event.target);
+});
+```
+
+`novalidate` turns off the browser's own bubbles, and `required` still says what must be filled. Mark the fields that may be left empty with "(optional)", since most may not. Where most may, mark the few that may not.
+
+Set `autocomplete` on what a browser can fill. While it saves, the button is busy: see section 10.1. An error that belongs to no field, such as a lost connection, is an `alert` above the button, and everything typed stays.
+
+### 10.34 Avatar
+
+A picture of a person is a circle, at 24, 32 or 40px. The name is beside it, so the picture has an empty `alt`.
+
+```html
+<span class="flex items-center gap-2 text-body-sm">
+  <img src="/people/felix.jpg" alt="" width="32" height="32" class="size-8 rounded-orb object-cover" />Felix Brandt
+</span>
+<span class="flex items-center gap-2 text-body-sm">
+  <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-orb bg-fill text-label-sm text-fg-secondary">FB</span>Felix Brandt
+</span>
+```
+
+With no picture, show one or two initials on the neutral fill. Don't pick a color from the name: a color here means something. Where a picture stands with no name beside it, the name is its `alt`.
+
+### 10.35 Pagination
+
+Say which rows are on show and how many there are. Two links move through them.
+
+```html
+<nav class="flex items-center justify-between gap-4" aria-label="Pages of orders">
+  <p class="text-body-sm text-fg-secondary tabular-nums">21 to 40 of 1,284</p>
+  <div class="flex gap-2">
+    <a href="?page=1" rel="prev" class="btn btn-outline btn-sm">Previous</a>
+    <a href="?page=3" rel="next" class="btn btn-outline btn-sm">Next</a>
+  </div>
+</nav>
+```
+
+On the first and last page the link that goes nowhere loses its `href` and takes `aria-disabled="true"`, so the other keeps its place. Keep the page in the address. A list people search needs a good search more than page numbers.
+
 ---
 
 ## 11. Icons
@@ -1475,7 +1807,7 @@ The class comes with the theme. There is nothing to install and nothing to impor
 
 ### Whose drawing
 
-The 47 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and section 18 lists them. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
+The 47 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and [Native apps](guide/native-apps.md) lists them with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
 
 Phosphor draws every other icon. The names are those of [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. A core icon has the name Phosphor gives the same thing, so a name works whoever drew it.
 
@@ -1558,7 +1890,7 @@ In forced colors an icon takes the color the system gives the text around it, wh
 
 ### On a canvas
 
-`@bruhs/theme/icons` exports the drawings of the 47 core icons, the ones in section 18's table. Use it for a canvas, or for an SVG you build yourself.
+`@bruhs/theme/icons` exports the drawings of the 47 core icons, the ones [Native apps](guide/native-apps.md) lists. Use it for a canvas, or for an SVG you build yourself.
 
 ```ts
 import { icon, lock } from "@bruhs/theme/icons";
@@ -1582,21 +1914,24 @@ The theme sets font smoothing on `<html>` and turns off faked italics there. It 
 
 Monaspace Neon is the default `font-sans` and `font-mono` family. Every `:focus-visible` element gets a 2px outline in the `accent` role at a 2px offset.
 
-Start with this document structure.
-
-```html
-<html lang="en">
-  <body>
-    <main class="isolate min-h-dvh">
-      <!-- app -->
-    </main>
-  </body>
-</html>
-```
-
-Use `isolate` on the main container to keep its stacking context separate from portalled elements. Use `min-h-dvh` for full viewport height.
+Start from the whole page in the Quick start. Without its `doctype` a browser lays the page out by old rules. Without its `viewport` line a phone shows it at a desktop's width.
 
 Keep the default body colors and focus ring. Override the focus color when it carries meaning, as `btn-danger` does with the critical status color.
+
+### Page frame
+
+| Part | Why |
+|---|---|
+| The skip link | The first thing Tab reaches. It takes the keyboard past the places to `main`, which carries `tabindex="-1"` so focus can land there. |
+| `isolate min-h-dvh` around the app | Keeps the app's layers under a dialog or a menu put at the end of `body`, and fills a phone's window as its bars come and go. |
+| `header` with `sticky top-0 z-sticky bg-canvas` | Stays, and hides what scrolls under it. |
+| `sidebar hidden lg:flex` | The places, from 1,024px up. |
+| `sheet` with the same links | The places below that, behind a button named "Menu". `closedby="any"` closes it on a press outside. |
+| `main` with `min-w-0 flex-1` | Takes the room there is. Without `min-w-0` a wide table pushes the page sideways. |
+
+Use one `header`, one `main` and one `h1`. Mark the current place in both lists of links. Where a router swaps the page without loading it, close the sheet and move focus to `main` when a link is followed.
+
+An app with two or three places needs no sidebar. Put them in the header, as links in a `nav`.
 
 ---
 
@@ -1606,7 +1941,7 @@ Give every form control a `name` and an accessible label. Connect a `<label>` th
 
 Set an explicit `type` on every button. Use `submit` to submit a form and `button` for other actions.
 
-Add `role="list"` to `<ul>` and `<ol>` elements styled as flex or grid layouts. Safari can remove their list role when markers are hidden.
+Add `role="list"` to every `<ul>` and `<ol>` that shows no markers. The theme removes them, and Safari then stops calling the element a list. A list inside a `<nav>`, one with `list-disc` or `list-decimal`, and a plain one in `prose` don't need it. The linter's `list` rule checks this.
 
 Keep touch targets at least 44px square. The theme's controls size themselves for a finger: see Under a finger in section 9. Give a control of your own its size with `pointer-coarse:min-h-11`.
 
@@ -1632,7 +1967,7 @@ Let `.text-*` roles set their fonts. Use `font-semibold` or `font-medium` for em
 
 Use icons at 16, 20 or 24 and place them directly in the layout. A size between those goes on the 16px drawing, as in `icon-copy size-3.5`.
 
-Keep body text at least `text-sm` on screens wider than `sm:`. Use `text-base` on mobile. Reserve `text-xs` for labels and annotations.
+Set text people read in `text-body`, or in `text-body-sm` where a layout is dense. Keep `text-label-sm` and `text-eyebrow` for labels and notes.
 
 Match a solid primary button's ring to its fill. Use one filled primary button per page or dialog.
 
@@ -1667,11 +2002,11 @@ Keep the theme's keyboard focus ring. Change its color or offset when needed, as
 
 The `input` class keeps focus inside the field, and `select` does on its wrapper. For a custom field, add `focus-visible:-outline-offset-1`.
 
-On hover, strengthen an elevated surface's ring by one step. For example, change `--ring-5` to `--ring-10`. Lighten the background if needed.
+Add `surface-interactive` to a surface that can be pressed. Its ring grows stronger under the pointer. For a shape of your own, go one step up, as from `--ring-5` to `--ring-10`.
 
 A row has two fills. `bg-fill-hover` is where the pointer or the arrow keys are. `bg-selection` is the choice made. `menu-item` draws both from its attributes: see section 10.5.
 
-The `btn` classes carry their own pressed state. For a custom filled control, darken the fill by less than a full step: the accent's label on `bg-persimmon-600` is 4.22:1. Use `active:scale-[0.98]` for subtle size feedback.
+The `btn` classes carry their own pressed state, in every tone. It is what a finger sees, since a finger has no hover. For a custom filled control, darken the fill by less than a full step: the accent's label on `bg-persimmon-600` is 4.22:1. Use `active:scale-[0.98]` for subtle size feedback.
 
 Use `opacity-60` and `cursor-not-allowed` for disabled styles. Apply the `disabled:` variant to interactive children.
 
@@ -1695,7 +2030,7 @@ Most waits are over before a person notices them. A spinner that shows for a ten
 
 Once it shows, keep it for 300ms, even if the data arrives sooner. Something that appears and goes at once reads as a fault.
 
-A button that is working keeps its label and its width, and takes a spinner beside the label. It can't be pressed twice. Leave Save pressable while a form is incomplete, and say what is missing when it is pressed.
+A button that is working keeps its size and its name, and shows a spinner in place of its words. It can't be pressed twice. See section 10.1.
 
 ### Changes
 
@@ -1747,430 +2082,23 @@ Delete text that repeats what is beside it: an introduction under a heading that
 
 Cut filler and repeated claims. Split packed sentences instead of joining more clauses.
 
-Use `tabular-nums` for numbers that change. Add thousands separators, as in `1,284`.
+Write numbers, sizes and dates the same way everywhere.
+
+| Kind | Write |
+|---|---|
+| A count | `1,284`, with a separator. Use `tabular-nums` where it changes or sits in a column. |
+| A size or a measure | `38.7 GB`, with a space, and one decimal at most |
+| A share | `62%`, with no space |
+| A date | `Dec 29`, and `Dec 29, 2025` when the year isn't this one |
+| A time that has just passed | `3 minutes ago`, up to a day. After that, the date |
+| A range | `21 to 40` |
+| Nothing | `None`, or `0` for a count. Never an empty cell |
+
+Let `Intl.NumberFormat` and `Intl.DateTimeFormat` write them, so they follow the reader's language. Put a date in `<time datetime="2025-12-29">`.
 
 ---
 
-## 18. Native apps
-
-Native apps keep the system's controls and use Bruhs for their surfaces and content. Window buttons, toolbar items, search fields, menus, alerts and form controls stay standard AppKit and SwiftUI, in the system font. Bruhs sets what they sit on and what they show: the canvas and panel tones, colors, data type, radii and motion. Pith, in `apps/storage/native`, is the reference Mac app. A React Native app takes the tokens: see React Native below.
-
-### The Swift package
-
-`packages/swift` is `BruhsTheme`, a Swift package with the tokens and the pieces every Mac app shares. Add it by path, with its product in the app's target:
-
-```swift
-dependencies: [.package(path: "../../packages/swift")],
-// in the app's target
-dependencies: [.product(name: "BruhsTheme", package: "swift")],
-```
-
-At launch, register the theme's Monaspace files from the folder the app ships them in. An app with its own Bigger and Smaller Text sets `BruhsType.scale` to it, and every type role follows.
-
-```swift
-import BruhsTheme
-
-BruhsFonts.register(folder: Bundle.main.resourceURL?.appendingPathComponent("fonts"))
-BruhsType.scale = { TextSize.shared.size($0) }
-```
-
-| Piece | Use for |
-|---|---|
-| `BruhsColor`, `BruhsNSColor`, `BruhsPalette`, `BruhsRadius`, `BruhsMotion`, `BruhsSymbol` | The tokens below |
-| `BruhsFonts` | Registering Monaspace. Without the files, data falls back to the system's monospaced font |
-| `BruhsType` | The type roles: Monaspace for data, the system font for words |
-| `BruhsBadge` | A kind, a version or a count, in the web theme's soft neutral badge |
-| `.bruhsSoft`, `.bruhsGhost`, `.bruhsSoftDanger` | Button tones for content. Toolbars and menus keep standard buttons |
-| `bruhsWell()` | A recessed surface: one tone step and a hairline |
-| `BruhsSidePanel` | A card of details beside the content, which the user resizes and closes |
-| `BruhsScroller`, `bruhsScrollers()` | Scroll bars in the web theme's style |
-| `BruhsSkeleton` | A placeholder shaped like the content, for a wait of unknown length |
-
-SwiftPM reads a package from a repository's root, so an app in another repository can't depend on this one by URL. Pith re-exports it from one file, so its other files need no import:
-
-```swift
-@_exported import BruhsTheme
-```
-
-### Tokens
-
-The package holds the generated tokens. An app without the package generates its own file from the theme instead of copying values. Run the same command with `--check` in CI; it fails when the file has drifted from the CSS. The command runs the same from a checkout and from an installed package.
-
-```sh
-bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift
-bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift --check
-```
-
-| Type | Holds |
-|---|---|
-| `BruhsColor` | The semantic roles in `src/lib/semantic.ts`, resolved for dark, light and Increase Contrast. They include raised surfaces, fills and control states |
-| `BruhsNSColor` | The same roles as `NSColor`, for window backgrounds and AppKit drawing |
-| `BruhsPalette` | Every color token as a Display P3 `NSColor` |
-| `BruhsRadius` | The fruit radius scale in points |
-| `BruhsMotion` | The duration scale, with standard, entrance and exit animations |
-| `BruhsSymbol` | The SF Symbol for each core icon |
-
-Use `BruhsColor` roles for surfaces, text, hairlines, wells, accents, selection and status. Use `BruhsPalette` only for data, such as chart series or file kinds.
-
-Change a role in `semantic.ts`, not in Swift. `scripts/verify-tokens.mjs` checks that every token fits Display P3 and that every pair in `contrastChecks` keeps its contrast on every surface, in all four appearances.
-
-### Rules
-
-Follow the system appearance. The roles already resolve for light, dark and Increase Contrast, so don't force dark mode.
-
-Paint windows and panels with `canvas`, under the toolbar too: set the window's `backgroundColor` to `BruhsNSColor.canvas`, set `titlebarAppearsTransparent` so macOS doesn't paint its gray band behind the toolbar, and keep content views transparent. Show a side panel of details only while something is selected. Make it a card on `surface`, with `lychee` corners and a hairline ring, inset 12 pt from the window's edges and from the toolbar so toolbar items never sit on it. Avoid SwiftUI's `.inspector`: macOS 26 draws it as a glass panel joined to the window's edge, with one rounded corner that shows as a notch against the canvas. `BruhsSidePanel` is a replacement that the user can resize and close. A menu bar popover takes the canvas edge to edge: turn on `hasFullSizeContent` so its arrow is part of the content, and size the popover to the panel plus the safe-area insets it reports.
-
-Tint SwiftUI controls with `.tint(BruhsColor.accent)` at each window's root. The user's accent color still marks focus and menus.
-
-Draw scroll bars as the web theme does: a thin, rounded thumb in the `scrollbar` role, on no track. `BruhsScroller` does this and keeps AppKit's overlay fading and paging. Install it on AppKit scroll views, and add `.bruhsScrollers()` inside SwiftUI scroll views.
-
-Set data in Monaspace: readouts, figures, sizes, paths and times. Keep labels, buttons and sentences in the system font. Register the bundled fonts at launch with `BruhsFonts.register(folder:)` and check them in a smoke test.
-
-Use the Bruhs accent for selection, the primary action and highlights in content, not the system accent color. Show status with `statusNormal`, `statusWarning` and `statusCritical`, always alongside a symbol or words.
-
-Keep shadows out of content. The system draws window and popover shadows; content uses tone and hairlines, as on the web.
-
-Don't animate live data. Values and charts update in place. Use `BruhsMotion` for changes of state, such as entering or leaving a selected range.
-
-Put a window's title and subtitle in its title bar or toolbar. Mac windows don't use large titles inside their content.
-
-Set text in `BruhsType` styles rather than system text styles or fixed sizes. Add a style to the scale when a view needs one.
-
-Keep bullets, middle dots and dashes out of UI text, both between figures and in place of a missing value. Lay the parts out as elements instead. Pith's `LabeledFigure` names a figure, as in "Peak 40%", and `BruhsBadge` holds a process kind, version or count. Write ranges with "to". Leave a figure the app can't read empty and say why once per row; Pith puts a lock after the name of a process macOS protects.
-
-Count storage in decimal units, as Finder does (995 GB), and memory in binary units, as Activity Monitor does. Pith's `formatBytes` and `formatMemory` hold the two rules.
-
-Keep text at 4.5:1 or more on every surface role, tertiary text included: the HIG asks it of text under 18 pt, which is nearly all of a Mac app's text.
-
-Use `BruhsPalette` hues for data only. The one exception is the disk map: its eight file kinds need eight hues that tell apart at a glance, so they use the whole fruit palette, the accent's and status colors' hues included. Where a kind shares the accent's hue, the selected block gets a ring of its label ink inside the accent.
-
-`bruhs-theme-lint-native <folder>` fails on the system accent, system colors, large titles, text outside `BruhsType`, an indeterminate spinner, and bullets, middle dots and dashes in UI text, whether written as characters or as escapes. Run it on the app's sources in its `check`. An app with rules of its own imports the theme's from `@bruhs/theme/lint-native` and adds them, as Pith's `scripts/lint-native.mjs` does for its System Settings opener and its disk model.
-
-### Symbols
-
-Use SF Symbols in native views. Each core icon has a symbol that matches it. The faces and the fruits have none. `bruhs-theme-swift` writes them into the same file as `BruhsSymbol`, under the name the class takes on the web.
-
-```swift
-Image(systemName: BruhsSymbol.magnifyingGlass)
-```
-
-| Class | SF Symbol |
-|-------|-----------|
-| `icon-archive` | `archivebox` |
-| `icon-arrow-down` | `arrow.down` |
-| `icon-arrow-elbow-left-up` | `arrow.turn.left.up` |
-| `icon-arrow-left` | `arrow.left` |
-| `icon-arrow-right` | `arrow.right` |
-| `icon-arrow-up` | `arrow.up` |
-| `icon-arrow-up-right` | `arrow.up.right` |
-| `icon-binary` | `memorychip` |
-| `icon-caret-down` | `chevron.down` |
-| `icon-caret-right` | `chevron.right` |
-| `icon-caret-up-down` | `chevron.up.chevron.down` |
-| `icon-check` | `checkmark` |
-| `icon-circle-half` | `circle.lefthalf.filled` |
-| `icon-clock-counter-clockwise` | `clock.arrow.circlepath` |
-| `icon-code` | `chevron.left.forwardslash.chevron.right` |
-| `icon-copy` | `square.on.square` |
-| `icon-dots-three` | `ellipsis` |
-| `icon-file-text` | `doc.text` |
-| `icon-film-strip` | `film` |
-| `icon-funnel-simple` | `line.3.horizontal.decrease` |
-| `icon-gear` | `gearshape` |
-| `icon-hard-drive` | `internaldrive` |
-| `icon-hash` | `number` |
-| `icon-image` | `photo` |
-| `icon-info` | `info.circle` |
-| `icon-key` | `key` |
-| `icon-keyboard` | `keyboard` |
-| `icon-leaf` | `leaf` |
-| `icon-link-simple` | `link` |
-| `icon-list` | `list.bullet` |
-| `icon-lock` | `lock` |
-| `icon-lock-open` | `lock.open` |
-| `icon-magnifying-glass` | `magnifyingglass` |
-| `icon-monitor` | `display` |
-| `icon-moon` | `moon` |
-| `icon-music-notes` | `music.note` |
-| `icon-pause` | `pause` |
-| `icon-play` | `play` |
-| `icon-pulse` | `waveform.path.ecg` |
-| `icon-question` | `questionmark` |
-| `icon-shield-warning` | `exclamationmark.shield` |
-| `icon-sun` | `sun.max` |
-| `icon-text-aa` | `textformat.size` |
-| `icon-trash` | `trash` |
-| `icon-warning` | `exclamationmark.triangle` |
-| `icon-warning-circle` | `exclamationmark.circle` |
-| `icon-x` | `xmark` |
-
-### React Native
-
-Generate the tokens into a React Native app as one module, and check it in CI. It imports nothing, so Metro has nothing to transform.
-
-```sh
-bruhs-theme-tokens react-native src/theme/bruhs.ts
-bruhs-theme-tokens react-native src/theme/bruhs.ts --check
-```
-
-| Export | Holds |
-|---|---|
-| `palette` | Every color as sRGB hex |
-| `roles` | The public roles in `dark`, `light`, `darkContrast` and `lightContrast`. A role drawn at an alpha is an `rgba()` color, over whatever is under it |
-| `radius` | The fruit radii in points |
-| `motion` | `duration` in milliseconds, and each `ease` as the four numbers of its cubic Bézier curve |
-| `fonts` | A name for each Monaspace family. Load the family's font under that name and use the name as a `fontFamily` |
-
-```tsx
-import { useColorScheme, View } from "react-native";
-import { radius, roles } from "./theme/bruhs";
-
-const colors = roles[useColorScheme() === "light" ? "light" : "dark"];
-<View style={{ backgroundColor: colors.surfaceCard, borderRadius: radius.lychee }} />
-```
-
-The package ships Monaspace as web fonts, which a native app can't load. Take Monaspace's own OTF or TTF files from its release and load them under the names in `fonts`. Load the static weights you use: React Native draws the weights of a variable font unreliably.
-
-Take the `darkContrast` or `lightContrast` roles while the system's Increase Contrast setting is on. `bruhs-theme-tokens palette-ts <file>` writes the palette alone, for an app with a look of its own that takes only the colors, as Outside does.
-
----
-
-## 19. Dither
-
-Dither is the brand texture: the Bruh and small indicators drawn in dots. The Bruh is a halftone on a hex grid: every dot is sized by the light on a sphere (dot area tracks brightness) and shrinks a little toward the rim, so the outline stays round and the face reads as a lit ball. Its eyes are holes and its mouth is one row of red. The level meter is one braille cell, two columns by four rows.
-
-### Pieces
-
-| Piece | Where it lives | Use for |
-|---|---|---|
-| `bruhDots()`, `drawDots()` | `@bruhs/theme/dither` | A dot Bruh on a canvas. It reads `bruhGeometry`, so it always matches the logo, and fits its dot grid to the size so the eye and mouth lines land exactly where the logo has them (`gridFor()`) |
-| `lookX`, `lookY` | `bruhDots()` face options | Turning the head in 3D: the features ride the sphere and the ball leans the way it looks |
-| `meterDots()` + `.braille-meter` | dither module + component class | A live level, such as microphone input, as one braille cell |
-| `.dither-rule` | component class | A dotted divider between sections of a brand page |
-
-```ts
-import { bruhDots, drawDots } from "@bruhs/theme/dither";
-
-const dots = bruhDots(width, height, { cx: width / 2, cy: height / 2, r: width * 0.42 });
-drawDots(ctx, width, height, dots, { face: base, mouth }); // resolved bruh-base, bruh-mouth
-```
-
-```html
-<span class="braille-meter" role="meter" aria-label="Microphone" aria-valuenow="0.4" aria-valuemin="0" aria-valuemax="1">
-  <i></i><i></i><i data-lit></i><i data-lit></i>  <!-- left column, top to bottom -->
-  <i></i><i></i><i></i><i data-lit></i>            <!-- right column -->
-</span>
-```
-
-### Page transitions
-
-Brand sites can dissolve between pages through a dot screen with cross-document view transitions. CSS only: the next page grows in through four interleaved dot layers in 2×2 Bayer order, about 300ms in all.
-
-```css
-@view-transition { navigation: auto; }
-@property --dot-a { syntax: "<length>"; inherits: false; initial-value: 0px; }
-/* …--dot-b, --dot-c and --dot-d the same */
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) {
-  mask-image: radial-gradient(circle, #000 var(--dot-a), transparent calc(var(--dot-a) + .5px)) /* , …b, c, d */;
-  mask-size: 16px 16px;
-  mask-position: 0 0, 8px 8px, 8px 0, 0 8px;
-  animation: dot-a 200ms var(--ease-entrance) both, dot-b 200ms var(--ease-entrance) 33ms both /* , … */;
-}
-@keyframes dot-a { to { --dot-a: 6px; } } /* 6px covers an 8px cell's corners */
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-```
-
-bruhs.ai is the reference: `bruhs-site/src/styles/site.css` in bruhs-ai.
-
-### Rules
-
-Keep dither for brand moments: landing pages, about and update screens, onboarding, and live indicators such as a recording meter. Leave it out of dense app chrome, lists and anything typed or navigated by keyboard.
-
-Never make an action wait for a dither effect. Show the new state at once and let the dots resolve over it, under 300ms, or skip the effect.
-
-Draw a Bruh static by default. A reveal or a face that follows the pointer is for a page's first view, once.
-
-Remove dither motion for `prefers-reduced-motion`: draw the finished dots and navigate without a transition.
-
-Keep the mascot's own colors for a dot Bruh (`bruh-base` and `bruh-mouth`). Rules and unlit meter dots take the dot role, which the classes set: `longan-700` in dark and `longan-300` in light. Use the meter's fruit colors to tell its two inputs apart, and say what each column is in its label.
-
-Treat a dot Bruh as decoration. Hide its canvas from assistive technology, and keep the words that matter in text.
-
----
-
-## 20. Brand assets
-
-The Bruh is the brand: a yellow face with slit eyes and a flat mouth, in three expressions, `left`, `original` and `right`. `@bruhs/theme/brand` draws it from `bruhGeometry` and the tokens, and `bruhs-theme-brand` writes it into an app as files.
-
-### Pieces
-
-| Piece | Where it lives | Use for |
-|---|---|---|
-| `bruhSvg()` | `@bruhs/theme/brand` | The Bruh as an SVG, in an expression, a cut and a palette |
-| `bruhFeatures()` | `@bruhs/theme/brand` | Its eyes and mouth at any centre and size, for art that draws its own body, as Pith's lemon slice does |
-| `appIconSvg()`, `webManifest()`, `icoOf()` | `@bruhs/theme/brand` | An app icon, a web manifest and an ICO file |
-| `cardSvg()`, `renderCard()` | `@bruhs/theme/brand/card` | A 1200 by 630 card for a shared link. Needs `satori` and `@resvg/resvg-js` |
-| `bruhs-theme-brand` | command | Every file an app needs, written and checked |
-
-The logo has two cuts. The large cut is the logo as drawn. At 64px and under, its eyes and mouth are under a pixel tall, so draw the small cut there: its features are twice as tall and its eyes a little wider.
-
-```ts
-import { bruhSvg } from "@bruhs/theme/brand";
-
-const favicon = bruhSvg({ cut: "small" });
-const glance = bruhSvg({ variant: "right" });
-```
-
-### Files for an app
-
-Run `bruhs-theme-brand` with the app's public folder and its name. Keep it as a script, and run that script with `--check` in your `check` script, so the files can't drift from the tokens. Writing needs `@resvg/resvg-js`. Checking needs nothing.
-
-```json
-"brand": "bruhs-theme-brand public --name Storage",
-"check": "biome check . && pnpm run brand --check"
-```
-
-| File | What it is |
-|---|---|
-| `favicon.svg` | The small cut, for a browser tab |
-| `favicon.ico` | The small cut at 32px, for browsers and feed readers that take no SVG |
-| `apple-touch-icon.png` | The app icon at 180px, for a phone's home screen |
-| `icon-192.png`, `icon-512.png` | The app icon for the manifest, for any use and for a mask |
-| `manifest.webmanifest` | The app's name, its icons and the ground around them |
-
-The manifest names no start page and no display mode, so it gives a home-screen shortcut its icon and name, and no browser offers to install the app. An app that is meant to be installed adds `start_url` and `display` itself.
-
-The app icon is the Bruh on the darkest longan, 62.5% of its width, so a phone that cuts it to a circle or a rounded square leaves the face whole. `--logos` adds each expression under `bruhs/`, as `original.svg` and `original-small.svg`. `--card "A line."` adds `card.png`, a card with the app's name and that line.
-
-Link the files in this order. Give the ICO its size: without it, Chrome takes the ICO over the SVG.
-
-```html
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/manifest.webmanifest" />
-```
-
-Pith's lemon slice and Outside's pixel Bruh are drawn by their apps' own scripts. Pith's draws its face with `bruhFeatures()`.
-
-### Rules
-
-Keep clear space around the Bruh of a quarter of its width, free of words and edges.
-
-Draw it no smaller than 16px. At 64px and under, draw the small cut.
-
-Use the Classic palette, or one of the eight on the Logo page, with the eyes and mouth that palette gives.
-
-Never stretch, turn, crop, outline or shadow the Bruh. Never put its face on another body: Pith's lemon slice is the one exception.
-
-On a photo or a busy background, set the Bruh on the darkest longan, as the app icon does.
-
-Give a Bruh that is a link the name of where it goes. Hide one that is decoration from assistive technology.
-
----
-
-## 21. The script
-
-`@bruhs/theme/script` is one file with no dependencies, and it is optional: nothing in the stylesheet needs it. A page loads it once. It listens on `document`, so it works on markup that arrives later and goes on working when a router swaps the page.
-
-It acts on the markup the table below names, wherever that is on the page: any tab list, menu or list, by its role, and whatever carries one of its attributes. On a page with none of that, loading it changes nothing. To keep it off something another library runs, such as a menu of that library's own, put `data-bruhs="off"` on that element or on one around it.
-
-### 21.1 What it does
-
-| It does | For |
-|---|---|
-| Chooses a tab on a press or an arrow key, and shows its panel | `[role="tablist"]` |
-| Moves focus with Up, Down, Home and End, and jumps to a row by its first letter | `[role="menu"]` and `[role="listbox"]` |
-| Places a popover menu under its button, where the browser can't | `[popover]` that carries `popover`, opened by `popovertarget` |
-| Filters a palette's rows by what is typed, hides a group with nothing left, and says when nothing matches | `dialog.palette[data-filter]`. A row's own words and its `data-keywords` are searched. |
-| Moves through a palette with Up and Down, presses the marked row on Enter, and marks the row under the pointer | `dialog.palette`. A row marked `data-keep-open` leaves it open. |
-| Opens and closes a palette on Command K or Control K | `dialog.palette[data-hotkey="k"]` |
-| Closes a dialog on a press outside it, where the browser doesn't | `dialog[closedby="any"]` |
-| Shows a checkbox as partly chosen | `input[data-indeterminate]` |
-| Makes a toast, and queues it | `toast()` |
-| Waits for something to leave | `leave()` |
-| Opens the menu of what else a palette's row can do | `[role="option"][data-actions]` in a `dialog.palette`. It names the menu's `id`. |
-| Copies text, says "Copied" on the button, and says when it couldn't | `[data-copy-text]` and `[data-copy-from]` |
-| Copies text the app has, or a promise of it | `copy()` |
-
-The three functions are an app's to call:
-
-```js
-import { copy, leave, toast } from "@bruhs/theme/script";
-
-const sent = toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
-sent.dismiss();
-
-toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle" });
-
-await leave(row);
-row.remove();
-
-if (await copy(link)) note.textContent = "Copied";
-```
-
-`copy()` gives back whether it copied. Pass the button after the text, as in `copy(text, button)`, and it shows how it went as section 10.30 says. Text that has to be fetched goes in as a promise, inside the press: Safari refuses a copy that waited for something first.
-
-`toast()` is section 10.26. `leave()` sets `data-leaving` on an element and waits for its animations to end, and no longer than they last. With nothing to play, as for someone who asked for reduced motion, it is over at once.
-
-The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving` and `data-copied`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
-
-It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone. To refuse a press, call `preventDefault()` on it. The script never draws a component, holds an app's data, fetches, or styles anything.
-
-### 21.2 How to load it
-
-In an app with a bundler, import it once, anywhere that runs in the browser:
-
-```js
-import "@bruhs/theme/script";
-```
-
-A page on the compiled stylesheet loads the same module as one file:
-
-```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
-```
-
-There is no global. A page with no build calls `toast()` from a module of its own that imports the same file:
-
-```html
-<script type="module">
-  import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";
-
-  toast("Link copied");
-</script>
-```
-
-It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 7 KB compressed.
-
-### 21.3 The keys
-
-| In | Keys | What they do |
-|---|---|---|
-| Tabs | Left, Right, Home, End | Choose the tab before, the tab after, the first or the last, and move focus to it. Left and Right go round at each end, and change places in a list that reads right to left. A tab that can't be chosen is passed over. |
-| A menu or a list | Down, Up, Home, End, a letter | Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types. |
-| A command palette | Down, Up, Enter, Right, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. Right opens the marked row's actions, where it has some, and Left goes back. |
-| Toasts | F8 | Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. |
-
-Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are.
-
-### 21.4 Without it
-
-| Piece | Without the script |
-|---|---|
-| Every class that is not below | Whole. It never uses the script. |
-| A partly chosen checkbox | Shows unchecked, unless the app sets `indeterminate` itself |
-| Tabs | Every panel shows, if `hidden` was left off. Tabs that are pages are whole. |
-| A menu on `[popover]` | Opens, closes on Escape or a press outside, and gives focus back. Tab moves through its rows, where the arrows would. Where the browser can't place it, it opens in the middle of the window. |
-| A dialog with `closedby="any"` | Closes on a press outside it where the browser does that itself, and on Escape and its own buttons everywhere |
-| Toast | None can be made. One written into the page shows, and stays. |
-| Copy button | Does nothing. Show it once the script has loaded. |
-| Command palette | Opens when the app calls `showModal()`. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry `tabindex="-1"`: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway. |
-
----
-
-## 22. When in doubt
+## 18. When in doubt
 
 Start with whitespace. Add a divider or surface only when the content needs more separation.
 

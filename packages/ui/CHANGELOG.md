@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.13.0 (2026-12-25)
+
+An audit of the whole system, and its repairs. Most of it is a fault put right. A few things look different, and a page on the CDN should read Changed first.
+
+### Added
+
+- **A Quick start opens the guide.** One page to copy, ten rules, and a table of every class with the section that shows it.
+- **`range`.** A slider, with the thumb and the track in the theme's look. It is 44px tall under a finger.
+- **A file field.** `input` on `<input type="file">` draws the browser's button as a small quiet one.
+- **A pressed state on every tone of `btn`.** `btn-ghost`, `btn-soft`, `btn-outline` and the two danger tones now show a press, as `btn-primary` did. `--role-danger-fill-active` is the new role behind one of them.
+- **A busy button.** `aria-busy="true"` on a `btn` shows a spinner over its label. The button keeps its size, and a screen reader keeps its name.
+- **The linter's `list` rule.** Safari stops calling a list a list when its bullets are off. The rule asks for `role="list"` on a `ul` or an `ol` that is laid out with utilities or carries one of the theme's classes.
+- **New parts of the guide:** a whole form, a slider, an avatar, pagination, charts, the frame of a page, and how to write numbers and dates.
+
+### Changed
+
+- **Five subjects left `AGENTS.md` for files of their own** in `guide/`: the script, type details, native apps, dither and brand assets. Writing is still section 17, and When in doubt is now section 18. `@bruhs/theme/guide/*` exports the files.
+- **The linter reads what it used to skip.** It passed over any line with an `href` or an `id`, took a `/*` in a string for a comment, and missed side borders, drop shadows and numbers in brackets. An app that passed 0.12.0 may have a few lines to fix.
+- **`dist/bruhs.css` holds a set of layout utilities, and fewer tints.** It could not lay out a page: `justify-between`, `mx-auto` and `p-8` were missing. The tints at 25, 40, 60, 70, 75, 90 and 95 are out, and so are tints in a hover or focus state and tints on `ring`, `outline`, `fill` and `stroke`. White keeps its own. `rambutan` is the one fruit with tints on `divide`. Black is out: a scrim is `bg-scrim`. An app that runs Tailwind is not affected.
+- **The page holds still behind a `dialog` or a `sheet`,** and nothing shifts when the scroll bar goes.
+- **A disabled row, tab or option is at 60%,** as a disabled button is. Some were at 50%.
+- **Choosing a tab happens just after the press,** so a framework's own handler runs first.
+- **The toast for a copy with nothing to copy** says "Couldn't copy. There is no text to copy."
+- **A palette's close button is named "Esc, close"** in the guide, so its name starts with what it shows.
+
+### Fixed
+
+- **Tabs that share one panel** no longer hide it.
+- **A copy button never writes an empty string** over what a person had copied, and never says "Copied" when it didn't.
+- **Escape puts away a tooltip,** and leaves the dialog behind it open.
+- **A long menu scrolls inside the window,** and a menu with no room under its button opens over it.
+- **Enter in a dialog's field saves.** The guide's Cancel was the first submit button, so Enter pressed it. Cancel is now a plain button that closes the dialog.
+- **The theme reads right to left.** Every rule that named the left or the right side is logical.
+- **`./logo`, `./brand`, `./brand/card`, `./dither`, `./oklch`, `./semantic` and `./icons` load in plain Node.** The installed package points at built files.
+- **The guide's starting page has a doctype, a title and a viewport tag.** Without them a phone laid it out at a desktop's width.
+- **The guide gives links and selection their true color,** persimmon, and names the variables a page can use.
+
 ## 0.12.0 (2026-12-24)
 
 App pieces. What the frame of an app is made of, and what it does while a person waits. Nothing an app already has looks different.

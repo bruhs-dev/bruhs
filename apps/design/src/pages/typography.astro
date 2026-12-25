@@ -36,8 +36,8 @@ function size(value: string): string {
 }
 const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 
-/** The guide's own words for one part of its Typography section, shown under that part's specimen. */
-const words = (part: string) => expand([`typography/${part}`], guide.blocks)[0].markdown;
+/** The guide's own words for one part of its Typography section or of its Type details, shown under that part's specimen. */
+const words = (part: string) => expand([part], guide.blocks)[0].markdown;
 /** The same, less its tables: for a part whose specimen is the table, with each row drawn. */
 const wordsWithoutTables = (part: string) =>
   words(part)
@@ -179,7 +179,7 @@ const STAND_INS = [
           <pre class="text-code text-fg">{TREE}</pre>
         </div>
       </div>
-      <div class="mt-6"><Prose markdown={words("characters")} /></div>
+      <div class="mt-6"><Prose markdown={words("type-details/characters")} /></div>
     </Section>
 
     <Section id="italics">
@@ -206,7 +206,7 @@ const STAND_INS = [
           </p>
         </div>
       </div>
-      <div class="mt-6"><Prose markdown={words("italics")} /></div>
+      <div class="mt-6"><Prose markdown={words("type-details/italics")} /></div>
     </Section>
 
     <Section id="joined-symbols">
@@ -240,7 +240,7 @@ const STAND_INS = [
           }
         </ul>
       </div>
-      <div class="mt-6"><Prose markdown={wordsWithoutTables("joined-symbols")} /></div>
+      <div class="mt-6"><Prose markdown={wordsWithoutTables("type-details/joined-symbols")} /></div>
     </Section>
 
     <Section id="long-text">
@@ -285,7 +285,7 @@ const STAND_INS = [
           </div>
         </figure>
       </div>
-      <div class="mt-6"><Prose markdown={words("long-text")} /></div>
+      <div class="mt-6"><Prose markdown={words("typography/long-text")} /></div>
     </Section>
 
     <Section id="before-the-font-loads">
@@ -301,7 +301,7 @@ const STAND_INS = [
           ))
         }
       </div>
-      <div class="mt-6"><Prose markdown={words("before-the-font-loads")} /></div>
+      <div class="mt-6"><Prose markdown={words("type-details/before-the-font-loads")} /></div>
     </Section>
 
     <GuideBlocks addresses={pageAt("/typography").renders ?? []} />

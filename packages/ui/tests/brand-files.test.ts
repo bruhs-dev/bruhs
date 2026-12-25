@@ -149,8 +149,8 @@ describe("the command", () => {
 });
 
 describe("the guide", () => {
-  const guide = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8");
-  const section = guide.slice(guide.indexOf("### Files for an app"), guide.indexOf("### Rules", guide.indexOf("### Files for an app")));
+  const guide = readFileSync(new URL("../guide/brand-assets.md", import.meta.url), "utf8");
+  const section = guide.slice(guide.indexOf("## Files for an app"), guide.indexOf("## Rules"));
 
   test("lists every file an app gets, and no other", () => {
     const listed = [...section.matchAll(/^\| (`[^|]+`) \|/gm)].flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)].map(([, file]) => file)).filter((file) => file !== "File");

@@ -21,7 +21,7 @@
 }
 
 /*
- * Pith's native rule (packages/ui/AGENTS.md, section 18): data in Monaspace, labels and sentences in the system font,
+ * Pith's native rule (packages/ui/guide/native-apps.md): data in Monaspace, labels and sentences in the system font,
  * so the map's legend, headings, breadcrumbs and notes read like the native views around it. Sizes, paths and
  * names on the canvas stay Monaspace Neon.
  */

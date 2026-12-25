@@ -1,6 +1,6 @@
 {
   "name": "@bruhs/theme",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Bruhs design system — fruit-named OKLCH colors, Monaspace all-mono typography, warm-dark neutrals, no drop shadows. Framework-agnostic tokens + patterns; works with Tailwind v4 or as a precompiled CSS bundle.",
   "type": "module",
   "license": "MIT",
@@ -34,6 +34,7 @@
     "!dist/.*",
     "!dist/tokens/scripts/**/*.d.ts",
     "AGENTS.md",
+    "guide/",
     "CHANGELOG.md",
     "README.md",
     "LICENSE"
@@ -64,6 +65,7 @@
     "./dist/bruhs.js": "./dist/bruhs.js",
     "./dist/fonts/*": "./dist/fonts/*",
     "./AGENTS.md": "./AGENTS.md",
+    "./guide/*": "./guide/*",
     "./CHANGELOG.md": "./CHANGELOG.md",
     "./package.json": "./package.json"
   },
@@ -137,6 +139,7 @@
       "./dist/bruhs.js": "./dist/bruhs.js",
       "./dist/fonts/*": "./dist/fonts/*",
       "./AGENTS.md": "./AGENTS.md",
+      "./guide/*": "./guide/*",
       "./CHANGELOG.md": "./CHANGELOG.md",
       "./package.json": "./package.json"
     }

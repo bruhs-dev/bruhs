@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cutChangelog, cutGuide, expand, markdownOf, outlineOf, slug } from "../src/site/guide.ts";
+import { agentsText, guideText } from "./guide-text.mjs";
+import { cutChangelog, cutGuide, expand, markdownOf, outlineOf, relink, slug } from "../src/site/guide.ts";
 import { pageAt, pages } from "../src/site/pages.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const guide = cutGuide(read("../../../packages/ui/AGENTS.md"));
+const guide = cutGuide(guideText);
 const addresses = guide.blocks.map((block) => block.address);
 
 test("slug drops numbers and punctuation", () => {
@@ -31,6 +32,16 @@ test("cuts the guide into an opening and blocks", () => {
   const buttons = guide.blocks.find((block) => block.address === "component-patterns/buttons");
   assert.deepEqual([buttons.title, buttons.heading, buttons.depth], ["Buttons", "10.1 Buttons", 3]);
   assert.match(buttons.markdown, /^Use `btn` with a tone class\./);
+});
+
+test("the guide's own files are sections of it, and its links to them lead to their pages", () => {
+  for (const address of ["the-script/the-keys", "type-details/italics", "native-apps/the-swift-package", "dither/pieces", "brand-assets/rules"]) assert.ok(addresses.includes(address), address);
+  const all = guide.opening + guide.blocks.map((block) => block.markdown).join("\n");
+  assert.doesNotMatch(all, /\]\(guide\//, "a link still names a file of the package");
+  assert.match(all, /\]\(\/script\)/);
+  // The guide on its own, as an agent copies it, links to plain text on the site.
+  assert.match(relink(agentsText, (page) => `https://design.bruhs.dev${page}.md`), /\[The script\]\(https:\/\/design\.bruhs\.dev\/script\.md\)/);
+  assert.throws(() => relink("[x](guide/no-such.md)", (page) => page), /no-such/);
 });
 
 test("expand follows guide order and reads a star", () => {
@@ -60,8 +71,9 @@ test("a page renders only blocks it covers", () => {
 
 test("a guide page's outline nests the guide's headings", () => {
   const start = outlineOf(pageAt("/start"), guide.blocks);
-  assert.deepEqual(start.map((entry) => entry.id), ["adoption", "global-document-setup"]);
-  assert.deepEqual(start[0].children.map((child) => child.title), ["Option A: Tailwind v4 (preferred)", "Tokens without the components", "Keep it in the vocabulary", "Option B: Compiled CSS", "Option C: Host the files"]);
+  assert.deepEqual(start.map((entry) => entry.id), ["quick-start", "adoption", "global-document-setup"]);
+  assert.deepEqual(start[0].children.map((child) => child.title), ["Set it up", "A whole page", "Ten rules", "Every class"]);
+  assert.deepEqual(start[1].children.map((child) => child.title), ["Option A: Tailwind v4 (preferred)", "Tokens without the components", "Keep it in the vocabulary", "Option B: Compiled CSS", "Option C: Host the files", "The other commands", "The script", "Browsers"]);
 });
 
 test("a guide page on one section lists that section's parts, not the section", () => {
@@ -106,7 +118,7 @@ test("a page with no block takes the text it is given", () => {
 
 test("a page with blocks takes the text it is given after them", () => {
   const text = markdownOf(pageAt("/bruhs"), guide, "The logo's code.");
-  assert.match(text, /^# Logo\n\n[^\n]+\.\n\n## 20\. Brand assets\n/);
+  assert.match(text, /^# Logo\n\n[^\n]+\.\n\n## Brand assets\n/);
   assert.ok(text.endsWith("\n\nThe logo's code.\n"));
 });
 

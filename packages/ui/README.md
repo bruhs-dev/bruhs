@@ -18,7 +18,7 @@ pnpm add @bruhs/theme
 @import "@bruhs/theme/styles/index.css";
 ```
 
-Copy `node_modules/@bruhs/theme/fonts/` into your `public/fonts/`, with its `extended` folder, so the `@font-face` URLs resolve. The package ships a helper for this: run `bruhs-theme-fonts` (optionally with a target directory) before your dev server and build.
+The theme loads its fonts from `/fonts/`. Run `bruhs-theme-fonts` before your dev server and your build, with another folder after it if yours is not `public/fonts/`. Or copy `node_modules/@bruhs/theme/dist/fonts/` into `public/fonts/` yourself, with its `extended` folder.
 
 A site with a look of its own imports `@bruhs/theme/styles/base.css` in place of `index.css`: the same theme without its component classes.
 
@@ -29,7 +29,7 @@ A site with a look of its own imports `@bruhs/theme/styles/base.css` in place of
 <script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
 ```
 
-Drop into any HTML document. All utilities are pre-compiled; fonts load from the same CDN path. The second line is the optional script, and can be left out.
+Drop into any HTML document. The theme's classes are compiled in, with the palette, the roles and a set of layout utilities. Anything else needs Tailwind. The fonts load from the same place. The second line is the optional script, and can be left out.
 
 ### What you get
 
@@ -38,7 +38,7 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 - **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, increased contrast when the system asks for it, and forced colors.
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
 - **Document defaults:** canvas and text colors, Monaspace as the default family, and the focus ring, set in the base layer.
-- **Component classes:** `btn`, `input`, `field`, `select`, `checkbox`, `radio`, `toggle`, `choice`, `surface-*`, `dialog`, `sheet`, `popover`, `menu-item`, `list-row`, `sidebar`, `sidebar-heading`, `sidebar-item`, `tooltip`, `segmented`, `badge`, `link`, `tabs`, `tab`, `breadcrumb`, `disclosure`, `table`, `row-link`, `alert`, `toast`, `progress`, `meter`, `skeleton`, `show-late`, `palette`, `key-hints`, `copy-button`, `kbd`, `code-block`, `spinner`, `empty-state`. Each reads its state from native attributes and ARIA, and sizes itself for a finger on a touch screen.
+- **Component classes:** `btn`, `input`, `field`, `select`, `checkbox`, `radio`, `toggle`, `choice`, `range`, `surface-*`, `dialog`, `sheet`, `popover`, `menu-item`, `list-row`, `sidebar`, `sidebar-heading`, `sidebar-item`, `tooltip`, `segmented`, `badge`, `link`, `tabs`, `tab`, `breadcrumb`, `disclosure`, `table`, `row-link`, `alert`, `toast`, `progress`, `meter`, `skeleton`, `show-late`, `palette`, `key-hints`, `copy-button`, `kbd`, `code-block`, `spinner`, `empty-state`. Each reads its state from native attributes and ARIA, and sizes itself for a finger on a touch screen.
 - **Tones:** a fruit as four colors that follow the appearance: a soft fill, its text, an ink and a ring. One class sets them, such as `tone-pandan`, or `tone-critical` for what a color means. `badge tone-pandan` is a status label. What is inside a toned element takes its tone, and `tone-none` takes it away.
 - **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in`, each with an `-out`. None of them runs for someone who asked for reduced motion.
 - **Script:** `@bruhs/theme/script`, one optional file with no dependencies, under 7 KB compressed. It does what markup alone can't: the arrow keys in tabs, menus and a command palette, a palette's filtering, a palette row's menu of actions, a popover menu placed where the browser can't, copying, and three functions, `toast()`, `copy()` and `leave()`. A page on the compiled stylesheet loads it as `dist/bruhs.js`. Nothing in the stylesheet needs it.
@@ -52,7 +52,7 @@ The command runs the same from a checkout and from an installed package.
 
 ### Lint
 
-`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Its `recipe` rule finds a badge or a form control drawn from the guide's old recipes and names the class that replaced it, its `animation` rule reports one that does not stand still for reduced motion, and its `edge` rule reports a colored bar down one side of a card or a row. It reads one class list or one block of CSS at a time, so a bar put together from two of them gets past it. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
+`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Its `recipe` rule finds a badge or a form control drawn from the guide's old recipes and names the class that replaced it, its `animation` rule reports one that does not stand still for reduced motion, its `edge` rule reports a colored bar down one side of a card or a row, and its `list` rule reports a list that Safari stops calling a list. It reads one class list or one block of CSS at a time, so a bar put together from two of them gets past it. Put it in your `check` script. `--light` also fails a raw neutral, for an app that shows a light appearance. `--ignore <path,…>` leaves files out, and `--skip <rule,…>` turns rules off. A `bruhs-theme-ignore` comment exempts one line.
 
 ### Mac apps
 
@@ -68,18 +68,22 @@ import { bruhGeometry } from "@bruhs/theme/logo";
 
 ### Brand files
 
-`bruhs-theme-brand <public> --name <name>` writes an app's favicons, app icons and manifest from that geometry and the tokens. `--logos` adds each expression as an SVG, and `--card "A line."` a card for shared links. Add `--check` in CI to fail when a file has drifted. Writing needs `@resvg/resvg-js`, and a card `satori` too. `@bruhs/theme/brand` exports the drawings the command writes, as SVG strings. The guide's Brand assets section gives the lines to put in a page's head.
+`bruhs-theme-brand <public> --name <name>` writes an app's favicons, app icons and manifest from that geometry and the tokens. `--logos` adds each expression as an SVG, and `--card "A line."` a card for shared links. Add `--check` in CI to fail when a file has drifted. Writing needs `@resvg/resvg-js`, and a card `satori` too. `@bruhs/theme/brand` exports the drawings the command writes, as SVG strings. [`guide/brand-assets.md`](./guide/brand-assets.md) gives the lines to put in a page's head.
 
 ## Documentation
 
-The full adoption guide lives in [`AGENTS.md`](./AGENTS.md) — vocabulary, every component pattern, accessibility checklist, and the hard bans. It's the canonical reference; agents should read it once and implement.
+The guide is [`AGENTS.md`](./AGENTS.md). It opens with a Quick start, which is enough to build a page, and the rest is for looking things up. Five subjects have files of their own in [`guide/`](./guide/): the script, type details, native apps, dither and brand assets. All of it ships with the package.
 
-The live docs site is at [design.bruhs.dev](https://design.bruhs.dev). Raw markdown is served at [design.bruhs.dev/llms.txt](https://design.bruhs.dev/llms.txt).
+The live docs site is at [design.bruhs.dev](https://design.bruhs.dev). The guide as plain text is at [design.bruhs.dev/llms.txt](https://design.bruhs.dev/llms.txt).
+
+## Publish
+
+Publish with `pnpm publish`. npm ignores `publishConfig.exports`, which point at the built files, so `prepublishOnly` stops it.
 
 ## License
 
 MIT © Bryant Le
 
-The fonts in `fonts/` are Monaspace, by GitHub Next, under the SIL Open Font License 1.1. They are the release's own files, unchanged. `fonts/OFL.txt` holds the license, and `bruhs-theme-fonts` copies it beside the fonts.
+The fonts in `dist/fonts/` are Monaspace, by GitHub Next, under the SIL Open Font License 1.1. They are the release's own files, unchanged. `dist/fonts/OFL.txt` holds the license, and `bruhs-theme-fonts` copies it beside the fonts.
 
 The icon drawings in `src/lib/icons/phosphor.json` are Phosphor Icons 2.1.1, under the MIT License. `src/lib/icons/LICENSE-phosphor.txt` holds it.

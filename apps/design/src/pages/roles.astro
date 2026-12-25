@@ -1,4 +1,5 @@
 ---
+import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import TokenRows, { type Row } from "@/components/TokenRows.astro";
@@ -145,5 +146,7 @@ const rowsOf = (group: string): Row[] =>
         ))
       }
     </div>
+
+    <GuideBlocks addresses={pageAt("/roles").renders ?? []} />
   </Page>
 </Shell>

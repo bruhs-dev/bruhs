@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { guideText } from "./guide-text.mjs";
 import { gzipSync } from "node:zlib";
 import { CLASS_PAGES, classesIn, UTILITY_PAGES, utilitiesIn } from "../src/site/classes.ts";
 import { cutGuide, outlineOf } from "../src/site/guide.ts";
@@ -12,7 +13,7 @@ import { allTokens } from "../src/site/tokens.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
-const guide = cutGuide(read("../../../packages/ui/AGENTS.md"));
+const guide = cutGuide(guideText);
 const changelog = read("../../../packages/ui/CHANGELOG.md");
 const classes = classesIn(read("../../../packages/ui/src/styles/components.css"));
 const core = JSON.parse(read("../../../packages/ui/src/lib/icons/core.json"));

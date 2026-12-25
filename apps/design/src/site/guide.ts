@@ -1,6 +1,7 @@
 /**
- * The guide (`packages/ui/AGENTS.md`) cut into blocks, so a page can say which parts of it it covers. A block is a
- * `##` section's own text, or one `###` section. Pure: the caller hands in the Markdown.
+ * The guide (`packages/ui/AGENTS.md`, and the files in `packages/ui/guide/`) cut into blocks, so a page can say which
+ * parts of it it covers. A block is a `##` section's own text, or one `###` section. Pure: the caller hands in the
+ * Markdown.
  */
 import type { PageEntry, SectionEntry } from "./pages.ts";
 
@@ -27,6 +28,34 @@ const NUMBER = /^\d+(?:\.\d+)*\.?\s+/;
 /** An id from a heading: `10.1 Buttons` is `buttons`, `Canvas / panel / card tones` is `canvas-panel-card-tones`. */
 export function slug(text: string): string {
   return text.toLowerCase().replace(NUMBER, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** The guide's files beside AGENTS.md, by name, and the page that covers each. */
+export const GUIDE_FILES: Readonly<Record<string, string>> = { script: "/script", "type-details": "/typography", "native-apps": "/mac", dither: "/dither", "brand-assets": "/bruhs" };
+
+/** The guide's links to its own files, as links to somewhere else. */
+export function relink(markdown: string, to: (page: string) => string): string {
+  return markdown.replace(/\]\(guide\/([\w-]+)\.md\)/g, (_, name: string) => {
+    if (!GUIDE_FILES[name]) throw new Error(`The guide links to guide/${name}.md, which has no page. Give it one in GUIDE_FILES.`);
+    return `](${to(GUIDE_FILES[name])})`;
+  });
+}
+
+/** AGENTS.md and its files as one text. Each file's headings go one level down, so its title is a section. */
+export function joinGuide(agents: string, files: Readonly<Record<string, string>>): string {
+  const deeper = (markdown: string): string => {
+    let fenced = false;
+    return markdown
+      .split("\n")
+      .map((line) => {
+        if (line.startsWith("```")) fenced = !fenced;
+        return !fenced && /^#{1,2} /.test(line) ? `#${line}` : line;
+      })
+      .join("\n");
+  };
+  const missing = Object.keys(GUIDE_FILES).filter((name) => !files[name]);
+  if (missing.length) throw new Error(`The guide is missing ${missing.join(", ")}.`);
+  return relink([agents, ...Object.keys(GUIDE_FILES).map((name) => deeper(files[name]))].join("\n\n---\n\n"), (page) => page);
 }
 
 export function cutGuide(markdown: string): Guide {

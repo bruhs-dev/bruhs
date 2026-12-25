@@ -57,6 +57,7 @@ const DOES: readonly { does: string; on: string; href: string; shown: string }[]
   },
   { does: 'Copies text, says "Copied" on the button, and says when it couldn\'t', on: `${code("[data-copy-text]")} and ${code("[data-copy-from]")}`, href: "/buttons#copy-button", shown: "Copy button" },
   { does: "Copies text the app has, or a promise of it", on: code("copy()"), href: "/buttons#copy-button", shown: "Copy button" },
+  { does: "Puts away a tooltip on Escape", on: `${code(".tooltip")}, inside the element that shows it`, href: "/overlays#tooltip", shown: "Tooltip" },
 ];
 
 /** The keys, by what they work in. A cap is what is drawn, and `Cap` writes the name a screen reader says for a sign. */
@@ -77,7 +78,7 @@ const KEYS: readonly { where: string; keys: readonly (readonly string[])[]; also
     keys: [["↓"], ["↑"], ["Enter"], ["→"], ["⌘", "K"], ["Ctrl", "K"]],
     does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}. Right opens the marked row's actions, where it has some, and Left goes back.`,
   },
-  { where: "Toasts", keys: [["F8"]], does: "Moves focus to the newest toast's button, or to the toasts' corner when no toast has one." },
+  { where: "Toasts", keys: [["F8"]], does: "Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. F8 again goes back." },
 ];
 
 /** What each piece does on a page that never loads the script. The guide's words. */
@@ -88,6 +89,7 @@ const WITHOUT: readonly (readonly [piece: string, does: string])[] = [
   [`A menu on ${code("[popover]")}`, "Opens, closes on Escape or a press outside, and gives focus back. Tab moves through its rows, where the arrows would. Where the browser can't place it, it opens in the middle of the window."],
   [`A dialog with ${code('closedby="any"')}`, "Closes on a press outside it where the browser does that itself, and on Escape and its own buttons everywhere"],
   ["Toast", "None can be made. One written into the page shows, and stays."],
+  ["Tooltip", "Shows and hides with the pointer and focus. Escape doesn't put it away."],
   ["Copy button", "Does nothing. Show it once the script has loaded."],
   [
     "Command palette",
