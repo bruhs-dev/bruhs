@@ -147,12 +147,12 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
   </div>
 
   <!-- Open and in the flow, so it shows without a click. `transition-none` stops its entrance on load. -->
-  <dialog open class="dialog static m-0 flex w-full flex-col gap-3 transition-none" aria-label={`Move to Trash, ${label}`}>
-    <p class="text-h4">Move to Trash?</p>
-    <p class="text-body-sm text-fg-secondary">You can restore the file until you empty the Trash.</p>
+  <dialog open class="dialog static m-0 flex w-full flex-col gap-3 transition-none" aria-label={`Empty the Trash, ${label}`}>
+    <p class="text-h4">Empty the Trash?</p>
+    <p class="text-body-sm text-fg-secondary">This deletes 3 files for good.</p>
     <div class="flex justify-end gap-2 pt-1">
       <button type="button" class="btn btn-ghost btn-sm">Cancel</button>
-      <button type="button" class="btn btn-danger btn-sm">Move to Trash</button>
+      <button type="button" class="btn btn-danger btn-sm">Empty Trash</button>
     </div>
   </dialog>
 
@@ -268,7 +268,14 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <div class="skeleton h-3 w-1/2"></div>
   </div>
 
-  <!-- A dense table that can be lit: two headings that sort, a chosen row, and a badge in each kind of row. -->
+  <!-- Rows that open something: one to press, the one that is open now, and one that is off. -->
+  <ul role="list" class="-mx-3 flex flex-col">
+    <li><a href="/navigation#list-row" class="list-row"><span class="min-w-0 flex-1">Macintosh HD</span><span class="badge">3 new</span><span class="icon-caret-right text-fg-secondary"></span></a></li>
+    <li><a href="/navigation#list-row" class="list-row" aria-current="true"><span class="min-w-0 flex-1">Backup</span><span class="icon-caret-right text-fg-secondary"></span></a></li>
+    <li><button type="button" class="list-row" disabled><span class="min-w-0 flex-1">Not plugged in</span></button></li>
+  </ul>
+
+  <!-- A dense table that can be lit: two headings that sort, a chosen row with a badge, and a row that is a link. -->
   <div class="overflow-x-auto" role="region" aria-label={`Largest files, ${label}`} tabindex="0">
     <table class="table table-hover table-compact">
       <thead>
@@ -280,13 +287,13 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
       </thead>
       <tbody>
         <tr aria-selected="true">
-          <td>Xcode</td>
-          <td><span class="badge tone-blueberry">Apps</span></td>
+          <td>Xcode <span class="badge tone-critical ml-2">In use</span></td>
+          <td>Apps</td>
           <td class="text-right tabular-nums">38.7 GB</td>
         </tr>
         <tr>
-          <td>node_modules</td>
-          <td><span class="badge">Code</span></td>
+          <td><a href="/tables#rows-that-open" class="row-link">node_modules</a></td>
+          <td>Code</td>
           <td class="text-right tabular-nums">12.4 GB</td>
         </tr>
       </tbody>

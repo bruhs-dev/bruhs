@@ -676,6 +676,88 @@ describe("a table, in a browser", { skip }, () => {
     assert.equal(fills[2], clear, "a row of a plain table is lit under the pointer");
   });
 
+  test("a row's link covers its own row and no other, whichever cell is pressed, and what else is in the row can still be pressed", async () => {
+    await desk.open("/tables");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const host = document.createElement("div");
+        const row = (name) => '<tr><td><input type="checkbox" class="checkbox" aria-label="' + name + '"></td><td><a class="row-link" href="#' + name + '">' + name + '</a></td><td>two</td><td>three</td><td><button type="button" class="btn btn-ghost btn-sm">More</button></td></tr>';
+        host.innerHTML = '<div style="width:300px;overflow-x:auto"><table class="table table-hover" style="width:600px"><caption>Rows</caption><tbody>' + row("a") + row("b") + '</tbody></table></div><p>after</p>';
+        document.querySelector("[data-page-main]").prepend(host);
+        host.scrollIntoView({ block: "center", behavior: "instant" });
+        const at = (x, y) => document.elementFromPoint(x, y);
+        const middle = (element) => { const box = element.getBoundingClientRect(); return at(box.left + box.width / 2, box.top + box.height / 2); };
+        const [first, second] = host.querySelectorAll("tr");
+        const scroller = host.firstChild;
+        const out = {
+          cells: [first, second].map((row) => [...row.cells].slice(0, 3).map((cell) => { const box = cell.getBoundingClientRect(); return at(box.left + 2, box.top + 3).getAttribute("href"); })),
+          box: middle(first.querySelector("input")).tagName,
+          caption: (() => { const box = host.querySelector("caption").getBoundingClientRect(); return at(box.left + 20, box.top + box.height / 2).tagName; })(),
+          after: middle(host.querySelector("p")).tagName,
+          beside: at(scroller.getBoundingClientRect().right + 10, first.getBoundingClientRect().top + 5).closest("a.row-link") === null,
+          grown: scroller.scrollWidth,
+          page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        };
+        scroller.scrollLeft = 999;
+        out.more = middle(first.querySelector("button")).tagName;
+        const last = second.cells[4].getBoundingClientRect();
+        out.last = at(last.left + 2, last.top + 3).getAttribute("href");
+        host.remove();
+        return JSON.stringify(out);
+      })()`),
+    );
+    assert.deepEqual(got, { cells: [["#a", "#a", "#a"], ["#b", "#b", "#b"]], box: "INPUT", caption: "CAPTION", after: "P", beside: true, grown: 600, page: true, more: "BUTTON", last: "#b" });
+  });
+
+  test("a menu, a field and anything else that takes focus in a linked row stay above its link, and a link outside a table covers nothing", async () => {
+    await desk.open("/tables");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const host = document.createElement("div");
+        host.innerHTML = '<div style="width:300px;overflow-x:auto"><table class="table" style="width:6000px"><tbody><tr><td><a class="row-link" href="#a">a</a></td><td><textarea class="input"></textarea></td><td><span role="button">Role</span></td><td><span tabindex="0">Tab</span></td><td><button type="button" popovertarget="row-menu">Menu</button><div id="row-menu" popover tabindex="-1" style="inset:auto;top:0;left:0"><button type="button">Open</button></div></td><td style="width:4000px">wide</td></tr></tbody></table></div><p><a class="row-link" href="#loose">loose</a></p><p id="row-after">after</p>';
+        document.querySelector("[data-page-main]").prepend(host);
+        host.scrollIntoView({ block: "center", behavior: "instant" });
+        const middle = (element) => { element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); const box = element.getBoundingClientRect(); return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); };
+        const own = ["textarea", "[role=button]", "[tabindex='0']", "[popovertarget]"].map((name) => { const element = host.querySelector(name); return middle(element) === element; });
+        const wide = middle(host.querySelector("td:last-child")).getAttribute("href");
+        const menu = host.querySelector("[popover]");
+        menu.showPopover();
+        const placed = getComputedStyle(menu).position;
+        menu.hidePopover();
+        const out = { own, wide, placed, after: middle(host.querySelector("#row-after")).id };
+        host.remove();
+        return JSON.stringify(out);
+      })()`),
+    );
+    assert.deepEqual(got, { own: [true, true, true, true], wide: "#a", placed: "fixed", after: "row-after" });
+  });
+
+  test("focus in a table inside a row rings the row it is in and not the one around", async () => {
+    await desk.open("/tables");
+    await desk.key("Tab");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const host = document.createElement("div");
+        host.innerHTML = '<table class="table"><tbody><tr id="row-out"><td><table class="table"><tbody><tr id="row-in"><td><a class="row-link" href="#a">a</a></td></tr></tbody></table></td></tr></tbody></table>';
+        document.querySelector("[data-page-main]").prepend(host);
+        host.querySelector("a").focus({ focusVisible: true });
+        const out = ["row-out", "row-in"].map((id) => getComputedStyle(document.getElementById(id)).outlineStyle);
+        host.remove();
+        return JSON.stringify(out);
+      })()`),
+    );
+    assert.deepEqual(got, ["none", "solid"]);
+  });
+
+  test("the focus ring of a row's link goes round the row", async () => {
+    await desk.open("/tables");
+    await desk.key("Tab");
+    const got = JSON.parse(
+      await desk.run(`(() => { const link = document.querySelector("[data-demo-preview] a.row-link"); link.focus({ focusVisible: true }); const row = getComputedStyle(link.closest("tr")); const own = getComputedStyle(link); return JSON.stringify([row.outlineStyle, row.outlineWidth, own.outlineStyle]); })()`),
+    );
+    assert.deepEqual(got, ["solid", "2px", "none"]);
+  });
+
   test("pressing a heading sorts the demo's rows and says which way, by the keyboard", async () => {
     await desk.open("/tables");
     const read = () => desk.run(`(() => { const table = window.__table; return JSON.stringify({ sorts: [...table.querySelectorAll("th")].map((head) => head.getAttribute("aria-sort")), sizes: [...table.tBodies[0].rows].map((row) => parseFloat(row.cells[row.cells.length - 1].textContent)) }); })()`).then(JSON.parse);
@@ -737,7 +819,7 @@ describe("a table, in a browser", { skip }, () => {
         };
       }))`),
     );
-    assert.equal(got.length, 4);
+    assert.equal(got.length, 5);
     for (const table of got) {
       assert.ok(table.fits || table.scrolls, `the table that starts "${table.name}" is cut off by its panel`);
       assert.equal(table.reached, true, `the table that starts "${table.name}" scrolls where the keyboard cannot go`);
@@ -1333,5 +1415,33 @@ describe("what a specimen may not do to the page around it", { skip }, () => {
     const got = JSON.parse(await desk.run(OVER("[data-page-main] [data-theme]")));
     assert.ok(got.layered >= 8, `only ${got.layered} things in the kitchen sink carry a layer`);
     assert.deepEqual(got.over, []);
+  });
+});
+
+describe("a linked row in forced colors", { skip }, () => {
+  let desk;
+  before(async () => {
+    desk = await launch({ args: ["--force-high-contrast"] });
+  });
+  after(() => desk?.close());
+
+  test("focus shows on a plain row as a ring round it, and on a chosen one, which has that frame already, on its link too", async () => {
+    await desk.open("/tables");
+    assert.equal(await desk.run("matchMedia('(forced-colors: active)').matches"), true, "this Chrome is not forcing colors, so this proves nothing");
+    await desk.key("Tab");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const link = document.querySelector("[data-demo-preview] a.row-link");
+        const row = link.closest("tr");
+        const read = () => [row, link].map((element) => { const style = getComputedStyle(element); return style.outlineStyle === "none" ? "none" : style.outlineStyle + " " + style.outlineWidth; });
+        link.focus({ focusVisible: true });
+        const plain = read();
+        row.setAttribute("aria-selected", "true");
+        const chosen = read();
+        link.blur();
+        return JSON.stringify({ plain, chosen, left: read() });
+      })()`),
+    );
+    assert.deepEqual(got, { plain: ["solid 2px", "none"], chosen: ["solid 2px", "solid 2px"], left: ["solid 2px", "none"] });
   });
 });

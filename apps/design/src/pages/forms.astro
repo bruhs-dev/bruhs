@@ -1,6 +1,7 @@
 ---
 import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
@@ -9,6 +10,23 @@ const after = "mt-3 max-w-[65ch] text-body-sm text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
 const pair = "grid gap-6 sm:grid-cols-2";
 const stack = "flex flex-col items-start gap-3";
+/** A small form, with help under everything or only where it helps. */
+const exporting = (help: { intro?: string; disk?: string; format?: string; press?: string }) => {
+  const under = (words?: string) => (words ? `<p class="field-help">${words}</p>` : "");
+  return `<div class="flex flex-col gap-5">
+    <div><p class="text-h4 text-fg">Export scan</p>${help.intro ? `<p class="mt-1 text-body-sm text-fg-secondary">${help.intro}</p>` : ""}</div>
+    <div class="field"><label>Disk</label><div class="select"><select><option>Macintosh HD</option></select></div>${under(help.disk)}</div>
+    <div class="field"><label>Format</label><div class="select"><select><option>CSV</option></select></div>${under(help.format)}</div>
+    <div class="flex flex-col gap-2"><button type="button" class="btn btn-primary w-full">Export</button>${under(help.press)}</div>
+  </div>`;
+};
+const wordy = exporting({
+  intro: "Exporting lets you save your scan to a file.",
+  disk: "Choose the disk you would like to export.",
+  format: "Choose the format of the exported file.",
+  press: "Press this button to start your export.",
+});
+const terse = exporting({ format: "Holds the first 100,000 files." });
 ---
 
 <Shell>
@@ -37,6 +55,17 @@ const stack = "flex flex-col items-start gap-3";
   <input id="field-taken" name="taken" value="bruh" class="input" aria-invalid="true" aria-describedby="field-taken-error" />
   <p id="field-taken-error" class="field-error">That handle is taken. Choose another.</p>
 </div>`}
+      />
+    </Section>
+
+    <Section id="help-text">
+      <p class={p}>
+        Leave help out unless it says something the label and the control don't: a format, a limit, or what happens next.
+        A name such as "Export scan" needs no introduction, and its button needs no footnote.
+      </p>
+      <Pair
+        avoid={{ markup: wordy, says: "Every line repeats the label beside it." }}
+        prefer={{ markup: terse, says: "The one line left says something new." }}
       />
     </Section>
 

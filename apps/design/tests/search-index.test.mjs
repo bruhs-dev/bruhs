@@ -22,9 +22,9 @@ const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTo
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
 
-test("finds the theme's 68 component classes, once each, before the forced-colors block", () => {
-  assert.equal(classes.length, 68);
-  assert.equal(new Set(classes).size, 68);
+test("finds the theme's 70 component classes, once each, before the forced-colors block", () => {
+  assert.equal(classes.length, 70);
+  assert.equal(new Set(classes).size, 70);
   assert.deepEqual(classes.slice(0, 3), ["btn", "btn-sm", "btn-icon"]);
 });
 
@@ -43,7 +43,7 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("page").length, pages.length);
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
-  assert.equal(of("class").length, 68 + utilities.length);
+  assert.equal(of("class").length, 70 + utilities.length);
   // The 47 core icons, the seven faces and the nine fruits.
   assert.equal(of("icon").length, 63);
 });
@@ -193,6 +193,7 @@ test("each form class has a section of the Forms page", () => {
 test("tabs, breadcrumb and disclosure each have a section of the Navigation page, and search finds each", () => {
   for (const name of ["tabs", "tab"]) assert.equal(CLASS_PAGES[name], "/navigation#tabs", name);
   assert.equal(CLASS_PAGES.breadcrumb, "/navigation#breadcrumb");
+  assert.equal(CLASS_PAGES["list-row"], "/navigation#list-row");
   for (const name of ["disclosure", "disclosure-group"]) assert.equal(CLASS_PAGES[name], "/navigation#disclosure", name);
   for (const name of ["tabs", "breadcrumb", "disclosure"]) {
     const found = groupOf(search(index, name), "class").map((record) => record.n);
@@ -203,6 +204,7 @@ test("tabs, breadcrumb and disclosure each have a section of the Navigation page
 test("the table's three classes have the Table section of the Tables page, and search finds the page and the class", () => {
   for (const name of ["table", "table-hover", "table-compact"]) assert.equal(CLASS_PAGES[name], "/tables#table", name);
   assert.ok(groupOf(search(index, "table"), "class").map((record) => record.n).includes("table"));
+  assert.equal(CLASS_PAGES["row-link"], "/tables#rows-that-open");
   assert.ok(groupOf(search(index, "tables"), "page").some((record) => record.u === "/tables"), "search does not find the Tables page");
   assert.ok(groupOf(search(index, "sorting"), "section").some((record) => record.u === "/tables#sorting"), "search does not find the Sorting section");
 });

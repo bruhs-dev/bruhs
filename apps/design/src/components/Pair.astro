@@ -1,0 +1,38 @@
+---
+/**
+ * The same small screen twice, for a rule that is easier seen than read: how not to do it, then how to. Both are
+ * pictures. Nothing in them can be pressed or read out, so each says in words what it shows. A demo to press and
+ * copy is a `Demo`.
+ */
+interface Side {
+  readonly markup: string;
+  /** One sentence: what is wrong, or what changed. */
+  readonly says: string;
+}
+
+interface Props {
+  avoid: Side;
+  prefer: Side;
+}
+
+const { avoid, prefer } = Astro.props;
+const sides = [
+  { ...avoid, label: "Don't", icon: "icon-x", ink: "text-status-critical" },
+  { ...prefer, label: "Do", icon: "icon-check", ink: "text-status-normal" },
+];
+---
+
+{/* Each side spans two rows of the grid, so the lines above the two captions meet whichever is longer. */}
+<div data-pair class="grid gap-4 md:grid-cols-2">
+  {
+    sides.map((side) => (
+      <figure class="surface-panel row-span-2 grid min-w-0 grid-rows-subgrid gap-0 overflow-hidden">
+        <div inert class="min-w-0 p-6 select-none" set:html={side.markup} />
+        <figcaption class="flex gap-2.5 border-t border-hairline px-4 py-3 text-body-sm text-fg-secondary">
+          <span class:list={[side.icon, side.ink, "mt-1"]} />
+          <span><strong class="font-medium text-fg">{side.label}.</strong> {side.says}</span>
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>

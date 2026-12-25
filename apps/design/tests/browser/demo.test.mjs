@@ -192,7 +192,9 @@ describe("a demo's controls", { skip }, () => {
   test("a switch for a class adds it and takes it away", async () => {
     await desk.open("/tables");
     const demo = DEMO("table");
-    assert.deepEqual(await classes(demo, "table"), ["table table-hover"]);
+    assert.deepEqual(await classes(demo, "table"), ["table"]);
+    await flip(demo, "Hover");
+    await desk.until(`${demo}.querySelector("[data-demo-preview] table").classList.contains("table-hover")`);
     await flip(demo, "Compact");
     await desk.until(`${demo}.querySelector("[data-demo-preview] table").classList.contains("table-compact")`);
     await flip(demo, "Hover");

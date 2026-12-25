@@ -42,7 +42,7 @@ export const pages: readonly PageEntry[] = [
   { path: "/", name: "Overview", group: "Start", kind: "home", line: "A design system with colors named after fruit and type set in Monaspace", guide: [], sections: sections("Start", "Foundations", "Components", "Guidelines", "Brand") },
   { path: "/start", name: "Get started", group: "Start", kind: "guide", line: "Add Bruhs to a project with Tailwind, a compiled file or your own host", guide: ["adoption/*", "global-document-setup"] },
   { path: "/script", name: "Script", group: "Start", kind: "component", line: "One optional file for tabs, menus, the palette and toasts", guide: ["the-script/*"], sections: sections("What it does", "How to load it", "The keys", "Without it") },
-  { path: "/principles", name: "Principles", group: "Start", kind: "guide", line: "The ideas and the rules every Bruhs interface keeps", guide: ["core-philosophy", "required-design-rules", "when-in-doubt"] },
+  { path: "/principles", name: "Principles", group: "Start", kind: "guide", line: "The ideas and the rules every Bruhs interface keeps", guide: ["core-philosophy", "required-design-rules", "when-in-doubt/*"] },
 
   // Foundations
   {
@@ -62,17 +62,17 @@ export const pages: readonly PageEntry[] = [
   { path: "/radius", name: "Radius", group: "Foundations", kind: "specimen", line: "Six corner sizes named after fruit", guide: ["radius-vocabulary/*"], sections: sections("Scale", "Concentric nesting", "Rules") },
   { path: "/spacing", name: "Spacing", group: "Foundations", kind: "specimen", line: "Spacing for each layout", guide: ["spacing/*"], sections: sections("Common values", "Rules") },
   { path: "/elevation", name: "Elevation", group: "Foundations", kind: "specimen", line: "Depth through background tones and inset rings", guide: ["elevation", "elevation/bloom"], sections: sections("Surface levels", "Bloom", "Rules") },
-  { path: "/surfaces", name: "Surfaces", group: "Foundations", kind: "specimen", line: "Separate content with space or surfaces", guide: parts("surfaces", "divided-grid"), sections: sections("Hierarchy", "Divided grid", "Rules") },
+  { path: "/surfaces", name: "Surfaces", group: "Foundations", kind: "specimen", line: "Separate content with space or surfaces", guide: parts("surfaces", "divided-grid"), sections: sections("Hierarchy", "Colored bars", "Divided grid", "Rules") },
   { path: "/motion", name: "Motion", group: "Foundations", kind: "specimen", line: "Durations, easing curves, and four ways to enter and leave", guide: ["motion/*"], sections: sections("Durations", "Easings", "Enter and leave", "Rules") },
 
   // Components
   { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons")], sections: sections("Tones", "Sizes and states", "With icons", "Rules") },
-  { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("field", "text-input-and-textarea", "select", "checkbox", "radio", "toggle", "segmented-control"), sections: sections("Field", "Text input", "Select", "Checkbox", "Radio", "Toggle", "Segmented control", "Rules") },
-  { path: "/badges", name: "Badges", group: "Components", kind: "component", line: "Status labels in soft and outline styles, in any tone", guide: parts("badge"), sections: sections("Soft", "Outline", "With icons") },
-  { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, breadcrumbs and disclosures", guide: parts("link", "tabs", "breadcrumb", "disclosure"), sections: sections("Link", "Tabs", "Breadcrumb", "Disclosure") },
-  { path: "/tables", name: "Tables", group: "Components", kind: "component", line: "Rows of data, sorted and chosen", guide: parts("table"), sections: sections("Table", "Sorting", "Choosing rows") },
-  { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "sheet", "menu-listbox-and-command-palette", "tooltip", "command-palette"), "elevation/stacking-layers"], sections: sections("Dialog", "Sheet", "Menu", "Tooltip", "Command palette", "Layers") },
-  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Alerts, toasts, progress, skeletons, spinners and empty states", guide: parts("alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states"), sections: sections("Alert", "Toast", "Progress and meter", "Skeleton", "Spinner", "Empty state", "Rules") },
+  { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("field", "text-input-and-textarea", "select", "checkbox", "radio", "toggle", "segmented-control"), sections: sections("Field", "Help text", "Text input", "Select", "Checkbox", "Radio", "Toggle", "Segmented control", "Rules") },
+  { path: "/badges", name: "Badges", group: "Components", kind: "component", line: "Status labels in soft and outline styles, in any tone", guide: parts("badge"), sections: sections("When to use one", "Soft", "Outline", "With icons") },
+  { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, breadcrumbs, list rows and disclosures", guide: parts("link", "tabs", "breadcrumb", "list-row", "disclosure"), sections: sections("Link", "Tabs", "Breadcrumb", "List row", "Disclosure") },
+  { path: "/tables", name: "Tables", group: "Components", kind: "component", line: "Rows of data, sorted and chosen", guide: parts("table"), sections: sections("Table", "Rows that open", "Sorting", "Choosing rows") },
+  { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "sheet", "menu-listbox-and-command-palette", "tooltip", "command-palette"), "elevation/stacking-layers"], sections: sections("Dialog", "One at a time", "Sheet", "Menu", "Tooltip", "Command palette", "Layers") },
+  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Alerts, toasts, progress, skeletons, spinners and empty states", guide: parts("alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states"), sections: sections("Alert", "Toast", "Progress and meter", "Skeleton", "Holding the room", "Spinner", "Empty state", "Rules") },
   { path: "/code", name: "Code", group: "Components", kind: "component", line: "Code blocks, inline code and keys", guide: parts("code-and-keys"), sections: sections("Code block", "Inline code", "Keys") },
 
   // Guidelines

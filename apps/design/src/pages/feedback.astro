@@ -1,11 +1,20 @@
 ---
 import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
+
+const heading = `<p class="mb-4 text-h4 text-fg">Messages</p>`;
+const cards = `${heading}<div class="grid grid-cols-2 gap-3">${`<div class="skeleton h-24 rounded-lychee"></div>`.repeat(4)}</div>`;
+const rows = `${heading}<div class="flex flex-col gap-5">${["w-1/2", "w-2/5", "w-3/5", "w-1/3"]
+  .map((width) => `<div class="flex items-center gap-3"><div class="skeleton size-9 shrink-0 rounded-orb"></div><div class="flex flex-1 flex-col gap-2"><div class="skeleton h-3 ${width}"></div><div class="skeleton h-3 w-4/5"></div></div></div>`)
+  .join("")}</div>`;
+const room = (picture: string) =>
+  `${picture}<p class="text-h4 text-fg">Room by the sea</p><p class="mt-1 mb-4 text-body-sm text-fg-secondary">$148 a night</p><button type="button" class="btn btn-primary w-full">Book room</button>`;
 ---
 
 <Shell>
@@ -150,6 +159,24 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
   <div class="skeleton h-3 w-1/2" aria-hidden="true"></div>
 </section>`}
       />
+    </Section>
+
+    <Section id="holding-the-room">
+      <p class={p}>
+        Nothing on the page moves because something arrived.
+        Use one skeleton for one wait, in the shape of what replaces it: as many rows, as tall, in the same places.
+        Give a picture its <code class="code-inline">width</code> and <code class="code-inline">height</code>, or its box an <code class="code-inline">aspect-*</code> utility.
+      </p>
+      <div class="flex flex-col gap-4">
+        <Pair
+          avoid={{ markup: cards, says: "Four cards stand in for a list, so the page jumps when it comes." }}
+          prefer={{ markup: rows, says: "Each row of the skeleton is where a row of the list will be." }}
+        />
+        <Pair
+          avoid={{ markup: room(""), says: "The button is at the top until the picture loads and pushes it down." }}
+          prefer={{ markup: room(`<div class="skeleton mb-4 aspect-video w-full rounded-lychee"></div>`), says: "The picture's room is held, so the button is already in its place." }}
+        />
+      </div>
     </Section>
 
     <Section id="spinner">

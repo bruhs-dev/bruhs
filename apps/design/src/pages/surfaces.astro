@@ -1,10 +1,24 @@
 ---
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
 const rule = "text-body text-pretty text-fg-secondary";
 const cell = "p-6 border-t border-hairline sm:border-t-0 sm:[&:not(:nth-child(3n+1))]:border-l";
+
+const ORDERS = [
+  ["Mangosteens, 2 kg", "Ready at 2:30 PM", "tone-pandan"],
+  ["Durian, whole", "Was due at 1:00 PM", "tone-critical"],
+  ["Rambutans, 1 kg", "Ready at 4:00 PM", "tone-pandan"],
+] as const;
+const order = (look: string, name: string, line: string, mark = "") =>
+  `<li class="surface-card flex items-center justify-between gap-3 px-4 py-3 ${look}"><span class="min-w-0"><span class="block text-label text-fg">${name}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${mark}</li>`;
+const list = (rows: readonly string[]) => `<ul role="list" class="flex flex-col gap-2">${rows.join("")}</ul>`;
+// bruhs-theme-ignore: the bar is what this picture says not to draw
+const bar = "border-l-4 border-(--tone-ink)";
+const barred = list(ORDERS.map(([name, line, tone]) => order(`${tone} ${bar}`, name, line)));
+const plain = list(ORDERS.map(([name, line], index) => order("", name, line, index === 1 ? `<span class="badge tone-critical">Late</span>` : "")));
 ---
 
 <Shell>
@@ -37,6 +51,18 @@ const cell = "p-6 border-t border-hairline sm:border-t-0 sm:[&:not(:nth-child(3n
           <p class="text-body text-fg">Use <code class="code-inline">surface-card</code> for separate or interactive content. Its lighter tone and stronger ring show depth.</p>
         </div>
       </div>
+    </Section>
+
+    <Section id="colored-bars">
+      <p class="mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
+        Leave colored bars off the side of a card, a row or an alert.
+        A bar says something by color alone, and on every row it says nothing.
+        The linter's <code class="code-inline">edge</code> rule finds them. A neutral divider between columns is fine.
+      </p>
+      <Pair
+        avoid={{ markup: barred, says: "Every order has a colored bar, and only its color says which one is late." }}
+        prefer={{ markup: plain, says: "The late order says so in a badge. The others need nothing." }}
+      />
     </Section>
 
     <Section id="divided-grid">

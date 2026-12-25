@@ -1,19 +1,43 @@
 ---
 import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const row = "flex flex-wrap gap-2";
+
+const CRATES = [
+  ["Bangkok to Berlin", "Arrived Dec 18", "Delivered", "tone-normal"],
+  ["Hanoi to Lyon", "Arrives Dec 29, was Dec 24", "Delayed", "tone-critical"],
+  ["Penang to Oslo", "Arrives Dec 24", "On time", "tone-blueberry"],
+  ["Davao to Porto", "Arrives Dec 27", "On time", "tone-blueberry"],
+] as const;
+const crates = (marked: (index: number) => boolean) =>
+  `<ul role="list" class="divide-y divide-hairline">${CRATES.map(
+    ([route, line, state, tone], index) =>
+      `<li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><span class="min-w-0"><span class="block text-label text-fg">${route}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${marked(index) ? `<span class="badge ${tone}">${state}</span>` : ""}</li>`,
+  ).join("")}</ul>`;
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use <code class="code-inline">badge</code> for a status or a kind of thing.
+      Use <code class="code-inline">badge</code> to mark the exception.
       A tone class beside it gives it a fruit, as in <code class="code-inline">badge tone-pandan</code>.
     </Fragment>
+
+    <Section id="when-to-use-one">
+      <p class={p}>
+        In a list, leave the usual state out or say it in plain text.
+        When most rows would carry a badge, it is a column of text or a filter.
+      </p>
+      <Pair
+        avoid={{ markup: crates(() => true), says: "Every crate has a badge, so none stands out." }}
+        prefer={{ markup: crates((index) => index === 1), says: "One badge, on the crate that needs a person." }}
+      />
+    </Section>
 
     <Section id="soft">
       <p class={p}>

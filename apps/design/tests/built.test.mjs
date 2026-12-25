@@ -118,7 +118,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/navigation has a section for the link, the tabs, the breadcrumb and the disclosure", () => {
     const markup = html("/navigation");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "breadcrumb", "disclosure"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "breadcrumb", "list-row", "disclosure"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="link"', 'class="link link-quiet"', 'class="link tone-']) assert.ok(all.includes(text), text);
     // Tabs that swap a panel, with one that is hidden, and tabs that are pages.
@@ -130,12 +130,43 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const text of ['<nav aria-label="Breadcrumb">', '<ol role="list" class="breadcrumb">', 'aria-current="page"']) assert.ok(all.includes(text), text);
     for (const text of ['<details class="disclosure"', 'class="disclosure-group"', 'name="', "<summary>"]) assert.ok(all.includes(text), text);
     // The carets are the class's: none is written.
-    assert.doesNotMatch(all, /icon-caret-right/);
+    for (const demo of demos(markup).filter((shown) => /class="(?:breadcrumb|disclosure)"/.test(shown.code))) assert.doesNotMatch(demo.code, /icon-caret-right/);
+    // A row that opens is the link itself, and says so with a caret and not with a link of its own.
+    assert.match(all, /<a href="#list-row" class="list-row">/);
+    assert.match(all, /<a href="#list-row" class="list-row" aria-current="true">/);
+  });
+
+  test("no list or table on the site has a badge on every row, but for the picture of how not to", () => {
+    for (const path of ["/tables", "/navigation", "/surfaces", "/badges", "/feedback", "/appearance"]) {
+      const shown = html(path).replace(/<div inert[^>]*>[\s\S]*?<figcaption/g, "");
+      for (const [, , body] of shown.matchAll(/<(tbody|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+        const rows = body.split(/<(?:tr|li)\b/).slice(1);
+        assert.ok(rows.length < 2 || rows.some((row) => !row.includes('class="badge')), `${path}: a badge on every row`);
+      }
+    }
+    const [avoid, prefer] = [...html("/badges").matchAll(/<div inert[^>]*>([\s\S]*?)<figcaption/g)].map((match) => match[1].split('class="badge').length - 1);
+    assert.deepEqual([avoid, prefer], [4, 1]);
+  });
+
+  test("a pair of pictures can't be pressed or read out, and each says in words what it shows", () => {
+    for (const path of ["/surfaces", "/badges", "/forms", "/overlays", "/feedback"]) {
+      const pairs = html(path).split("data-pair").slice(1);
+      assert.ok(pairs.length >= 1, `${path} has no pair`);
+      for (const pair of pairs) {
+        const figures = pair.match(/<figure[\s\S]*?<\/figure>/g).slice(0, 2);
+        assert.deepEqual(figures.map((figure) => figure.match(/<strong[^>]*>([^<]+)<\/strong>/)[1]), ["Don&#39;t.", "Do."]);
+        for (const figure of figures) {
+          assert.match(figure, /<div inert/, path);
+          // A second copy of an id would take a label from the demo beside it.
+          assert.doesNotMatch(figure, /\sid="/, path);
+        }
+      }
+    }
   });
 
   test("/feedback has a section for the alert, for progress and meter and for the skeleton, before the spinner and the empty state", () => {
     const markup = html("/feedback");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-state", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "toast", "progress-and-meter", "skeleton", "holding-the-room", "spinner", "empty-state", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     // An alert in each of the three tones that mean something, and one with none. Each toned one says what it is
     // with an icon as well, and the one that reports a failure is an alert to a screen reader.
@@ -162,7 +193,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/overlays has a section for the sheet after the dialog, with a sheet that a button opens", () => {
     const markup = html("/overlays");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["dialog", "sheet", "menu", "tooltip", "command-palette", "layers"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["dialog", "one-at-a-time", "sheet", "menu", "tooltip", "command-palette", "layers"]);
     const sheet = demos(markup).find((demo) => /<dialog\b[^>]*\sclass="sheet\b/.test(demo.code));
     assert.ok(sheet, "no demo holds a sheet");
     for (const text of ['onclick="share.showModal()"', '<dialog id="share" class="sheet', 'aria-labelledby="share-title"', 'id="share-title"', '<form method="dialog"']) assert.ok(sheet.code.includes(text), text);
@@ -257,9 +288,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(code.includes(`aria-activedescendant="${marked}"`), "the field does not name the row the keys are on");
   });
 
-  test("/tables has a section for the table, for sorting and for choosing rows", () => {
+  test("/tables has a section for the table, for rows that open, for sorting and for choosing rows", () => {
     const markup = html("/tables");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["table", "sorting", "choosing-rows"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["table", "rows-that-open", "sorting", "choosing-rows"]);
     const shown = demos(markup);
     const all = shown.map((demo) => demo.code).join("\n");
     for (const text of ['<table class="table table-hover">', 'class="table table-compact"', "<caption>", "<tfoot>", 'class="badge tone-', '<th scope="row">']) assert.ok(all.includes(text), text);
@@ -1039,7 +1070,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/forms draws every control with its class, in the order the guide has them", () => {
     const markup = html("/forms");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "text-input", "select", "checkbox", "radio", "toggle", "segmented-control", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "help-text", "text-input", "select", "checkbox", "radio", "toggle", "segmented-control", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="field"', 'class="field-help"', 'class="field-error"', 'class="input input-sm', '<span class="select">', '<span class="select select-sm">', 'class="checkbox"', 'class="radio"', 'role="switch"', 'class="toggle"', 'class="choice"', "data-indeterminate"]) assert.ok(all.includes(text), text);
     assert.equal(FRUIT.test(all), false, "a form demo names a raw color");

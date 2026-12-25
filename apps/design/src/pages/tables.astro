@@ -7,18 +7,17 @@ import Shell from "@/layouts/Shell.astro";
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 
 /**
- * The four files every table on the page lists: an icon, a name, a tone for the kind, the kind, when, how large.
- * A class is written whole, so Tailwind reads it: one put together from a name here would write no rule.
+ * The four files every table on the page lists: an icon, a name, the kind, when, how large.
  */
 const FILES = [
-  ["icon-image", "Photos Library", "tone-dragonfruit", "Images", "Yesterday", "214.2 GB"],
-  ["icon-code", "Xcode", "tone-blueberry", "Apps", "3 days ago", "38.7 GB"],
-  ["icon-film-strip", "Final cut of the trip", "tone-mangosteen", "Movies", "Last month", "31.0 GB"],
-  ["icon-archive", "node_modules", "tone-pandan", "Code", "Last year", "12.4 GB"],
+  ["icon-image", "Photos Library", "Images", "Yesterday", "214.2 GB"],
+  ["icon-code", "Xcode", "Apps", "3 days ago", "38.7 GB"],
+  ["icon-film-strip", "Final cut of the trip", "Movies", "Last month", "31.0 GB"],
+  ["icon-archive", "node_modules", "Code", "Last year", "12.4 GB"],
 ] as const;
 
 const files = `<div class="overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
-  <table class="table table-hover">
+  <table class="table">
     <thead>
       <tr>
         <th scope="col">Name</th>
@@ -29,9 +28,9 @@ const files = `<div class="overflow-x-auto" role="region" aria-label="Largest fi
     </thead>
     <tbody>
 ${FILES.map(
-  ([icon, name, tone, kind, opened, size]) => `      <tr>
+  ([icon, name, kind, opened, size]) => `      <tr>
         <td class="whitespace-nowrap"><span class="flex items-center gap-2"><span class="${icon} text-fg-secondary"></span>${name}</span></td>
-        <td><span class="badge ${tone}">${kind}</span></td>
+        <td>${kind}</td>
         <td class="whitespace-nowrap text-fg-secondary">${opened}</td>
         <td class="text-right whitespace-nowrap tabular-nums">${size}</td>
       </tr>`,
@@ -83,6 +82,34 @@ const kinds = `<div class="overflow-x-auto" role="region" aria-label="Space by k
   </table>
 </div>`;
 
+/** Crates on their way: a route, when each arrives, and what is wrong with the one that is late. */
+const CRATES = [
+  ["Bangkok to Berlin", "Dec 23", ""],
+  ["Hanoi to Lyon", "Dec 29", "Delayed"],
+  ["Penang to Oslo", "Dec 24", ""],
+] as const;
+
+const opening = `<div class="overflow-x-auto">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col">Crate</th>
+        <th scope="col">Arrives</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+${CRATES.map(
+  ([route, day, wrong]) => `      <tr>
+        <td><a href="#rows-that-open" class="row-link">${route}</a></td>
+        <td class="whitespace-nowrap">${day}${wrong ? `<span class="badge tone-critical ml-3">${wrong}</span>` : ""}</td>
+        <td class="w-px"><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="More for ${route}"><span class="icon-dots-three"></span></button></td>
+      </tr>`,
+).join("\n")}
+    </tbody>
+  </table>
+</div>`;
+
 const sorting = `<div class="overflow-x-auto">
   <table class="table">
     <thead>
@@ -94,7 +121,7 @@ const sorting = `<div class="overflow-x-auto">
     </thead>
     <tbody>
 ${FILES.map(
-  ([, name, , kind, , size]) => `      <tr>
+  ([, name, kind, , size]) => `      <tr>
         <td>${name}</td>
         <td>${kind}</td>
         <td class="text-right whitespace-nowrap tabular-nums">${size}</td>
@@ -105,7 +132,7 @@ ${FILES.map(
 </div>`;
 
 const choosing = `<div class="overflow-x-auto">
-  <table class="table table-hover">
+  <table class="table">
     <thead>
       <tr>
         <th scope="col"><span class="sr-only">Chosen</span></th>
@@ -115,7 +142,7 @@ const choosing = `<div class="overflow-x-auto">
     </thead>
     <tbody>
 ${FILES.map(
-  ([, name, , , , size], index) => `      <tr aria-selected="${index === 1}">
+  ([, name, , , size], index) => `      <tr aria-selected="${index === 1}">
         <td class="w-px p-0"><label class="choice px-3"><input type="checkbox" class="checkbox" aria-label="${name}"${index === 1 ? " checked" : ""} /></label></td>
         <td>${name}</td>
         <td class="text-right whitespace-nowrap tabular-nums">${size}</td>
@@ -136,7 +163,6 @@ ${FILES.map(
     <Section id="table">
       <p class={p}>
         Rows sit on hairlines, with no stripes. Numbers sit right, with <code class="code-inline">text-right tabular-nums</code> on their cells.
-        <code class="code-inline">table-hover</code> lights the row under the pointer, for rows that open something.
         A wide table goes in a box that scrolls sideways, has a name and takes focus.
         A number keeps its unit beside it with <code class="code-inline">whitespace-nowrap</code>.
       </p>
@@ -153,6 +179,18 @@ ${FILES.map(
         A row's own heading is a <code class="code-inline">th</code> with <code class="code-inline">scope="row"</code>, and reads as its first cell.
       </p>
       <Demo previewClass="block" code={kinds} />
+    </Section>
+
+    <Section id="rows-that-open">
+      <p class={p}>
+        Where a row opens something, the whole row is the target.
+        Put <code class="code-inline">row-link</code> on the link in its first cell and <code class="code-inline">table-hover</code> on the table.
+        The link stretches over the row, and the focus ring goes round it.
+        A button or a checkbox in the row stays above the link.
+        A menu in the row needs the native <code class="code-inline">popover</code> attribute, since the table clips what is in it.
+        Leave out a "View" column. A badge marks only the crate that is late.
+      </p>
+      <Demo previewClass="block" code={opening} />
     </Section>
 
     <Section id="sorting">

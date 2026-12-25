@@ -5,13 +5,19 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+
+const ROWS = [
+  ["Macintosh HD", "Scanned yesterday"],
+  ["Backup", "Scanned last week"],
+  ["Photos from the trip", "Never scanned"],
+] as const;
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
       Ways through a page and between pages.
-      A link, a breadcrumb and a disclosure are each a class on the native element, and need no script.
+      A link, a breadcrumb, a list row and a disclosure are each a class on the native element, and need no script.
       Tabs that swap a panel take the theme's.
     </Fragment>
 
@@ -102,6 +108,31 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
     <li><span aria-current="page">A folder with a name longer than its place has room for</span></li>
   </ol>
 </nav>`}
+      />
+    </Section>
+
+    <Section id="list-row">
+      <p class={p}>
+        Put <code class="code-inline">list-row</code> on the link or the button itself, so the whole row is what a person presses.
+        The caret says that it opens, so it needs no "View" beside it.
+        <code class="code-inline">-mx-3</code> on the list sets the words in line with the heading above.
+        The row that is open now says <code class="code-inline">aria-current="true"</code>, as the second does here.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<ul role="list" class="-mx-3 flex max-w-md flex-col">
+${ROWS.map(
+  ([name, detail], index) => `  <li>
+    <a href="#list-row" class="list-row"${index === 1 ? ' aria-current="true"' : ""}>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate font-medium">${name}</span>
+        <span class="block truncate text-body-sm text-fg-secondary">${detail}</span>
+      </span>
+      <span class="icon-caret-right text-fg-secondary"></span>
+    </a>
+  </li>`,
+).join("\n")}
+</ul>`}
       />
     </Section>
 

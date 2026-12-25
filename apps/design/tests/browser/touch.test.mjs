@@ -16,9 +16,9 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
  * a radio or a toggle inside a choice is reached through the row. A press lands on a control when it meets the
  * control, something inside it, or the label around it.
  */
-const KINDS = [".btn", ".menu-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a", "table.table th > button"];
+const KINDS = [".btn", ".menu-item", ".list-row", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a", "table.table th > button"];
 /** The kinds that are rows in a stack: under a finger each is itself 44px tall. */
-const ROWS = [".menu-item", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+const ROWS = [".menu-item", ".list-row", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
 
 const measure = (within) => `(async () => {
   const sink = ${within};
@@ -77,8 +77,8 @@ const measure = (within) => `(async () => {
 })()`;
 /** The Appearance page's first specimen: every class once. */
 const MEASURE = measure(`document.querySelector("[data-page-main] fieldset.field").closest("[data-theme]")`);
-/** A whole page, with the shell around it. What is not shown, such as a closed dialog's buttons, is left out. */
-const MEASURE_PAGE = measure(`{ querySelectorAll: (kind) => [...document.querySelectorAll(kind)].filter((control) => control.checkVisibility({ visibilityProperty: true }) && control.getClientRects().length > 0) }`);
+/** A whole page, with the shell around it. What is not shown, such as a closed dialog's buttons, is left out, and so is a picture of a control, which is inert. */
+const MEASURE_PAGE = measure(`{ querySelectorAll: (kind) => [...document.querySelectorAll(kind)].filter((control) => !control.closest("[inert]") && control.checkVisibility({ visibilityProperty: true }) && control.getClientRects().length > 0) }`);
 
 const named = (control) => `${control.kind} "${control.words}"`;
 const of = (controls, kind) => controls.filter((control) => control.kind === kind);
