@@ -35,7 +35,7 @@ test("cuts the guide into an opening and blocks", () => {
 });
 
 test("the guide's own files are sections of it, and its links to them lead to their pages", () => {
-  for (const address of ["the-script/the-keys", "type-details/italics", "native-apps/the-swift-package", "dither/pieces", "brand-assets/rules"]) assert.ok(addresses.includes(address), address);
+  for (const address of ["the-script/the-keys", "type-details/italics", "native-apps/the-swift-package", "dither/pieces", "pixel-art/a-drawing", "brand-assets/rules"]) assert.ok(addresses.includes(address), address);
   const all = guide.opening + guide.blocks.map((block) => block.markdown).join("\n");
   assert.doesNotMatch(all, /\]\(guide\//, "a link still names a file of the package");
   assert.match(all, /\]\(\/script\)/);

@@ -55,7 +55,7 @@ Always use `pnpm` for installing dependencies. This is a pnpm workspace with str
 - **`apps/accounts/`** - `bruhs-accounts`, the Convex backend for Bruhs accounts: signing in with Google, and what each product saves for a person. See its `README.md`
 - **`apps/storage/`** - Pith, the Mac disk space app, and its TanStack Start web app
 - **`apps/report/`** - The bug report form that the apps link to (Astro 7)
-- **`packages/ui/`** - `@bruhs/theme`: the tokens, component classes, script, linter and commands. It ships classes and no components. `AGENTS.md` there is the guide to it, with five subjects in `guide/`
+- **`packages/ui/`** - `@bruhs/theme`: the tokens, component classes, script, linter and commands. It ships classes and no components. `AGENTS.md` there is the guide to it, with six subjects in `guide/`
 - **`packages/swift/`** - `BruhsTheme`, the theme's Swift package for Mac apps
 
 ### Docs

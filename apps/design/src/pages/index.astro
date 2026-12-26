@@ -3,7 +3,10 @@ import BruhLogo from "@/components/BruhLogo.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
+import { expand } from "@/site/guide";
+import { guide } from "@/site/load";
 import { type Group, pages } from "@/site/pages";
+import { drawingOf, drawingSvg } from "@/site/pixel-art";
 
 const inGroup = (group: Group) => pages.filter((page) => page.group === group && page.kind !== "home");
 /**
@@ -44,6 +47,7 @@ const drawings: Record<string, string> = {
   "/feedback": `<span class="flex w-full items-center gap-3"><span class="icon-check text-status-normal"></span><span class="relative h-1.5 flex-1 rounded-orb bg-fill"><span class="absolute inset-y-0 left-0 w-2/3 rounded-orb bg-accent-fill"></span></span></span>`,
   "/code": `<span class="flex gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>`,
   "/dither": `<span class="dither-rule w-full"></span>`,
+  "/pixel-art": drawingSvg(drawingOf(expand(["pixel-art/a-drawing"], guide.blocks)[0].markdown), 32),
 };
 ---
 

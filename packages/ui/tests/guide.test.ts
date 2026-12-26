@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 const guide = read("AGENTS.md");
 /** The guide's files beside AGENTS.md, each a subject few pages need. */
-const SIDE = ["script", "type-details", "native-apps", "dither", "brand-assets"];
+const SIDE = ["script", "type-details", "native-apps", "dither", "pixel-art", "brand-assets"];
 const side = (name: string): string => read(`guide/${name}.md`);
 /** Everything the guide says, in one string. */
 const whole = [guide, ...SIDE.map(side)].join("\n");

@@ -1,0 +1,76 @@
+---
+// The game's own font files. Pixelify Sans has its figures redrawn there, so both come from the game and not from a package.
+import pixelify from "../../../outside/assets/fonts/PixelifySans-Bold.ttf?url";
+import silkscreen from "../../../outside/assets/fonts/Silkscreen-Regular.ttf?url";
+import GuideBlocks from "@/components/GuideBlocks.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
+import { expand } from "@/site/guide";
+import { guide } from "@/site/load";
+import { pageAt } from "@/site/pages";
+import { drawingOf, drawingSvg, fenced } from "@/site/pixel-art";
+
+const words = (address: string) => expand([address], guide.blocks)[0].markdown;
+const drawing = drawingOf(words("pixel-art/a-drawing"));
+const face = (family: string, src: string) => `@font-face{font-family:"${family}";font-display:swap;src:url(${src}) format("truetype")}`;
+/** The two fonts and the frame, which only this page has. The frame is the guide's own CSS. */
+const css = [face("Pixelify Sans", pixelify), face("Silkscreen", silkscreen), fenced(words("pixel-art/frames"), "css")].join("\n");
+/** Lines between the pixels, one screen pixel wide at any size. */
+const lines = Array.from({ length: drawing.width + 1 }, (_, at) => `M${at} 0v${drawing.height}M0 ${at}h${drawing.width}`).join("");
+const caption = "text-label-sm text-fg-tertiary";
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      The look of the Bruhs games: small drawings on a low grid, in square frames.
+      Tools and pages of text keep the theme's own look.
+    </Fragment>
+
+    <Section id="up-close">
+      <style is:inline set:html={css} />
+      {/* It wraps by its own room, so the two halves stack on a phone and with large text. */}
+      <div class="surface-panel flex flex-wrap gap-8 p-6 md:gap-10">
+        {/* A whole number of screen pixels to each of the drawing's, as the guide asks. */}
+        <div data-sprite class="relative w-[min(20rem,round(down,100%,16px))] forced-color-adjust-none">
+          <div class="[&>svg]:h-auto [&>svg]:w-full" set:html={drawingSvg(drawing, 320)} />
+          <svg viewBox={`0 0 ${drawing.width} ${drawing.height}`} shape-rendering="crispEdges" class="absolute inset-0 size-full overflow-visible fill-none stroke-hairline" aria-hidden="true">
+            <path d={lines} vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+        <div class="flex min-w-0 grow basis-72 flex-col justify-between gap-8">
+          <div class="flex flex-wrap items-end gap-6" data-sizes>
+            {
+              [16, 32, 48, 64].map((size) => (
+                <figure class="flex flex-col items-center gap-3">
+                  <Fragment set:html={drawingSvg(drawing, size)} />
+                  <figcaption class:list={[caption, "tabular-nums"]}>{size}px</figcaption>
+                </figure>
+              ))
+            }
+          </div>
+          <div class="flex flex-wrap gap-x-6 gap-y-4 forced-color-adjust-none" aria-hidden="true">
+            {
+              drawing.ramps.map((ramp) => (
+                <div class="flex">
+                  {ramp.map((color) => <span class="size-8" style={`background: var(--color-${color})`} />)}
+                </div>
+              ))
+            }
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <button type="button" class="pixel-button" style='font: 700 1.1875rem / 1.3 "Pixelify Sans", monospace'>pick 3 persimmons</button>
+            <span class="text-fg" style='font: 400 0.6875rem / 1.45 "Silkscreen", monospace'>2 of 5 picked</span>
+          </div>
+        </div>
+      </div>
+      <p class="mt-4 max-w-[65ch] text-body-sm text-fg-secondary">
+        A persimmon on its 16 by 16 grid, at four whole multiples, with the eight colors in it.
+        Under them are the frame and both fonts. Press the button to see its bevel turn.
+      </p>
+    </Section>
+
+    <GuideBlocks addresses={pageAt("/pixel-art").renders ?? []} />
+  </Page>
+</Shell>

@@ -72,7 +72,7 @@ import { bruhGeometry } from "@bruhs/theme/logo";
 
 ## Documentation
 
-The guide is [`AGENTS.md`](./AGENTS.md). It opens with a Quick start, which is enough to build a page, and the rest is for looking things up. Five subjects have files of their own in [`guide/`](./guide/): the script, type details, native apps, dither and brand assets. All of it ships with the package.
+The guide is [`AGENTS.md`](./AGENTS.md). It opens with a Quick start, which is enough to build a page, and the rest is for looking things up. Six subjects have files of their own in [`guide/`](./guide/): the script, type details, native apps, dither, pixel art and brand assets. All of it ships with the package.
 
 The live docs site is at [design.bruhs.dev](https://design.bruhs.dev). The guide as plain text is at [design.bruhs.dev/llms.txt](https://design.bruhs.dev/llms.txt).
 

@@ -6,10 +6,10 @@ import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const tokens = JSON.parse(readFileSync(new URL("../../../packages/ui/src/lib/tokens.json", import.meta.url), "utf8"));
 
-test("lists 31 pages with unique paths and names", () => {
-  assert.equal(pages.length, 31);
-  assert.equal(new Set(pages.map((page) => page.path)).size, 31);
-  assert.equal(new Set(pages.map((page) => page.name)).size, 31);
+test("lists 32 pages with unique paths and names", () => {
+  assert.equal(pages.length, 32);
+  assert.equal(new Set(pages.map((page) => page.path)).size, 32);
+  assert.equal(new Set(pages.map((page) => page.name)).size, 32);
   for (const page of pages) assert.match(page.path, /^\/[a-z-]*$/, page.path);
 });
 
@@ -43,7 +43,7 @@ test("neighbours walk the sidebar order and stop at its ends", () => {
   assert.equal(neighbours("/").previous, undefined);
   assert.equal(neighbours("/").next.path, "/start");
   assert.equal(neighbours("/colors").previous.path, "/principles");
-  assert.equal(neighbours("/dither").next, undefined);
+  assert.equal(neighbours("/pixel-art").next, undefined);
   assert.deepEqual(neighbours("/agents"), {});
 });
 

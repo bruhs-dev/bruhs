@@ -10,6 +10,7 @@ Plain interfaces, ten more. What makes a screen look machine-made, each written 
 - **Four rules in the native linter:** gradients, shadows, emoji, and a button that says only "OK".
 - **New parts of the guide:** Three sizes and Above a heading in section 5, Flat color in section 6, Scroll bars in section 12, and Plain characters in section 17. Numbers and dates now opens with the first rule for a number: show it only if it is true.
 - **One job, one control.** Section 10 opens with which control goes with which job.
+- **Pixel art,** a file of its own in `guide/`: the grid, how a drawing is made, its frames and its lettering, for a game.
 - **`scrollbar-gutter-stable`,** in the compiled stylesheet and with any Tailwind 4. It holds the room of a scroll bar, so nothing moves when the bar comes.
 
 ### Changed

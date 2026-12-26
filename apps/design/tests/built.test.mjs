@@ -853,7 +853,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const fruit = [...region(home, "data-fruit").matchAll(/<a\b[^>]*\shref="\/colors#([a-z]+)"[^>]*>([\s\S]*?)<\/a>/g)];
     assert.deepEqual(fruit.map((match) => match[1]), ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"]);
     for (const [, key, inside] of fruit) assert.ok(inside.includes(`icon-${key}/24`) && text(inside).toLowerCase() === key, key);
-    const rows = [...home.matchAll(/<a\b[^>]*\shref="(\/[a-z]+)"[^>]*class="[^"]*\blist-row\b/g)].map((match) => match[1]);
+    const rows = [...home.matchAll(/<a\b[^>]*\shref="(\/[a-z-]+)"[^>]*class="[^"]*\blist-row\b/g)].map((match) => match[1]);
     assert.deepEqual(rows, pages.filter((page) => page.group !== "Header" && page.path !== "/").map((page) => page.path));
     // A row for a foundation, a component or the brand has a drawing with something in it.
     for (const group of ["foundations", "components", "brand"]) {
@@ -1232,8 +1232,9 @@ describe("the site's own icons", () => {
   test("are classes in every demo too: no page pastes a drawing from another set", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
     // An icon's box is 16, 20 or 24. A demo that drew one as an inline SVG pasted its path data in, and so did the code
     // printed under it. A control's own small marks, a select's chevron and a checkbox's tick, are drawn to fit and stay.
+    // Pixel art has a grid of 16 too, and is told apart by its hard edges.
     for (const path of MOVED) {
-      assert.doesNotMatch(html(path), /<svg\b[^>]*viewBox="0 0 (?:16 16|20 20|24 24)"/, `${path} draws an icon as an inline SVG`);
+      assert.doesNotMatch(html(path), /<svg\b(?![^>]*shape-rendering="crispEdges")[^>]*viewBox="0 0 (?:16 16|20 20|24 24)"/, `${path} draws an icon as an inline SVG`);
       assert.doesNotMatch(html(path), /viewBox=(?:&quot;|&#34;)0 0 (?:16 16|20 20|24 24)(?:&quot;|&#34;)/, `${path} prints an inline SVG icon as code to copy`);
     }
     for (const file of sources()) assert.doesNotMatch(readFileSync(file, "utf8"), /viewBox="0 0 (?:16 16|20 20|24 24)"/, `${file.pathname} holds an inline SVG icon`);

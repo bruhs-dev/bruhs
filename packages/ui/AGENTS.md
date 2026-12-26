@@ -21,7 +21,7 @@ This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each 
 | 17 Writing | The words, numbers and dates |
 | 18 When in doubt | What to check before you ship |
 
-Five subjects have files of their own beside this one.
+Six subjects have files of their own beside this one.
 
 | File | Holds |
 |---|---|
@@ -29,6 +29,7 @@ Five subjects have files of their own beside this one.
 | [Type details](guide/type-details.md) | Characters, italics, joined symbols, what shows before the font loads |
 | [Native apps](guide/native-apps.md) | The Swift package for the Mac, and React Native |
 | [Dither](guide/dither.md) | The brand's dots |
+| [Pixel art](guide/pixel-art.md) | Drawings, frames and lettering for a game |
 | [Brand assets](guide/brand-assets.md) | Favicons, the manifest and the logo |
 
 ---
@@ -259,7 +260,7 @@ The palette has seven accent scales and two neutral scales, plus mascot colors. 
 | `dragonfruit` | Decorative, tertiary accents | Pink |
 | `rambutan` | Foreground text, UI surfaces | Warm gray |
 | `longan` | Background canvas, panels, cards | Warm dark brown |
-| `bruh-{base,eye,mouth}` | Mascot branding only | Custom |
+| `bruh-{base,eye,mouth}` | The mascot. `bruh-eye` is also the ink of pixel art | Custom |
 
 ### Utilities
 

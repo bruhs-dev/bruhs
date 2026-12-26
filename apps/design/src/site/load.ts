@@ -6,6 +6,7 @@ import agents from "@bruhs/theme/AGENTS.md?raw";
 import brandAssets from "@bruhs/theme/guide/brand-assets.md?raw";
 import dither from "@bruhs/theme/guide/dither.md?raw";
 import nativeApps from "@bruhs/theme/guide/native-apps.md?raw";
+import pixelArt from "@bruhs/theme/guide/pixel-art.md?raw";
 import script from "@bruhs/theme/guide/script.md?raw";
 import typeDetails from "@bruhs/theme/guide/type-details.md?raw";
 import changelogText from "@bruhs/theme/CHANGELOG.md?raw";
@@ -21,7 +22,7 @@ import { type PageEntry, pages, type SectionEntry } from "./pages.ts";
 import { buildIndex } from "./search-index.ts";
 import { allTokens, type TokenFile } from "./tokens.ts";
 
-export const guide = cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "brand-assets": brandAssets }));
+export const guide = cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "brand-assets": brandAssets }));
 export const tokenFile = tokens as unknown as TokenFile;
 export const componentsCss: string = components;
 export const changelog: string = changelogText;
