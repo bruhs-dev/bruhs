@@ -3,7 +3,6 @@
 // world seems to change. It's all decoration: the links beside it say everything in words.
 import { bruhDots, gridFor } from "@bruhs/theme/dither";
 import tokens from "@bruhs/theme/tokens.json";
-import { Image } from "astro:assets";
 import { products } from "@/lib/worlds";
 
 // The dotted Bruh is here before any script is, in the same units src/scripts/stage.ts turns his head in.
@@ -64,8 +63,8 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
   </div>
   {products.map(({ id, scene }) => (
     <div class="world" data-world={id}>
-      {scene?.pixels && <img class="scene pixels" src={scene.picture.src} width={scene.picture.width} height={scene.picture.height} alt="" fetchpriority="low" decoding="async" style={place(scene)} />}
-      {scene && !scene.pixels && <Image class="scene" src={scene.picture} widths={[1280, 2560]} sizes="(min-aspect-ratio: 1/1) 137vh, min(187vw, 111vh)" quality={62} alt="" loading="eager" fetchpriority="low" decoding="async" style={place(scene)} />}
+      {/* With a night as well as a day, it's the visitor's clock that picks. The script gives that one its src, so only that one is fetched. */}
+      {scene && <img class:list={["scene", { pixelated: scene.pixelated }]} src={scene.night ? undefined : scene.picture.src} data-day={scene.night && scene.picture.src} data-night={scene.night?.src} width={scene.picture.width} height={scene.picture.height} alt="" fetchpriority="low" decoding="async" style={place(scene)} />}
       {id === "design" && (
         <>
           <div class="wall">
@@ -133,7 +132,7 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
     right: calc(var(--right) - var(--x) * var(--d));
     top: calc(var(--middle) - var(--y) * var(--d));
   }
-  .pixels { image-rendering: pixelated; }
+  .pixelated { image-rendering: pixelated; }
 
   .dots, .flat {
     position: absolute;

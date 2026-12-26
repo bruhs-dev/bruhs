@@ -1,6 +1,6 @@
 /**
  * Draws src/assets/worlds: the pictures the home page puts behind the Bruh. They're the products' own scenes, so
- * this takes them from the products: Longidude's and Outside's from this repo, and bruhs.ai's from its live site.
+ * this takes them from the products: Longidude's and Outside's from this repo, and bruhs.ai's from its own on GitHub.
  * Look at them before committing them. The face's place in each one is written down in src/lib/worlds.ts.
  *
  *   node scripts/worlds.mjs
@@ -34,10 +34,10 @@ async function bundle(name, code) {
 }
 
 /** What Chrome shows of a page, as a picture. */
-async function picture(name, html, { width, height, scale = 1 }) {
+async function picture(name, html, { width, height }) {
 	const [page, shot] = [path.join(temporary, `${name}.html`), path.join(temporary, `${name}.png`)];
 	writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style>${html}`);
-	await run(chrome, ["--headless=new", `--user-data-dir=${path.join(temporary, `chrome-${name}`)}`, "--hide-scrollbars", "--force-prefers-reduced-motion", `--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`, "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(page).href], { timeout: 50_000 });
+	await run(chrome, ["--headless=new", `--user-data-dir=${path.join(temporary, `chrome-${name}`)}`, "--hide-scrollbars", "--force-prefers-reduced-motion", "--force-device-scale-factor=1", `--window-size=${width},${height}`, "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(page).href], { timeout: 120_000 });
 	return sharp(shot);
 }
 
@@ -87,51 +87,60 @@ const worlds = {
 		await sharp(scene).composite([{ input: flowers, left: 0, top: 49 }]).png({ palette: true, compressionLevel: 9 }).toFile(path.join(out, "outside.png"));
 	},
 
-	/** bruhs.ai's sunset lake, without its words, and with more sky above it and more pines to its right. */
+	/** bruhs.ai's house, cut open, by day and by night, with more sky and lawn round it than the site has. One pixel here is one of the scene's. */
 	async ai() {
-		const site = await (await fetch("https://bruhs.ai/")).text();
-		const sky = 330;
-		const html = site
-			.replace("<head>", '<head><base href="https://bruhs.ai/">')
-			.replace("</body>", `<script>
-				addEventListener("load", () => {
-					const land = document.querySelector(".landscape");
-					document.body.append(land);
-					land.style.cssText = "position:fixed;inset:${sky}px auto auto 0;width:1280px;height:756px;z-index:9";
-					const stars = document.createElement("canvas");
-					[stars.width, stars.height] = [2560, ${sky * 2}];
-					stars.style.cssText = "position:fixed;inset:0 auto auto 0;width:1280px;height:${sky}px;z-index:10";
-					const ctx = stars.getContext("2d");
-					let seed = 7;
-					const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-					ctx.fillStyle = "#ffd69a";
-					for (let i = 0; i < 170; i++) { ctx.globalAlpha = 0.2 + 0.7 * roll(); ctx.beginPath(); ctx.arc(roll() * 2560, roll() * ${sky * 2}, 1 + roll() ** 2 * 2, 0, 7); ctx.fill(); }
-					document.body.append(stars);
-					for (const other of document.body.children) if (other !== land && other !== stars) other.style.display = "none";
-				});
-			</script></body>`);
-		const shot = await picture("ai", html, { width: 1280, height: 756 + sky, scale: 2 });
-		// The pines at its right edge are all but black, so the wood goes on as its own reflection, with some of the
-		// same pines again over the join so it doesn't look like one.
-		const lake = await shot.png().toBuffer();
-		const { width, height } = await sharp(lake).metadata();
-		const more = 300;
-		const pines = await sharp(lake).extract({ left: width - more, top: 0, width: more, height }).flop().toBuffer();
-		// Only the trees: it fades in below the sky, and out at its sides.
-		const soft = `<svg xmlns="http://www.w3.org/2000/svg" width="${more + 50}" height="${height - 40}"><defs><linearGradient id="a" x2="0" y2="1"><stop offset=".59"/><stop offset=".67" stop-color="#fff"/></linearGradient><linearGradient id="b"><stop/><stop offset=".15" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1"/></linearGradient><mask id="m"><rect width="100%" height="100%" fill="url(#a)"/></mask><mask id="n"><rect width="100%" height="100%" fill="url(#b)"/></mask></defs><g mask="url(#m)"><rect width="100%" height="100%" mask="url(#n)"/></g></svg>`;
-		const cover = await sharp(lake).extract({ left: width - more - 50, top: 0, width: more + 50, height: height - 40 })
-			.ensureAlpha().composite([{ input: Buffer.from(soft), blend: "dest-in" }]).png().toBuffer();
-		const wide = await sharp(lake).extend({ right: more }).composite([{ input: pines, left: width, top: 0 }, { input: cover, left: width - 50, top: 40, blend: "darken" }]).png().toBuffer();
-		await sharp(wide).webp({ quality: 62, effort: 6 }).toFile(path.join(out, "ai.webp"));
+		// Its site goes out from main, so what's there is what's live.
+		const repo = path.join(temporary, "bruhs-ai");
+		await run("git", ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "https://github.com/bruhs-dev/bruhs-ai.git", repo]);
+		await run("git", ["-C", repo, "sparse-checkout", "set", "site/src/pixel"]);
+		const from = (name) => JSON.stringify(path.join(repo, "site/src/pixel", `${name}.ts`));
+		const [width, height] = [1780, 1340];
+		const code = await bundle("ai", `
+			import { House } from ${from("house")};
+			import { col, inks } from ${from("ink")};
+			import { outdoors } from ${from("outdoors")};
+			import { bands, dimmer } from ${from("stage")};
+			// The clock in the attic tells the time. Here it's always ten past ten, so the same scene always gives the same picture.
+			globalThis.Date = class extends Date { constructor() { super(2026, 6, 15, 10, 10); } } as DateConstructor;
+			const day = { holiday: null, season: "summer", moon: 0.5, year: 2027 } as const;
+			// The clouds drift as the scene's own clock runs. At 370 they're clear of the dots at the stage's edge in most windows.
+			const [w, h, cx, cy, clock] = [${width}, ${height}, 1160, 756, 370];
+			const canvas = document.querySelector("canvas")!;
+			const late = Number(canvas.dataset.late) as 0 | 1;
+			[canvas.width, canvas.height] = [w, h];
+			const g = canvas.getContext("2d")!;
+			const around = outdoors({ w, h, ground: cy + 152, cx, half: 108, wide: true, light: [cx - 330, cy - 330] }, day);
+			const house = new House(day);
+			house.open = 1;
+			// The lawn dips a pixel below the hills in places. This is the grass that shows there.
+			g.fillStyle = late ? dimmer(col("pandan-300")) : col("pandan-300");
+			g.fillRect(0, 0, w, h);
+			around.back(g, late, clock);
+			house.paint(g, cx, cy, late, clock);
+			around.front(g, late, clock);
+			// The site shows far less lawn than this, and its last green is flat. By day it goes on darkening here.
+			if (!late) g.drawImage(bands(w, h - cy - 200, inks("pandan-800", "pandan-800+pandan-900", "pandan-900", "pandan-900+pandan-950")), 0, cy + 200);
+		`);
+		for (const [late, name] of ["ai-day", "ai-night"].entries()) {
+			const shot = await picture(name, `<canvas data-late="${late}"></canvas>${script(code)}`, { width, height });
+			// The night has a few more colors than a PNG's palette can hold.
+			await shot.webp({ lossless: true, effort: 6 }).toFile(path.join(out, `${name}.webp`));
+		}
 	},
 };
 
 try {
 	const asked = process.argv.slice(2);
-	await Promise.all(Object.entries(worlds).filter(([name]) => !asked.length || asked.includes(name)).map(async ([name, draw]) => {
+	// All of them finish before the folder goes, since Chrome writes there.
+	const drawn = await Promise.allSettled(Object.entries(worlds).filter(([name]) => !asked.length || asked.includes(name)).map(async ([name, draw]) => {
 		await draw();
 		console.log(`Drew ${name}. Look at it before you commit it.`);
 	}));
+	for (const { reason } of drawn) {
+		if (!reason) continue;
+		console.error(reason);
+		process.exitCode = 1;
+	}
 } finally {
 	rmSync(temporary, { recursive: true, force: true });
 }

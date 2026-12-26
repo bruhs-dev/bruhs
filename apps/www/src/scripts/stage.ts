@@ -12,6 +12,26 @@ const ink = (name: string) => getComputedStyle(stage).getPropertyValue(name);
 let current = "home";
 let top = 0;
 
+/** A scene with a night of its own goes by the visitor's clock. Night is from six in the evening until seven, as it is on bruhs.ai. */
+function dayOrNight() {
+	const hour = new Date().getHours();
+	const time = hour >= 18 || hour < 7 ? "night" : "day";
+	for (const picture of stage.querySelectorAll<HTMLImageElement>("[data-night]")) {
+		const src = picture.dataset[time]!;
+		if (!picture.src) picture.src = src;
+		else if (picture.getAttribute("src") !== src) {
+			// The one that's up stays until the next is ready. If that can't be had, the next look at the clock asks again.
+			const next = new Image();
+			next.src = src;
+			next.decode().then(() => { picture.src = src; }, () => {});
+		}
+	}
+}
+dayOrNight();
+// For a page that's left open.
+setInterval(dayOrNight, 60_000);
+document.addEventListener("visibilitychange", dayOrNight);
+
 async function show(id: string) {
 	const next = worlds.get(id);
 	if (!next || id === current) return;
