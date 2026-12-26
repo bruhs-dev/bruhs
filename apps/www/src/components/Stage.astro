@@ -85,9 +85,12 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
 </script>
 
 <style>
-  /* `--d` is how wide the Bruh's face is, and everything in a world is measured in it. */
+  /*
+   * `--d` is how wide the Bruh's face is, and everything in a world is measured in it. The scenes reach 4.8 faces in
+   * from the right, so with a face under 21vw they'd stop short of the left.
+   */
   .stage {
-    --d: min(37vw, 17dvh);
+    --d: clamp(21vw, 17dvh, 37vw);
     --right: min(50vw, 1.6 * var(--d));
     --middle: 21dvh;
     position: sticky;
