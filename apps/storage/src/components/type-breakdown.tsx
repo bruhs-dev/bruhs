@@ -9,7 +9,7 @@ export function TypeBreakdown({ node }: { node: TreeNode }) {
 
   return (
     <section className="shrink-0 space-y-3">
-      <h2 className="text-eyebrow text-rambutan-500">By type</h2>
+      <h2 className="text-label-sm text-fg-tertiary">By type</h2>
       <ul role="list" className="space-y-2.5">
         {rows.map((r) => {
           const pct = (r.bytes / total) * 100;

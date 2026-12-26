@@ -54,7 +54,7 @@ export function KindLegend({ bytes, glyphs, active, onToggle }: Props) {
     >
       <h2
         id="kinds-heading"
-        className="text-eyebrow text-(--role-text-tertiary)"
+        className="text-label-sm text-(--role-text-tertiary)"
       >
         By kind
       </h2>

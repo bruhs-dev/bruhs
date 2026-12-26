@@ -559,7 +559,7 @@ function DiskMap() {
               >
                 <h2
                   id="grew-heading"
-                  className="text-eyebrow text-(--role-text-tertiary)"
+                  className="text-label-sm text-(--role-text-tertiary)"
                 >
                   Grew since {growth.since}
                 </h2>
@@ -608,7 +608,7 @@ function DiskMap() {
               >
                 <h2
                   id="writers-heading"
-                  className="text-eyebrow text-(--role-text-tertiary)"
+                  className="text-label-sm text-(--role-text-tertiary)"
                 >
                   {writersHeading(growth.since, growth.writersSince)}
                 </h2>
@@ -645,7 +645,7 @@ function DiskMap() {
               >
                 <h2
                   id="unreadable-heading"
-                  className="text-eyebrow text-(--role-text-tertiary)"
+                  className="text-label-sm text-(--role-text-tertiary)"
                 >
                   Couldn’t read
                 </h2>

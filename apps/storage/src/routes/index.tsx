@@ -29,7 +29,7 @@ function Home() {
           <span className="icon-hard-drive/24 text-fg-secondary" />
           <div>
             <h1 className="text-h4 text-rambutan-50">Storage</h1>
-            <p className="text-eyebrow text-rambutan-500">Disk profiler</p>
+            <p className="text-label-sm text-fg-tertiary">Disk profiler</p>
           </div>
         </div>
         <div className="ml-auto">
@@ -122,7 +122,7 @@ function ScanView({ result }: { result: ResultEvent }) {
             </span>{" "}
             folders were skipped (permission denied). To scan everything, grant{" "}
             <strong className="text-fg font-medium">Full Disk Access</strong> to
-            your terminal in System Settings → Privacy &amp; Security, then
+            your terminal in System Settings, under Privacy &amp; Security, then
             rescan.
           </p>
         </div>
@@ -250,7 +250,7 @@ function Stat({
   return (
     <div className="px-6 py-3.5 first:pl-6 sm:px-6">
       <div className="flex items-center gap-2">
-        <p className="text-eyebrow text-rambutan-500 truncate">{label}</p>
+        <p className="text-label-sm text-fg-tertiary truncate">{label}</p>
         {badge && <span className="badge -my-1.5">{badge}</span>}
       </div>
       <p
@@ -327,7 +327,7 @@ function EmptyState({
     <div className="empty-state size-full">
       <span className="icon-hard-drive/24 text-fg-tertiary size-10" />
       <h2 className="text-h3 text-rambutan-100 mt-3 text-balance">
-        {scanning ? "Scanning your disk…" : "Profile your disk"}
+        {scanning ? "Scanning your disk" : "Profile your disk"}
       </h2>
       <p className="text-body-sm text-rambutan-400 max-w-sm text-pretty">
         {scanning

@@ -155,7 +155,7 @@ struct UpdateView: View {
         case .noUpdate, .failed:
             HStack {
                 Spacer()
-                Button("OK") { updates.close() }.keyboardShortcut(.defaultAction)
+                Button("Close") { updates.close() }.keyboardShortcut(.defaultAction)
             }
         case .available(let offer):
             HStack {

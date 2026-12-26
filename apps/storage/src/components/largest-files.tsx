@@ -80,7 +80,7 @@ export function LargestFiles({
   if (rows.length === 0) return null;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-2">
-      <h2 className="text-eyebrow text-fg-tertiary shrink-0">Largest files</h2>
+      <h2 className="text-label-sm text-fg-tertiary shrink-0">Largest files</h2>
       <ul
         role="list"
         className="-mx-2 min-h-0 flex-1 space-y-px overflow-y-auto"

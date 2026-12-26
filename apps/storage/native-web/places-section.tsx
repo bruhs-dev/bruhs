@@ -54,7 +54,7 @@ export function Places({
     >
       <h2
         id="places-heading"
-        className="text-eyebrow text-(--role-text-tertiary)"
+        className="text-label-sm text-(--role-text-tertiary)"
       >
         Places
       </h2>

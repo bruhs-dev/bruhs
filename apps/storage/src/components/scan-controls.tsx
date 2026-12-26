@@ -39,7 +39,7 @@ export function ScanControls({ scanning, progress, onScan, onCancel }: Props) {
                   )}
                 </>
               ) : (
-                "Starting scan…"
+                "Starting the scan"
               )}
             </span>
           </div>
