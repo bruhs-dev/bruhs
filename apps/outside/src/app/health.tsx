@@ -9,7 +9,7 @@ import { useParty } from '../friends/PartyProvider';
 import { useGame } from '../game/GameProvider';
 import { backToAdventure, useScreenFocus } from '../navigation/useScreenFocus';
 import { Panel } from '../pixel/chrome';
-import { color, radius, space } from '../theme/theme';
+import { color, radius, space, textSize } from '../theme/theme';
 
 // The policy both stores link to. Health Connect's privacy action opens this screen
 // (plugins/with-health-rationale.cjs), so the link here is that action's privacy policy too.
@@ -98,7 +98,7 @@ export default function HealthScreen(): React.JSX.Element {
           {active ? (
             <>
               <Button label="pause step sync" variant="ghost" onPress={pauseHealth} />
-              <Copy variant="label" style={styles.centered}>
+              <Copy variant="small" style={styles.centered}>
                 pausing keeps earned progress. revoke access in {provider}.
               </Copy>
             </>
@@ -106,7 +106,7 @@ export default function HealthScreen(): React.JSX.Element {
           <View style={styles.divider} />
           <Copy variant="small">health record changes do not remove earned progress.</Copy>
           <ConfirmAction
-            label={resetting ? 'erasing journey…' : 'erase saved journey'}
+            label={resetting ? 'erasing your journey' : 'erase saved journey'}
             confirmLabel="yes, erase my journey"
             cancelLabel="keep my journey"
             description={
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   permission: { flexDirection: 'row', alignItems: 'flex-start', gap: space.related },
   permissionIcon: { paddingTop: space.micro },
   permissionCopy: { flex: 1, gap: space.tight },
-  permissionTitle: { color: color.text, fontSize: 14, lineHeight: 22 },
+  permissionTitle: { color: color.text, ...textSize.body },
   demo: {
     gap: space.tight,
     padding: space.group,

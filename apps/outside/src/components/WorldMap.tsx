@@ -14,7 +14,7 @@ import {
   tileCenter,
 } from '../pixel/world';
 import { palette } from '../theme/palette';
-import { color, font, layout, shadow } from '../theme/theme';
+import { color, font, layout, shadow, textSize } from '../theme/theme';
 
 const W = MAP_WIDTH;
 const H = MAP_HEIGHT;
@@ -180,7 +180,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
     backgroundColor: 'rgba(10,8,6,0.72)',
     fontFamily: font.label,
-    fontSize: 11,
+    ...textSize.label,
+    // Two lines of capitals sit close, so a name covers less of the map. `world.test.ts` counts on it.
     lineHeight: 14,
     textAlign: 'center',
     color: color.text,

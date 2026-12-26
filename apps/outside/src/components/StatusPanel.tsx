@@ -15,11 +15,12 @@ import {
   unspentSteps,
 } from '../game/game';
 import { formatPercent, keyName, statLabel, totalsFor } from '../game/items';
+import { formatSteps } from '../game/labels';
 import { stopReasonText } from '../game/session';
 import { SKILL_ART } from '../pixel/art';
 import { Bar, Panel, Tag } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
-import { color, font, space } from '../theme/theme';
+import { color, font, space, textSize } from '../theme/theme';
 import { Button } from './ui';
 
 // What your bruh is doing right now, on the world tab: walking, working, or idle with one clear
@@ -54,6 +55,8 @@ export function StatusPanel({
   const activity = game.task ? getActivity(game.task.id) : undefined;
   if (game.task && activity) {
     const cost = stepsPerAction(game, activity);
+    // Better gear can bring an action's cost under what is already walked. The next step finishes it.
+    const left = Math.max(1, cost - game.task.progress);
     const tool = activity.tool ? keyName(game.tools[activity.tool]) : undefined;
     const totals = totalsFor(game, activity.skill);
     return (
@@ -68,9 +71,9 @@ export function StatusPanel({
           </View>
         </View>
         <Text style={styles.detail}>
-          {cost - game.task.progress} steps to the next {getItem(activity.output.item)?.name ?? 'item'} ·{' '}
-          {cost} per action
-          {tool ? ` · ${tool}` : ''}
+          {formatSteps(left)} to the next {getItem(activity.output.item)?.name ?? 'item'}. each action takes{' '}
+          {cost}
+          {tool ? ` with your ${tool}` : ''}.
         </Text>
         {totals.doubleAction + totals.doubleResult + totals.preserve > 0 ? (
           <Text style={[styles.detail, { color: color.success }]}>
@@ -86,7 +89,7 @@ export function StatusPanel({
                 : null,
             ]
               .filter(Boolean)
-              .join(' · ')}
+              .join(', ')}
           </Text>
         ) : null}
         <View style={styles.buttons}>
@@ -175,19 +178,19 @@ function NextStepButton({ step }: Readonly<{ step: NextStep }>): React.JSX.Eleme
       const runs = Math.min(Math.floor(pouch / each), runsLeft(game, step.activity), goal);
       const actions = `${runs.toLocaleString()} ${runs === 1 ? 'action' : 'actions'}`;
       const cost =
-        pouch <= 0
+        runs <= 0
           ? null
           : runs === goal && runs * each < pouch
             ? `about ${actions}; the rest of your steps wait in your pouch`
-            : `uses your waiting steps: about ${actions}`;
-      detail = [why, cost].filter(Boolean).join(' · ') || null;
+            : `about ${actions} with your waiting steps`;
+      detail = [why, cost].filter(Boolean).join(': ') || null;
       onPress = () =>
         act({ type: 'start', activity: step.activity.id, ...(step.quest ? { quest: step.quest.id } : {}) });
       break;
     }
     case 'travel': {
       label = step.activity
-        ? `walk to ${step.place.name} · ${step.activity.verb}`
+        ? `walk to ${step.place.name} for ${step.activity.skill}`
         : `walk to ${step.place.name}`;
       icon = 'trail';
       const path = route(game.location, step.place.id);
@@ -209,7 +212,7 @@ function NextStepButton({ step }: Readonly<{ step: NextStep }>): React.JSX.Eleme
             : `, then about ${actions} with the rest`
           : ''
       }`;
-      detail = [why, cost].filter(Boolean).join(' · ');
+      detail = [why, cost].filter(Boolean).join(': ');
       onPress = () =>
         act({
           type: 'travel',
@@ -230,9 +233,9 @@ function NextStepButton({ step }: Readonly<{ step: NextStep }>): React.JSX.Eleme
 
 const styles = StyleSheet.create({
   next: { gap: space.micro },
-  nextDetail: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.muted },
+  nextDetail: { fontFamily: font.body, ...textSize.small, color: color.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.related },
   grow: { flex: 1 },
-  detail: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.secondary },
+  detail: { fontFamily: font.body, ...textSize.small, color: color.secondary },
   buttons: { flexDirection: 'row', gap: space.tight },
 });

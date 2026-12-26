@@ -65,7 +65,7 @@ test('a small demo walk flashes a gain instead of a report', () => {
     demo: true,
   });
   assert.equal(session.reward, null);
-  assert.equal(session.gain?.text, '+18 xp · +1 pandan logs'); // 15 woodcutting + 3 agility
+  assert.equal(session.gain?.text, '+18 xp, +1 pandan logs'); // 15 woodcutting + 3 agility
 });
 
 test('quest completion is a milestone; claims and sales are notices', () => {

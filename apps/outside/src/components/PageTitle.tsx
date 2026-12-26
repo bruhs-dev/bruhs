@@ -4,7 +4,7 @@ import { questPoints, totalLevel, unspentSteps } from '../game/game';
 import { type Art, UI_ART } from '../pixel/art';
 import { Sprite } from '../pixel/Sprite';
 import { palette } from '../theme/palette';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { RollingNumber } from './RollingNumber';
 
 // Big numbers shrink so a title row fits a 320-wide screen; the spoken label keeps every digit.
@@ -71,8 +71,8 @@ export function PageTitle({ title, stat }: Readonly<{ title: string; stat?: Stat
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.related },
-  title: { flex: 1, fontFamily: font.display, fontSize: 26, lineHeight: 32, color: color.gold, ...shadow },
+  title: { flex: 1, fontFamily: font.display, ...textSize.title, color: color.gold, ...shadow },
   stat: { flexDirection: 'row', alignItems: 'center', gap: space.micro, flexShrink: 0 },
-  label: { fontFamily: font.label, fontSize: 9, lineHeight: 12, color: color.muted, ...shadow },
-  value: { fontFamily: font.labelBold, fontSize: 15, lineHeight: 20, ...shadow },
+  label: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  value: { fontFamily: font.labelBold, ...textSize.body, ...shadow },
 });

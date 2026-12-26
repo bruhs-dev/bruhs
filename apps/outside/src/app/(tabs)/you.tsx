@@ -12,7 +12,7 @@ import { useGame } from '../../game/GameProvider';
 import { getSkin, questPoints, streak, totalLevel, totalSteps, totalXp } from '../../game/game';
 import { useScreenFocus, useScreenLink } from '../../navigation/useScreenFocus';
 import { bevel, Panel } from '../../pixel/chrome';
-import { color, font, shadow, space } from '../../theme/theme';
+import { color, font, shadow, space, textSize, typography } from '../../theme/theme';
 
 function LinkRow({
   icon,
@@ -145,8 +145,7 @@ export default function YouScreen(): React.JSX.Element {
                   <Bruh skin={skin.id} size={48} asleep={!unlocked} />
                 </View>
                 <Text
-                  style={[styles.small, { color: active ? color.text : color.secondary }]}
-                  numberOfLines={1}
+                  style={[styles.small, styles.outfitName, { color: active ? color.text : color.secondary }]}
                 >
                   {unlocked ? skin.name : `lvl ${skin.total}`}
                 </Text>
@@ -184,7 +183,7 @@ export default function YouScreen(): React.JSX.Element {
       </Text>
       {demo ? (
         <ConfirmAction
-          label={resetting ? 'resetting demo…' : 'reset demo'}
+          label={resetting ? 'resetting demo' : 'reset demo'}
           confirmLabel="yes, reset"
           cancelLabel="keep my demo"
           description="skills, bank and quests are erased."
@@ -194,7 +193,7 @@ export default function YouScreen(): React.JSX.Element {
         />
       ) : null}
       {demo && resetError ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.small, { color: color.danger }]}>
+        <Text accessibilityLiveRegion="polite" style={[typography.small, { color: color.danger }]}>
           {resetError}
         </Text>
       ) : null}
@@ -206,8 +205,8 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   portrait: { padding: space.tight },
   grow: { flex: 1, minWidth: 0 },
-  title: { fontFamily: font.display, fontSize: 26, lineHeight: 32, color: color.gold, ...shadow },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
+  title: { fontFamily: font.display, ...textSize.title, color: color.gold, ...shadow },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
   stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.related },
   stat: { width: '50%', gap: 2 },
   toggle: {
@@ -217,10 +216,19 @@ const styles = StyleSheet.create({
     padding: space.related,
     minHeight: 48,
   },
-  toggleText: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.secondary, ...shadow },
-  value: { fontFamily: font.labelBold, fontSize: 15, lineHeight: 19, color: color.text, ...shadow },
+  toggleText: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
+  // Ten million and more has to fit half a panel on a small phone.
+  value: { fontFamily: font.labelBold, ...textSize.body, letterSpacing: -0.5, color: color.text, ...shadow },
   outfits: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
-  outfit: { width: '31%', flexGrow: 1, alignItems: 'center', gap: space.micro, padding: space.tight },
+  outfit: {
+    width: '31%',
+    flexGrow: 1,
+    alignItems: 'center',
+    gap: space.micro,
+    paddingVertical: space.tight,
+    paddingHorizontal: space.micro,
+  },
+  outfitName: { textAlign: 'center' },
   locked: { opacity: 0.35 },
   links: { gap: space.tight },
   link: {
@@ -230,5 +238,5 @@ const styles = StyleSheet.create({
     padding: space.related,
     minHeight: 56,
   },
-  linkLabel: { fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: color.text, ...shadow },
+  linkLabel: { fontFamily: font.bold, ...textSize.body, color: color.text, ...shadow },
 });

@@ -26,7 +26,7 @@ The aim is a small, companion-led walking game. The map, character movement, and
 
 - Page margins: 20. Within a group: 8 or 12. Card padding: 12 or 16. Between major sections: 24. All dimensions are React Native logical pixels.
 - Primary actions: minimum height 56. Small buttons and goal controls: minimum 48. Bottom navigation: minimum 80 plus the device’s bottom inset; full labels can use additional height or rows.
-- Main text: 14–16. Labels: 12 with an 18 line height. Headings use the existing Monaspace brand fonts.
+- Text sizes and fonts here were replaced by the pixel rebuild. They are `textSize` and `font` in `theme/theme.ts`.
 - The play screen has one action area. It stays docked when there is room and joins the main scroll content when docking would crowd the adventure. Content cannot sit underneath it or navigation.
 - Screens apply top and side safe-area insets. The standalone health screen also includes the bottom inset, keeping its sync action above the home indicator or system navigation. Tab screens use their navigation bar's bottom inset.
 - Reward content is bounded to the available safe area and scrolls on smaller screens; the 48px close control remains fixed.
@@ -1981,3 +1981,25 @@ Lengths at 390×844 in an early demo save: journal 2.2 screens, missions 1.0. At
 The map's place names were 9 px and its legend and find levels 10 px, both under the app's own label size. They are now 11 px. A name takes a line for each word, so the bigger plates keep clear of each other on a phone, and starfall crater's sits beside its pin because the map ends below it. `namePlate` in `src/pixel/world.ts` says where a name goes, for the app and the landing page alike, and a test holds the names apart at the smallest map. The landing page's names went from 9 and 10 px to 12, and its pins' touch targets from 28 to 44 px.
 
 Checked in the web build at 320×640 and 390×844, with no name touching another or leaving the map. Not checked on a device, nor with larger text.
+
+## Five text sizes, and no dots or dashes (December 26, 2026)
+
+The game had 17 text sizes, from 9 to 32 px. It now has five, 11, 14, 16, 19 and 26, as `textSize` in `theme/theme.ts`. A panel uses 16, 14 and 11, a sheet 19, 16 and 11, and the week and the loot report, which lead with one big figure or headline, 26, 16 and 11. The smallest labels went from 9 and 10 to 11, so nothing on screen is smaller than a label any more. Three line heights stay their own: the text inside a bar, and the place names on the map, which a test counts on.
+
+Middle dots, dashes and ellipses are gone from the game, the landing page and the emails, along with the labels that only a screen reader says.
+
+- Two facts stand apart by a gap or on two lines: "worth 30 coins" and "stacks to 10".
+- A list has commas, a range has "to", and a wait says what is happening: "syncing this week's steps.", "leaving party".
+- A tab's count follows its name, in gold unless the tab is selected, and is read as "missions, 5 ready". `Segments` takes it as `count`.
+- The report's button says "back to your adventure" instead of "continue".
+- Long sentences that were still in Silkscreen are in Pixelify Sans now: the bag, both sheets, quests, party, settings and the error under "reset demo".
+
+Room for the bigger labels: a skill's icon stands over its name in the activity list, and an outfit's name takes two lines where it needs them. The landing page lost its "step 1", "step 2" and "step 3" above headings that already come in order.
+
+Three sentences were wrong before this and are right now: the working panel said "1 steps", and a count under zero when better gear cut the cost of an action part of the way through. The start button and its sheet said "about 0 actions" for a pouch smaller than one action.
+
+`theme/text.test.ts` fails on a size written outside `theme.ts` and on any of those characters in a string. The street map of a real walk keeps its own sizes, to match the lettering of its tiles.
+
+Checked in the web build at 320×640, 390×844 and 1280×900, in 35 states each from nine saves: a new player, idle, working, travelling, a full bag, quests, sheets, the store and the report. Only the five sizes are drawn, and no name is cut off. With text at twice its size, half as many words are cut as before (85 against 174 in 15 screens at 390). Lint, typecheck, 213 tests and the landing page build pass.
+
+Not checked on a device. Open, at twice the size: three of the five tab names are cut, as they were, and so are the longest skill names in the activity list. Some icons are still drawn at 12, 14, 18, 24 and 28, and a slot draws its item at 0.72 of its own size. None of those is a whole multiple of their 16 pixels.

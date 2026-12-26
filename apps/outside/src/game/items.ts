@@ -189,11 +189,11 @@ export function formatPercent(value: number): string {
   return `${Math.round(value * 1000) / 10}%`;
 }
 
-// A loot range, "2–4 raw minnows", or a fixed count through `itemCount`.
+// A loot range, "2 to 4 raw minnows", or a fixed count through `itemCount`.
 export function itemRange(min: number, max: number, key: string): string {
   return min === max
     ? itemCount(min, key)
-    : `${min.toLocaleString()}–${max.toLocaleString()} ${pluralName(keyName(key))}`;
+    : `${min.toLocaleString()} to ${max.toLocaleString()} ${pluralName(keyName(key))}`;
 }
 
 export function formatMod(mod: Mod): string {

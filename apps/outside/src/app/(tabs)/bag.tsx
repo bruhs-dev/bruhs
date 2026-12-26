@@ -42,7 +42,7 @@ import { ghost, itemArt, SLOT_ART, UI_ART } from '../../pixel/art';
 import { bevel, Panel, QUALITY_TINT, Segments, Slot } from '../../pixel/chrome';
 import { Sprite } from '../../pixel/Sprite';
 import { palette } from '../../theme/palette';
-import { color, font, shadow, space } from '../../theme/theme';
+import { color, font, shadow, space, textSize } from '../../theme/theme';
 
 const ORDER = new Map(ITEMS.map((item, index) => [item.id, index]));
 function byOrder(a: string, b: string): number {
@@ -78,7 +78,7 @@ function Inventory({ onOpen }: Readonly<{ onOpen: (open: Open) => void }>): Reac
       {/* The grid below shows every slot, so a fill bar would only repeat the count. */}
       <Panel title="in your bag" aside={`${used}/${capacity} slots`}>
         {used >= capacity ? (
-          <Text style={[styles.small, { color: color.danger }]}>
+          <Text style={[styles.body, { color: color.danger }]}>
             full. gathering stops until you bank, sell, drop or wear a bigger pack.
           </Text>
         ) : null}
@@ -222,7 +222,7 @@ function Gear({ onOpen }: Readonly<{ onOpen: (open: Open) => void }>): React.JSX
             <View key={skill.id} style={styles.skillRow}>
               <Text style={styles.skillName}>{skill.name}</Text>
               <Text style={[styles.small, styles.grow, parts.length > 0 && { color: color.success }]}>
-                {parts.length ? parts.join(' · ') : 'no bonuses'}
+                {parts.length ? parts.join(', ') : 'no bonuses'}
               </Text>
             </View>
           );
@@ -247,7 +247,7 @@ function Gear({ onOpen }: Readonly<{ onOpen: (open: Open) => void }>): React.JSX
                   <Text style={[styles.pickName, { color: QUALITY_TINT[parseKey(key).quality] }]}>
                     {keyName(key)}
                   </Text>
-                  <Text style={styles.small}>{keyMods(key).map(formatMod).join(' · ')}</Text>
+                  <Text style={styles.small}>{keyMods(key).map(formatMod).join(', ')}</Text>
                 </View>
               </Pressable>
             ))
@@ -362,7 +362,7 @@ function Store(): React.JSX.Element {
           </Pressable>
         );
       })}
-      <Text style={styles.small}>sell anything from its item sheet while you are in town.</Text>
+      <Text style={styles.body}>sell anything from its item sheet while you are in town.</Text>
     </Panel>
   );
 }
@@ -390,12 +390,11 @@ export default function BagScreen(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: font.display, fontSize: 26, lineHeight: 32, color: color.gold, ...shadow },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
-  label: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.gold, ...shadow },
-  body: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.secondary },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  label: { fontFamily: font.label, ...textSize.label, color: color.gold, ...shadow },
+  body: { fontFamily: font.body, ...textSize.small, color: color.secondary },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: space.related },
-  ownedTag: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.success, ...shadow },
+  ownedTag: { fontFamily: font.label, ...textSize.label, color: color.success, ...shadow },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.related },
   grow: { flex: 1, minWidth: 0 },
@@ -403,7 +402,7 @@ const styles = StyleSheet.create({
   dollRow: { flexDirection: 'row', gap: space.related },
   dollCell: { width: 64, alignItems: 'center', gap: 2 },
   dollGap: { width: 64 },
-  slotName: { fontFamily: font.label, fontSize: 9, lineHeight: 12, color: color.muted, ...shadow },
+  slotName: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
   qualityDot: {
     position: 'absolute',
     right: 6,
@@ -413,13 +412,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.ink,
   },
-  tools: { flexDirection: 'row', justifyContent: 'space-between' },
+  // Four long metals, such as moonsteel, are wider than a small phone's panel.
+  tools: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.micro },
   tool: { alignItems: 'center', gap: 2 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.tight },
   statCell: { width: '33.33%', gap: 1 },
-  statValue: { fontFamily: font.labelBold, fontSize: 13, lineHeight: 17, color: color.text, ...shadow },
+  statValue: { fontFamily: font.labelBold, ...textSize.label, color: color.text, ...shadow },
   skillRow: { flexDirection: 'row', gap: space.tight, alignItems: 'flex-start' },
-  skillName: { width: 92, fontFamily: font.bold, fontSize: 13, lineHeight: 17, color: color.text, ...shadow },
+  skillName: { width: 92, fontFamily: font.bold, ...textSize.small, color: color.text, ...shadow },
   pick: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -427,6 +427,6 @@ const styles = StyleSheet.create({
     padding: space.micro,
     paddingRight: space.related,
   },
-  pickName: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.text, ...shadow },
-  price: { fontFamily: font.labelBold, fontSize: 13, lineHeight: 18, color: color.gold, ...shadow },
+  pickName: { fontFamily: font.bold, ...textSize.body, color: color.text, ...shadow },
+  price: { fontFamily: font.labelBold, ...textSize.label, color: color.gold, ...shadow },
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { distanceParts, formatDistance } from '../explore/walk';
-import { color, font, space } from '../theme/theme';
+import { color, font, space, textSize } from '../theme/theme';
 import { Copy } from './ui';
 
 export function WalkDistance({ meters }: Readonly<{ meters: number }>): React.JSX.Element {
@@ -68,8 +68,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: space.tight },
   value: {
     fontFamily: font.display,
-    fontSize: 32,
-    lineHeight: 40,
+    ...textSize.title,
     color: color.text,
     fontVariant: ['tabular-nums'],
   },

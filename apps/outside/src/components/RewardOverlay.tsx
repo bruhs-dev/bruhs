@@ -7,12 +7,13 @@ import { getActivity, getLocation, getQuest, type SkillId } from '../game/conten
 import { useGame, useGameFeedback } from '../game/GameProvider';
 import { getSkin, unlocksBetween } from '../game/game';
 import { itemCount, parseKey } from '../game/items';
+import { formatSteps } from '../game/labels';
 import { type Report, stopReasonText } from '../game/session';
 import { levelProgress } from '../game/xp';
 import { itemArt, SKILL_ART, UI_ART } from '../pixel/art';
 import { Bar, Panel, Slot } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { Bruh } from './Bruh';
 import { useEntrance } from './MotionProvider';
 import { RollingNumber } from './RollingNumber';
@@ -30,7 +31,7 @@ function headline(report: Report): string {
       : report.stopped.kind === 'enough'
         ? 'that’s enough'
         : 'your bruh stopped';
-  return report.walked ? 'while you walked…' : 'your bruh got to work';
+  return report.walked ? 'while you walked' : 'your bruh got to work';
 }
 
 // One row per skill the report touched: the xp it earned, its level, and a bar to the next level whose bright
@@ -137,13 +138,15 @@ export function RewardOverlay(): React.JSX.Element | null {
                 ) : null}
                 {reward.steps > 0 ? (
                   <View style={styles.spent}>
-                    <Sprite art={UI_ART.steps} size={16} />
-                    <Text style={styles.spentText}>
-                      {reward.steps.toLocaleString()} steps
-                      {reward.actions > 0
-                        ? ` · ${reward.actions.toLocaleString()} ${reward.actions === 1 ? 'action' : 'actions'}`
-                        : ''}
-                    </Text>
+                    <View style={styles.steps}>
+                      <Sprite art={UI_ART.steps} size={16} />
+                      <Text style={styles.spentText}>{formatSteps(reward.steps)}</Text>
+                    </View>
+                    {reward.actions > 0 ? (
+                      <Text style={styles.spentText}>
+                        {reward.actions.toLocaleString()} {reward.actions === 1 ? 'action' : 'actions'}
+                      </Text>
+                    ) : null}
                   </View>
                 ) : null}
               </View>
@@ -214,7 +217,7 @@ export function RewardOverlay(): React.JSX.Element | null {
                 ) : null}
                 <Button
                   key={reward.id}
-                  label="continue"
+                  label="back to your adventure"
                   variant={newSkin ? 'outline' : 'primary'}
                   onPress={() => dismissReward()}
                 />
@@ -241,23 +244,27 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.tight },
   title: {
     fontFamily: font.display,
-    fontSize: 26,
-    lineHeight: 32,
+    ...textSize.title,
     color: color.gold,
     textAlign: 'center',
     ...shadow,
   },
   subtitle: {
     fontFamily: font.bold,
-    fontSize: 17,
-    lineHeight: 22,
+    ...textSize.body,
     color: color.text,
     textAlign: 'center',
     ...shadow,
   },
-  spent: { flexDirection: 'row', alignItems: 'center', gap: space.micro },
-  spentText: { fontFamily: font.label, fontSize: 11, lineHeight: 16, color: color.secondary, ...shadow },
-  unlocks: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.gold },
+  spent: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    columnGap: space.group,
+  },
+  steps: { flexDirection: 'row', alignItems: 'center', gap: space.micro },
+  spentText: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
+  unlocks: { fontFamily: font.body, ...textSize.body, color: color.gold },
   rows: { gap: space.related },
   skill: { gap: space.micro },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
@@ -270,20 +277,18 @@ const styles = StyleSheet.create({
     minWidth: 92,
     textAlign: 'right',
     fontFamily: font.label,
-    fontSize: 10,
-    lineHeight: 14,
+    ...textSize.label,
     color: color.secondary,
     ...shadow,
   },
   levelUp: { color: color.info },
-  rowLabel: { flex: 1, fontFamily: font.body, fontSize: 15, lineHeight: 20, color: color.text },
-  xp: { fontFamily: font.labelBold, fontSize: 12, lineHeight: 16, color: color.xp, ...shadow },
+  rowLabel: { flex: 1, fontFamily: font.body, ...textSize.body, color: color.text },
+  xp: { fontFamily: font.labelBold, ...textSize.label, color: color.xp, ...shadow },
   loot: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
-  note: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.secondary, textAlign: 'center' },
+  note: { fontFamily: font.body, ...textSize.body, color: color.secondary, textAlign: 'center' },
   unlock: {
     fontFamily: font.bold,
-    fontSize: 15,
-    lineHeight: 20,
+    ...textSize.body,
     color: color.gold,
     textAlign: 'center',
     ...shadow,

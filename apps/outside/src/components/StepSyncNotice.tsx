@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useGame } from '../game/GameProvider';
 import { useScreenLink } from '../navigation/useScreenFocus';
 import { bevel } from '../pixel/chrome';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { Icon } from './Icon';
 
 // Steps sync on their own whenever the app opens, so the world only mentions syncing when it
@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   grow: { flex: 1, minWidth: 0 },
-  text: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.text, ...shadow },
+  text: { fontFamily: font.body, ...textSize.small, color: color.text, ...shadow },
 });

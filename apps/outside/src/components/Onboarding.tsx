@@ -6,7 +6,7 @@ import { useGame } from '../game/GameProvider';
 import { type Art, SKILL_ART, UI_ART } from '../pixel/art';
 import { bevel } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { Bruh } from './Bruh';
 import { Icon, type IconName } from './Icon';
 import { Button } from './ui';
@@ -141,7 +141,7 @@ export function Onboarding(): React.JSX.Element {
         ) : (
           <>
             <Button
-              label={asked ? `connecting ${provider}…` : `connect ${provider}`}
+              label={asked ? `connecting ${provider}` : `connect ${provider}`}
               icon="health"
               disabled={asked}
               onPress={() => {
@@ -171,16 +171,14 @@ const styles = StyleSheet.create({
   count: {
     alignSelf: 'flex-end',
     fontFamily: font.label,
-    fontSize: 10,
-    lineHeight: 14,
+    ...textSize.label,
     color: color.muted,
     ...shadow,
   },
   hero: { alignItems: 'center', gap: space.tight },
   title: {
     fontFamily: font.display,
-    fontSize: 28,
-    lineHeight: 34,
+    ...textSize.title,
     color: color.gold,
     textAlign: 'center',
     marginTop: space.related,
@@ -188,8 +186,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontFamily: font.body,
-    fontSize: 16,
-    lineHeight: 22,
+    ...textSize.body,
     color: color.secondary,
     textAlign: 'center',
   },
@@ -197,8 +194,8 @@ const styles = StyleSheet.create({
   point: { flexDirection: 'row', alignItems: 'center', gap: space.related },
   pointIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1, minWidth: 0 },
-  pointTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: color.text, ...shadow },
-  pointBody: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.secondary },
+  pointTitle: { fontFamily: font.bold, ...textSize.body, color: color.text, ...shadow },
+  pointBody: { fontFamily: font.body, ...textSize.body, color: color.secondary },
   footer: {
     gap: space.tight,
     paddingHorizontal: space.page,
@@ -208,5 +205,5 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  note: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.muted, textAlign: 'center' },
+  note: { fontFamily: font.body, ...textSize.body, color: color.muted, textAlign: 'center' },
 });

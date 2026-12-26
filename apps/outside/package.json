@@ -53,7 +53,7 @@
     "build": "expo export --platform web",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/game/*.test.ts src/pixel/*.test.ts src/health/*.test.ts src/explore/*.test.ts src/friends/*.test.ts src/friends/*.test.cjs",
+    "test": "node --experimental-strip-types --test src/theme/*.test.ts src/game/*.test.ts src/pixel/*.test.ts src/health/*.test.ts src/explore/*.test.ts src/friends/*.test.ts src/friends/*.test.cjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test && node ../../packages/ui/scripts/tokens.mjs palette-ts src/theme/palette.ts --check",
     "balance": "node --experimental-strip-types --no-warnings scripts/balance.ts",
     "render:icon": "node --experimental-strip-types --no-warnings scripts/render-icon.ts",

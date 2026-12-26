@@ -132,7 +132,7 @@ export default function ExploreScreen(): React.JSX.Element {
       : active
         ? point
           ? 'recording'
-          : 'waiting for GPS…'
+          : 'waiting for GPS'
         : walk?.status === 'paused'
           ? 'paused'
           : null;
@@ -262,7 +262,7 @@ export default function ExploreScreen(): React.JSX.Element {
         />
       ) : location.status === 'requesting' ? (
         <>
-          <Button key="finding" label="finding your location…" disabled onPress={() => {}} />
+          <Button key="finding" label="finding your location" disabled onPress={() => {}} />
           <Button
             key="cancel"
             buttonRef={buttonRefs.cancel}
@@ -303,7 +303,7 @@ export default function ExploreScreen(): React.JSX.Element {
           )}
         </>
       )}
-      <Copy variant="label" style={styles.note}>
+      <Copy variant="small" style={styles.note}>
         {active
           ? 'switching apps pauses recording.'
           : 'location only during walks. routes stay on this device.'}
@@ -341,11 +341,11 @@ export default function ExploreScreen(): React.JSX.Element {
                 {mapStatus !== 'ready' ? (
                   <Copy
                     variant="label"
-                    accessibilityLabel={mapStatus === 'loading' ? 'loading map…' : undefined}
+                    accessibilityLabel={mapStatus === 'loading' ? 'loading map' : undefined}
                     accessibilityLiveRegion="polite"
                     style={styles.mapStatus}
                   >
-                    {mapStatus === 'loading' ? 'loading…' : 'map error'}
+                    {mapStatus === 'loading' ? 'loading' : 'map error'}
                   </Copy>
                 ) : null}
                 {mapCaption ? (
@@ -478,7 +478,7 @@ export default function ExploreScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.related },
-  title: { fontSize: 24, lineHeight: 32, maxWidth: '100%', flexShrink: 1 },
+  title: { maxWidth: '100%', flexShrink: 1 },
   mapCard: {
     borderWidth: 1,
     borderColor: color.strongBorder,

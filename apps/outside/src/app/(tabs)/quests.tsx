@@ -36,7 +36,7 @@ import { itemArt, UI_ART } from '../../pixel/art';
 import { Bar, bevel, Panel, Segments, Slot } from '../../pixel/chrome';
 import { Sprite } from '../../pixel/Sprite';
 import { palette } from '../../theme/palette';
-import { color, font, shadow, space } from '../../theme/theme';
+import { color, font, shadow, space, textSize } from '../../theme/theme';
 
 const STATE_COLOR = {
   // Neutral: a new quest is an invitation, not a warning.
@@ -74,12 +74,7 @@ function Missions(): React.JSX.Element {
     readyMissions(game, today).filter((mission) => mission.period === option).length;
   return (
     <Panel title={`${period} missions`} aside={resetLabel(period, today)}>
-      <Segments
-        value={period}
-        options={MISSION_PERIODS}
-        onChange={setPeriod}
-        label={(option) => (ready(option) ? `${option} · ${ready(option)}` : option)}
-      />
+      <Segments value={period} options={MISSION_PERIODS} onChange={setPeriod} count={ready} />
       {missionsFor(game, period, today).map((mission) => {
         const { value, target } = missionProgress(game, mission, today);
         const claimed = missionClaimed(game, mission, today);
@@ -137,14 +132,14 @@ function QuestDetail({ quest }: Readonly<{ quest: Quest }>): React.JSX.Element {
   const gathered = quest.deliver.every((stack) => ownedCount(game, stack.item) >= stack.qty);
   return (
     <View style={styles.detail}>
-      <Text style={styles.giver}>
-        from {quest.giver}
+      <View>
+        <Text style={styles.giver}>from {quest.giver}</Text>
         {/* Said once: a quest in progress names its hand-in town in the row above, and a giver's
             description, like "madame plum at blueberry bay", often names it already. */}
-        {state === 'started' || !place || quest.giver.includes(place.name)
-          ? ''
-          : ` · hand in at ${place.name}`}
-      </Text>
+        {state === 'started' || !place || quest.giver.includes(place.name) ? null : (
+          <Text style={styles.giver}>hand in at {place.name}</Text>
+        )}
+      </View>
       <Text style={styles.body}>{state === 'done' ? quest.done : quest.blurb}</Text>
       {state !== 'done' ? (
         <>
@@ -212,15 +207,17 @@ function QuestDetail({ quest }: Readonly<{ quest: Quest }>): React.JSX.Element {
       ) : null}
       <View style={styles.list}>
         <Text style={styles.small}>rewards</Text>
-        <Text style={styles.body}>
-          {[
-            `${quest.points} quest ${quest.points === 1 ? 'point' : 'points'}`,
-            ...(quest.rewards.xp ?? []).map(({ skill, amount }) => `${amount.toLocaleString()} ${skill} xp`),
-            ...(quest.rewards.coins ? [`${quest.rewards.coins.toLocaleString()} coins`] : []),
-            ...(quest.rewards.items ?? []).map((stack) => itemCount(stack.qty, stack.item)),
-            ...(quest.rewards.unlock ? [`access to ${quest.rewards.unlock}`] : []),
-          ].join(' · ')}
-        </Text>
+        {[
+          `${quest.points} quest ${quest.points === 1 ? 'point' : 'points'}`,
+          ...(quest.rewards.xp ?? []).map(({ skill, amount }) => `${amount.toLocaleString()} ${skill} xp`),
+          ...(quest.rewards.coins ? [`${quest.rewards.coins.toLocaleString()} coins`] : []),
+          ...(quest.rewards.items ?? []).map((stack) => itemCount(stack.qty, stack.item)),
+          ...(quest.rewards.unlock ? [`access to ${quest.rewards.unlock}`] : []),
+        ].map((reward) => (
+          <Text key={reward} style={styles.body}>
+            {reward}
+          </Text>
+        ))}
       </View>
       {state === 'new' ? (
         <Button
@@ -245,7 +242,7 @@ function QuestDetail({ quest }: Readonly<{ quest: Quest }>): React.JSX.Element {
               onPress={() => act({ type: 'travel', to: quest.location })}
             />
             {gathered && !carried && !place?.bank ? (
-              <Text style={styles.small}>
+              <Text style={styles.where}>
                 {place?.name} has no bank. withdraw the items into your bag first
                 {atBank(game) ? '' : ' at a bank town'}.
               </Text>
@@ -269,7 +266,7 @@ function QuestRow({
     state === 'done'
       ? { text: 'complete', ready: false }
       : state === 'started'
-        ? { text: `in progress · hand in at ${getLocation(quest.location)?.name}`, ready: false }
+        ? { text: `in progress, hand in at ${getLocation(quest.location)?.name}`, ready: false }
         : blocker
           ? { text: blocker, ready: false }
           : { text: 'ready to start', ready: true };
@@ -340,7 +337,7 @@ export default function QuestsScreen(): React.JSX.Element {
         value={view}
         options={VIEWS}
         onChange={show}
-        label={(option) => (option === 'missions' && ready ? `missions · ${ready}` : option)}
+        count={(option) => (option === 'missions' ? ready : 0)}
       />
       {view === 'missions' ? (
         <Missions />
@@ -374,16 +371,16 @@ export default function QuestsScreen(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: font.display, fontSize: 26, lineHeight: 32, color: color.gold, ...shadow },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
-  body: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.secondary },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  body: { fontFamily: font.body, ...textSize.small, color: color.secondary },
   task: { gap: space.micro },
   taskTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.tight },
   grow: { flex: 1, minWidth: 0 },
-  taskName: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.text, ...shadow },
+  taskName: { fontFamily: font.bold, ...textSize.body, color: color.text, ...shadow },
   reward: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rewardText: { fontFamily: font.labelBold, fontSize: 11, color: palette['durian-300'], ...shadow },
-  barText: { fontFamily: font.label, fontSize: 9, lineHeight: 10, color: color.text, ...shadow },
+  rewardText: { fontFamily: font.labelBold, ...textSize.label, color: palette['durian-300'], ...shadow },
+  // One line of capitals inside the bar, so the bar hugs it.
+  barText: { fontFamily: font.label, ...textSize.label, lineHeight: 12, color: color.text, ...shadow },
   quest: { padding: 0 },
   doneToggle: {
     flexDirection: 'row',
@@ -392,7 +389,7 @@ const styles = StyleSheet.create({
     padding: space.related,
     minHeight: 48,
   },
-  doneText: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.secondary, ...shadow },
+  doneText: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
   questHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -400,13 +397,13 @@ const styles = StyleSheet.create({
     padding: space.related,
     minHeight: 48,
   },
-  questName: { flex: 1, fontFamily: font.bold, fontSize: 16, lineHeight: 21, ...shadow },
+  questName: { flex: 1, fontFamily: font.bold, ...textSize.body, ...shadow },
   detail: { paddingHorizontal: space.related, paddingBottom: space.related, gap: space.related },
-  giver: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.gold, ...shadow },
+  giver: { fontFamily: font.label, ...textSize.label, color: color.gold, ...shadow },
   list: { gap: space.micro },
   req: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  reqText: { fontFamily: font.body, fontSize: 14, lineHeight: 18 },
+  reqText: { fontFamily: font.body, ...textSize.small },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
   deliver: { alignItems: 'center', gap: 2 },
-  where: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.muted },
+  where: { fontFamily: font.body, ...textSize.small, color: color.muted },
 });

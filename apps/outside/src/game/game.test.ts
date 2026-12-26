@@ -777,7 +777,7 @@ test('percents, loot ranges and requirement hints follow the copy rules', () => 
   assert.equal(formatPercent(0.125), '12.5%');
   assert.equal(formatPercent(0.04), '4%');
   assert.equal(itemRange(1, 1, 'minnow'), itemCount(1, 'minnow'));
-  assert.equal(itemRange(2, 4, 'minnow'), `2–4 ${itemCount(2, 'minnow').slice(2)}`);
+  assert.equal(itemRange(2, 4, 'minnow'), `2 to 4 ${itemCount(2, 'minnow').slice(2)}`);
   const smelt = getActivity('smelt-bronze');
   assert.ok(smelt);
   assert.equal(activityBlocker(at('bruhbridge'), smelt), `needs ${itemCount(1, 'copper-ore')}`);

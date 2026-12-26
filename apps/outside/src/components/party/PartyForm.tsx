@@ -2,7 +2,7 @@ import { type ComponentRef, type RefObject, useId, useRef } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import type { SkinId } from '../../game/content';
 import { getSkin } from '../../game/game';
-import { color, font, layout, radius, space } from '../../theme/theme';
+import { color, font, layout, radius, space, textSize } from '../../theme/theme';
 import { Bruh } from '../Bruh';
 import { Button, Copy } from '../ui';
 import { ConsentCheckbox } from './ConsentCheckbox';
@@ -91,7 +91,7 @@ export function PartyForm({
           style={styles.input}
         />
         {nameError ? (
-          <Copy nativeID={nameErrorId} variant="label" style={styles.label}>
+          <Copy nativeID={nameErrorId} variant="small" style={styles.label}>
             {nameError}
           </Copy>
         ) : null}
@@ -120,7 +120,7 @@ export function PartyForm({
             style={styles.input}
           />
           {codeError ? (
-            <Copy nativeID={codeErrorId} variant="label" style={styles.label}>
+            <Copy nativeID={codeErrorId} variant="small" style={styles.label}>
               {codeError}
             </Copy>
           ) : null}
@@ -129,19 +129,23 @@ export function PartyForm({
       {mode !== 'profile' ? (
         <>
           <ConsentCheckbox checked={consent} disabled={busy} onToggle={onToggleConsent} />
-          <Copy variant="label" style={styles.label}>
+          <Copy variant="small" style={styles.label}>
             guest login has no recovery after reinstall.
           </Copy>
         </>
       ) : null}
       <Button
         label={
-          saving
-            ? 'saving…'
-            : mode === 'join'
-              ? 'join party'
-              : mode === 'profile'
-                ? 'save profile'
+          mode === 'join'
+            ? saving
+              ? 'joining party'
+              : 'join party'
+            : mode === 'profile'
+              ? saving
+                ? 'saving profile'
+                : 'save profile'
+              : saving
+                ? 'creating party'
                 : 'create party'
         }
         onPress={onSubmit}
@@ -177,8 +181,7 @@ const styles = StyleSheet.create({
     borderColor: color.strongBorder,
     borderRadius: radius.lychee,
     fontFamily: font.body,
-    fontSize: 16,
-    lineHeight: 24,
+    ...textSize.body,
     maxWidth: '100%',
   },
 });

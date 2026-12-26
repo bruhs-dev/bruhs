@@ -65,11 +65,23 @@ export const shadow = {
   textShadowRadius: 0,
 } as const;
 
+// The game's five text sizes. A card or a sheet uses at most three of them: 16, 14 and 11 in a panel,
+// 19, 16 and 11 in a sheet, and 26, 16 and 11 where one big figure or headline leads. `text.test.ts`
+// fails on a size written anywhere else. Only the street map of a real walk has its own, to match the
+// lettering its tiles come with.
+export const textSize = {
+  label: { fontSize: 11, lineHeight: 16 },
+  small: { fontSize: 14, lineHeight: 19 },
+  body: { fontSize: 16, lineHeight: 22 },
+  heading: { fontSize: 19, lineHeight: 25 },
+  title: { fontSize: 26, lineHeight: 32 },
+} as const;
+
 export const typography = StyleSheet.create({
-  body: { fontFamily: font.body, fontSize: 16, lineHeight: 22, color: color.secondary },
-  small: { fontFamily: font.body, fontSize: 14, lineHeight: 19, color: color.muted },
-  label: { fontFamily: font.label, fontSize: 11, lineHeight: 16, color: color.muted },
-  title: { fontFamily: font.display, fontSize: 26, lineHeight: 32, color: color.gold, ...shadow },
-  heading: { fontFamily: font.display, fontSize: 19, lineHeight: 25, color: color.gold, ...shadow },
+  body: { fontFamily: font.body, ...textSize.body, color: color.secondary },
+  small: { fontFamily: font.body, ...textSize.small, color: color.muted },
+  label: { fontFamily: font.label, ...textSize.label, color: color.muted },
+  title: { fontFamily: font.display, ...textSize.title, color: color.gold, ...shadow },
+  heading: { fontFamily: font.display, ...textSize.heading, color: color.gold, ...shadow },
   number: { fontFamily: font.labelBold, color: color.text, fontVariant: ['tabular-nums'], ...shadow },
 });

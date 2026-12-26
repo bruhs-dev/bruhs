@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { useGame } from '../game/GameProvider';
 import { recentWeek } from '../game/history';
 import { formatSteps, stepUnit } from '../game/labels';
-import { color, radius, space } from '../theme/theme';
+import { Panel } from '../pixel/chrome';
+import { color, radius, space, textSize } from '../theme/theme';
 import { Icon } from './Icon';
-import { Copy, SectionTitle } from './ui';
+import { Copy } from './ui';
 
 export function WeekHistory(): React.JSX.Element {
   const { game, today, demo } = useGame();
@@ -25,7 +26,7 @@ export function WeekHistory(): React.JSX.Element {
       : `${label}: no entry`;
   });
   return (
-    <View style={styles.week}>
+    <Panel title="week" aside={demo ? 'demo' : '7 days'}>
       <View aria-hidden accessible={false} pointerEvents="none" style={styles.totalMeasurement}>
         <Copy
           aria-hidden
@@ -40,7 +41,6 @@ export function WeekHistory(): React.JSX.Element {
           {fullTotal}
         </Copy>
       </View>
-      <SectionTitle title="week" aside={demo ? 'demo' : '7 days'} />
       <View style={styles.totalGroup}>
         <View
           aria-hidden={compactTotal}
@@ -51,16 +51,15 @@ export function WeekHistory(): React.JSX.Element {
             if (width > 0) setAvailableTotalWidth(width);
           }}
         >
-          {compactTotal ? <Copy variant="label">~</Copy> : null}
           <Copy variant="number" style={[styles.total, styles.totalValue]}>
             {compactTotal
               ? week.total.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 0 })
               : fullTotal}
           </Copy>
-          {compactTotal ? null : <Copy variant="small">{stepUnit(week.total)}</Copy>}
+          {compactTotal ? null : <Copy variant="label">{stepUnit(week.total)}</Copy>}
         </View>
         {compactTotal ? (
-          <Copy variant="small" style={styles.exactTotal}>
+          <Copy variant="label" style={styles.exactTotal}>
             {formatSteps(week.total)}
           </Copy>
         ) : null}
@@ -88,7 +87,7 @@ export function WeekHistory(): React.JSX.Element {
                     variant="label"
                     style={[styles.dayValueText, entry && { color: date === today ? tint : color.secondary }]}
                   >
-                    {entry ? entry.steps.toLocaleString() : '\u2014'}
+                    {entry ? entry.steps.toLocaleString() : 'none'}
                   </Copy>
                 </View>
               </View>
@@ -106,18 +105,10 @@ export function WeekHistory(): React.JSX.Element {
           );
         })}
       </View>
-    </View>
+    </Panel>
   );
 }
 const styles = StyleSheet.create({
-  week: {
-    gap: space.group,
-    padding: space.group,
-    backgroundColor: color.panel,
-    borderRadius: radius.lychee,
-    borderWidth: 1,
-    borderColor: color.border,
-  },
   totalMeasurement: {
     position: 'absolute',
     top: 0,
@@ -130,7 +121,7 @@ const styles = StyleSheet.create({
   measurementText: { flexShrink: 0 },
   totalGroup: { gap: space.micro },
   totalRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: space.tight },
-  total: { fontSize: 28, lineHeight: 36, letterSpacing: -1 },
+  total: { ...textSize.title, letterSpacing: -1 },
   totalValue: { maxWidth: '100%', flexShrink: 1 },
   exactTotal: { maxWidth: '100%', color: color.secondary },
   chart: { gap: space.tight },

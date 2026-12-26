@@ -1,12 +1,12 @@
 import { Platform, StyleSheet, View } from 'react-native';
 import type { PartyMember } from '../../friends/model';
 import { formatSteps } from '../../game/labels';
-import { color, font, radius, space, typography } from '../../theme/theme';
+import { color, font, radius, space, textSize } from '../../theme/theme';
 import { Bruh } from '../Bruh';
 import { Copy } from '../ui';
 
 function Member({ member, mine }: Readonly<{ member: PartyMember; mine: boolean }>): React.JSX.Element {
-  const rank = member.place === null ? '—' : `${member.tied && member.tied > 1 ? '=' : ''}${member.place}`;
+  const rank = member.place === null ? '' : `${member.tied && member.tied > 1 ? '=' : ''}${member.place}`;
   return (
     <View
       style={[styles.member, mine && styles.myRow]}
@@ -24,7 +24,7 @@ function Member({ member, mine }: Readonly<{ member: PartyMember; mine: boolean 
           {member.name}
           {mine ? (
             <Copy variant="inherit" style={{ color: color.secondary }}>
-              {' · you'}
+              {' (you)'}
             </Copy>
           ) : null}
         </Copy>
@@ -50,7 +50,7 @@ export function Board({
       ))}
       {!rows.length ? (
         <Copy style={styles.empty}>
-          {waiting ? 'waiting for your party…' : 'refresh to load your party.'}
+          {waiting ? 'waiting for your party.' : 'refresh to load your party.'}
         </Copy>
       ) : null}
     </View>
@@ -82,9 +82,8 @@ const styles = StyleSheet.create({
     gap: space.micro,
   },
   memberName: {
-    fontFamily: font.label,
-    fontSize: typography.small.fontSize,
-    lineHeight: typography.small.lineHeight,
+    fontFamily: font.bold,
+    ...textSize.body,
     color: color.text,
   },
 });

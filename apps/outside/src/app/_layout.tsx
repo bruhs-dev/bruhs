@@ -79,7 +79,7 @@ function GameApp(): React.JSX.Element {
             ) : null}
             <Copy variant="small">starting fresh will replace this device’s saved progress.</Copy>
             <ConfirmActionCore
-              label={resetting ? 'erasing journey…' : 'start a new adventure'}
+              label={resetting ? 'erasing your journey' : 'start a new adventure'}
               confirmLabel="yes, erase my journey"
               cancelLabel="keep my journey"
               description="erases the saved progress this device can’t read, and your walks. this can’t be undone."

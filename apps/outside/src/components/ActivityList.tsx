@@ -7,7 +7,7 @@ import { itemCount } from '../game/items';
 import { itemArt, SKILL_ART } from '../pixel/art';
 import { bevel, Slot } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { ActivitySheet } from './ActivitySheet';
 import { Icon } from './Icon';
 
@@ -76,7 +76,7 @@ export function ActivityList({ place }: Readonly<{ place: Place }>): React.JSX.E
                   bevel(selected ? 'gold' : 'panel', pressed || selected),
                 ]}
               >
-                <Sprite art={SKILL_ART[entry.id]} size={14} />
+                <Sprite art={SKILL_ART[entry.id]} size={16} />
                 <Text numberOfLines={1} style={[styles.chipText, selected && { color: color.text }]}>
                   {entry.name}
                 </Text>
@@ -140,11 +140,12 @@ function ActivityRow({
         <Text style={[styles.name, levelLocked && { color: color.muted }]} numberOfLines={1}>
           {activity.name}
         </Text>
-        <Text style={styles.meta}>
-          {/* A locked recipe's red "needs" line names the level, so the meta line leaves it out. */}
-          {levelLocked ? '' : `lvl ${activity.level} · `}
-          {steps} steps · +{activity.xp} xp
-        </Text>
+        <View style={styles.facts}>
+          {/* A locked recipe's red "needs" line names the level, so this line leaves it out. */}
+          {levelLocked ? null : <Text style={styles.meta}>lvl {activity.level}</Text>}
+          <Text style={styles.meta}>{steps} steps</Text>
+          <Text style={styles.meta}>+{activity.xp} xp</Text>
+        </View>
         {activity.inputs?.length ? (
           // Sprites keep recipes on one line at compact widths; the label spells them out.
           <View style={styles.inputs}>
@@ -174,7 +175,7 @@ const styles = StyleSheet.create({
   list: { gap: space.group },
   group: { gap: space.tight },
   groupTitle: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  groupText: { fontFamily: font.display, fontSize: 16, lineHeight: 22, color: color.gold, ...shadow },
+  groupText: { fontFamily: font.display, ...textSize.body, color: color.gold, ...shadow },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -183,27 +184,28 @@ const styles = StyleSheet.create({
     minHeight: 64,
   },
   copy: { flex: 1, minWidth: 0, gap: 1 },
-  name: { fontFamily: font.bold, fontSize: 16, lineHeight: 20, color: color.text, ...shadow },
-  meta: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.secondary },
+  name: { fontFamily: font.bold, ...textSize.body, color: color.text, ...shadow },
+  // A gap parts the facts, so none of them needs a mark between.
+  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.related },
+  meta: { fontFamily: font.label, ...textSize.label, color: color.secondary },
   inputs: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.tight },
-  inputsLabel: { fontFamily: font.label, fontSize: 10, lineHeight: 16, color: color.muted },
+  inputsLabel: { fontFamily: font.label, ...textSize.label, color: color.muted },
   input: { flexDirection: 'row', alignItems: 'center', gap: 1 },
-  inputQty: { fontFamily: font.label, fontSize: 10, lineHeight: 16, color: color.secondary },
-  blocker: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.danger },
+  inputQty: { fontFamily: font.label, ...textSize.label, color: color.secondary },
+  blocker: { fontFamily: font.label, ...textSize.label, color: color.danger },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.micro },
+  // The sprite sits over the name, as in the tab bar, so "woodcutting" fits a third of a 320-wide screen.
   chip: {
     flexGrow: 1,
     flexBasis: '30%',
-    minHeight: 44,
-    flexDirection: 'row',
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.micro,
-    paddingHorizontal: space.micro,
+    gap: 2,
   },
-  chipText: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.secondary, ...shadow },
+  chipText: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
   more: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  moreText: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.secondary, ...shadow },
-  later: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.faint, ...shadow },
-  active: { fontFamily: font.labelBold, fontSize: 11, color: color.success, ...shadow },
+  moreText: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
+  later: { fontFamily: font.label, ...textSize.label, color: color.faint, ...shadow },
+  active: { fontFamily: font.labelBold, ...textSize.label, color: color.success, ...shadow },
 });

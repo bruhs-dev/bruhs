@@ -1,4 +1,4 @@
-// RuneScape's experience curve: level L needs floor(Σ_{l<L} floor(l + 300·2^(l/7)) / 4) XP.
+// RuneScape's experience curve: level L needs floor(Σ_{l<L} floor(l + 300 * 2^(l/7)) / 4) XP.
 export const MAX_LEVEL = 99;
 
 export const XP_TABLE: readonly number[] = (() => {

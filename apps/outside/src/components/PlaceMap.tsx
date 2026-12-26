@@ -6,7 +6,7 @@ import { type Art, itemArt, SKILL_ART, UI_ART } from '../pixel/art';
 import { Panel, Slot } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
 import { palette } from '../theme/palette';
-import { color, font, layout, shadow, space } from '../theme/theme';
+import { color, font, layout, shadow, space, textSize } from '../theme/theme';
 import { Icon } from './Icon';
 import { Button } from './ui';
 import { WorldMap } from './WorldMap';
@@ -224,22 +224,21 @@ export function PlaceCard({
 
 const styles = StyleSheet.create({
   mapBlock: { gap: space.tight },
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 20, color: color.secondary },
-  small: { fontFamily: font.label, fontSize: 11, lineHeight: 16, color: color.muted, ...shadow },
-  note: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.secondary },
+  body: { fontFamily: font.body, ...textSize.body, color: color.secondary },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  note: { fontFamily: font.body, ...textSize.body, color: color.secondary },
   card: { gap: space.tight },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.related },
   name: {
     flex: 1,
     minWidth: 0,
     fontFamily: font.display,
-    fontSize: 19,
-    lineHeight: 25,
+    ...textSize.heading,
     color: color.gold,
     ...shadow,
   },
   asideRow: { flexDirection: 'row', alignItems: 'center', gap: space.micro },
-  aside: { fontFamily: font.labelBold, fontSize: 11, lineHeight: 16, color: color.muted, ...shadow },
+  aside: { fontFamily: font.labelBold, ...textSize.label, color: color.muted, ...shadow },
   offers: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: space.tight },
   offer: { alignItems: 'center', gap: 2, minWidth: layout.touch },
   pressed: { opacity: 0.7 },

@@ -8,15 +8,7 @@ import { Button, Copy } from './ui';
 export function TrackingControl(): React.JSX.Element {
   const { demo, tracking, walk, connect, syncHealth, healthSettings, game } = useGame();
   const provider = Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect';
-  if (demo)
-    return (
-      <Button
-        label="walk · +500 steps"
-        icon="trail"
-        onPress={walk}
-        accessibilityLabel="Take a demo walk: add 500 steps"
-      />
-    );
+  if (demo) return <Button label="walk 500 steps" icon="trail" onPress={walk} />;
   if (tracking.status === 'ready') {
     return (
       <View style={styles.group}>
@@ -24,7 +16,7 @@ export function TrackingControl(): React.JSX.Element {
         <View style={styles.connected}>
           <Icon name="check" tint={color.success} />
           <Copy variant="label" style={styles.status}>
-            {provider} · synced{' '}
+            {provider} synced at{' '}
             {new Date(tracking.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
           </Copy>
         </View>
@@ -32,7 +24,7 @@ export function TrackingControl(): React.JSX.Element {
     );
   }
   if (tracking.status === 'syncing')
-    return <Button label={`syncing ${provider}…`} disabled onPress={() => {}} />;
+    return <Button label={`syncing ${provider}`} disabled onPress={() => {}} />;
   if (tracking.status === 'unavailable')
     return (
       <View style={styles.group}>

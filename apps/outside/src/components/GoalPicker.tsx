@@ -1,7 +1,7 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GOALS, type Goal } from '../game/game';
-import { color, layout, radius, space } from '../theme/theme';
+import { color, layout, radius, space, textSize } from '../theme/theme';
 import { Copy } from './ui';
 
 function goalForKey(key: string, index: number): Goal | undefined {
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   selected: { borderColor: `${color.primary}88`, backgroundColor: `${color.primary}12` },
   focused: { outlineColor: color.primary, outlineWidth: 2, outlineOffset: 2, outlineStyle: 'solid' },
-  goalText: { fontSize: 14, color: color.text },
+  goalText: { ...textSize.body, color: color.text },
   widthSample: { opacity: 0 },
   goalValue: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, textAlign: 'center' },
 });

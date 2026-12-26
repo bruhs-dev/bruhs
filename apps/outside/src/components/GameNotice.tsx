@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import type { Notice } from '../game/session';
-import { color, layout, radius, space, typography } from '../theme/theme';
+import { color, layout, radius, space, textSize, typography } from '../theme/theme';
 import { Icon } from './Icon';
 import { keepFocusVisibleOnFocus, keepFocusVisibleOnKey } from './keepFocusVisible';
 
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     borderColor: color.strongBorder,
     borderRadius: radius.grape,
   },
-  retryLabel: { color: color.primary, fontSize: 14, lineHeight: 22, textAlign: 'center' },
+  retryLabel: { color: color.primary, ...textSize.label, textAlign: 'center' },
   close: {
     width: layout.touch,
     height: layout.touch,

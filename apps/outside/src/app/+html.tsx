@@ -1,7 +1,7 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 import { MAP_MARKER_SIZE, WALK_MAP_PADDING } from '../explore/map';
-import { color, font, layout, radius, space } from '../theme/theme';
+import { color, font, layout, radius, space, textSize } from '../theme/theme';
 
 const DESCRIPTION = "a pixel step adventure. your real steps pay for your bruh's travel, skills and quests.";
 // Link previews use the landing page's build-time image (apps/outside-site/src/pages/og.png.ts),
@@ -108,8 +108,8 @@ export default function Root({ children }: PropsWithChildren): React.JSX.Element
             border-radius: ${radius.lychee}px;
             color: ${color.muted};
             font-family: ${font.label};
-            font-size: 12px;
-            line-height: 18px;
+            font-size: ${textSize.label.fontSize}px;
+            line-height: ${textSize.label.lineHeight}px;
           }
           .outside-street-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
             padding: ${space.tight}px ${space.tight}px ${space.tight}px ${space.related}px;
@@ -190,7 +190,7 @@ export default function Root({ children }: PropsWithChildren): React.JSX.Element
               box-sizing: border-box;
               border: 1.35px solid currentColor;
               border-radius: 50%;
-              font: 600 16px / 18px system-ui;
+              font: 600 ${textSize.body.fontSize}px / 18px system-ui;
               text-align: center;
             }
             .outside-street-map .maplibregl-ctrl-attrib-button:focus-visible::before {

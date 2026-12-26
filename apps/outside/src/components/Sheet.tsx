@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bevel } from '../pixel/chrome';
-import { color, font, layout, shadow, space } from '../theme/theme';
+import { color, font, layout, shadow, space, textSize } from '../theme/theme';
 import { Icon } from './Icon';
 import { useEntrance } from './MotionProvider';
 
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: layout.border,
     borderBottomColor: color.ink,
   },
-  title: { flex: 1, fontFamily: font.display, fontSize: 20, lineHeight: 25, ...shadow },
+  title: { flex: 1, fontFamily: font.display, ...textSize.heading, ...shadow },
   close: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   body: { padding: space.group, gap: space.group },
   footer: {

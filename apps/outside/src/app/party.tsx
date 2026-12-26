@@ -12,7 +12,7 @@ import { sharingErrorCopy } from '../friends/sharing';
 import { usePartyActionFocus } from '../friends/usePartyActionFocus';
 import { useGame } from '../game/GameProvider';
 import { backToAdventure, useScreenFocus, useScreenLink } from '../navigation/useScreenFocus';
-import { color, font, radius, space } from '../theme/theme';
+import { color, font, radius, space, textSize } from '../theme/theme';
 
 function departureError(error: PartyError, action: 'leave' | 'delete'): string {
   if (error === 'session') return 'refresh your login.';
@@ -101,7 +101,7 @@ function PartyContents({
   const cleanCode = inviteCode(code);
   const validName = validPartyName(name);
   const canSubmit = validName && (mode === 'profile' || consent) && (mode !== 'join' || cleanCode !== null);
-  const nameError = name && !validName ? 'use 1–24 characters, on one line.' : undefined;
+  const nameError = name && !validName ? 'use 1 to 24 characters, on one line.' : undefined;
   const codeError = code && !cleanCode ? 'use the full 32-character code.' : undefined;
   const needsRecovery = error === 'session' || error === 'data';
   const visibleError = error === 'invite' && !hasSubmittedInvite ? null : error;
@@ -201,7 +201,7 @@ function PartyContents({
     : !game.health?.enabled
       ? 'connect step sync to enter your steps.'
       : sharing.status === 'syncing'
-        ? 'syncing this week’s steps…'
+        ? 'syncing this week’s steps.'
         : sharing.status === 'no-data'
           ? 'no readable steps yet. check Health access.'
           : sharing.status === 'permission'
@@ -209,7 +209,7 @@ function PartyContents({
             : sharing.status === 'error'
               ? sharingErrorCopy(sharing.reason)
               : 'phone steps sync when you open the app or tap refresh.';
-  const weekLabel = `${new Date(`${week.start}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })} – ${new Date(`${week.end}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
+  const weekLabel = `${new Date(`${week.start}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })} to ${new Date(`${week.end}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
 
   return (
     <>
@@ -287,7 +287,7 @@ function PartyContents({
               {weekLabel}
             </Copy>
             <Copy variant="label" style={styles.label}>
-              resets Monday · 00:00 UTC
+              resets Monday at 00:00 UTC
             </Copy>
           </View>
           <Board rows={rows} userId={state.identity.userId} waiting={readRequestId !== null} />
@@ -383,7 +383,7 @@ function PartyContents({
             />
           )}
           <ConfirmAction
-            label={operation === 'leave' ? 'leaving…' : 'leave party'}
+            label={operation === 'leave' ? 'leaving party' : 'leave party'}
             confirmLabel="yes, leave party"
             cancelLabel="stay in party"
             description="removes your shared steps. your adventure stays on this device."
@@ -399,7 +399,7 @@ function PartyContents({
       )}
       {available && hasSession ? (
         <ConfirmAction
-          label={operation === 'delete' ? 'deleting…' : 'delete party profile'}
+          label={operation === 'delete' ? 'deleting party profile' : 'delete party profile'}
           confirmLabel="yes, delete party profile"
           cancelLabel="keep my profile"
           description="deletes your party login, name and shared steps. your local adventure stays intact."
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   sync: { gap: space.related },
   invitation: { gap: space.group, paddingTop: space.group, borderTopWidth: 1, borderColor: color.border },
   shareAction: { gap: space.tight },
-  code: { fontFamily: font.label, fontSize: 16, lineHeight: 26, color: color.success },
+  code: { fontFamily: font.label, ...textSize.body, color: color.success },
   error: {
     gap: space.related,
     padding: space.related,

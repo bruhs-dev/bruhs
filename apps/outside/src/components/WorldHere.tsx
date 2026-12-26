@@ -6,7 +6,7 @@ import { useGame } from '../game/GameProvider';
 import { capacityOf, nextStep, readyMissions } from '../game/game';
 import { keyItem, slotsUsed } from '../game/items';
 import { Panel } from '../pixel/chrome';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { ActivityList } from './ActivityList';
 import { ActivitySheet } from './ActivitySheet';
 import { Scene } from './Scene';
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   section: { gap: space.related },
   strip: { flexDirection: 'row', alignItems: 'center', gap: space.tight, padding: space.tight },
   stripCell: { flex: 1, minWidth: 0 },
-  stripLabel: { fontFamily: font.label, fontSize: 9, lineHeight: 12, color: color.muted, ...shadow },
-  stripValue: { fontFamily: font.labelBold, fontSize: 11, lineHeight: 15, color: color.text, ...shadow },
-  sectionTitle: { fontFamily: font.display, fontSize: 19, lineHeight: 25, color: color.gold, ...shadow },
+  stripLabel: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  stripValue: { fontFamily: font.labelBold, ...textSize.label, color: color.text, ...shadow },
+  sectionTitle: { fontFamily: font.display, ...textSize.heading, color: color.gold, ...shadow },
 });

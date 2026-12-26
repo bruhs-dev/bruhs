@@ -176,7 +176,7 @@ function gainText(report: Report): string | null {
   if (xp > 0) parts.push(`+${xp.toLocaleString()} xp`);
   const top = report.gained[0];
   if (top) parts.push(`+${itemCount(top.qty, top.item)}`);
-  return parts.length ? parts.join(' · ') : null;
+  return parts.length ? parts.join(', ') : null;
 }
 
 // What to tell the player when the rules refuse an action: what failed and how to fix it.

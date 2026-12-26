@@ -10,7 +10,7 @@ import { useGame } from '../../game/GameProvider';
 import { useScreenFocus } from '../../navigation/useScreenFocus';
 import { Segments } from '../../pixel/chrome';
 import { MAP_HEIGHT, MAP_WIDTH, tileCenter } from '../../pixel/world';
-import { color, font } from '../../theme/theme';
+import { color, font, textSize } from '../../theme/theme';
 
 const VIEWS = ['here', 'map'] as const;
 type WorldView = (typeof VIEWS)[number];
@@ -103,5 +103,5 @@ export default function WorldScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   header: { gap: 2 },
-  blurb: { fontFamily: font.body, fontSize: 15, lineHeight: 20, color: color.secondary },
+  blurb: { fontFamily: font.body, ...textSize.body, color: color.secondary },
 });

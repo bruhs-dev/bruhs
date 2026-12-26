@@ -22,7 +22,7 @@ import { useScreenFocus } from '../../navigation/useScreenFocus';
 import { itemArt, SKILL_ART } from '../../pixel/art';
 import { Bar, bevel, Panel, Slot } from '../../pixel/chrome';
 import { Sprite } from '../../pixel/Sprite';
-import { color, font, shadow, space } from '../../theme/theme';
+import { color, font, shadow, space, textSize } from '../../theme/theme';
 
 type Unlock = Readonly<{ level: number; label: string; item: string; where?: string }>;
 
@@ -98,7 +98,7 @@ export default function SkillsScreen(): React.JSX.Element {
           accessibilityLabel={`${totalXp(game).toLocaleString()} xp in all`}
         >
           <Text style={styles.totalLabel}>total xp</Text>
-          <RollingNumber value={totalXp(game)} format={compact} style={[styles.level, styles.totalValue]} />
+          <RollingNumber value={totalXp(game)} format={compact} style={styles.level} />
         </View>
       </View>
       <Panel title={detail.name} aside={`level ${progress.level}`}>
@@ -120,7 +120,7 @@ export default function SkillsScreen(): React.JSX.Element {
                   <Text style={[styles.unlockName, !reached && { color: color.muted }]}>{unlock.label}</Text>
                   <Text style={styles.small}>
                     level {unlock.level}
-                    {unlock.where ? ` · ${unlock.where}` : ''}
+                    {unlock.where ? ` at ${unlock.where}` : ''}
                   </Text>
                 </View>
                 {reached ? (
@@ -138,7 +138,6 @@ export default function SkillsScreen(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: font.display, fontSize: 26, lineHeight: 32, color: color.gold, ...shadow },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
   cell: {
     width: '31.5%',
@@ -152,16 +151,16 @@ const styles = StyleSheet.create({
   cellCopy: { flex: 1, gap: 3 },
   // Label over value: "total xp" and a six-character figure don't fit side by side at 320.
   totalCell: { flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 0 },
-  totalValue: { fontSize: 16 },
-  totalLabel: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
-  level: { fontFamily: font.labelBold, fontSize: 18, lineHeight: 20, color: color.gold, ...shadow },
+  totalLabel: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  level: { fontFamily: font.labelBold, ...textSize.body, color: color.gold, ...shadow },
   mini: { height: 4, backgroundColor: color.ink },
   miniFill: { height: 4, backgroundColor: color.xp },
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 20, color: color.secondary },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
-  barText: { fontFamily: font.label, fontSize: 10, lineHeight: 12, color: color.text, ...shadow },
+  body: { fontFamily: font.body, ...textSize.small, color: color.secondary },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  // One line of capitals inside the bar, so the bar hugs it.
+  barText: { fontFamily: font.label, ...textSize.label, lineHeight: 12, color: color.text, ...shadow },
   unlocks: { gap: space.tight },
   unlock: { flexDirection: 'row', alignItems: 'center', gap: space.related },
   unlockCopy: { flex: 1, minWidth: 0 },
-  unlockName: { fontFamily: font.bold, fontSize: 15, lineHeight: 19, color: color.text, ...shadow },
+  unlockName: { fontFamily: font.bold, ...textSize.body, color: color.text, ...shadow },
 });

@@ -24,7 +24,7 @@ import {
 } from '../game/items';
 import { itemArt } from '../pixel/art';
 import { QUALITY_TINT, Slot, Tag } from '../pixel/chrome';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { Sheet } from './Sheet';
 import { Button } from './ui';
 
@@ -138,13 +138,16 @@ export function ItemSheet({
             {quality > 0 ? <Tag tint={QUALITY_TINT[quality]}>{QUALITIES[quality].name}</Tag> : null}
           </View>
           <Text style={styles.body}>{item.blurb}</Text>
-          <Text style={styles.small}>
-            worth {keyValue(itemKey).toLocaleString()} coins
-            {Number.isFinite(stackSize(item)) ? ` · stacks ${stackSize(item)}` : ' · treasury'}
-          </Text>
-          <Text style={styles.small}>
-            bag {inBag.toLocaleString()} · bank {inBank.toLocaleString()}
-          </Text>
+          <View style={styles.facts}>
+            <Text style={styles.small}>worth {keyValue(itemKey).toLocaleString()} coins</Text>
+            <Text style={styles.small}>
+              {Number.isFinite(stackSize(item)) ? `stacks to ${stackSize(item)}` : 'treasury'}
+            </Text>
+          </View>
+          <View style={styles.facts}>
+            <Text style={styles.small}>bag {inBag.toLocaleString()}</Text>
+            <Text style={styles.small}>bank {inBank.toLocaleString()}</Text>
+          </View>
           {neededBy ? (
             <Text style={styles.quest}>
               {neededBy.quest.name} needs {neededBy.qty}. keep them before eating, selling or dropping.
@@ -171,14 +174,14 @@ export function ItemSheet({
             </Text>
           ))}
           {game.buff ? (
-            <Text style={styles.small}>replaces your {getItem(game.buff.item)?.name} bonus.</Text>
+            <Text style={styles.body}>replaces your {getItem(game.buff.item)?.name} bonus.</Text>
           ) : null}
         </View>
       ) : null}
       {item.loot ? (
         <View style={styles.list}>
           <Text style={styles.label}>
-            contains {item.loot.coins[0]}–{item.loot.coins[1]} coins and one of
+            contains {item.loot.coins[0]} to {item.loot.coins[1]} coins and one of
           </Text>
           {item.loot.table.map((entry) => (
             <View key={entry.item} style={styles.lootRow}>
@@ -187,7 +190,7 @@ export function ItemSheet({
               <Text style={styles.small}>{formatPercent(entry.weight / lootWeight)}</Text>
             </View>
           ))}
-          <Text style={styles.small}>a quarter of chests roll twice.</Text>
+          <Text style={styles.body}>a quarter of chests roll twice.</Text>
         </View>
       ) : null}
       <View style={styles.actions}>
@@ -229,7 +232,7 @@ export function ItemSheet({
             </View>
           </View>
         ) : null}
-        {bagFull ? <Text style={styles.small}>your bag is full. bank or drop something first.</Text> : null}
+        {bagFull ? <Text style={styles.body}>your bag is full. bank or drop something first.</Text> : null}
         {store && (origin.from === 'inventory' || origin.from === 'bank') && owned > 0 ? (
           <View style={styles.row}>
             <View style={styles.grow}>
@@ -244,7 +247,8 @@ export function ItemSheet({
             {owned > 1 ? (
               <View style={styles.grow}>
                 <Button
-                  label={`sell all · ${(keyValue(itemKey) * owned).toLocaleString()}`}
+                  label={`sell all for ${(keyValue(itemKey) * owned).toLocaleString()}`}
+                  accessibilityLabel={`sell all for ${(keyValue(itemKey) * owned).toLocaleString()} coins`}
                   variant="outline"
                   onPress={() => run({ type: 'sell', item: itemKey, qty: owned }, true)}
                 />
@@ -259,9 +263,7 @@ export function ItemSheet({
             onPress={() => run({ type: 'drop', item: itemKey, qty: inBag }, true)}
           />
         ) : null}
-        {!bank && origin.from === 'inventory' && !store ? (
-          <Text style={styles.small}>{townsHint}</Text>
-        ) : null}
+        {!bank && origin.from === 'inventory' && !store ? <Text style={styles.body}>{townsHint}</Text> : null}
       </View>
     </Sheet>
   );
@@ -271,14 +273,16 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', gap: space.related, alignItems: 'flex-start' },
   grow: { flex: 1, minWidth: 0, gap: space.micro },
   tags: { flexDirection: 'row', gap: space.tight, flexWrap: 'wrap' },
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 20, color: color.secondary },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
-  label: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.gold, ...shadow },
-  quest: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.gold },
+  body: { fontFamily: font.body, ...textSize.body, color: color.secondary },
+  // A gap parts the facts, so none of them needs a mark between.
+  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.group },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  label: { fontFamily: font.label, ...textSize.label, color: color.gold, ...shadow },
+  quest: { fontFamily: font.body, ...textSize.body, color: color.gold },
   list: { gap: space.micro },
-  stat: { fontFamily: font.bold, fontSize: 15, lineHeight: 20, color: color.success, ...shadow },
+  stat: { fontFamily: font.bold, ...textSize.body, color: color.success, ...shadow },
   lootRow: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  lootName: { flex: 1, fontFamily: font.body, fontSize: 14, lineHeight: 18, color: color.text },
+  lootName: { flex: 1, fontFamily: font.body, ...textSize.body, color: color.text },
   actions: { gap: space.tight },
   row: { flexDirection: 'row', gap: space.tight },
 });

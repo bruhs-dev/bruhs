@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { palette } from '../theme/palette';
-import { color, font, layout, shadow, space } from '../theme/theme';
+import { color, font, layout, shadow, space, textSize } from '../theme/theme';
 import type { Art } from './art';
 import { Sprite } from './Sprite';
 
@@ -148,32 +148,39 @@ export function Segments<T extends string>({
   value,
   options,
   onChange,
-  label,
+  count,
 }: Readonly<{
   value: T;
   options: readonly T[];
   onChange: (option: T) => void;
-  label?: (option: T) => string;
+  // How many things wait behind a tab, shown after its name: in gold, unless the tab is selected.
+  // Nothing shows for none.
+  count?: (option: T) => number;
 }>): React.JSX.Element {
   return (
     <View accessibilityRole="tablist" style={styles.segments}>
-      {options.map((option) => (
-        <Pressable
-          key={option}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: value === option }}
-          aria-selected={value === option}
-          onPress={() => onChange(option)}
-          style={({ pressed }) => [
-            styles.segment,
-            bevel(value === option ? 'gold' : 'panel', pressed || value === option),
-          ]}
-        >
-          <Text style={[styles.segmentText, value === option && { color: color.text }]}>
-            {label ? label(option) : option}
-          </Text>
-        </Pressable>
-      ))}
+      {options.map((option) => {
+        const selected = value === option;
+        const waiting = count?.(option) ?? 0;
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            aria-selected={selected}
+            accessibilityLabel={waiting ? `${option}, ${waiting} ready` : option}
+            onPress={() => onChange(option)}
+            style={({ pressed }) => [styles.segment, bevel(selected ? 'gold' : 'panel', pressed || selected)]}
+          >
+            <Text style={[styles.segmentText, selected && { color: color.text }]}>{option}</Text>
+            {waiting ? (
+              <Text style={[styles.segmentText, { color: selected ? color.text : color.gold }]}>
+                {waiting}
+              </Text>
+            ) : null}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -198,13 +205,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: font.display,
-    fontSize: 17,
-    lineHeight: 22,
+    ...textSize.body,
     color: color.gold,
     flexShrink: 1,
     ...shadow,
   },
-  aside: { fontFamily: font.label, fontSize: 11, lineHeight: 16, color: color.muted, ...shadow },
+  aside: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
   bar: {
     borderWidth: layout.border,
     borderColor: color.ink,
@@ -220,20 +226,27 @@ const styles = StyleSheet.create({
   slot: { alignItems: 'center', justifyContent: 'center' },
   qty: {
     position: 'absolute',
-    top: 1,
+    top: 0,
     left: 3,
     fontFamily: font.labelBold,
-    fontSize: 11,
-    lineHeight: 13,
+    ...textSize.label,
     ...shadow,
   },
   segments: { flexDirection: 'row', gap: space.micro },
-  segment: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  segmentText: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.secondary, ...shadow },
+  segment: {
+    flex: 1,
+    minHeight: 44,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: space.tight,
+  },
+  segmentText: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
   tag: {
     fontFamily: font.label,
-    fontSize: 10,
-    lineHeight: 14,
+    ...textSize.label,
     paddingHorizontal: 4,
     borderWidth: 1,
     alignSelf: 'flex-start',

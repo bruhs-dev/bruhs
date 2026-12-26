@@ -7,7 +7,7 @@ import { adventureTab, panelId, tabId } from '../navigation/tabs';
 import { bruhArt, UI_ART } from '../pixel/art';
 import { bevel } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
-import { color, font, layout, shadow, space } from '../theme/theme';
+import { color, font, layout, shadow, space, textSize } from '../theme/theme';
 
 export function AdventureTabBar({
   state,
@@ -146,6 +146,6 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingVertical: space.micro,
   },
-  label: { fontFamily: font.label, fontSize: 10, lineHeight: 13, ...shadow },
+  label: { fontFamily: font.label, ...textSize.label, ...shadow },
   focused: { outlineWidth: 2, outlineColor: color.gold, outlineStyle: 'solid', outlineOffset: 2 },
 });

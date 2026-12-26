@@ -3,10 +3,11 @@ import { type Activity, getItem, QUALITIES } from '../game/content';
 import { useGame } from '../game/GameProvider';
 import { actionPreview, activityBlocker, available, runsLeft, skillLevel, unspentSteps } from '../game/game';
 import { formatPercent, statLabel } from '../game/items';
+import { stepUnit } from '../game/labels';
 import { itemArt, SKILL_ART } from '../pixel/art';
 import { Panel, QUALITY_TINT, Slot } from '../pixel/chrome';
 import { Sprite } from '../pixel/Sprite';
-import { color, font, shadow, space } from '../theme/theme';
+import { color, font, shadow, space, textSize } from '../theme/theme';
 import { Sheet } from './Sheet';
 import { Button } from './ui';
 
@@ -49,9 +50,11 @@ export function ActivitySheet({
         canStart ? (
           <View style={styles.footer}>
             {!active && !blocker && !game.travel && pouch > 0 ? (
-              <Text style={styles.small}>
-                uses your {pouch.toLocaleString()} waiting steps: about {runs.toLocaleString()}{' '}
-                {runs === 1 ? 'action' : 'actions'}. steps you walk later keep it going.
+              <Text style={styles.explain}>
+                {runs > 0
+                  ? `uses your ${pouch.toLocaleString()} waiting steps: about ${runs.toLocaleString()} ${runs === 1 ? 'action' : 'actions'}.`
+                  : `your ${pouch.toLocaleString()} waiting ${stepUnit(pouch)} go toward the first action.`}{' '}
+                steps you walk later keep it going.
               </Text>
             ) : null}
             <Button
@@ -75,14 +78,17 @@ export function ActivitySheet({
         <View style={styles.grow}>
           <View style={styles.row}>
             <Sprite art={SKILL_ART[activity.skill]} size={18} />
-            <Text style={styles.skill}>
-              {activity.skill} {activity.level} · you are {skillLevel(game, activity.skill)}
-            </Text>
+            <View style={styles.facts}>
+              <Text style={styles.skill}>
+                {activity.skill} {activity.level}
+              </Text>
+              <Text style={styles.skill}>you are {skillLevel(game, activity.skill)}</Text>
+            </View>
           </View>
           <Text style={styles.big}>{preview.steps} steps</Text>
-          <Text style={styles.small}>
+          <Text style={styles.explain}>
             {preview.steps < activity.steps
-              ? `per action · ${activity.steps - preview.steps} fewer with your work speed`
+              ? `per action, ${activity.steps - preview.steps} fewer with your work speed`
               : 'per action'}
           </Text>
         </View>
@@ -137,7 +143,7 @@ export function ActivitySheet({
               );
             })}
           </View>
-          <Text style={styles.small}>
+          <Text style={styles.explain}>
             taken from your bag, and from the bank when you are in a bank town.
           </Text>
         </View>
@@ -168,7 +174,7 @@ export function ActivitySheet({
               </View>
             ))}
           </View>
-          <Text style={styles.small}>better quality multiplies every stat on the piece, up to ×2.</Text>
+          <Text style={styles.explain}>better quality multiplies every stat on the piece, up to ×2.</Text>
         </View>
       ) : null}
     </Sheet>
@@ -180,21 +186,22 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0, gap: 2 },
   footer: { gap: space.tight },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  skill: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.secondary, ...shadow },
-  big: { fontFamily: font.labelBold, fontSize: 22, lineHeight: 28, color: color.gold, ...shadow },
-  small: { fontFamily: font.label, fontSize: 10, lineHeight: 14, color: color.muted, ...shadow },
-  label: { fontFamily: font.label, fontSize: 11, lineHeight: 15, color: color.gold, ...shadow },
+  facts: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: space.group },
+  skill: { fontFamily: font.label, ...textSize.label, color: color.secondary, ...shadow },
+  big: { fontFamily: font.labelBold, ...textSize.heading, color: color.gold, ...shadow },
+  small: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  label: { fontFamily: font.label, ...textSize.label, color: color.gold, ...shadow },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.tight },
   stat: { width: '50%', gap: 1 },
-  statLabel: { fontFamily: font.label, fontSize: 9, lineHeight: 12, color: color.muted, ...shadow },
-  statValue: { fontFamily: font.labelBold, fontSize: 14, lineHeight: 18, color: color.text, ...shadow },
+  statLabel: { fontFamily: font.label, ...textSize.label, color: color.muted, ...shadow },
+  statValue: { fontFamily: font.labelBold, ...textSize.body, color: color.text, ...shadow },
   section: { gap: space.tight },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
   slotCell: { alignItems: 'center', gap: 2 },
   dropRow: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  explain: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: color.secondary },
-  dropName: { flex: 1, fontFamily: font.body, fontSize: 14, lineHeight: 18, color: color.text },
+  explain: { fontFamily: font.body, ...textSize.body, color: color.secondary },
+  dropName: { flex: 1, fontFamily: font.body, ...textSize.body, color: color.text },
   quality: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
   qualityCell: { minWidth: 58, gap: 1 },
-  qualityName: { fontFamily: font.bold, fontSize: 13, lineHeight: 17, ...shadow },
+  qualityName: { fontFamily: font.bold, ...textSize.body, ...shadow },
 });

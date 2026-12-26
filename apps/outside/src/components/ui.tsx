@@ -27,7 +27,7 @@ import { useGameFeedback } from '../game/GameProvider';
 import { adventureTab, panelId, tabId } from '../navigation/tabs';
 import { bevel } from '../pixel/chrome';
 import { palette } from '../theme/palette';
-import { color, easeOut, font, layout, motion, shadow, space, typography } from '../theme/theme';
+import { color, easeOut, font, layout, motion, shadow, space, textSize, typography } from '../theme/theme';
 import { GameNotice } from './GameNotice';
 import { Icon, type IconName } from './Icon';
 import { keepFocusVisibleOnFocus, keepFocusVisibleOnKey } from './keepFocusVisible';
@@ -379,8 +379,7 @@ const styles = StyleSheet.create({
   ghost: { backgroundColor: 'transparent', borderWidth: layout.border, borderColor: 'transparent' },
   buttonText: {
     fontFamily: font.bold,
-    fontSize: 16,
-    lineHeight: 22,
+    ...textSize.body,
     flexShrink: 1,
     minWidth: 0,
     textAlign: 'center',

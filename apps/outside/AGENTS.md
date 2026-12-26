@@ -4,7 +4,7 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 Outside is a pixel-art step MMO in the spirit of RuneScape and WalkScape: steps are the only input, and they pay for travel and skilling. Every session should leave it a little more polished, alongside any feature work. Preserve the bruhs brand (fruit palette, the bruh mascot, pixel chrome) and the feeling that walking moves an adventure forward: the step pouch, loot reports, gear, chests, quests and the collection log.
 
-- Treat spacing, typography, alignment, safe areas, readable states, touch targets and purposeful motion as product requirements. Keep the pixel look consistent: square corners, bevelled panels, `pixel/chrome.tsx` primitives, sprites from `pixel/art.ts`, and the Pixelify Sans / Silkscreen type scale in `theme/theme.ts`.
+- Treat spacing, typography, alignment, safe areas, readable states, touch targets and purposeful motion as product requirements. Keep the pixel look consistent: square corners, bevelled panels, `pixel/chrome.tsx` primitives, sprites from `pixel/art.ts`, and the Pixelify Sans / Silkscreen type scale in `theme/theme.ts`. Text comes in the five sizes of `textSize` there, with at most three on a card or a sheet. The theme's [pixel art guide](../../packages/ui/guide/pixel-art.md) has the rules for drawings, frames and lettering.
 - Inspect the running app before choosing a polish change. Fix concrete issues and verify the result at compact phone (320), regular phone (390) and desktop preview sizes.
 - Exercise the affected interaction, including empty, ready, active, full-bag, stopped, error, larger-text and reduced-motion states, and the loot report and sheets. Distinguish browser checks from native-device checks.
 - Game numbers live in `src/game/content.ts` and rules in `src/game/game.ts`, which re-exports its split-out parts: `save.ts` (decoding saves), `missions.ts`, `guidance.ts` (next step, item sources, unlocks) and `dice.ts`. Import game code from `game.ts`; `apps/outside-site` relies on it. Keep `pnpm check` green, and add a test when a polish change touches game rules.
@@ -15,9 +15,10 @@ Outside is a pixel-art step MMO in the spirit of RuneScape and WalkScape: steps 
 - Lowercase game voice, short and active: "banked 4 pandan logs.", "equipped straw hat.", not "Inventory banked" or "X has been equipped". Proper nouns keep their case (Apple Health, Health Connect, Steps as a Health data type).
 - Write item counts with `itemCount(qty, key)` from `src/game/items.ts` so plurals stay right ("1 raw minnow", "98 raw minnows", "40 coal"). Never build `${qty} ${name}` by hand.
 - Errors say what failed and how to fix it: "couldn't save your progress. free up space on this device, then retry."
-- Buttons name the action and its target: "hand in quest", "walk to longan lake · fishing", not "ok" or "continue" where a verb fits.
+- Buttons name the action and its target: "hand in quest", "walk to longan lake for fishing", not "ok" or "continue" where a verb fits.
 - Explain a mechanic once, in body text, where it is used. Long sentences never go in the Silkscreen label style.
 - Avoid "~", "−" and arrows inside numbers. The pixel fonts draw them poorly; write "about", "fewer" or "to".
+- No middle dots, bullets, dashes or ellipses, on screen or in a label for a screen reader. Two facts stand apart by a gap or on two lines, a list has commas, a range has "to", and a wait says what is happening: "syncing this week's steps." `theme/text.test.ts` checks this and the sizes.
 - Use one term per concept:
 
 | Concept | Term |
