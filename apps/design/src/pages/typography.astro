@@ -1,6 +1,7 @@
 ---
 import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Prose from "@/components/Prose.astro";
 import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
@@ -19,7 +20,7 @@ const groups: { title: string; note: string; uses: Record<string, string> }[] = 
   { title: "Display", note: "Use for hero text and page titles.", uses: { "text-display-lg": "Hero headlines", "text-display-md": "Section titles", "text-display-sm": "Page titles" } },
   { title: "Headings", note: "Use to organize sections and components.", uses: { "text-h1": "Primary page headings", "text-h2": "Section headings", "text-h3": "Subsection headings", "text-h4": "Component headings" } },
   { title: "Body", note: "Use for paragraphs and longer reading.", uses: { "text-body-lg": "Lead paragraphs", "text-body": "Main content", "text-body-sm": "Secondary content" } },
-  { title: "Labels", note: "Use for short labels and metadata.", uses: { "text-label-lg": "Form labels", "text-label": "Labels and metadata", "text-label-sm": "Captions and annotations", "text-eyebrow": "Uppercase label above a heading or group" } },
+  { title: "Labels", note: "Use for short labels and metadata.", uses: { "text-label-lg": "Form labels", "text-label": "Labels and metadata", "text-label-sm": "Captions and annotations" } },
   { title: "Code", note: "Use the body font for code too.", uses: { "text-code-lg": "Code blocks", "text-code": "Code snippets", "text-code-sm": "Code annotations" } },
   { title: "Interactive", note: "Use for buttons and action labels.", uses: { "text-button-lg": "Primary action buttons", "text-button": "Standard buttons", "text-button-sm": "Compact buttons" } },
   { title: "Callout", note: "Use for pull quotes and asides.", uses: { "text-callout": "Pull quotes and asides" } },
@@ -53,6 +54,15 @@ const CHARACTERS = [
   { name: "Vietnamese", sample: "Tiếng Việt" },
   { name: "Arrows and math", sample: "⇒ ⇔ ⟶ ↦ ∩ ∪ ⊆ ∅ ℝ ✓" },
 ];
+/** One card in five sizes, and the same card in three. */
+const lesson = {
+  five: `<p class="text-h2 text-fg">Wheel throwing</p><p class="mt-1 text-label-sm text-fg-secondary">Tuesdays at 7 PM</p><p class="mt-4 text-fg"><span class="text-display-sm">$45</span> <span class="text-body-lg text-fg-secondary">a class</span></p><p class="mb-4 text-body-sm text-fg-secondary">With clay and firing</p><button type="button" class="btn btn-primary">Book a class</button>`,
+  three: `<p class="text-h3 text-fg">Wheel throwing</p><p class="mt-1 text-body-sm text-fg-secondary">Tuesdays at 7 PM</p><p class="my-4 text-body-sm text-fg-secondary"><span class="font-semibold text-fg">$45</span> a class, with clay and firing</p><button type="button" class="btn btn-primary">Book a class</button>`,
+};
+const course = `<p class="text-h2 text-balance text-fg">Learn to throw a bowl</p><p class="mt-2 text-body-sm text-pretty text-fg-secondary">Six evenings for beginners. The next course starts on Mar 3.</p>`;
+// bruhs-theme-ignore: the label above the heading is what this picture says not to write
+const labelled = `<p class="mb-2 text-label-sm tracking-widest text-accent uppercase">Pottery classes</p>${course}`;
+
 const TREE = "src/\n├── styles/\n│   └── index.css\n└── lib/";
 
 /** Monaspace's nine sets of joined symbols, by the font's own names. The class is written out, so Tailwind finds it. */
@@ -93,8 +103,8 @@ const STAND_INS = [
 
     <div data-rove data-type-sets>
       <Section id="families">
-        <div data-needs-script class="mb-6 max-w-md">
-          <label for="type-tester" class="mb-2 block text-label text-fg">Try your own text</label>
+        <div data-needs-script class="field mb-6 max-w-md">
+          <label for="type-tester">Try your own text</label>
           <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input" />
         </div>
         <ul role="list" class="-mx-6 border-b border-hairline md:-mx-10">
@@ -163,6 +173,22 @@ const STAND_INS = [
         }
       </Section>
     </div>
+
+    <Section id="three-sizes">
+      <Pair
+        avoid={{ markup: lesson.five, says: "Five sizes on one card, and the price is louder than what it buys." }}
+        prefer={{ markup: lesson.three, says: "Two sizes. Weight and color say what to read first." }}
+      />
+      <div class="mt-6"><Prose markdown={words("typography/three-sizes")} /></div>
+    </Section>
+
+    <Section id="above-a-heading">
+      <Pair
+        avoid={{ markup: labelled, says: "The label is read first, and the heading says it again." }}
+        prefer={{ markup: course, says: "The heading comes first. What it leaves out is in the line under it." }}
+      />
+      <div class="mt-6"><Prose markdown={words("typography/above-a-heading")} /></div>
+    </Section>
 
     <Section id="characters">
       <div data-specimen-of="characters" class="surface-panel divide-y divide-hairline overflow-hidden">

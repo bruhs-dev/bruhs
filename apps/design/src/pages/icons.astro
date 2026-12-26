@@ -3,6 +3,7 @@ import { dataUrl, drawingOf, svgOf } from "@bruhs/theme/icons/table.mjs";
 import Demo from "@/components/Demo.astro";
 import IconTile from "@/components/IconTile.astro";
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -38,18 +39,23 @@ const inControls = `<button type="button" class="btn btn-ghost btn-icon" aria-la
   Copy
 </button>
 <button type="button" class="btn btn-primary pr-2">
-  Continue
+  Choose a plan
   <span class="icon-arrow-right"></span>
 </button>`;
 
-const emptyState = `<div class="flex flex-col items-center gap-3 py-4 text-center">
+const emptyState = `<div class="empty-state py-4">
   <span class="icon-bruh-asleep/24 size-10 text-fg-tertiary"></span>
-  <div>
-    <p class="text-label text-fg">Nothing has run yet</p>
-    <p class="text-body-sm text-fg-secondary">Start a scan to see what takes up room.</p>
-  </div>
-  <button type="button" class="btn btn-outline btn-sm">Start a scan</button>
+  <p class="text-label text-fg">Nothing has run yet</p>
+  <p class="text-body-sm">Start a scan to see what takes up room.</p>
+  <button type="button" class="btn btn-outline btn-sm mt-2">Start a scan</button>
 </div>`;
+
+const SETTINGS = [
+  // bruhs-theme-ignore: the emoji are what this picture says not to use
+  ["🔔", "icon-bell/24", "Notifications", "Sounds and banners"], ["🌙", "icon-moon/24", "Appearance", "Dark until 7 AM"], ["🔒", "icon-lock/24", "Privacy", "Who can see your scans"],
+] as const;
+const settings = (sign: (row: (typeof SETTINGS)[number]) => string) =>
+  `<ul role="list" class="flex flex-col gap-5">${SETTINGS.map((row) => `<li class="flex items-center gap-3">${sign(row)}<span><span class="block text-label text-fg">${row[2]}</span><span class="block text-body-sm text-fg-secondary">${row[3]}</span></span></li>`).join("")}</ul>`;
 
 /** An icon the page draws itself, at 16 from the table. A larger size is drawn by the page's script. */
 const tables = { phosphor: table as never, bruhs: own as never };
@@ -176,6 +182,18 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
         <a href="/icons/LICENSE-phosphor.txt" class="link">MIT license</a>.
         Its site lists every name.
       </p>
+    </Section>
+
+    <Section id="emoji">
+      <p class={p}>
+        An emoji is not an icon. Each system draws its own, in colors no theme can change.
+        The linter's <code class="code-inline">emoji</code> rule finds one and names the icon to use.
+        What a person typed is theirs, and stays as it is.
+      </p>
+      <Pair
+        avoid={{ markup: settings(([emoji]) => `<span class="w-6 text-center text-h4">${emoji}</span>`), says: "Emoji bring their own colors, and look different on every system." }}
+        prefer={{ markup: settings(([, icon]) => `<span class="${icon} text-fg-secondary"></span>`), says: "Icons take the color of the words, and are the same everywhere." }}
+      />
     </Section>
 
     <Section id="rules">

@@ -79,7 +79,7 @@ test("a guide page's outline nests the guide's headings", () => {
 test("a guide page on one section lists that section's parts, not the section", () => {
   // Its heading would repeat the page's title.
   assert.deepEqual(outlineOf(pageAt("/responsive"), guide.blocks).map((entry) => entry.id), ["layout-shifts", "typography", "under-a-finger", "rules"]);
-  assert.deepEqual(outlineOf(pageAt("/writing"), guide.blocks), []);
+  assert.deepEqual(outlineOf(pageAt("/writing"), guide.blocks).map((entry) => entry.id), ["plain-characters", "numbers-and-dates"]);
 });
 
 test("a hand-built page's outline ends with the blocks it renders", () => {

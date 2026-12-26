@@ -139,7 +139,7 @@ test("a scale's lightest shade reads on its four darkest, where the band writes 
 
 test("allTokens has one row per token and no doubled name", () => {
   const rows = allTokens(file);
-  assert.equal(rows.length, 99 + brandRows(file).length + 29 + 6 + 5 + 4 + 5 + 7 + 21);
+  assert.equal(rows.length, 99 + brandRows(file).length + 29 + 6 + 5 + 4 + 5 + 7 + 20);
   assert.equal(brandRows(file).length, 3);
   assert.equal(new Set(rows.map((row) => row.name)).size, rows.length);
   for (const row of rows) {

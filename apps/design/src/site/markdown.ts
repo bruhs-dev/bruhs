@@ -18,7 +18,7 @@ const attribute = (value: string): string => value.replaceAll("&", "&amp;").repl
 function snippet(html: string, code: string, lang: Language): string {
   return `<div data-snippet class="code-block overflow-hidden p-0">
 <div class="flex items-center justify-between py-1 pr-2 pl-4">
-<span class="text-eyebrow text-fg-tertiary">${LABELS[lang]}</span>
+<span class="text-label-sm text-fg-tertiary">${LABELS[lang]}</span>
 <button type="button" data-copy-text="${attribute(code)}" data-needs-script class="btn btn-ghost btn-sm copy-button">
 <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
 <span class="copy-done"><span class="icon-check"></span>Copied</span>

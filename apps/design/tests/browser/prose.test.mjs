@@ -52,6 +52,14 @@ describe("long text, in a browser", { skip }, () => {
     assert.deepEqual(plain.slice(1, 3), ["column", "disc"]);
   });
 
+  test("a small answer keeps to three sizes, wherever its code is", async () => {
+    const markup = `<div class="prose prose-sm"><h1>One <code>a</code></h1><h2>Two <code>b</code></h2><h3>Three <code>c</code></h3><h4>Four <code>d</code></h4>
+      <p>Text <code>e</code></p><ul><li>Item <code>f</code></li></ul><blockquote>Quote <code>g</code></blockquote><pre><code>h</code></pre>
+      <table><thead><tr><th>Head <code>i</code></th></tr></thead><tbody><tr><td>Cell <code>j</code></td></tr></tbody></table></div>`;
+    const sizes = await inPage(markup, `(host) => [...host.querySelectorAll('.prose *')].map((element) => getComputedStyle(element).fontSize)`);
+    assert.deepEqual([...new Set(sizes)].sort(), ["12px", "14px", "18px"]);
+  });
+
   test("a block inside a list item or a quote keeps a space of its own, smaller than the text's", async () => {
     // The small size, where the space between the text's own blocks is 16px.
     const markup = `<div class="prose prose-sm">

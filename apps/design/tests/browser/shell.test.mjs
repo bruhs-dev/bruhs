@@ -467,9 +467,9 @@ describe("on a phone", { skip }, () => {
     const panel = await phone.run(`(() => { const p = document.querySelector('[data-sheet-panel="sections"]'); return { shown: !p.hidden, copy: Boolean(p.querySelector('[data-copy-url="/colors.md"]')), link: Boolean(p.querySelector('a[href="/colors.md"]')) }; })()`);
     assert.deepEqual(panel, { shown: true, copy: true, link: true });
     await phone.key("Escape");
-    // A page with one section still has the tab, for its plain text.
-    await phone.open("/writing", size);
-    assert.equal(await phone.run(`Boolean(document.querySelector('[data-sheet-panel="sections"] [data-copy-url="/writing.md"]'))`), true);
+    // A page with no sections still has the tab, for its plain text.
+    await phone.open("/agents", size);
+    assert.equal(await phone.run(`Boolean(document.querySelector('[data-sheet-panel="sections"] [data-copy-url="/agents.md"]'))`), true);
   });
 
   test("when the page's script fails to load, the dock still leads to every page", async () => {

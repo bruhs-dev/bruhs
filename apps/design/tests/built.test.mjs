@@ -151,7 +151,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("a pair of pictures can't be pressed or read out, and each says in words what it shows", () => {
-    for (const path of ["/surfaces", "/badges", "/forms", "/overlays", "/feedback"]) {
+    for (const path of ["/typography", "/icons", "/elevation", "/surfaces", "/buttons", "/badges", "/forms", "/overlays", "/feedback"]) {
       const pairs = html(path).split("data-pair").slice(1);
       assert.ok(pairs.length >= 1, `${path} has no pair`);
       for (const pair of pairs) {
@@ -396,8 +396,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("/typography has a tester, and a specimen for every family and text role", () => {
     const markup = html("/typography");
     assert.match(markup, /<input\b[^>]*\sdata-type-tester(?=[\s=>])/);
-    assert.equal([...markup.matchAll(/\sdata-specimen(?=[\s=>])/g)].length, 5 + 21);
-    for (const id of ["font-krypton", "text-display-lg", "text-eyebrow"]) assert.match(markup, new RegExp(`\\sid="${id}"`), id);
+    assert.equal([...markup.matchAll(/\sdata-specimen(?=[\s=>])/g)].length, 5 + 20);
+    for (const id of ["font-krypton", "text-display-lg", "text-label-sm"]) assert.match(markup, new RegExp(`\\sid="${id}"`), id);
   });
 
   const mdOf = (page) => new URL(page.path === "/" ? "index.md" : `${page.path.slice(1)}.md`, OUT);
@@ -547,10 +547,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("the sheet's second tab lists a page's sections, where it has two or more", () => {
     const sheet = region(html("/colors"), "data-pages-sheet");
     assert.deepEqual(links(region(sheet, 'data-sheet-panel="sections"')).map((link) => link.href).slice(0, 3), ["#accents", "#lychee", "#persimmon"]);
-    // A page with one section has the tab too, for its plain text, and no list of sections in it.
-    const lone = region(region(html("/writing"), "data-pages-sheet"), 'data-sheet-panel="sections"');
-    assert.deepEqual(links(lone).map((link) => link.href), ["/writing.md"]);
-    assert.match(lone, /\sdata-copy-url="\/writing\.md"/);
+    // A page with no sections has the tab too, for its plain text, and no list of sections in it.
+    const lone = region(region(html("/agents"), "data-pages-sheet"), 'data-sheet-panel="sections"');
+    assert.deepEqual(links(lone).map((link) => link.href), ["/agents.md"]);
+    assert.match(lone, /\sdata-copy-url="\/agents\.md"/);
   });
 
   test("with script off the dock still leads to every page", () => {
@@ -678,7 +678,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   /** The theme's classes that size themselves for a finger. */
-  const THEMED = ["btn", "input", "segmented-item", "menu-item"];
+  const THEMED = ["btn", "input", "range", "segmented-item", "menu-item"];
 
   test("a control with a class of the theme's writes no height for a finger by hand", () => {
     // The theme sizes it. A height written beside the class would grow a button that is meant to keep its look.
@@ -783,13 +783,6 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(stylesheets(), /@media[^{]*64rem[^{]*\{body:has\(\[data-toolbar\]\) \[data-heading\]\{scroll-margin-top:calc\(var\(--spacing\) ?\* ?32\)/);
   });
 
-  test("a drawing of a control is a picture, with nothing in it to press", () => {
-    // Elevation shows the glow around a button's shape. A real button there is a Tab stop that does nothing.
-    const bloom = region(html("/elevation"), 'aria-labelledby="bloom-name"');
-    assert.doesNotMatch(bloom, /<button\b/);
-    assert.match(bloom, /<div\b[^>]*\srole="img"[^>]*\saria-label="[^"]+"/);
-  });
-
   test("a row of tokens says which value is which, where its columns have no headings", () => {
     // Below md a row stacks its cells and the headings are gone, which left a role's dark and light values as two
     // unnamed lines. The headings were never part of a row's name either, so a screen reader had the same gap.
@@ -848,7 +841,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(bars.length >= 5);
     for (const [tag] of bars) assert.ok(has(tag, "forced-colors:bg-[CanvasText]"), "a spacing bar has nothing to show it");
     for (const [tag] of html("/motion").matchAll(/<span\b[^>]*\sdata-motion-dot\b[^>]*>/g)) assert.ok(has(tag, "forced-colors:bg-[Highlight]"), "the moving dot can't be seen");
-    assert.ok(has(region(html("/elevation"), 'aria-labelledby="bloom-name"').match(/<div\b[^>]*\srole="img"[^>]*>/)[0], "forced-color-adjust-none"));
+    assert.ok(has(region(html("/elevation"), 'aria-labelledby="flat-color-name"').match(/<div\b[^>]*\bbg-linear-to-br\b[^>]*>/)[0], "forced-color-adjust-none"), "the picture of a glow loses it");
     const drawings = [...region(html("/"), "data-page-main").matchAll(/<span\b[^>]*class="([^"]*)"[^>]*aria-hidden="true"[^>]*>/g)].map((match) => match[1].split(" ")).filter((names) => names.includes("h-8"));
     for (const names of drawings) assert.ok(names.includes("forced-color-adjust-none"), "a tile's drawing is blank");
   });
@@ -956,10 +949,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.deepEqual(inFold.slice(0, 3), ["#accents", "#lychee", "#persimmon"]);
     assert.ok(inFold.includes("/colors.md"));
     assert.match(fold, /\sdata-copy-url="\/colors\.md"/);
-    // A page with one section has no fold, and still has its plain text there.
-    const main = region(html("/writing"), "data-page-main");
+    // A page with no sections has no fold, and still has its plain text there.
+    const main = region(html("/agents"), "data-page-main");
     assert.doesNotMatch(main, /data-contents-inline/);
-    assert.match(main, /<div\b[^>]*class="[^"]*\blg:flex\b[^"]*\bxl:hidden\b[^"]*"[^>]*>\s*<button\b[^>]*\sdata-copy-url="\/writing\.md"/);
+    assert.match(main, /<div\b[^>]*class="[^"]*\blg:flex\b[^"]*\bxl:hidden\b[^"]*"[^>]*>\s*<button\b[^>]*\sdata-copy-url="\/agents\.md"/);
   });
 
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
@@ -1137,12 +1130,12 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // The level meter's two columns are told apart by that line alone.
     const meter = demos(html("/dither")).find((demo) => demo.code.includes("braille-meter"));
     assert.ok(meter, "the Dither page has no level meter");
-    assert.match(region(html("/dither"), "data-demo"), /<p\b[^>]*>Microphone on the left, system audio on the right\.<\/p>/);
+    assert.match(region(html("/dither"), "data-demo"), /<p\b[^>]*>A sample that rises and falls\. Microphone on the left, system audio on the right\.<\/p>/);
   });
 
   test("/forms draws every control with its class, in the order the guide has them", () => {
     const markup = html("/forms");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "help-text", "text-input", "file", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "a-whole-form", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "help-text", "text-input", "file", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "one-job-one-control", "a-whole-form", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="field"', 'class="field-help"', 'class="field-error"', 'class="input input-sm', '<span class="select">', '<span class="select select-sm">', 'class="checkbox"', 'class="radio"', 'role="switch"', 'class="toggle"', 'class="choice"', "data-indeterminate"]) assert.ok(all.includes(text), text);
     assert.equal(FRUIT.test(all), false, "a form demo names a raw color");
@@ -1336,7 +1329,7 @@ describe("Typography", { skip: built ? false : "there is no build in dist: run `
 
   test("has its sections in order: what the page had, what type now does, then the rules", () => {
     const ids = [...region(html("/typography"), "data-page-main").matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(ids, ["families", "scale", ...ADDED, "rules"]);
+    assert.deepEqual(ids, ["families", "scale", "three-sizes", "above-a-heading", ...ADDED, "rules"]);
   });
 
   test("shows a specimen and the guide's own words in each new section", () => {
@@ -1399,9 +1392,9 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   /** Each icon a section shows, as the button that copies it. */
   const tilesIn = (markup) => [...markup.matchAll(new RegExp(`${OPEN.source}[\\s\\S]*?<\\/button>`, "g"))].map(([tile]) => tile).filter((tile) => /\sdata-icon="/.test(openOf(tile)));
 
-  test("has its sections in order: how to write one, the core list, the faces and fruits, the rest, then the rules", () => {
+  test("has its sections in order: how to write one, the core list, the faces and fruits, the rest, why not emoji, then the rules", () => {
     const ids = [...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(ids, ["writing-one", "core", "faces-and-fruits", "all-of-phosphor", "rules"]);
+    assert.deepEqual(ids, ["writing-one", "core", "faces-and-fruits", "all-of-phosphor", "emoji", "rules"]);
   });
 
   test("shows the Bruh's seven faces and the nine fruits, each drawn, named and copying its class", () => {

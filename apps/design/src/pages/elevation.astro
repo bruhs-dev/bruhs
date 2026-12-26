@@ -1,5 +1,6 @@
 ---
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
@@ -14,6 +15,16 @@ const steps = [
   { name: "Modal", cls: "surface-modal", label: "surface-modal", note: "Dialogs shown over a dimmed backdrop." },
   { name: "Well", cls: "surface-well", label: "surface-well", note: "Recessed areas for nested or secondary content." },
 ];
+
+const order = (card: string, button: string) =>
+  `<div class="p-5 ${card}"><p class="text-h4">Mangosteens are in</p><p class="mt-1 mb-5 text-body-sm">$18 for 2 kg, picked on Thursday.</p><button type="button" class="btn w-full ${button}">Order 2 kg</button></div>`;
+const glowing = order(
+  // bruhs-theme-ignore: the gradient and the glow are what this picture says not to draw
+  "rounded-lychee bg-linear-to-br from-mangosteen-800 to-dragonfruit-700 text-rambutan-50 forced-color-adjust-none [box-shadow:0_0_1.5rem_var(--color-dragonfruit-600)]",
+  // bruhs-theme-ignore: the same, on the button
+  "bg-linear-to-r from-persimmon-400 to-dragonfruit-400 text-longan-950 [box-shadow:0_0_1.25rem_var(--color-persimmon-500)]",
+);
+const flat = order("surface-card [&>p+p]:text-fg-secondary", "btn-primary");
 ---
 
 <Shell>
@@ -43,16 +54,17 @@ const steps = [
       </ul>
     </Section>
 
-    <Section id="bloom">
+    <Section id="flat-color">
       <p class={p}>
-        Use the persimmon glow for focus or an active control.
-        Reserve it for moments that need attention.
+        Fill a surface, a button or a word with one flat color.
+        Bruhs has no colored gradients, no glows and no blurred shapes behind a page.
+        One gradient is fine: a neutral that fades to nothing, where words sit on a picture or a list runs on under an edge.
+        The linter's <code class="code-inline">glow</code> rule finds the rest.
       </p>
-      {/* A drawing of the glow, not a control: nothing here can be pressed, so nothing here takes focus. */}
-      <div role="img" aria-label="A button and a dot, each with the persimmon glow around it" class="surface-panel flex items-center justify-center gap-6 p-8 forced-color-adjust-none">
-        <span class="rounded-grape bg-accent-fill px-4 py-2 text-button text-on-accent-fill ring-1 ring-accent-fill [box-shadow:var(--shadow-bloom)]">Focused</span>
-        <span class="size-12 rounded-orb bg-accent-fill [box-shadow:var(--shadow-bloom)]"></span>
-      </div>
+      <Pair
+        avoid={{ markup: glowing, says: "The card, the button and the light around them all ask to be seen first." }}
+        prefer={{ markup: flat, says: "One button is filled, so that is where the eye goes." }}
+      />
     </Section>
 
     <Section id="rules">
@@ -60,7 +72,7 @@ const steps = [
         {/* bruhs-theme-ignore: this rule names the banned shadow classes */}
         <p class={rule}>Use tone and ring for depth. Bruhs omits <code class="code-inline">shadow-xs</code> through <code class="code-inline">shadow-2xl</code>.</p>
         <p class={rule}>As a surface rises, lighten its background and strengthen its inset ring.</p>
-        <p class={rule}>Reserve <code class="code-inline">--shadow-bloom</code> for focus, active controls or deliberate attention.</p>
+        <p class={rule}>Leave focus to the theme's ring, and mark the choice made with <code class="code-inline">bg-selection</code>.</p>
         <p class={rule}>Use <code class="code-inline">bg-scrim</code> for modal backdrops.</p>
       </div>
     </Section>

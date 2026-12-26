@@ -32,23 +32,23 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
       <p class="mb-4 text-body text-fg-secondary">From lightest to heaviest separation.</p>
       <div class="flex flex-col gap-6">
         <div class="p-6">
-          <p class="mb-2 text-eyebrow text-fg-tertiary">Whitespace only</p>
-          <p class="text-body text-fg">Use space for closely related content. A heading can separate it from supporting text.</p>
+          <p class="mb-1 text-label text-fg">Whitespace only</p>
+          <p class="text-body-sm text-fg-secondary">Use space for closely related content. A heading can separate it from supporting text.</p>
         </div>
 
         <div class="border-t border-hairline py-6">
-          <p class="mb-2 text-eyebrow text-fg-tertiary">Divider</p>
-          <p class="text-body text-fg">Use a divider between items that share context, such as rows in a list.</p>
+          <p class="mb-1 text-label text-fg">Divider</p>
+          <p class="text-body-sm text-fg-secondary">Use a divider between items that share context, such as rows in a list.</p>
         </div>
 
         <div class="surface-well p-6">
-          <p class="mb-2 text-eyebrow text-fg-tertiary">Well</p>
-          <p class="text-body text-fg">Use <code class="code-inline">surface-well</code> for recessed or secondary content.</p>
+          <p class="mb-1 text-label text-fg">Well</p>
+          <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">surface-well</code> for recessed or secondary content.</p>
         </div>
 
         <div class="surface-card p-6">
-          <p class="mb-2 text-eyebrow text-fg-tertiary">Card</p>
-          <p class="text-body text-fg">Use <code class="code-inline">surface-card</code> for separate or interactive content. Its lighter tone and stronger ring show depth.</p>
+          <p class="mb-1 text-label text-fg">Card</p>
+          <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">surface-card</code> for separate or interactive content. Its lighter tone and stronger ring show depth.</p>
         </div>
       </div>
     </Section>
@@ -69,15 +69,15 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
       <div class="surface-panel overflow-hidden">
         <ul role="list" class="grid grid-cols-1 sm:grid-cols-3">
           <li class={cell}>
-            <p class="text-body-sm text-fg-secondary">Repos</p>
-            <p class="text-h2 font-semibold tabular-nums text-fg">24</p>
-          </li>
-          <li class={cell}>
-            <p class="text-body-sm text-fg-secondary">Stars</p>
+            <p class="text-body-sm text-fg-secondary">Files</p>
             <p class="text-h2 font-semibold tabular-nums text-fg">1,284</p>
           </li>
           <li class={cell}>
-            <p class="text-body-sm text-fg-secondary">Issues</p>
+            <p class="text-body-sm text-fg-secondary">Folders</p>
+            <p class="text-h2 font-semibold tabular-nums text-fg">96</p>
+          </li>
+          <li class={cell}>
+            <p class="text-body-sm text-fg-secondary">Duplicates</p>
             <p class="text-h2 font-semibold tabular-nums text-fg">7</p>
           </li>
         </ul>

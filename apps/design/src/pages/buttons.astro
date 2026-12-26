@@ -1,11 +1,20 @@
 ---
 import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
+
+const ACTIONS = [
+  ["Invite a teacher", "Submit", "Send invite"],
+  ["Spring term", "OK", "Create term"],
+  ["Grade 9 algebra", "Confirm", "Archive class"],
+] as const;
+const actions = (label: 1 | 2) =>
+  `<ul role="list" class="divide-y divide-hairline">${ACTIONS.map((row) => `<li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><span class="text-label text-fg">${row[0]}</span><button type="button" class="btn btn-soft btn-sm">${row[label]}</button></li>`).join("")}</ul>`;
 ---
 
 <Shell>
@@ -25,6 +34,18 @@ const rule = "text-body text-pretty text-fg-secondary";
 <button type="button" class="btn btn-ghost">Ghost</button>
 <button type="button" class="btn btn-soft-danger">Soft danger</button>
 <button type="button" class="btn btn-danger">Danger</button>`}
+      />
+    </Section>
+
+    <Section id="name-the-action">
+      <p class={p}>
+        Name what a button does, in a verb and the thing it acts on.
+        Someone who reads only the buttons should know what each will do.
+        The linter's <code class="code-inline">button</code> rule reports Submit, OK, Confirm and their like.
+      </p>
+      <Pair
+        avoid={{ markup: actions(1), says: "Read the buttons alone, and none says what it will do." }}
+        prefer={{ markup: actions(2), says: "Each button says what happens when it is pressed." }}
       />
     </Section>
 
@@ -64,7 +85,7 @@ const rule = "text-body text-pretty text-fg-secondary";
       <Demo
         controls={[{ label: "Size", on: ".btn", classes: ["", "btn-sm"], names: ["Default", "Small"] }]}
         code={`<button type="button" class="btn btn-primary pl-2"><span class="icon-magnifying-glass"></span> Search</button>
-<button type="button" class="btn btn-outline pr-2">Continue <span class="icon-caret-right"></span></button>
+<button type="button" class="btn btn-outline pr-2">Choose a plan <span class="icon-caret-right"></span></button>
 <button type="button" class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x"></span></button>`}
       />
     </Section>

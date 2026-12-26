@@ -183,15 +183,18 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
       <p class={p}>
         Set the spinner's size with <code class="code-inline">size-*</code> and its color with a text color class.
         Use <code class="code-inline">--spinner-width</code> to adjust the stroke.
-        Add a visible label or label its button. The spinner slows down for reduced motion.
+        Say beside it what is happening. The spinner slows down for reduced motion.
       </p>
       <Demo
         code={`<span class="spinner size-4 text-fg-secondary" aria-hidden="true"></span>
 <span class="spinner size-6 text-accent [--spinner-width:3px]" aria-hidden="true"></span>
-<button type="button" class="btn btn-primary pl-2" disabled>
-  <span class="spinner size-4" aria-hidden="true"></span> Scanning…
-</button>`}
+<p class="flex items-center gap-2 text-body-sm text-fg-secondary" role="status">
+  <span class="spinner size-4" aria-hidden="true"></span>Scanning your disk
+</p>`}
       />
+      <p class={`${p} mt-10`}>
+        A button that is working draws its own: see <a href="/buttons#busy" class="link">Busy</a>.
+      </p>
     </Section>
 
     <Section id="waiting">
@@ -220,7 +223,6 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
       <Demo
         previewClass=""
         code={`<div class="empty-state">
-  <p class="text-eyebrow text-fg-tertiary">No scans yet</p>
   <h2 class="text-h3">Pick a folder to see what's using space</h2>
   <p class="text-body-sm">Choose a folder to start your first scan.</p>
   <button type="button" class="btn btn-primary mt-4">Choose folder</button>

@@ -27,6 +27,18 @@ const wordy = exporting({
   press: "Press this button to start your export.",
 });
 const terse = exporting({ format: "Holds the first 100,000 files." });
+/** The same four settings, each in a control of its own kind or all in one. */
+const NOTICES = ["Order updates", "New arrivals", "Price drops", "Weekly summary"];
+const toggle = (on: boolean) => `<input type="checkbox" role="switch" class="toggle" ${on ? "checked" : ""} />`;
+const notices = (controls: readonly string[]) =>
+  `<p class="mb-3 text-h4 text-fg">Notifications</p><ul role="list" class="divide-y divide-hairline">${NOTICES.map((name, index) => `<li class="flex min-h-13 items-center justify-between gap-3"><span class="text-label text-fg">${name}</span>${controls[index]}</li>`).join("")}</ul>`;
+const mixed = notices([
+  toggle(true),
+  `<input type="checkbox" class="checkbox" checked />`,
+  `<span class="select select-sm"><select><option>Off</option></select></span>`,
+  `<div class="segmented gap-0.5 p-0.5"><button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="true">On</button><button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="false">Off</button></div>`,
+]);
+const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)]);
 ---
 
 <Shell>
@@ -297,6 +309,18 @@ const terse = exporting({ format: "Holds the first 100,000 files." });
   <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
   <button type="button" class="segmented-item" aria-pressed="false">Code</button>
 </div>`}
+      />
+    </Section>
+
+    <Section id="one-job-one-control">
+      <p class={p}>
+        Give one job one control on every screen.
+        A setting that takes effect at once is a toggle, and one that waits for a Save is a checkbox.
+        On one screen they are all of one kind.
+      </p>
+      <Pair
+        avoid={{ markup: mixed, says: "Four settings of one kind have four controls, and each has to be learned." }}
+        prefer={{ markup: alike, says: "Four toggles. What is on and what is off can be read at a glance." }}
       />
     </Section>
 

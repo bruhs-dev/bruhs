@@ -39,7 +39,8 @@ export const GET: APIRoute = async ({ props }) => {
     {
       name: page.kind === "home" ? "Bruhs" : page.name,
       line: `${page.line}.`,
-      group: page.group === "Header" || page.kind === "home" ? "" : page.group,
+      // Nothing stands above the name: the line under it says what the page is.
+      group: "",
       strip: stripFor(page),
       colors: { canvas: hex("longan-950"), text: hex("rambutan-100"), secondary: hex("rambutan-400"), tertiary: hex("rambutan-500") },
       bruh,

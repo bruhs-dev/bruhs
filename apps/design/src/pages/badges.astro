@@ -21,6 +21,19 @@ const crates = (marked: (index: number) => boolean) =>
     ([route, line, state, tone], index) =>
       `<li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><span class="min-w-0"><span class="block text-label text-fg">${route}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${marked(index) ? `<span class="badge ${tone}">${state}</span>` : ""}</li>`,
   ).join("")}</ul>`;
+
+const PEOPLE = [
+  ["Ada", "On a call since 2:10 PM"],
+  ["Noor", "Back on Monday"],
+  ["Mina", "Last here yesterday"],
+  ["Tomas", "Away until 4:00 PM"],
+] as const;
+const dot = `<span class="size-2 rounded-orb bg-status-normal forced-colors:bg-[CanvasText]"></span>`;
+const people = (marked: (index: number) => boolean) =>
+  `<ul role="list" class="divide-y divide-hairline">${PEOPLE.map(
+    ([name, line], index) =>
+      `<li class="py-3 first:pt-0 last:pb-0"><span class="block text-label text-fg">${name}</span><span class="flex items-center gap-2 text-body-sm text-fg-secondary">${marked(index) ? dot : ""}${line}</span></li>`,
+  ).join("")}</ul>`;
 ---
 
 <Shell>
@@ -88,8 +101,8 @@ const crates = (marked: (index: number) => boolean) =>
         previewClass={row}
         controls={[{ label: "Outline", on: ".badge", class: "badge-outline" }]}
         code={`<span class="badge tone-normal pl-1">
-  <span class="icon-pulse size-3.5"></span>
-  Live
+  <span class="icon-check size-3.5"></span>
+  Synced
 </span>
 <span class="badge tone-warning pl-1">
   <span class="icon-warning size-3.5"></span>
@@ -105,6 +118,18 @@ const crates = (marked: (index: number) => boolean) =>
   <span class="icon-x size-3.5"></span>
 </span>
 <span class="badge rounded-orb tabular-nums">1,284</span>`}
+      />
+    </Section>
+
+    <Section id="live">
+      <p class={p}>
+        Mark a thing as live only while it is.
+        Take the mark from data, put it on the one row it is true of, and take it away when it ends.
+        The dot holds still, and words beside it say what is going on.
+      </p>
+      <Pair
+        avoid={{ markup: people(() => true), says: "Every person has a dot, so it doesn't say who is on a call." }}
+        prefer={{ markup: people((index) => index === 0), says: "One dot, on the one person it is true of." }}
       />
     </Section>
 

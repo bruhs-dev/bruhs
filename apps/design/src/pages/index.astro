@@ -36,8 +36,8 @@ const drawings: Record<string, string> = {
   "/surfaces": `<span class="grid w-full grid-cols-2 items-center gap-3"><span class="flex flex-col gap-1.5">${line("w-full")}<span class="border-t border-hairline"></span>${line("w-2/3", "bg-fill")}</span><span class="surface-card flex h-8 flex-col justify-center gap-1.5 rounded-grape px-2">${line("w-full")}${line("w-2/3", "bg-fill")}</span></span>`,
   "/motion": `<span class="relative h-2 w-full rounded-orb bg-fill"><span class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill transition-[left] duration-standard ease-standard motion-safe:group-hover:left-[calc(100%-0.75rem)]"></span></span>`,
   "/buttons": `<span class="btn btn-primary btn-sm mx-px">Save</span>`,
-  "/forms": `<span class="flex w-full items-center gap-2"><span class="block h-6 flex-1 rounded-grape bg-fill inset-ring inset-ring-hairline"></span><span class="grid size-4 place-items-center rounded-seed bg-accent-fill text-on-accent-fill"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" class="size-3"><path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>`,
-  "/badges": `<span class="flex gap-1.5"><span class="badge tone-pandan">Live</span><span class="badge badge-outline">Draft</span></span>`,
+  "/forms": `<span class="flex w-full items-center gap-2"><span class="block h-6 flex-1 rounded-grape bg-fill inset-ring inset-ring-hairline"></span><span class="grid size-4 place-items-center rounded-seed bg-accent-fill text-on-accent-fill"><span class="icon-check size-3"></span></span></span>`,
+  "/badges": `<span class="flex gap-1.5"><span class="badge tone-pandan">Sent</span><span class="badge badge-outline">Draft</span></span>`,
   "/navigation": `<span class="flex gap-3 text-label-sm"><span class="border-b-2 border-accent pb-1 text-fg">Files</span><span class="pb-1 text-fg-secondary">Notes</span></span>`,
   "/tables": `<span class="flex w-full flex-col gap-1.5">${[0, 1, 2].map((row) => `<span class="flex justify-between">${line("w-10", row ? "bg-fill" : "bg-fill-hover")}${line("w-5", row ? "bg-fill" : "bg-fill-hover")}</span>`).join("")}</span>`,
   "/overlays": `<span class="surface-floating flex w-24 flex-col gap-1.5 rounded-grape p-2">${line("w-full")}${line("w-2/3")}</span>`,
@@ -70,7 +70,7 @@ const drawings: Record<string, string> = {
             <li class="min-w-0">
               <a href={`/colors#${key}`} class="flex h-24 flex-col items-center justify-center gap-2 text-label-sm outline-offset-[-3px] forced-color-adjust-none focus-visible:outline-current md:h-28" style={`background: var(--color-${ground}); color: var(--color-${ink})`}>
                 <span class:list={[icon, "size-8"]} />
-                <span class="max-w-full truncate px-1">{nameOf(key)}</span>
+                <span class="max-w-full truncate tracking-normal">{nameOf(key)}</span>
               </a>
             </li>
           ))

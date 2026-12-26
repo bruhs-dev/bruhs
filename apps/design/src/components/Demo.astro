@@ -54,7 +54,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
         isPick(control) ? (
           <div class="flex items-center gap-2">
             <span aria-hidden="true" class="text-label-sm text-fg-secondary">{control.label}</span>
-            <div data-demo-pick data-on={control.on} data-classes={JSON.stringify(control.classes)} class="segmented gap-0.5 p-0.5" role="group" aria-label={control.label}>
+            <div data-demo-pick data-on={control.on} data-classes={JSON.stringify(control.classes)} class="segmented flex-wrap gap-0.5 p-0.5" role="group" aria-label={control.label}>
               {namesOf(control).map((name, at) => (
                 <button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="false" data-value={control.classes[at]}>{name}</button>
               ))}
@@ -89,7 +89,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
   </div>
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
-      <span class="text-eyebrow text-fg-tertiary">HTML</span>
+      <span class="text-label-sm text-fg-tertiary">HTML</span>
       <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button">
         <span class="copy-idle"><span class="icon-copy"></span>Copy HTML</span>
         <span class="copy-done"><span class="icon-check"></span>Copied</span>
@@ -113,7 +113,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
     script && (
       <div data-demo-script class="border-t border-hairline">
         <div class="flex items-center justify-between py-1 pr-2 pl-4">
-          <span class="text-eyebrow text-fg-tertiary">Script</span>
+          <span class="text-label-sm text-fg-tertiary">Script</span>
           <button type="button" data-copy-text={script} data-needs-script class="btn btn-ghost btn-sm copy-button">
             <span class="copy-idle"><span class="icon-copy"></span>Copy script</span>
             <span class="copy-done"><span class="icon-check"></span>Copied</span>
