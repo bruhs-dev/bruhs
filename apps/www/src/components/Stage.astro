@@ -95,7 +95,8 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
     z-index: 2;
     height: 44dvh;
     flex-shrink: 0;
-    --edge: min(160px, 17dvh);
+    /* The dots repeat every twentieth of this. Where that isn't a whole number of pixels, Safari can leave a line at each repeat. */
+    --edge: round(min(160px, 17dvh), 20px);
     background: var(--color-longan-950);
   }
   /* On a phone the words go under the stage as they're scrolled, and this softens where. */
@@ -190,7 +191,7 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
       --d: 27dvh;
       --right: calc(1.6 * var(--d));
       --middle: 56.5dvh;
-      --edge: min(320px, 20vw);
+      --edge: round(min(320px, 20vw), 20px);
       position: fixed;
       inset: 0 0 0 auto;
       width: min(100vw - min(27rem, 54vw), 4.7 * var(--d));
