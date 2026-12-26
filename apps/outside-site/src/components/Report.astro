@@ -12,11 +12,14 @@ const day = sampleDay;
   <div class="flex flex-col items-center gap-2 text-center">
     <span set:html={spriteSvg(bruhArt('original'), 64)} />
     <p id="report-title" class="text-[26px] leading-8 font-bold text-durian-400 shadowed">
-      {day.levels.length ? 'level up!' : 'while you walked…'}
+      {day.levels.length ? 'level up!' : 'while you walked'}
     </p>
-    <p class="flex items-center gap-1 label text-rambutan-300 shadowed">
-      <span set:html={spriteSvg(UI_ART.steps, 16)} />
-      {day.steps.toLocaleString('en')} steps · {day.actions.toLocaleString('en')} actions
+    <p class="flex gap-4 label text-rambutan-300 shadowed">
+      <span class="flex items-center gap-1">
+        <span set:html={spriteSvg(UI_ART.steps, 16)} />
+        {day.steps.toLocaleString('en')} steps
+      </span>
+      <span>{day.actions.toLocaleString('en')} actions</span>
     </p>
   </div>
   {

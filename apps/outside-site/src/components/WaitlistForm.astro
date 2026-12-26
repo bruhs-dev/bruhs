@@ -79,7 +79,7 @@ const label = leave ? 'remove my email' : 'join the waitlist';
       event.preventDefault();
       if (!status || !button || !input) return;
       button.disabled = true;
-      button.textContent = done === 'left' ? 'removing…' : 'joining…';
+      button.textContent = done === 'left' ? 'removing' : 'joining';
       let reply: Reply = 'offline';
       try {
         // A urlencoded body keeps this a simple CORS request: no preflight round trip.

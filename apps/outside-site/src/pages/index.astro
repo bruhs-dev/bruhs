@@ -34,7 +34,11 @@ if (!town) throw new Error(`START_LOCATION ${START_LOCATION} is not a place; the
 // The fruitlands nearest first, by road from the starting town at agility level 1. That is also
 // the order the map's places take for keyboard and screen reader users.
 const fresh = createGame(SAMPLE_DATE);
-const STATIONS = { forge: 'forge: smelt & smith', range: 'range: cook', workbench: 'workbench: craft' } as const;
+const STATIONS = {
+  forge: 'a forge for smithing',
+  range: 'a range for cooking',
+  workbench: 'a workbench for crafting',
+} as const;
 const places = LOCATIONS.map((place) => {
   const road = route(START_LOCATION, place.id);
   if (!road) throw new Error(`No road from ${START_LOCATION} to ${place.id}; the world map is disconnected.`);
@@ -59,8 +63,8 @@ const places = LOCATIONS.map((place) => {
     });
   const stations = [
     ...new Set(activities.flatMap((activity) => (activity.station ? [STATIONS[activity.station]] : []))),
-    ...(place.bank ? ['bank'] : []),
-    ...(place.store ? ['general store'] : []),
+    ...(place.bank ? ['a bank'] : []),
+    ...(place.store ? ['a general store'] : []),
   ];
   return { place, distance: road.distance, blocker: locationBlocker(fresh, place), finds, stations };
 }).sort((a, b) => a.distance - b.distance);
@@ -147,12 +151,9 @@ const live = listings(STORES);
         <h2 id="how" class="text-3xl font-bold text-durian-400 shadowed">how it works</h2>
         <ol role="list" class="grid gap-6 md:grid-cols-3">
           {
-            steps.map((step, index) => (
+            steps.map((step) => (
               <li class="panel flex flex-col gap-3 p-5">
-                <div class="flex items-center gap-3">
-                  <span class="well grid size-14 place-items-center" set:html={spriteSvg(step.art, 40)} />
-                  <span class="label text-rambutan-500">step {index + 1}</span>
-                </div>
+                <span class="well grid size-14 place-items-center" set:html={spriteSvg(step.art, 40)} />
                 <h3 class="text-xl font-bold text-rambutan-50">{step.title}</h3>
                 <p class="leading-relaxed text-rambutan-300">{step.body}</p>
               </li>
@@ -250,10 +251,10 @@ const live = listings(STORES);
                   <div class="detail-scene" set:html={sceneSvg({ biome: place.biome, skin: 'original' }, { crop: 8 })} />
                   <div class="flex flex-col gap-4 p-5">
                     <div class="flex flex-col gap-1">
+                      <h3 id={`detail-${place.id}-name`} class="text-2xl font-bold text-rambutan-50">{place.name}</h3>
                       <p class:list={['label', distance === 0 ? 'text-pandan-300' : 'text-durian-300']}>
                         {distance === 0 ? 'you start here' : `${distance.toLocaleString('en')} steps from ${town.name}`}
                       </p>
-                      <h3 id={`detail-${place.id}-name`} class="text-2xl font-bold text-rambutan-50">{place.name}</h3>
                       <p class="leading-relaxed text-rambutan-300">{place.blurb}</p>
                       {blocker ? <p class="leading-relaxed text-lychee-400">{blocker}</p> : null}
                     </div>
@@ -272,7 +273,7 @@ const live = listings(STORES);
                         ))}
                       </ul>
                     ) : null}
-                    {stations.length ? <p class="text-sm text-rambutan-500">{stations.join(' · ')}</p> : null}
+                    {stations.length ? <p class="text-sm text-rambutan-500">{stations.join(', ')}</p> : null}
                   </div>
                 </article>
               ))
@@ -372,9 +373,9 @@ const live = listings(STORES);
   </main>
   <footer class="mx-auto flex w-full max-w-5xl flex-col gap-1 border-t-2 border-longan-800 px-5 py-8 text-sm text-rambutan-500">
     <p>outside is in development. features may change before launch.</p>
-    <p>
+    <p class="flex gap-4">
       {/* No ©: the pixel font draws it like a degree sign. */}
-      bruhs {new Date().getFullYear()} ·{' '}
+      <span>bruhs {new Date().getFullYear()}</span>
       <a href="/privacy/" class="underline underline-offset-4 hover:text-durian-400">privacy</a>
     </p>
     {trademarks(live).map((line) => <p>{line}</p>)}
