@@ -30,7 +30,7 @@ export const products: readonly Product[] = [
 		id: "ai",
 		name: "bruhs.ai",
 		href: "https://bruhs.ai",
-		about: "Search your notes, meetings and AI chats.",
+		about: "Agents for your code and everything else.",
 		scene: { picture: aiDay, night: aiNight, face: { x: 1160, y: 756, d: 360 }, pixelated: false },
 	},
 	{
