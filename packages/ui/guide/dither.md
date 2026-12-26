@@ -44,7 +44,7 @@ Brand sites can dissolve between pages through a dot screen with cross-document 
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 ```
 
-bruhs.ai is the reference: `bruhs-site/src/styles/site.css` in bruhs-ai.
+bruhs.dev uses the same four layers inside one page, to bring each of its worlds in: `apps/www/src/components/Stage.astro` in the bruhs repo.
 
 ## Rules
 
