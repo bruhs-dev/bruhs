@@ -462,20 +462,24 @@ describe("on a phone", { skip }, () => {
     const open = `document.querySelector('[data-pages-sheet]').open`;
     const settled = `document.querySelector('[data-pages-sheet]').getAnimations().length === 0`;
     const top = `Math.round(document.querySelector('[data-pages-sheet]').getBoundingClientRect().top)`;
+    // Closed, it is still over the dock until it has slid away, and would take the next tap.
+    const gone = `!${open} && getComputedStyle(document.querySelector('[data-pages-sheet]')).display === "none"`;
     const show = async () => {
       await phone.click("[data-open-pages]", { touch: true });
       await phone.until(`${open} && ${settled}`);
     };
-    /** Puts a finger down on an element, moves it down 10ms a step, and lifts it: at once, or after a rest. Says where the sheet rested. */
+    /** Puts a finger down on an element, moves it down, and lifts it: at once, or after a rest. Says where the sheet rested. */
     const swipe = async (selector, by, { steps = 6, rests = true } = {}) => {
       const [x, y] = JSON.parse(await phone.run(`JSON.stringify((() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })())`));
-      // Each says its own time, so a busy machine flicks as fast as an idle one.
-      const from = Date.now() / 1000;
-      await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }], timestamp: from });
-      for (let step = 1; step <= steps; step++) await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (by * step) / steps }], timestamp: from + step / 100 });
+      // A flick says its own times, 10ms a step, so a busy machine flicks as fast as an idle one. They have all just
+      // passed: a touch from the future would put the taps after it out of order.
+      const from = Date.now() / 1000 - (steps + 1) / 100;
+      const at = (step) => (rests ? {} : { timestamp: from + step / 100 });
+      await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }], ...at(0) });
+      for (let step = 1; step <= steps; step++) await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (by * step) / steps }], ...at(step) });
       if (rests) await phone.sleep(150);
       const pulled = rests ? await phone.run(top) : undefined;
-      await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], timestamp: from + steps / 100 + (rests ? 1 : 0.01) });
+      await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], ...at(steps + 1) });
       return pulled;
     };
     await phone.open("/colors", size);
@@ -486,7 +490,7 @@ describe("on a phone", { skip }, () => {
     assert.equal(await phone.run("document.querySelectorAll('[data-pages-sheet] [aria-label=\"Close\"]').length"), 1);
     const rest = await phone.run(top);
     await phone.click("[data-sheet-close]", { touch: true });
-    await phone.until(`!${open} && ${settled}`);
+    await phone.until(gone);
 
     // A short pull follows the finger and goes back.
     await show();
@@ -496,19 +500,19 @@ describe("on a phone", { skip }, () => {
 
     // A long one closes it, from the tabs as from the handle, and leaves the tab it began on alone.
     await swipe('[data-sheet-tab="sections"]', 400);
-    await phone.until(`!${open} && ${settled}`);
+    await phone.until(gone);
     assert.equal(await phone.run(`document.querySelector('[data-sheet-tab="pages"]').getAttribute('aria-pressed')`), "true");
 
     // So does a flick, however short.
     await show();
     await swipe("[data-sheet-close]", 90, { rests: false });
-    await phone.until(`!${open} && ${settled}`);
+    await phone.until(gone);
 
     // Open again, it is back where it was.
     await show();
     assert.equal(await phone.run(top), rest);
     await phone.key("Escape");
-    await phone.until(`!${open}`);
+    await phone.until(gone);
   });
 
   test("the sheet's second tab holds the page's sections and its plain text", async () => {
