@@ -1,0 +1,82 @@
+name: steady-probe
+
+# Throwaway: repeats the two Pith smoke checks that fail at random and prints what each saw. Never on main.
+on:
+  push:
+    tags: ["steady-probe-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  events:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the event probe
+        run: swiftc -O -parse-as-library probe-events/Probe.swift probe-events/DiskChanges.swift probe-events/DiskWatcher.swift -o "$RUNNER_TEMP/probe"
+      - name: No time between making the folder and the scan
+        run: NOWALK=1 "$RUNNER_TEMP/probe" 60 4 plain,renamed,last
+      - name: As the check does it
+        run: '"$RUNNER_TEMP/probe" 60 2 plain,renamed'
+
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: pnpm build:pith
+        env:
+          PITH_ARCH: universal
+      - run: ditto -c -k --keepParent apps/storage/native/.build/Pith.app "$RUNNER_TEMP/Pith.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pith-app
+          path: ${{ runner.temp }}/Pith.zip
+          retention-days: 3
+
+  app:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+        what: [readings, refresh, readings-again, refresh-again]
+        include:
+          - { what: readings, parts: "window:7 disk menu:7 shares:1 menu:4 shares:0 blocks:150 menu:4 blocks:0 shares:1 window:4 shares:0 blocks:150 window:4" }
+          - { what: readings-again, parts: "window:12 disk menu:14" }
+          - { what: refresh, parts: "window:1 disk plain:10 renamed:10 plain:10 renamed:10 plain:10 renamed:10 plain:10 renamed:10" }
+          - { what: refresh-again, parts: "window:1 disk renamed:10 plain:10 renamed:10 plain:10 renamed:10 plain:10 renamed:10 plain:10" }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: pith-app
+          path: ${{ runner.temp }}
+      - run: ditto -x -k "$RUNNER_TEMP/Pith.zip" "$RUNNER_TEMP/app"
+      # As in pith.yml, so the Mac is as busy as it is there.
+      - run: cargo test --release --manifest-path apps/storage/scanner/Cargo.toml
+      - name: Repeat the checks
+        timeout-minutes: 14
+        env:
+          MTL_ERROR_MODE: ${{ matrix.runner == 'macos-15-intel' && 'nslog' || '' }}
+        run: |
+          [ -n "$MTL_ERROR_MODE" ] || unset MTL_ERROR_MODE
+          fixture="$RUNNER_TEMP/fixture"
+          mkdir -p "$fixture/sub/deeper" "$fixture/other"
+          echo hi > "$fixture/readme.txt"
+          head -c 2000000 /dev/zero > "$fixture/sub/video.mov"
+          head -c 300000 /dev/zero > "$fixture/sub/big.bin"
+          "$RUNNER_TEMP/app/Pith.app/Contents/MacOS/Pith" --steady-probe "$fixture" ${{ matrix.parts }} 2>&1 | grep -v "CoreText\|Metal"

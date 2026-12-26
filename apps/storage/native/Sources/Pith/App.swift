@@ -123,6 +123,10 @@ import PithCore
             let report = URL(fileURLWithPath: CommandLine.arguments[index + 2])
             Task { await smokeTest(root: root, report: report) }
         }
+        if let index = CommandLine.arguments.firstIndex(of: "--steady-probe"), CommandLine.arguments.indices.contains(index + 2) {
+            let root = URL(fileURLWithPath: CommandLine.arguments[index + 1]), parts = Array(CommandLine.arguments[(index + 2)...])
+            Task { await steadyProbe(root: root, parts: parts) }
+        }
         if let index = CommandLine.arguments.firstIndex(of: "--reading-test"), CommandLine.arguments.indices.contains(index + 1) {
             let report = URL(fileURLWithPath: CommandLine.arguments[index + 1])
             Task { await auditReadings(savingTo: report) }

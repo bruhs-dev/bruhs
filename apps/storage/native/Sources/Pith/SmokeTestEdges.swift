@@ -468,16 +468,18 @@ extension AppDelegate {
     /// as a download is, makes Refresh scan that folder again, and the volume's space, measured before the refreshed map
     /// goes out, holds the file too: Used on this disk grows by it, Not measured holds still, and the page gets that one
     /// figure, with the refreshed map. Then the live map comes back, as when the person picks the disk again.
-    func checkRefreshedVolume(_ fixture: String) async -> [String: Bool] {
+    func checkRefreshedVolume(_ fixture: String, renamed: Bool = false) async -> [String: Bool] {
         let check = "not_measured_holds_through_a_refresh"
         let files = FileManager.default
         let volume = files.temporaryDirectory.appendingPathComponent("pith-smoke-volume-\(UUID().uuidString)").resolvingSymlinksInPath().path
-        let folder = (volume as NSString).appendingPathComponent("folder")
+        let making = renamed ? volume.replacingOccurrences(of: "smoke-volume", with: "smoke-making") : volume
+        let folder = (volume as NSString).appendingPathComponent("folder"), making2 = (making as NSString).appendingPathComponent("folder")
         let download = (folder as NSString).appendingPathComponent("download.bin")
         defer { try? files.removeItem(atPath: volume) }
-        guard let web = webView, (try? files.createDirectory(atPath: folder, withIntermediateDirectories: true)) != nil,
-              files.createFile(atPath: (folder as NSString).appendingPathComponent("kept.bin"), contents: Data(count: 1 << 20)),
-              files.createFile(atPath: (volume as NSString).appendingPathComponent("top.bin"), contents: Data(count: 2 << 20)),
+        guard let web = webView, (try? files.createDirectory(atPath: making2, withIntermediateDirectories: true)) != nil,
+              files.createFile(atPath: (making2 as NSString).appendingPathComponent("kept.bin"), contents: Data(count: 1 << 20)),
+              files.createFile(atPath: (making as NSString).appendingPathComponent("top.bin"), contents: Data(count: 2 << 20)),
+              !renamed || (try? files.moveItem(atPath: making, toPath: volume)) != nil,
               let walked = (try? await ScannerRunner().scan(binary: disk.binary, root: URL(fileURLWithPath: volume)) { _ in })?.summary.bytes else {
             return [check: false]
         }
@@ -498,8 +500,11 @@ extension AppDelegate {
         let figure = block.map(bytes)
         let listed = await pageAnswer(web, Self.notMeasuredItem) { (text: String?) in text == figure.map { "Not measured " + $0 } }
         let keeping = await keepNotMeasuredSent(web)
+        let early = disk.changes
         let written = Self.writeOutsidePith(download, bytes: 1 << 20)
         let noticed = await eventually { !self.disk.changes.isEmpty }
+        let named = disk.changes, targets = disk.result.flatMap { named.refreshTargets(in: $0) }
+        let short = { (changes: DiskChanges) in "\(changes.folders.map { ($0 as NSString).lastPathComponent }.sorted().map { $0.hasPrefix("pith-smoke-volume") ? "ROOT" : $0 }) \(changes.subtrees.count) subtrees everything \(changes.everything)" }
         disk.refresh()
         let refreshed = await eventually { !self.disk.isScanning && self.disk.edited }
         let grown = used.map { $0 + (1 << 20) }
@@ -514,6 +519,7 @@ extension AppDelegate {
         disk.scan(URL(fileURLWithPath: fixture))
         let back = await eventually { self.disk.liveView == fixture && self.disk.result?.root.path == fixture && self.disk.notMeasured == nil }
         let settled = await mapSettles()
+        print("PROBE changes {\"early\": \"\(short(early).replacingOccurrences(of: "\"", with: ""))\", \"named\": \"\(short(named).replacingOccurrences(of: "\"", with: ""))\", \"targets\": \(targets?.count ?? -1)}")
         print("refreshed volume: scanned \(scanned) with Not measured \(block.map(String.init) ?? "none") of \(used.map(String.init) ?? "none") used, listed "
               + "\(listed ?? "nothing"); a file written outside Pith noticed \(noticed), refreshed \(refreshed), used "
               + "\(usedAfter.map(String.init) ?? "none") for \(grown.map(String.init) ?? "none"), Not measured \(held.map(String.init) ?? "none"), the "

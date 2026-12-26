@@ -103,7 +103,10 @@ enum MenuBarMetric: String, CaseIterable, Identifiable {
         sampling = Task {
             await sampler.reset()
             while !Task.isCancelled {
+                let probeBegan = SampleClock.now
                 let sample = await sampler.sample()
+                ProbeFault.fulls.append((probeBegan, SampleClock.now - probeBegan))
+                ProbeFault.block()
                 guard !Task.isCancelled else { return }
                 announceChanges(from: snapshot, to: sample)
                 snapshot = sample
@@ -125,6 +128,7 @@ enum MenuBarMetric: String, CaseIterable, Identifiable {
                     continue
                 }
                 let deadline = ContinuousClock.now.advanced(by: .seconds(Self.totalsInterval))
+                if ProbeFault.shares { await sampler.probeBarrier() }
                 let totals = await totalsSampler.sample()
                 guard !Task.isCancelled else { return }
                 liveTotals = totals
