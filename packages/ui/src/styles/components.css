@@ -923,10 +923,12 @@
   .palette-field > input:focus-visible {
     outline: none;
   }
+  /* Typing takes the list from long to short and back. Its bar's room is held, so the rows keep their width. */
   .palette-list {
     min-height: 0;
     flex: 1;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding: --spacing(2);
   }
   .palette-list:empty,
@@ -1679,6 +1681,7 @@
     --prose-body: 1rem;
     --prose-leading: 1.6;
     --prose-code: 0.8125rem;
+    --prose-inline: 0.875em;
     --prose-gap: 1.25rem;
     --prose-h1: clamp(1.5rem, 1.5vw + 0.75rem, 2rem);
     --prose-h2: 1.5rem;
@@ -1692,15 +1695,19 @@
      * paragraph. */
     overflow-wrap: break-word;
   }
+  /* Three sizes in all, since it is read in a panel: the headings, the text and the code. Weight tells the lower two
+   * headings from the text. Inline code and a table are the size a block of code is. That is written in rem, since a
+   * share of the text's size would be taken twice by code in a table. */
   .prose-sm {
     --prose-body: 0.875rem;
     --prose-leading: 1.5;
     --prose-code: 0.75rem;
+    --prose-inline: 0.75rem;
     --prose-gap: 1rem;
-    --prose-h1: 1.5rem;
-    --prose-h2: 1.25rem;
-    --prose-h3: 1.125rem;
-    --prose-h4: 1rem;
+    --prose-h1: 1.125rem;
+    --prose-h2: 1.125rem;
+    --prose-h3: 0.875rem;
+    --prose-h4: 0.875rem;
   }
   .prose > * + * {
     margin-top: var(--prose-gap);
@@ -1712,7 +1719,7 @@
     margin-bottom: 0;
   }
 
-  /* Headings take the type roles' sizes: h1 as text-h1 down to h4 as text-h4, and one step smaller in prose-sm. */
+  /* Headings take the type roles' sizes: h1 as text-h1 down to h4 as text-h4. */
   .prose h1,
   .prose h2,
   .prose h3,
@@ -1743,6 +1750,9 @@
     margin-top: calc(var(--prose-gap) * 1.4);
     font-size: var(--prose-h4);
     line-height: 1.4;
+  }
+  .prose-sm :is(h3, h4) {
+    font-weight: 600;
   }
 
   .prose p,
@@ -1828,7 +1838,11 @@
     border-radius: var(--radius-seed);
     background-color: var(--role-fill);
     color: var(--role-text);
-    font-size: 0.875em;
+    font-size: var(--prose-inline);
+  }
+  /* Its two upper headings share one size, and code in one takes it. */
+  .prose-sm :is(h1, h2) code {
+    font-size: inherit;
   }
   /* Not a pre inside a code block: the code block is its frame, and a second one would sit inside the first. */
   .prose pre:not(.code-block *) {
@@ -1865,7 +1879,7 @@
   }
   .prose table {
     border-collapse: collapse;
-    font-size: 0.875em;
+    font-size: var(--prose-inline);
     /* Rows of short cells, not running text: the tighter line the small text roles use. */
     line-height: 1.5;
   }

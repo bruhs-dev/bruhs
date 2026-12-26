@@ -41,7 +41,7 @@ const expected = [
   ...["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical", "none"].map((tone) => `tone-${tone}`),
   ...["raised", "sticky", "overlay", "modal", "popover", "toast", "tooltip"].map((z) => `z-${z}`),
   ...["seed", "grape", "lychee", "mango", "pomelo", "orb"].map((r) => `rounded-${r}`),
-  ...["display-lg", "h1", "body", "body-sm", "label", "label-sm", "code", "button", "callout", "eyebrow"].map(
+  ...["display-lg", "h1", "body", "body-sm", "label", "label-sm", "code", "button", "callout"].map(
     (t) => `text-${t}`,
   ),
   "bg-persimmon-500",

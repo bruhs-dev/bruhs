@@ -221,6 +221,8 @@ Its design settles: where the Swift package lives and how Pith links it.
 
 **Repairs** (2026-12-25, package 0.13.0). An audit of the whole system found 56 things, listed in [its findings](audit/findings.md) with what became of each. The guide now opens with a quick start and keeps five subjects in `packages/ui/guide/`, so a section number given above for Native apps, Dither, Brand assets or the script is an old one. The site runs on no framework, and its Overview has the Bruh and the fruit. Next are tests of whether an agent follows the guide, and then settings rows once an app needs them.
 
+**Plain interfaces, ten more** (2026-12-25, package 0.14.0). Ten further rules for what to leave out, among them glows, emoji for icons, a label above a heading and buttons that say only "OK". The theme's own glow and its `text-eyebrow` are gone, and five rules in the linter keep them from coming back. See [its design](plain-interfaces/design-second-ten.md).
+
 ## Risks
 
 | Risk | Held by |

@@ -31,6 +31,19 @@ describe("the theme's native rules", () => {
     [".font(.system(size: 12))", /BruhsType/],
     ['Text("Peak · 40%")', /BruhsBadge/],
     ['Text("1\\u{2013}2")', /"to"/],
+    ["LinearGradient(colors: [BruhsPalette.lychee500, BruhsPalette.persimmon500], startPoint: .top, endPoint: .bottom)", /one flat color/],
+    [".fill(BruhsColor.accent.gradient)", /one flat color/],
+    [".fill(.blue.gradient)", /one flat color/],
+    [".fill(.linearGradient(colors: [.clear, BruhsColor.accent], startPoint: .top, endPoint: .bottom))", /one flat color/],
+    [".mask(Circle()).background(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))", /one flat color/],
+    [".mask { Circle() }.fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))", /one flat color/],
+    [".shadow(color: BruhsColor.accent, radius: 12)", /hairline/],
+    ['Label("Clean up", systemImage: "trash").badge("🔥")', /symbol/],
+    ['Text("⚠️ Careful")', /symbol/],
+    ['Text("🗑 Delete")', /symbol/],
+    ['Button("OK") { close() }', /what the button does/],
+    ['Button("Submit", action: send)', /what the button does/],
+    ['alert.addButton(withTitle: "Yes")', /what the button does/],
   ];
   for (const [code, fix] of cases) {
     test(`fails ${code}, and says what to write`, () => {
@@ -43,6 +56,30 @@ describe("the theme's native rules", () => {
 
   test("passes the theme's own colors and type", () => {
     assert.deepEqual(lint(["Text(name).font(BruhsType.body).foregroundStyle(BruhsColor.textSecondary)", "let x = BruhsPalette.lychee500"]), []);
+  });
+
+  test("passes a button that names its action, a key's sign and a mask's fade", () => {
+    assert.deepEqual(
+      lint([
+        'Button("Continue") { next() }',
+        'Button("OK, Delete 3 Files") { remove() }',
+        "guard panel.runModal() == .OK else { return }",
+        'Text("Move it to the Trash (⌘⌫). You can undo this.")',
+        "let gradient = values.map(\\.gradient)",
+        "// A 🚀 in a comment",
+        ".mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))",
+        ".mask(",
+        "  LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)",
+        ")",
+        ".mask(alignment: .top) {",
+        "  VStack(spacing: 0) {",
+        "    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 8)",
+        "    Rectangle()",
+        "  }",
+        "}",
+      ]),
+      [],
+    );
   });
 
   test("lets a comment use a dash, and an ignore comment silence the next line or its own", () => {

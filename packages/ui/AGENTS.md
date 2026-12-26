@@ -88,7 +88,7 @@ Start from this. It has a header that stays, a sidebar that becomes a sheet on a
         <main id="content" tabindex="-1" class="flex min-w-0 flex-1 flex-col gap-6 p-6 outline-none md:p-8">
           <div class="flex items-center justify-between gap-4">
             <h1 class="text-h1">Orders</h1>
-            <button type="button" class="btn btn-primary">New order</button>
+            <button type="button" class="btn btn-primary">Create order</button>
           </div>
           <ul role="list" class="-mx-3 flex flex-col">
             <li><a href="/orders/1284" class="list-row"><span class="min-w-0 flex-1 truncate">Antwerp to Bergen</span><span class="icon-caret-right text-fg-secondary"></span></a></li>
@@ -118,15 +118,15 @@ See Page frame in section 12 for why each part is there.
 | Do | Not |
 |---|---|
 | Color by role: `bg-canvas`, `text-fg-secondary`, `border-hairline` | A hex value, or `gray-500` |
-| Show depth with `surface-card` and the other surface classes | A drop shadow |
-| Set type with one role, such as `text-body-sm` or `text-h2` | `text-sm`, `font-bold`, or a font beside a role |
+| Show depth with `surface-card` and the other surface classes | A drop shadow, a glow or a gradient |
+| Set type with one role, such as `text-body-sm` or `text-h2`, and at most three sizes on a card | `text-sm`, `font-bold`, or a small label above a heading |
 | Round with a fruit: `rounded-grape`, `rounded-lychee`, `rounded-orb` | `rounded-md`, `rounded-full` |
 | Give a page or a dialog one `btn-primary` | Two filled buttons |
-| Draw an icon with a class: `icon-copy`. Name its button with `aria-label` | Another icon set, or an icon in a tinted box |
+| Draw an icon with a class: `icon-copy`. Name its button with `aria-label` | An emoji, another icon set, or an icon in a tinted box |
 | Make a whole row the target, with `list-row` or `row-link` | A "View" button on every row |
-| Put a `badge` on the exception, and say every state in words | A badge on every row, or a colored bar down one side |
+| Put a `badge` on the exception, and say every state in words | A badge on every row, a colored bar down one side, or a dot that is always live |
 | Hold the room for what loads late, with `skeleton` and `show-late` | A page that jumps, or a spinner that flashes |
-| Write short sentences in sentence case. Name the action on a button | A greeting, or help that repeats its label |
+| Write short sentences in sentence case. Name the action on a button: "Send invite" | "Submit", a greeting, a dash or a bullet, or a number nobody measured |
 
 ### Every class
 
@@ -236,7 +236,7 @@ Set all text in Monaspace. Each text role uses a specific family.
 
 Use `longan` for the warm dark canvas. Keep gray and pure black out of the neutral palette.
 
-Show depth with background tones and `inset-ring`. Bruhs omits `shadow-xs` through `shadow-2xl`.
+Show depth with background tones and `inset-ring`, on flat color.
 
 Dark is the default. The same classes render in light and with increased contrast. See Appearance in section 3.
 
@@ -251,9 +251,9 @@ The palette has seven accent scales and two neutral scales, plus mascot colors. 
 | Token | Role | Tint |
 |-------|------|------|
 | `lychee` | Errors, destructive actions, critical alerts | Red |
-| `persimmon` | Primary actions, brand, focus, links, selection, bloom | Orange |
+| `persimmon` | Primary actions, brand, focus, links, selection | Orange |
 | `durian` | Warnings, attention highlights | Yellow |
-| `pandan` | Success, live indicators, positive states | Green |
+| `pandan` | Success, positive states, something running now | Green |
 | `blueberry` | Information, a series in a chart | Blue |
 | `mangosteen` | Decorative, secondary accents | Purple |
 | `dragonfruit` | Decorative, tertiary accents | Pink |
@@ -339,10 +339,10 @@ The classes are `tone-lychee`, `tone-persimmon`, `tone-durian`, `tone-pandan`, `
 
 Write the meaning where there is one. Write the fruit for a kind of thing that has none, such as a kind of file.
 
-Read the variables for a shape of your own.
+Read the variables for a shape the theme has no class for, such as a day in a calendar. For a word on a soft fill use `badge`, and for a panel `alert`.
 
 ```html
-<span class="tone-pandan rounded-grape bg-(--tone-soft) px-2 py-1 text-label-sm text-(--tone-soft-text) inset-ring inset-ring-(--tone-ring)">Synced</span>
+<a href="/day/12" class="tone-blueberry flex size-11 items-center justify-center rounded-grape bg-(--tone-soft) text-label text-(--tone-soft-text) inset-ring inset-ring-(--tone-ring)">12</a>
 ```
 
 Put words on a soft fill in the soft text. The ink is for a plain surface. On its own fill it is held to the 3:1 of a mark, so an icon there may take it and words may not.
@@ -350,9 +350,9 @@ Put words on a soft fill in the soft text. The ink is for a plain surface. On it
 Everything inside a toned element takes its tone: the icon of a toned panel, and a badge or a link inside it. Put `tone-none` on a part that should be neutral again.
 
 ```html
-<div class="tone-warning rounded-lychee bg-(--tone-soft) p-4 text-(--tone-soft-text)">
-  Two folders could not be read.
-  <span class="badge tone-none">2</span>
+<div class="alert tone-warning" role="alert">
+  <span class="icon-warning"></span>
+  <p>Two folders could not be read. <span class="badge tone-none">2 of 40</span></p>
 </div>
 ```
 
@@ -419,7 +419,7 @@ The component classes handle it. An outline stands in for each ring. A highlight
 A surface you build from utilities needs its own outline there.
 
 ```html
-<div class="bg-surface-card inset-ring inset-ring-hairline forced-colors:outline forced-colors:-outline-offset-1">
+<div class="tone-blueberry rounded-mango bg-(--tone-soft) p-6 forced-colors:outline forced-colors:-outline-offset-1">
 ```
 
 A mark drawn with a background alone, such as a status dot, takes the canvas color and vanishes. Give it a system color.
@@ -494,10 +494,10 @@ Each text role class sets its Monaspace family. Keep that family by omitting `fo
 
 | Class | Font | Size | Weight | Use for |
 |-------|------|------|--------|---------|
-| `text-display-lg` | Krypton | clamp(40…72px) | 300 | Hero headlines |
-| `text-display-md` | Krypton | clamp(32…56px) | 400 | Section heroes |
-| `text-display-sm` | Krypton | clamp(28…44px) | 400 | Page headers |
-| `text-h1` | Xenon | clamp(24…32px) | 500 | Primary headings |
+| `text-display-lg` | Krypton | 40 to 72px | 300 | Hero headlines |
+| `text-display-md` | Krypton | 32 to 56px | 400 | Section heroes |
+| `text-display-sm` | Krypton | 28 to 44px | 400 | Page headers |
+| `text-h1` | Xenon | 24 to 32px | 500 | Primary headings |
 | `text-h2` | Xenon | 24px | 500 | Section headings |
 | `text-h3` | Xenon | 20px | 500 | Subsections |
 | `text-h4` | Xenon | 18px | 500 | Component headings |
@@ -507,7 +507,6 @@ Each text role class sets its Monaspace family. Keep that family by omitting `fo
 | `text-label-lg` | Argon | 16px | 500 | Form labels |
 | `text-label` | Argon | 14px | 500 | UI labels, metadata |
 | `text-label-sm` | Argon | 12px | 500 | Captions, annotations |
-| `text-eyebrow` | Argon | 11px, uppercase | 500 | Label above a heading or group |
 | `text-code-lg` | Neon | 16px | 400 | Code blocks |
 | `text-code` | Neon | 14px | 400 | Code snippets |
 | `text-code-sm` | Neon | 12px | 400 | Small code annotations |
@@ -526,6 +525,27 @@ Limit prose width with `max-w-[65ch]` or `max-w-[72ch]`. Use `tabular-nums` for 
 
 Let inline elements inherit their parent's text role. A color class such as `text-fg` is fine on inline code. Reserve `text-code-*` roles for block code.
 
+### Three sizes
+
+Use three sizes at most on one card, dialog or panel. Two often do. Let weight and color carry the rest: `text-fg` for what is read first, and `text-fg-secondary` for what supports it.
+
+```html
+<div class="surface-card flex flex-col items-start gap-4 p-6">
+  <div>
+    <h3 class="text-h3">Wheel throwing</h3>
+    <p class="text-body-sm text-fg-secondary">Tuesdays at 7 PM</p>
+  </div>
+  <p class="text-body-sm"><strong class="font-semibold">$45</strong> a class, with clay and firing</p>
+  <button type="button" class="btn btn-primary">Book a class</button>
+</div>
+```
+
+### Above a heading
+
+Start with the heading. Put no small label, badge or line in capitals over it: it is read first and says least. Say it in the heading, in a line under it, or not at all.
+
+A breadcrumb is navigation and may stand there. A label that names a list on its own is `text-label-sm text-fg-tertiary`, in sentence case. The linter's `eyebrow` rule checks this.
+
 ### Long text
 
 Put `prose` on the element that holds a guide, an article or a chat answer. Write plain HTML inside it.
@@ -539,17 +559,11 @@ Put `prose` on the element that holds a guide, an article or a chat answer. Writ
 
 `prose` sets headings, paragraphs, lists, links, emphasis, inline code, code blocks, quotes, rules, tables and pictures. `h1` to `h4` take the sizes of `text-h1` to `text-h4`. Start at the level the page needs.
 
-Add `prose-sm` beside it for chat answers and dense panels. It sets the same in the small size.
+Add `prose-sm` beside it for chat answers and dense panels. It sets everything in three sizes, and tells the smaller headings from the text by weight.
 
 Wrap a table in an element with `data-scroll`. A wide table then scrolls sideways inside its box. Give the box `tabindex="0"`, `role="region"` and an `aria-label`, so the keyboard reaches it and a screen reader can name it.
 
-A word too long for its line breaks, in a heading as in a paragraph.
-
-`prose` styles plain elements. A link or a list with a class of its own is left as it is, so a `btn` or a `segmented` inside long text looks as it does anywhere. A `pre` inside a `code-block` takes the code block's frame and no second one.
-
-A block inside a list item or a quote, such as a code block under a step, keeps half the space the text's own blocks do.
-
-A utility on an element inside wins over `prose`, with one exception: a code block's ground is always the theme's, whatever a highlighter writes on it. Keep a highlighter's own stylesheet in a layer, or its rules outrank the spacing here.
+`prose` styles plain elements. A link or a list with a class of its own is left as it is, so a `btn` or a `segmented` inside long text looks as it does anywhere. A `pre` inside a `code-block` takes the code block's frame and no second one. [Type details](guide/type-details.md) has what a utility and a highlighter change.
 
 ### More about the font
 
@@ -591,15 +605,11 @@ Prefer native `<dialog>` and `[popover]` elements. They use the browser's top la
 
 The values set the stacking order. Variables from `--z-raised` through `--z-tooltip` are available on `:root` for plain CSS.
 
-### Bloom
+### Flat color
 
-Use `--shadow-bloom` for a persimmon glow on focus or active controls. Reserve it for deliberate attention.
+Fill a surface, a button or a word with one flat color. Bruhs has no colored gradients, no glows and no blurred shapes behind a page. Focus has its ring, the choice made has `bg-selection`, and one `btn-primary` is all the pull a page needs.
 
-```html
-<button class="[box-shadow:var(--shadow-bloom)]">Focused</button>
-```
-
-Keep glows in persimmon.
+One gradient is fine: a neutral that fades to nothing, where words sit on a picture or a list runs on under an edge. Dots and stripes with hard edges are drawings: see [Dither](guide/dither.md). The linter's `glow` rule checks this.
 
 ---
 
@@ -615,7 +625,7 @@ Use the motion tokens to keep transitions consistent. Five durations and four ea
 | `duration-fast` | 150ms | Hover, button press, small state changes (default) |
 | `duration-standard` | 250ms | Expand, fade, slide |
 | `duration-slow` | 400ms | Page transitions and large panels |
-| `duration-bloom` | 600ms | Deliberate attention moments, bloom accents |
+| `duration-bloom` | 600ms | Brand moments, such as a reveal on a landing page |
 
 The default `transition` uses `duration-fast` at 150ms.
 
@@ -644,7 +654,7 @@ Entering takes `duration-standard` on `ease-entrance`. Leaving takes `duration-f
 A fade moves nothing. While an element rises, drops or pops, anything fixed inside it is placed against the element and not the window, as with any element that moves. Put a fixed bar outside what moves, or fade the page that holds it.
 
 ```html
-<div class="surface-floating animate-rise-in px-3 py-2">Saved</div>
+<div class="surface-panel animate-drop-in p-4">Prices change on Jan 1</div>
 ```
 
 A named animation takes `duration-*` and `ease-*` as a transition does. `animate-fade-in duration-bloom` fades in over 600ms. An element has one duration, so a transition on the same element takes it too. Give the leaving its own with a variant, as in `data-leaving:duration-fast`.
@@ -667,7 +677,7 @@ Respect `prefers-reduced-motion`. A named animation already does. Wrap a transit
 
 Use a named animation for anything that enters or leaves. `bruhs-theme-lint` reports Tailwind's stock animations and a bracketed one.
 
-Three things loop, and each says work is under way: a `spinner` turns, a `skeleton` breathes, and a `progress` with no value has a part that crosses its track. With reduced motion a skeleton and a progress hold still, and a spinner slows. Loop nothing else.
+Three things loop, and each says work is under way: a `spinner` turns, a `skeleton` breathes, and a `progress` with no value has a part that crosses its track. With reduced motion a skeleton and a progress hold still, and a spinner slows. Loop nothing else, a live dot least of all: see section 10.11.
 
 Keep anything over a second for a splash screen or onboarding.
 
@@ -695,7 +705,7 @@ Use `gap-*` on the parent to space flex or grid children. Keep margin utilities 
 
 Use shorthand such as `p-4`. Split axes when a variant overrides one, as in `p-6 md:px-8`.
 
-Use `--spacing(…)` for custom spacing values. It replaces raw pixels, `calc(var(--spacing)*…)` and `theme(spacing.…)`.
+Use `--spacing(<n>)` for custom spacing values. It replaces raw pixels, `calc(var(--spacing)*<n>)` and `theme(spacing.<n>)`.
 
 ---
 
@@ -749,9 +759,7 @@ A control of your own needs its size written. Ask for it by the pointer: `pointe
 
 Use `min-h-dvh` for full viewport height.
 
-Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
-
-Adjust dividers when the column count changes. See section 10.31.
+Keep touch targets at least 44px square at every breakpoint.
 
 ---
 
@@ -761,6 +769,18 @@ Use the component classes in `@bruhs/theme`. They live in `src/styles/components
 
 Utilities on the same element override component defaults. Use `btn btn-primary w-full` for a full width button or `surface-card rounded-mango` for a different radius.
 
+Give one job one control on every screen. Four settings of one kind are four toggles, and not a toggle, a checkbox, a select and a pair of buttons.
+
+| The job | The control |
+|---|---|
+| On or off, at once | `toggle` |
+| On or off, kept with a form's Save | `checkbox` |
+| One of two to four, in view | `segmented` |
+| One of a few, kept with a form's Save | `radio` |
+| One of many | `select` |
+
+Look for a class here before you draw a control, a label or a panel of your own.
+
 ### 10.1 Buttons
 
 Use `btn` with a tone class. Add `btn-sm` for a smaller button. Use `btn-icon` for a square button that shows only an icon.
@@ -768,12 +788,23 @@ Use `btn` with a tone class. Add `btn-sm` for a smaller button. Use `btn-icon` f
 ```html
 <button type="button" class="btn btn-primary">Save</button>
 <button type="button" class="btn btn-soft">Cancel</button>
-<button type="button" class="btn btn-outline">Details</button>
+<button type="button" class="btn btn-outline">Show details</button>
 <button type="button" class="btn btn-ghost">Skip</button>
-<button type="button" class="btn btn-soft-danger">Remove</button>
+<button type="button" class="btn btn-soft-danger">Remove member</button>
 <button type="button" class="btn btn-danger">Delete account</button>
 <button type="button" class="btn btn-soft btn-sm">Resend code</button>
 ```
+
+Name what a button does, in a verb and the thing it acts on. Someone who reads only the buttons should know what each will do.
+
+| Don't write | Write |
+|---|---|
+| Submit | Send invite |
+| OK | Create term |
+| Confirm | Archive class |
+| Yes | Delete 3 files |
+
+Save, Cancel, Close, Back and Continue say enough where the page is plain. The linter's `button` rule reports the ones on the left.
 
 Use one `btn-primary` per page or dialog. Match its ring to its fill.
 
@@ -801,7 +832,7 @@ Give icon buttons an `aria-label`. On a touch screen a button keeps its size and
   Search
 </button>
 <button type="button" class="btn btn-outline pr-2">
-  Continue
+  Choose a plan
   <span class="icon-caret-right"></span>
 </button>
 <button type="button" class="btn btn-ghost btn-icon" aria-label="Close">
@@ -1043,7 +1074,6 @@ Put `show-late` on the box around it, so a short wait never shows one: see Waiti
 
 ```html
 <main class="empty-state min-h-dvh">
-  <p class="text-eyebrow text-fg-tertiary">404</p>
   <h1 class="text-h1">This page doesn't exist</h1>
   <p class="text-body-sm">Go to the home page to find what you need.</p>
   <a href="/" class="btn btn-primary mt-4">Go home</a>
@@ -1073,13 +1103,19 @@ Add `badge-outline` for a quieter one, with an edge and no fill.
 Put an icon inside it at `size-3.5`. Match the padding beside the icon to the padding above it, as on a button: `pl-1` for a leading icon and `pr-1` for a trailing one.
 
 ```html
-<span class="badge tone-normal pl-1">
-  <span class="icon-pulse size-3.5"></span>
-  Live
+<span class="badge tone-warning pl-1">
+  <span class="icon-warning size-3.5"></span>
+  Delayed
 </span>
 ```
 
 Write the meaning where there is one: `tone-normal`, `tone-warning`, `tone-critical`, `tone-accent`. Say the state in the badge's words too, since a color alone says nothing in forced colors.
+
+Mark a thing as live only while it is. Take the mark from data, put it on the one row it is true of, and take it away when it ends. The dot holds still, and words beside it say what is going on.
+
+```html
+<p class="flex items-center gap-2 text-body-sm"><span class="size-2 rounded-orb bg-status-normal forced-colors:bg-[CanvasText]"></span>On a call since 2:10 PM</p>
+```
 
 In a `menu-item`, which can be highlighted or chosen, a badge takes the stronger of its colors by itself: a neutral one the row's text color, and an outline one its soft text. Its usual colors fall under 4.5:1 on a row's fill.
 
@@ -1225,9 +1261,9 @@ Put `radio` on a native radio. Give a group one `name`, and set it in a `fieldse
 
 ```html
 <fieldset class="field">
-  <legend>Appearance</legend>
-  <label class="choice"><input type="radio" name="look" value="dark" class="radio" checked /><span>Dark</span></label>
-  <label class="choice"><input type="radio" name="look" value="light" class="radio" /><span>Light</span></label>
+  <legend>Empty the Trash</legend>
+  <label class="choice"><input type="radio" name="empty" value="month" class="radio" checked /><span>After 30 days</span></label>
+  <label class="choice"><input type="radio" name="empty" value="never" class="radio" /><span>Never</span></label>
 </fieldset>
 ```
 
@@ -1257,7 +1293,7 @@ A toggle is a checkbox with `role="switch"`. Put `toggle` on it.
 
 Its knob is a quiet gray when it is off, and the color of a primary button's label when it is on.
 
-Use a toggle for a setting that takes effect at once. Use a checkbox for one that waits for a Save. With no words beside it, give it an `aria-label`.
+Use a toggle for a setting that takes effect at once. Use a checkbox for one that waits for a Save. On one screen they are all of one kind: if one waits for a Save, all do. With no words beside it, give it an `aria-label`.
 
 ### 10.18 Tabs
 
@@ -1270,8 +1306,8 @@ Tabs that swap a panel are buttons with `role="tab"`. The chosen one carries `ar
   <button type="button" class="tab" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="true">By size</button>
   <button type="button" class="tab" role="tab" id="tab-kind" aria-controls="panel-kind" aria-selected="false" tabindex="-1">By kind</button>
 </div>
-<div role="tabpanel" id="panel-size" aria-labelledby="tab-size" tabindex="0">…</div>
-<div role="tabpanel" id="panel-kind" aria-labelledby="tab-kind" tabindex="0" hidden>…</div>
+<div role="tabpanel" id="panel-size" aria-labelledby="tab-size" tabindex="0"><!-- the list --></div>
+<div role="tabpanel" id="panel-kind" aria-labelledby="tab-kind" tabindex="0" hidden><!-- the list --></div>
 ```
 
 The theme's script, `@bruhs/theme/script`, chooses a tab on a press, and on Left, Right, Home and End, which also move focus. It sets `aria-selected`, `tabindex` and `hidden`, and passes over a tab that can't be chosen. Then it fires `bruhs:select` on the list, with the tab as `detail.item`. Without the script, leave `hidden` off and every panel shows.
@@ -1408,7 +1444,7 @@ A wide table goes in a box that scrolls sideways and can take focus. A number ke
 
 ```html
 <div class="overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
-  <table class="table">…</table>
+  <table class="table"><!-- the rows --></table>
 </div>
 ```
 
@@ -1485,6 +1521,7 @@ Nothing on the page moves because something arrived. Hold its room from the star
 | A button's spinner | `aria-busy` on the button, which keeps its size: see section 10.1 |
 | A label that changes, such as Follow to Following | A `min-w-*` on the button that fits the longer one |
 | A banner | A `toast`, which sits over the page and pushes nothing |
+| A scroll bar | `scrollbar-gutter-stable` on what scrolls: see Scroll bars in section 12 |
 
 ### 10.25 Sheet
 
@@ -1864,13 +1901,7 @@ An icon is an empty element, so a screen reader passes over it. The control arou
 
 ### Buttons with only an icon
 
-Use `btn btn-icon` with an `aria-label`. On touch screens, it adds an invisible 48px square touch target around the button.
-
-```html
-<button type="button" class="btn btn-ghost btn-icon" aria-label="Settings">
-  <span class="icon-gear"></span>
-</button>
-```
+Use `btn btn-icon` with an `aria-label`: see section 10.1.
 
 ### Rules
 
@@ -1881,6 +1912,8 @@ Write the class out whole. Tailwind reads your source as text, so a class put to
 ```
 
 Place icons directly in the layout. Skip decorative boxes and circles behind them.
+
+Never put an emoji where an icon goes. Every system draws it its own way, it takes no color from the text, and a screen reader says its name. An emoji belongs in what people write themselves. The linter's `emoji` rule names the icon to use.
 
 Use no other icon set. `bruhs-theme-lint` reports an import of one. It also reports an icon class that names no icon, and a fill cut asked of a face or a fruit. Either would otherwise draw nothing and say nothing.
 
@@ -1933,6 +1966,18 @@ Use one `header`, one `main` and one `h1`. Mark the current place in both lists 
 
 An app with two or three places needs no sidebar. Put them in the header, as links in a `nav`.
 
+### Scroll bars
+
+The theme draws every scroll bar: thin, rounded and neutral, on no track. Write no style for one, and don't hide one where nothing else says there is more.
+
+On many systems a bar takes room, and everything beside it moves when it appears. Hold the room with `scrollbar-gutter-stable` on what scrolls: on a list that grows, or on `<html>` for a site with short pages and long ones.
+
+```html
+<ul role="list" class="flex max-h-80 flex-col overflow-y-auto scrollbar-gutter-stable">
+```
+
+Scroll one thing at a time. A list that scrolls inside a page that scrolls stops the wheel halfway.
+
 ---
 
 ## 13. Accessibility
@@ -1959,6 +2004,8 @@ Say a state in words or a symbol as well as in color or tone. Forced colors repl
 
 Use tone and `inset-ring` for depth. Bruhs omits Tailwind's drop shadows from `shadow-xs` through `shadow-2xl`.
 
+Fill with one flat color. Leave out gradients, glows and blurred shapes.
+
 Use fruit radius names. Default classes such as `rounded-sm` and `rounded-full` aren't part of Bruhs.
 
 Use `longan-950` for the canvas and rambutan for foreground details. Keep pure black and the gray, slate, zinc and neutral scales out of the palette. In an app that supports light, reach them through roles.
@@ -1967,13 +2014,15 @@ Let `.text-*` roles set their fonts. Use `font-semibold` or `font-medium` for em
 
 Use icons at 16, 20 or 24 and place them directly in the layout. A size between those goes on the 16px drawing, as in `icon-copy size-3.5`.
 
-Set text people read in `text-body`, or in `text-body-sm` where a layout is dense. Keep `text-label-sm` and `text-eyebrow` for labels and notes.
+Set text people read in `text-body`, or in `text-body-sm` where a layout is dense. Keep `text-label-sm` for labels and notes. Use three sizes at most on one card, dialog or panel, and put no small label above a heading.
 
 Match a solid primary button's ring to its fill. Use one filled primary button per page or dialog.
 
 Leave colored bars off the side of a card, a row or an alert. Say a state with words, and with a `badge` where the item is an exception. A neutral `border-hairline` between columns is a divider, and is fine. The linter's `edge` rule checks this.
 
 Make the whole of a row that opens something the target, with `list-row` or `row-link`.
+
+Give one job one control on every screen. Name the action on every button.
 
 Open one dialog at a time. Hold the room for what loads late.
 
@@ -2065,9 +2114,9 @@ Write short, complete sentences. Keep one idea per paragraph. Use fragments for 
 
 Use sentence case in the interface, including chat messages and placeholders. Use lowercase for conversational replies outside the product. Preserve the case of product names and code identifiers.
 
-Write instructions as short paragraphs. Use a table when readers need to compare values. Keep bullet points and dash punctuation out of UI copy. Preserve dashes required by code or URLs.
+Write instructions as short paragraphs. Use a table when readers need to compare values.
 
-Name the action on each button. Say what failed and what to do next in errors.
+Name the action on each button: see section 10.1. Say what failed and what to do next in errors.
 
 Name the thing in a heading, not the feeling. A person looks for the word they already have in mind.
 
@@ -2081,6 +2130,25 @@ Name the thing in a heading, not the feeling. A person looks for the word they a
 Delete text that repeats what is beside it: an introduction under a heading that says the same, help that restates its label, a line under a button that describes a press.
 
 Cut filler and repeated claims. Split packed sentences instead of joining more clauses.
+
+### Plain characters
+
+Write UI copy with letters, numbers, commas and full stops. A mark that stands in for a word or for layout makes a person decode it.
+
+| Leave out | Write |
+|---|---|
+| A dash between clauses | A comma, or two sentences: "On your card in 3 days, often sooner" |
+| A bullet or a middle dot between facts | A gap, a label for each, or a list |
+| An ellipsis after a wait | What is happening: "Scanning your disk". To cut a long name use `truncate` |
+| An arrow, a check or a star as text | An icon |
+| `¶`, `§`, `†` | Nothing |
+| Quotes around a button's name | The name: Press Return next to your order |
+
+A key keeps its sign in `kbd`, and code and addresses keep theirs. The linter's `character` rule checks this. An app with a voice of its own turns it off with `--skip character`.
+
+### Numbers and dates
+
+Show a number only if it is true and someone can use it. "10,000 happy customers" and "10x faster" are claims, and nobody can check them. Show the thing itself: what is for sale and how many are left, what it costs, the day it comes. Until there is data, show an empty state and no sample figures.
 
 Write numbers, sizes and dates the same way everywhere.
 
@@ -2115,12 +2183,16 @@ Look at the finished screen and ask of each thing on it: what would a person mis
 | Look for | Then |
 |---|---|
 | A greeting or an introduction | Delete it |
-| Figures nobody acts on | Delete them |
+| Figures nobody acts on, or nobody measured | Delete them |
 | A filter over a list that fits on one screen | Delete it until the list is long |
 | A third line in every row | Keep the one a person chooses by |
 | A badge on every row | Keep it on the exception |
 | A "View" button on every row | Make the row the target |
 | Two filled buttons | Keep the main one filled |
+| A button that says OK or Submit | Name what it does |
+| A label over a heading, or a dot that is always live | Delete it |
+| A fourth size of type, or a second control for one job | Use what is there |
+| A gradient, a glow or an emoji | Use a flat color, or an icon |
 | A spinner that flashes | Put `show-late` around it |
 | Something that jumps as the page loads | Hold its room |
 

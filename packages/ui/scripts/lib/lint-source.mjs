@@ -251,7 +251,7 @@ export function readSource(source, extension) {
           if (/[#:/@]/.test(source[at] ?? "")) at++;
           code(end, true);
         }
-      } else if (char === "`" && extension === ".mdx" && !one) take(TEXT, source.startsWith("```", at) ? past("```", at + 3, end) : Math.min(past("`", at + 1, end), past("\n", at, end)));
+      } else if (char === "`" && extension === ".mdx" && !one) take(PATTERN, source.startsWith("```", at) ? past("```", at + 3, end) : Math.min(past("`", at + 1, end), past("\n", at, end)));
       else takeRun(TEXT, IN_TEXT, end);
     }
   }

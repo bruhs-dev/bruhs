@@ -23,9 +23,8 @@ describe("readTheme", () => {
     });
   });
   test("reads every type role with its family", () => {
-    assert.equal(Object.keys(theme.type).length, 21);
+    assert.equal(Object.keys(theme.type).length, 20);
     assert.deepEqual(theme.type["display-lg"], { size: "clamp(2.5rem, 4vw + 1rem, 4.5rem)", lineHeight: "1.1", weight: "300", tracking: "-0.025em", family: "krypton" });
-    assert.equal(theme.type.eyebrow.family, "argon");
     for (const [name, role] of Object.entries(theme.type)) assert.ok(role.family in theme.font, `text-${name} names the family ${role.family}`);
   });
   test("reads the five families and the seven layers", () => {

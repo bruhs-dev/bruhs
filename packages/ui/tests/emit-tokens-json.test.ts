@@ -30,7 +30,7 @@ test("emitTokensJson gives every public role a property and no internal role one
 
 test("emitTokensJson carries type roles, families and layers", () => {
   const tokens = JSON.parse(emitTokensJson(readTheme(), "9.9.9"));
-  assert.equal(Object.keys(tokens.type).length, 21);
+  assert.equal(Object.keys(tokens.type).length, 20);
   assert.deepEqual(tokens.type["body-sm"], { size: "0.875rem", lineHeight: "1.5", weight: "400", tracking: "0", family: "neon" });
   assert.deepEqual(Object.keys(tokens.font), ["argon", "krypton", "neon", "radon", "xenon"]);
   assert.equal(tokens.layer.popover, 60);

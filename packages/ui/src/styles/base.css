@@ -160,9 +160,6 @@
   --radius-pomelo: 2.25rem;
   --radius-orb: 9999px;
 
-  /* Elevation — rings and tone steps, not drop shadows. Bloom is reserved for focus/active accents. */
-  --shadow-bloom: 0 0 24px -4px oklch(0.670 0.151 55.28 / 0.45);
-
   /* Motion — opinionated durations and easing curves */
   --duration-blink: 80ms;
   --duration-fast: 150ms;
@@ -329,6 +326,12 @@
       background-color: Highlight;
     }
   }
+}
+
+/* The room of a scroll bar, held before there is one. Tailwind has this from 4.3, and it is written here so that an app
+ * on an earlier 4 has it too. */
+@utility scrollbar-gutter-stable {
+  scrollbar-gutter: stable;
 }
 
 /* Monaspace Typography — all-mono system with role-assigned variants.
@@ -500,16 +503,6 @@
   font-weight: 400;
   letter-spacing: 0;
   font-family: var(--font-radon), var(--font-fallback);
-}
-
-/* Eyebrow — small uppercase label above a heading or group. Argon, like the labels. */
-@utility text-eyebrow {
-  font-size: 0.6875rem;
-  line-height: 1.5;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-family: var(--font-argon), var(--font-fallback);
 }
 
 /*

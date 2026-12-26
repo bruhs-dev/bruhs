@@ -69,13 +69,17 @@ Paint windows and panels with `canvas`, under the toolbar too: set the window's 
 
 Tint SwiftUI controls with `.tint(BruhsColor.accent)` at each window's root. The user's accent color still marks focus and menus.
 
-Draw scroll bars as the web theme does: a thin, rounded thumb in the `scrollbar` role, on no track. `BruhsScroller` does this and keeps AppKit's overlay fading and paging. Install it on AppKit scroll views, and add `.bruhsScrollers()` inside SwiftUI scroll views.
+Draw scroll bars as the web theme does: a thin, rounded thumb in the `scrollbar` role, on no track. `BruhsScroller` does this and keeps AppKit's overlay fading and paging. Install it on AppKit scroll views, and add `.bruhsScrollers()` to a SwiftUI `ScrollView`, to its content or to a `Form`.
 
 Set data in Monaspace: readouts, figures, sizes, paths and times. Keep labels, buttons and sentences in the system font. Register the bundled fonts at launch with `BruhsFonts.register(folder:)` and check them in a smoke test.
 
 Use the Bruhs accent for selection, the primary action and highlights in content, not the system accent color. Show status with `statusNormal`, `statusWarning` and `statusCritical`, always alongside a symbol or words.
 
-Keep shadows out of content. The system draws window and popover shadows; content uses tone and hairlines, as on the web.
+Keep shadows, gradients and glows out of content. The system draws window and popover shadows; content uses flat color, tone and hairlines, as on the web.
+
+Name what a button does: "Delete Snapshot", and "Close" where it only closes. Keep the ellipsis for a command that asks for more before it acts, such as "Choose Folder…", which is the Mac's own rule. A sentence about a wait needs none.
+
+Draw an SF Symbol where an icon goes, never an emoji. A key's sign, such as ⌘, is type.
 
 Don't animate live data. Values and charts update in place. Use `BruhsMotion` for changes of state, such as entering or leaving a selected range.
 
@@ -91,7 +95,7 @@ Keep text at 4.5:1 or more on every surface role, tertiary text included: the HI
 
 Use `BruhsPalette` hues for data only. The one exception is the disk map: its eight file kinds need eight hues that tell apart at a glance, so they use the whole fruit palette, the accent's and status colors' hues included. Where a kind shares the accent's hue, the selected block gets a ring of its label ink inside the accent.
 
-`bruhs-theme-lint-native <folder>` fails on the system accent, system colors, large titles, text outside `BruhsType`, an indeterminate spinner, and bullets, middle dots and dashes in UI text, whether written as characters or as escapes. Run it on the app's sources in its `check`. An app with rules of its own imports the theme's from `@bruhs/theme/lint-native` and adds them, as Pith's `scripts/lint-native.mjs` does for its System Settings opener and its disk model.
+`bruhs-theme-lint-native <folder>` fails on the system accent, system colors, large titles, text outside `BruhsType`, an indeterminate spinner, gradients, shadows, emoji, a button that says only "OK", and bullets, middle dots and dashes in UI text, whether written as characters or as escapes. Run it on the app's sources in its `check`. An app with rules of its own imports the theme's from `@bruhs/theme/lint-native` and adds them, as Pith's `scripts/lint-native.mjs` does for its System Settings opener and its disk model.
 
 ## Symbols
 

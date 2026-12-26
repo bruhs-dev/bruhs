@@ -50,6 +50,14 @@ The classes add up. Two on one element give both sets, and a class on a child ke
 
 Leave `font-feature-settings` to the theme, as with the slant.
 
+## Inside long text
+
+A word too long for its line breaks, in a heading as in a paragraph.
+
+A block inside a list item or a quote, such as a code block under a step, keeps half the space the text's own blocks do.
+
+A utility on an element inside wins over `prose`, with one exception: a code block's ground is always the theme's, whatever a highlighter writes on it. Keep a highlighter's own stylesheet in a layer, or its rules outrank the spacing here.
+
 ## Before the font loads
 
 Monaspace is wider than the monospace fonts systems carry. Until it loads, the theme shows a system font resized to Monaspace's width and line height. Text keeps its line breaks when Monaspace arrives. There is nothing to set: every text role ends in the stand-ins, and so does a family class such as `font-krypton`.

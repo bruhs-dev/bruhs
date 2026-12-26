@@ -1,6 +1,6 @@
 # @bruhs/theme
 
-A framework-agnostic design system. OKLCH fruit-named colors, Monaspace all-mono typography, warm-dark neutrals, elevation by tone and ring (no drop shadows).
+A framework-agnostic design system. OKLCH fruit-named colors, Monaspace all-mono typography, warm-dark neutrals, elevation by tone and ring (no drop shadows, no gradients).
 
 Works anywhere Tailwind CSS v4 runs (React, Vue, Svelte, Astro, Solid, Leptos, Go templates, Rails, raw HTML), and zero-build via a precompiled CSS bundle.
 
@@ -52,7 +52,7 @@ The command runs the same from a checkout and from an installed package.
 
 ### Lint
 
-`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Its `recipe` rule finds a badge or a form control drawn from the guide's old recipes and names the class that replaced it, its `animation` rule reports one that does not stand still for reduced motion, its `edge` rule reports a colored bar down one side of a card or a row, and its `list` rule reports a list that Safari stops calling a list. It reads one class list or one block of CSS at a time, so a bar put together from two of them gets past it. Put it in your `check` script. `--light` also fails a raw neutral, for an app that shows a light appearance. `--ignore <path,…>` leaves files out, and `--skip <rule,…>` turns rules off. A `bruhs-theme-ignore` comment exempts one line.
+`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Its `recipe` rule finds a badge or a form control drawn from the guide's old recipes and names the class that replaced it, its `animation` rule reports one that does not stand still for reduced motion, its `edge` rule reports a colored bar down one side of a card or a row, and its `list` rule reports a list that Safari stops calling a list. Five more keep an interface plain: `glow` for colored gradients and glows, `emoji` for an emoji where an icon goes, `eyebrow` for a small label above a heading and for spaced capitals, `button` for a button that says only Submit or OK, and `character` for dashes, bullets and other marks in the words of a page. It reads one class list or one block of CSS at a time, so a bar put together from two of them gets past it. Put it in your `check` script. `--light` also fails a raw neutral, for an app that shows a light appearance. `--ignore <path,…>` leaves files out, and `--skip <rule,…>` turns rules off. A `bruhs-theme-ignore` comment exempts one line.
 
 ### Mac apps
 

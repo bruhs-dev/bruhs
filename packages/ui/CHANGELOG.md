@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.14.0 (2026-12-26)
+
+Plain interfaces, ten more. What makes a screen look machine-made, each written beside the piece it is about, and checked by the linter where a machine can tell. Two names are gone, so read Removed first.
+
+### Added
+
+- **Five rules in the linter.** `glow` finds colored gradients, soft shadows with no offset and blurred blobs of color. `emoji` finds an emoji and names the icon to use. `eyebrow` finds a small label right above a heading, and spaced capitals anywhere. `button` finds a button that says only Submit, OK, Confirm or Yes. `character` finds dashes, bullets, ellipses, arrows and `§` in the words of a page. An app that passed 0.13.0 may have a few lines to fix.
+- **Four rules in the native linter:** gradients, shadows, emoji, and a button that says only "OK".
+- **New parts of the guide:** Three sizes and Above a heading in section 5, Flat color in section 6, Scroll bars in section 12, and Plain characters in section 17. Numbers and dates now opens with the first rule for a number: show it only if it is true.
+- **One job, one control.** Section 10 opens with which control goes with which job.
+- **`scrollbar-gutter-stable`,** in the compiled stylesheet and with any Tailwind 4. It holds the room of a scroll bar, so nothing moves when the bar comes.
+
+### Changed
+
+- **`prose-sm` has three sizes:** 18px for the two upper headings, 14px for the text and the two lower ones, and 12px for code and tables. It had six. Weight tells a lower heading from the text.
+- **A command palette's list holds its scroll bar's room,** so its rows keep their width while a person types.
+- **The guide's buttons name what they do,** and a live mark in it is one still dot, on what is happening now.
+
+### Removed
+
+- **`text-eyebrow`.** Delete a label that stands above a heading, or put what it says in the heading or in the line under it. For a label that names a list on its own, use `text-label-sm text-fg-tertiary`.
+- **`--shadow-bloom`.** Focus has its ring, and the choice made has `bg-selection`. `duration-bloom` and `ease-bloom` stay: they are a length and a curve.
+
+### Fixed
+
+- **`.bruhsScrollers()` on a SwiftUI `ScrollView` or a `Form`** did nothing, and the system's own scroll bars stayed. It worked only on what was inside a `ScrollView`.
+
 ## 0.13.0 (2026-12-25)
 
 An audit of the whole system, and its repairs. Most of it is a fault put right. A few things look different, and a page on the CDN should read Changed first.

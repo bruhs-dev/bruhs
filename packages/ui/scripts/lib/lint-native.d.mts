@@ -4,6 +4,7 @@ export interface NativeRule {
   readonly codeOnly?: boolean;
   readonly skip?: string | readonly string[];
   readonly decodesEscapes?: boolean;
+  readonly unless?: (before: string) => boolean;
 }
 export const THEME_RULES: readonly NativeRule[];
 export const SEPARATORS: NativeRule;

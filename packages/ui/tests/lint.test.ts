@@ -601,11 +601,234 @@ test("shadow: a drop shadow fails however it is written, and one drawn inside pa
   ]);
   allPass("page.html", [
     `<i class="shadow-[inset_0_1px_0_white]"></i>`,
-    `<i class="shadow-[var(--shadow-bloom)] shadow-(--shadow-bloom) shadow-none shadow-bloom"></i>`,
+    `<i class="shadow-[var(--edge)] shadow-(--edge) shadow-none"></i>`,
     `<i class="inset-shadow-[0_1px_2px_black]"></i>`,
     `<i class="shadow-[0_0_0_1px_var(--role-hairline)]"></i>`,
-    `<i class="[box-shadow:var(--shadow-bloom)]"></i>`,
   ]);
+});
+
+test("glow: a gradient that blends a color fails, however it is written", () => {
+  eachFails("glow", "page.html", [
+    `<i class="bg-linear-to-r from-blueberry-500 to-dragonfruit-500"></i>`,
+    `<i class="bg-gradient-to-br from-mangosteen-500 to-transparent"></i>`,
+    `<i class="hover:bg-linear-to-r from-accent-fill/50"></i>`,
+    `<i class="bg-radial-[at_50%_0%] from-canvas to-persimmon-900"></i>`,
+    `<i class="bg-conic/oklch from-longan-900 via-longan-800 to-longan-900"></i>`,
+    `<h1 class="bg-linear-45 from-lychee-400 to-durian-400 bg-clip-text text-transparent">Plans</h1>`,
+    `<i class="bg-[linear-gradient(90deg,var(--color-lychee-500),var(--color-durian-500))]"></i>`,
+    `<body class="[background-image:radial-gradient(70rem_50rem_at_78%_-15%,var(--color-blueberry-950),transparent_70%)]">`,
+    `<i style="background: linear-gradient(to right, var(--role-accent), transparent)"></i>`,
+    `<i class="bg-linear-[25deg,var(--color-lychee-500)_5%,var(--color-durian-500)_60%]"></i>`,
+    `<i class="bg-radial-[at_top,var(--role-accent),transparent]"></i>`,
+    `<i class="-bg-linear-45 from-lychee-500 to-durian-500"></i>`,
+  ]);
+  eachFails("glow", "a.css", [
+    `.a { background: linear-gradient(var(--color-longan-900), var(--color-longan-800)); }`,
+    `.b { background-image: radial-gradient(circle at top, var(--tone-soft) 0%, transparent 60%); }`,
+    `.c { background: conic-gradient(from 90deg, var(--color-lychee-500), var(--color-pandan-500)); }`,
+  ]);
+  assert.deepEqual(failing("b.css", [`.a {`, `  background:`, `    linear-gradient(`, `      to bottom,`, `      var(--color-lychee-500),`, `      var(--color-longan-900)`, `    );`, `}`]), ["3 glow"]);
+  assert.deepEqual(failing("a.tsx", [`const a = <i style={{ backgroundImage: "linear-gradient(var(--color-lychee-500), transparent)" }} />;`]), ["1 glow"]);
+});
+
+test("glow: a neutral that fades out, hard edges, a pattern and a mask pass", () => {
+  allPass("page.html", [
+    `<i class="bg-linear-to-t from-canvas to-transparent"></i>`,
+    `<i class="bg-linear-to-t from-scrim"></i>`,
+    `<i class="mask-linear-to-r mask-[linear-gradient(black,transparent)]"></i>`,
+    `<i class="bg-[linear-gradient(var(--role-canvas),transparent)]"></i>`,
+    `<i class="from-lychee-500 to-durian-500"></i>`,
+    `<i class="bg-linear-[to_top,var(--role-canvas),transparent] bg-radial-[at_50%_0%] from-canvas"></i>`,
+  ]);
+  allPass("a.css", [
+    `.a { background: linear-gradient(var(--color-longan-950), transparent); }`,
+    `.b { background: linear-gradient(to bottom, var(--color-blueberry-500) 0 28%, var(--color-blueberry-400) 28% 56%, var(--color-blueberry-300) 56% 100%); }`,
+    `.c { background: radial-gradient(circle, var(--color-persimmon-500) 1px, transparent 1.5px) 0 50% / 7px 7px repeat-x; }`,
+    `.d { background: repeating-linear-gradient(90deg, var(--color-lychee-500) 0 4px, transparent 4px 8px); }`,
+    `.e { mask: linear-gradient(black, transparent), radial-gradient(circle, black var(--dot), transparent calc(var(--dot) + 0.5px)); }`,
+    `.f { -webkit-mask-image: linear-gradient(var(--color-lychee-500), transparent); }`,
+    `.g { background: linear-gradient(currentColor, currentColor) center / 50% 2px no-repeat; }`,
+    `.h { background: linear-gradient(90deg, transparent, currentColor 6px, currentColor calc(100% - 6px), transparent); }`,
+    `.i { background: radial-gradient(circle, var(--color-lychee-500) var(--r), transparent calc(var(--r) + 0.5px)); }`,
+    `.linear-gradient { margin: 0; }`,
+  ]);
+});
+
+test("glow: a shadow with blur and no offset fails, and a ring or a hard offset passes", () => {
+  eachFails("glow", "a.css", [
+    `.a { box-shadow: 0 0 24px var(--color-persimmon-500); }`,
+    `.b { box-shadow: inset 0 1px 0 var(--ring-10), 0 0 24px -4px var(--role-accent); }`,
+    `.c { text-shadow: 0 0 12px var(--role-accent); }`,
+    `.d { filter: drop-shadow(0 0 8px var(--role-accent)); }`,
+    `.e { box-shadow: var(--shadow-bloom); }`,
+    `:root { --shadow-lit: 0 0 24px var(--role-accent); }`,
+    `:root { --drop-shadow-lit: 0 0 8px var(--role-accent); }`,
+  ]);
+  eachFails("glow", "a.tsx", [
+    `const a = { boxShadow: on ? "0 0 24px var(--role-accent)" : "none" };`,
+    `const b = { boxShadow: ["0 0 0 var(--role-accent)", "0 0 24px var(--role-accent)"] };`,
+  ]);
+  allPass("a.tsx", [
+    `const a = { boxShadow: on ? "0 0 0 2px var(--role-accent)" : "none", padding: "0 0 8px" };`,
+    `const b = { boxShadow: ["0 0 0 1px var(--ring-10)", "none"], padding: "0 0 8px" };`,
+  ]);
+  eachFails("glow", "page.html", [
+    `<i class="[box-shadow:0_0_24px_var(--role-accent)]"></i>`,
+    `<i class="[box-shadow:var(--shadow-bloom)]"></i>`,
+    `<i class="shadow-bloom"></i>`,
+    `<i class="bg-persimmon-500 blur-3xl"></i>`,
+    `<i class="bg-persimmon-500 blur-lg"></i>`,
+    `<i class="absolute rounded-orb bg-accent-fill/30 blur-[80px]"></i>`,
+  ]);
+  allPass("a.css", [
+    `.a { box-shadow: 0 0 0 1px var(--ring-10); }`,
+    `.b { box-shadow: inset 0 0 0 1px var(--ring-10); }`,
+    `.c { text-shadow: 2px 2px 0 var(--color-ink), -2px 0 0 var(--color-ink); }`,
+    `.d { text-shadow: none; filter: drop-shadow(0 2px 0 var(--ink)); }`,
+    `.e { transition: box-shadow var(--duration-fast); animation-duration: var(--duration-bloom); }`,
+    `:root { --shadow-edge: inset 0 0 0 1px var(--ring-10); --shadow-color: red; }`,
+  ]);
+  allPass("page.html", [`<i class="bg-scrim backdrop-blur-xl"></i>`, `<img class="blur-xl" src="/a.jpg" alt="">`, `<i class="duration-bloom ease-bloom animate-fade-in"></i>`]);
+});
+
+test("emoji: one drawn where an icon goes fails, and the message names the icon", () => {
+  eachFails("emoji", "page.html", [`<span>🚀 Start</span>`, `<a href="/" title="🔒 Locked">x</a>`, `<p>⚠️ Careful</p>`, `<p>👩🏽‍💻</p>`, `<p>🇫🇷 Français</p>`, `<p>🗑 Delete</p>`, `<p>🛡 Safe</p>`]);
+  eachFails("emoji", "a.tsx", [`const ROWS = [{ icon: "💰", name: "Budget" }];`, `const A = () => <p>{open ? "🔥" : ""}</p>;`]);
+  assert.deepEqual(failing("b.tsx", [`const row = { emoji: "🚀", icon: "🔥" };`, `const emoji = "🚀", icon = "🔥";`]), ["1 emoji", "2 emoji"]);
+  assert.match(lint({ "a.html": `<p>🚀</p>\n` }).stderr, /emoji {2}"🚀": .*icon-rocket/);
+  assert.match(lint({ "a.html": `<p>🥐</p>\n` }).stderr, /design\.bruhs\.dev\/icons/);
+});
+
+test("emoji: signs that are type, comments, patterns and text named as emoji pass", () => {
+  allPass("page.html", [`<kbd class="kbd">⌘</kbd><kbd>⇧</kbd><p>4 × 3 is 12, © 2026, ™</p>`, `<!-- 🚀 -->`]);
+  allPass("a.ts", [
+    `// 🚀`,
+    `const boats = [{ name: "Rocket", emoji: "🚀" }];`,
+    `const said = /🚀|⚓️/u;`,
+    `const EMOJI = ["🚀", "🔥", "⭐"];`,
+    `const emojis = {`,
+    `  boat: "⛵",`,
+    `  fire: "🔥",`,
+    `};`,
+    `const byName: Record<string, string> = {};`,
+    `const emojiOf: Record<string, string> = { boat: "⛵", fire: "🔥" };`,
+    `const emoji = open ? "🔥" : "⛵";`,
+  ]);
+});
+
+test("emoji and character: every icon the linter offers is in the set", () => {
+  const source = readFileSync(new URL("../scripts/lib/lint-plain.mjs", import.meta.url), "utf8");
+  const names = ["EMOJI_ICONS", "GLYPH_ICONS"].flatMap((table) => {
+    const from = source.indexOf(`const ${table} = {`);
+    assert.ok(from > 0, table);
+    return [...source.slice(from, source.indexOf("};", from)).matchAll(/": "([a-z-]+)"/g)].map((match) => match[1]);
+  });
+  assert.ok(names.length > 60, `${names.length} names`);
+  allPass("page.html", names.map((name) => `<i class="icon-${name}"></i>`));
+});
+
+test("eyebrow: a small label above a heading fails, however it is drawn", () => {
+  eachFails("eyebrow", "page.html", [
+    `<p class="text-eyebrow text-fg-tertiary">404</p>`,
+    `<p class="text-label-sm uppercase tracking-widest">Pottery</p>`,
+    `<p class="tracking-[0.2em] uppercase">Pottery</p>`,
+    `<p class="text-label-sm text-fg-tertiary">New</p><h1 class="text-h1">Learn to throw a pot</h1>`,
+    `<span class="badge tone-accent"><span class="icon-sparkle"></span>New</span> <h2>Classes</h2>`,
+    `<div class="badge"><span>New</span></div><h1>Classes</h1>`,
+    `<a class="badge tone-accent" href="/new">New: teams</a><h1>Classes</h1>`,
+  ]);
+  eachFails("eyebrow", "a.css", [`.a { text-transform: uppercase; letter-spacing: 0.1em; }`]);
+  eachFails("eyebrow", "a.tsx", [
+    `export const A = () => <div>{step && <p className="text-label-sm">Step 2</p>}<h1>Pay</h1></div>;`,
+    "export const html = `<p class=\"badge\">New</p><h1>Classes</h1>`;",
+  ]);
+  assert.deepEqual(failing("b.html", [`<p class="text-label-sm">New</p>`, `<h1>Classes</h1>`]), ["1 eyebrow"]);
+});
+
+test("eyebrow: a line under a heading, a breadcrumb and a capital in a name pass", () => {
+  allPass("page.html", [
+    `<h1>Classes</h1><p class="text-label-sm text-fg-secondary">Tuesdays at 7 PM</p>`,
+    `<nav aria-label="Breadcrumb"><ol role="list" class="breadcrumb"><li><a href="/">Home</a></li></ol></nav><h1>Classes</h1>`,
+    `<p class="text-body">Bring an apron.</p><h2>Tools</h2>`,
+    `<span class="uppercase">pdf</span><i class="tracking-wide"></i>`,
+    `<p class="text-label-sm">Updated today</p><p>One line between.</p><h2>Tools</h2>`,
+    `<span class="badge">New</span></div><div><h2>Tools</h2>`,
+    `<nav class="text-label-sm" aria-label="Breadcrumb"><a href="/">Home</a></nav><h1>Classes</h1>`,
+    `<a class="text-label-sm" href="/classes">All classes</a><h1>Learn to throw a pot</h1>`,
+    `<span class="badge absolute top-2 right-2">New</span><h3>Pottery</h3>`,
+    `<div class="grid grid-cols-[auto_1fr]"><span class="badge">2</span><h3>Pottery</h3></div>`,
+    `<span class="uppercase tracking-[-0.02em]">PDF</span><i class="uppercase tracking-[0]"></i>`,
+  ]);
+  allPass("a.css", [`.a { text-transform: uppercase; }`, `.b { text-transform: uppercase; letter-spacing: 0; }`, `.c { letter-spacing: 0.02em; }`]);
+});
+
+test("button: one that doesn't name its action fails", () => {
+  eachFails("button", "page.html", [
+    `<button type="submit" class="btn btn-primary">Submit</button>`,
+    `<button type="button">OK</button>`,
+    `<button type="button" class="btn"><span class="icon-check"></span> Confirm </button>`,
+    `<a href="/a" class="btn btn-soft">Click here</a>`,
+    `<input type="submit" value="Submit">`,
+    `<button type="button">Yes!</button>`,
+  ]);
+  eachFails("button", "a.tsx", [`export const A = () => <Button variant="soft">Okay</Button>;`, `export const B = () => <button type="button">{"Submit"}</button>;`, "export const html = `<button type=\"button\">Proceed</button>`;"]);
+  assert.match(lint({ "a.html": `<button type="submit">Submit</button>\n` }).stderr, /Send invite/);
+});
+
+test("button: one that names its action, or whose words come from elsewhere, passes", () => {
+  allPass("page.html", [
+    `<button type="submit" class="btn">Send invite</button>`,
+    `<button type="button">Continue</button><button type="button">Cancel</button>`,
+    `<p>Submit</p><a href="/ok">OK</a>`,
+    `<button type="button" aria-label="Confirm the date"><span class="icon-check"></span></button>`,
+    `<input type="text" value="Submit">`,
+    `<div class="segmented"><button type="button" aria-pressed="true">Yes</button><button type="button" aria-pressed="false">No</button></div>`,
+    `<button type="button" role="radio" aria-checked="true">Yes</button>`,
+  ]);
+  allPass("a.tsx", [`export const A = () => <button type="button">{label}</button>;`, `export const B = () => <button type="button">Confirm {name}</button>;`]);
+});
+
+test("character: marks that stand in for layout, an icon or a comma fail in words a person reads", () => {
+  eachFails("character", "page.html", [
+    `<p>On your card in 3 days — often sooner</p>`,
+    `<p>9–5</p>`,
+    `<p>38 GB • Apps</p>`,
+    `<p>38 GB · Apps</p>`,
+    `<h2>§ 1 Returns</h2>`,
+    `<p>Loading…</p>`,
+    `<a href="/a">Read on →</a>`,
+    `<p>✓ Saved</p>`,
+    `<input placeholder="Search…">`,
+    `<p title="Apps — 38 GB">x</p>`,
+    `<p>38 GB &mdash; Apps</p>`,
+    `<p>38 GB &#8226; Apps</p>`,
+    `<a href="/a">Read on &rarr;</a>`,
+    `<p>Loading&#x2026;</p>`,
+    `<p>♥ Saved</p>`,
+  ]);
+  eachFails("character", "a.tsx", [
+    `const A = () => <p>{busy ? "Scanning your disk…" : "Scan"}</p>;`,
+    `const said = "Couldn't save — try again";`,
+    "const size = `${used} · ${total}`;",
+    "const done = `Saved — ${name}`;",
+    `const B = () => <td>{price ?? "—"}</td>;`,
+    `const C = () => <p>38 GB{" · "}Apps</p>;`,
+  ]);
+  assert.match(lint({ "a.html": `<p>✓ Saved</p>\n` }).stderr, /icon-check/);
+});
+
+test("character: keys, code, comments, class lists and a mark alone in code pass", () => {
+  allPass("page.html", [
+    `<kbd class="kbd">→</kbd><kbd>↑</kbd>`,
+    `<code>a → b</code><pre><code>src/ … lib/</code></pre>`,
+    `<!-- one — two -->`,
+    `<p>It's "done", 4 − 3 × 2, 21 to 40, well-known, café</p>`,
+    `<kbd>&uarr;</kbd><p>&copy; 2026 &#8984; &amp; &nbsp;</p>`,
+  ]);
+  allPass("b.tsx", [`const A = () => <kbd className="kbd">{isMac ? "↑" : "↓"}</kbd>;`, `const B = () => <Rows cells={["—"]} between={"·"} />;`]);
+  allPass("a.mdx", ["Write `a → b` here.", "", "```html", `<p class="text-label-sm uppercase tracking-widest">src/ • lib/ 🚀 …</p>`, "```"]);
+  allPass("a.ts", [`const ELLIPSIS = "…";`, `const dash = /[–—]/;`, `// one — two`, `const line = parts.join(" · ");`]);
+  allPass("a.css", [`.a::before { content: "•"; } /* one — two */`]);
 });
 
 test("a number written out in brackets fails, as its class would", () => {

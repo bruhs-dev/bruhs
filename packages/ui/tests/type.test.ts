@@ -269,6 +269,21 @@ describe("long text", () => {
     assert.deepEqual(lines.map((line) => line.split(":")[0]).sort(), [...regular].sort());
   });
 
+  test("sets a small answer in three sizes", () => {
+    // Its headings, its text and its code. What tells one heading from the next below that is weight.
+    const small = prose.match(/\.prose-sm \{([^}]*)\}/)?.[1] ?? "";
+    const sizes = [...small.matchAll(/--prose-(?:body|code|h[1-4]): ([\d.]+)rem;/g)].map((match) => match[1]);
+    assert.equal(sizes.length, 6);
+    assert.equal(new Set(sizes).size, 3, `it takes ${[...new Set(sizes)].join(", ")}`);
+    assert.match(prose, /\.prose-sm :is\(h3, h4\) \{\s*font-weight: 600;/);
+    // Inline code and a table take the code's size, not one of their own.
+    const [code, inline] = ["code", "inline"].map((name) => small.match(new RegExp(`--prose-${name}: ([\\d.]+rem);`))?.[1]);
+    assert.ok(code, "code has no size");
+    assert.equal(inline, code);
+    assert.equal(prose.match(/font-size: var\(--prose-inline\);/g)?.length, 2);
+    assert.match(prose, /\.prose-sm :is\(h1, h2\) code \{\s*font-size: inherit;/);
+  });
+
   test("sets its headings as the type roles do", () => {
     // Each size is read from the role, so a role that changes takes the test with it until long text follows.
     const index = strip(style("base.css"));

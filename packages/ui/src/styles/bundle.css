@@ -56,7 +56,7 @@
 @source inline("rounded-{seed,grape,lychee,mango,pomelo,orb,none}");
 @source inline("rounded-{t,r,b,l,tl,tr,br,bl,s,e,ss,se,ee,es}-{seed,grape,lychee,mango,pomelo,orb,none}");
 /* A corner inside a padded one, as the guide's Nested corners writes it. */
-@source inline("rounded-[calc(var(--radius)-var(--padding))] [--radius:var(--radius-mango)] [--padding:--spacing(4)] [box-shadow:var(--shadow-bloom)]");
+@source inline("rounded-[calc(var(--radius)-var(--padding))] [--radius:var(--radius-mango)] [--padding:--spacing(4)]");
 @source inline("border{,-t,-r,-b,-l,-x,-y,-s,-e}{,-0,-2}");
 @source inline("border-{solid,dashed,dotted,none}");
 @source inline("divide-{x,y}{,-0}");
@@ -67,7 +67,7 @@
 
 /* ---- Type ---- */
 
-@source inline("text-{display-lg,display-md,display-sm,h1,h2,h3,h4,body-lg,body,body-sm,label-lg,label,label-sm,code-lg,code,code-sm,button-lg,button,button-sm,callout,eyebrow}");
+@source inline("text-{display-lg,display-md,display-sm,h1,h2,h3,h4,body-lg,body,body-sm,label-lg,label,label-sm,code-lg,code,code-sm,button-lg,button,button-sm,callout}");
 @source inline("font-{argon,krypton,neon,radon,xenon,mono,sans,light,normal,medium,semibold}");
 /* Italics with the font's own slant, and a class for each of Monaspace's joined-symbol sets. */
 @source inline("{italic,not-italic}");
@@ -125,6 +125,8 @@
 /* Stacking is by role. A number is outside the vocabulary. */
 @source inline("z-{raised,sticky,overlay,modal,popover,toast,tooltip} {isolate,isolation-auto}");
 @source inline("overflow{,-x,-y}-{auto,hidden,clip,visible,scroll} overscroll-{auto,contain,none}");
+/* The room of a scroll bar, held before there is one, so nothing moves when it comes. */
+@source inline("scrollbar-gutter-{auto,stable}");
 @source inline("{visible,invisible,sr-only,not-sr-only,focus:not-sr-only}");
 /* The way past the header for the keyboard, as the guide's Quick start writes it. */
 @source inline("focus:{fixed,top-2,left-2,z-tooltip}");

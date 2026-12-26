@@ -12,6 +12,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { loadTables } from "../src/lib/icons/load.mjs";
 import { fillNamesOf, namesOf } from "../src/lib/icons/table.mjs";
+import { FRUITS, SIGNAL_NAME, SIGNAL_VARIABLE } from "./lib/lint-colors.mjs";
+import { PLAIN_RULES } from "./lib/lint-plain.mjs";
 import { CODE, readSource, STRING, STYLE, TAG } from "./lib/lint-source.mjs";
 
 /** Every icon's name, and with -fill every name that has a fill cut, read once and only when a file names an icon. */
@@ -263,14 +265,8 @@ function bareLists({ shown = "", text, tags, strings }, inString = false, inNav 
   return found;
 }
 
-/** The seven fruits a fill can be written in. */
-const FRUITS = "lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit";
 /** The fruits the old badge recipes were written in. Rambutan's is the neutral badge. */
 const BADGE_FRUITS = `${FRUITS}|rambutan`;
-
-/** The colors that make a side border a signal: a fruit, the accent, danger, a status or a tone. A neutral divides. */
-const SIGNAL_NAME = new RegExp(`^(?:(?:${FRUITS})-\\d{2,3}|(?:accent|danger|status)(?:-[a-z]+)*)(?:/[\\w.%[\\]]+)?$`);
-const SIGNAL_VARIABLE = new RegExp(`--(?:tone-|(?:role|color)-(?:accent|danger|status)|color-(?:${FRUITS})-)`);
 
 const pixels = (size) => parseFloat(size) * (/r?em$/.test(size) ? 16 : 1);
 
@@ -348,6 +344,7 @@ function isBarDeclaration(text, at) {
 const NAMED_ANIMATION = "use a named animation: animate-fade-in, animate-rise-in, animate-drop-in or animate-pop-in, each with an -out";
 const ANIMATION_FIX = {
   spin: "use the spinner class, which slows for reduced motion",
+  ping: "a dot that marks something live holds still: size-2 rounded-orb bg-status-normal, on that one thing",
   pulse: `use the skeleton class for something that is loading, or ${NAMED_ANIMATION.slice(4)}`,
   other: NAMED_ANIMATION,
 };
@@ -521,6 +518,7 @@ const RULES = [
     find: bareLists,
     say: (name) => `"<${name}>": the theme hides a list's markers, and Safari then stops calling it a list; add role="list"`,
   },
+  ...PLAIN_RULES,
 ];
 
 const EXTENSIONS = new Set([".astro", ".tsx", ".ts", ".jsx", ".js", ".mjs", ".css", ".html", ".svelte", ".vue", ".mdx"]);
@@ -640,7 +638,7 @@ function isDeclaration(text, at) {
 
 /** What a rule can ask about the place a match is in. Each answer is worked out once, and only when it is asked. */
 function placesOf(page) {
-  const { text, kinds, strings } = page;
+  const { text, kinds, strings, tags } = page;
   const known = new Map();
   const within = (openers, at) => {
     if (!known.has(openers)) known.set(openers, stretches(page, openers));
@@ -650,6 +648,7 @@ function placesOf(page) {
     /** The file with its comments blanked, what each character of it is, and where the match is in it. */
     text,
     kinds,
+    tags,
     at,
     kind: kinds[at],
     /** The whole class list the match is in, over as many lines as it takes: an attribute, a call or an @apply. */
