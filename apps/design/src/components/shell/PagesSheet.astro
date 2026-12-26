@@ -1,7 +1,8 @@
 ---
 /**
  * The phone's pages, as a sheet that rises from the foot: every page in two columns under its groups, a second
- * tab for this page's sections and its plain text, and the theme at its foot. A native dialog, so focus stays in it and Escape closes it.
+ * tab for this page's sections and its plain text, and the theme at its foot. A native dialog, so focus stays in it and
+ * Escape closes it. Focus starts on what it holds and not on its first control, which would wear a ring nobody asked for.
  */
 import PageText from "@/components/shell/PageText.astro";
 import ThemeSwitch from "@/components/shell/ThemeSwitch.astro";
@@ -21,14 +22,17 @@ const link = "sidebar-item min-h-11";
 ---
 
 <dialog data-pages-sheet aria-label="Pages" class="sheet">
-  <div class="flex max-h-[85dvh] flex-col">
-    <div class="flex justify-center pt-2.5" aria-hidden="true"><span class="h-1 w-9 rounded-orb bg-fill-hover"></span></div>
-    <div class="flex shrink-0 items-center gap-1 pt-2 pr-1.5 pl-3">
-      <div class="segmented min-w-0 flex-1 gap-0.5 p-0.5" role="group" aria-label="Show">
+  <div tabindex="-1" autofocus data-sheet-body class="flex max-h-[85dvh] flex-col outline-none">
+    {/* The handle closes the sheet with a tap, and a swipe down from anywhere in this part does too: see `dock.ts`. So
+        there is no cross beside it. */}
+    <div data-sheet-grab class="shrink-0 touch-none px-3">
+      <button type="button" data-sheet-close aria-label="Close" class="group flex h-11 w-full items-center justify-center rounded-grape outline-offset-[-4px]">
+        <span class="h-1 w-9 rounded-orb bg-fg-tertiary transition-colors group-hover:bg-fg-secondary"></span>
+      </button>
+      <div class="segmented w-full gap-0.5 p-0.5" role="group" aria-label="Show">
         <button type="button" data-sheet-tab="pages" aria-pressed="true" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">Pages</button>
         <button type="button" data-sheet-tab="sections" aria-pressed="false" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">This page</button>
       </div>
-      <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x/20"></span></button></form>
     </div>
     <nav data-sheet-panel="pages" aria-label="Design system" class="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-3">
       {

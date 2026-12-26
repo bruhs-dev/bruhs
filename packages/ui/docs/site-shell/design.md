@@ -57,7 +57,7 @@ Below `lg` nothing sticks to the top. A page opens with the Bruh and the version
 
 A dock floats at the foot of the screen. It is one pill with three parts: the page's name, which opens the pages; search; and, on a page of tokens, the copy format, which opens a short menu. It is the key bar's place and job on a phone.
 
-The pages open as a sheet from the foot. It lists every page in two columns under its groups, so the whole site fits with little scrolling, and it ends with Agents and Changelog. A second tab lists this page's sections. The theme switch and the contrast toggle sit at the sheet's foot.
+The pages open as a sheet from the foot. It lists every page in two columns under its groups, so the whole site fits with little scrolling, and it ends with Agents and Changelog. A second tab lists this page's sections. The theme switch and the contrast toggle sit at the sheet's foot. The handle at its top closes it, with a tap or a swipe down, as a press outside and Escape do, so it has no cross.
 
 The dock keeps clear of the home indicator and hides while a text field has focus. The page leaves room for it at its end. With script off, the page's name in the dock is a link to the same list of pages at the foot of the page.
 

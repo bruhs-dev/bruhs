@@ -1,5 +1,6 @@
 /**
- * The phone's dock: its first part opens the sheet of pages, and its last a menu of the page's copy formats.
+ * The phone's dock: its first part opens the sheet of pages, which a swipe down puts away again, and its last a menu of
+ * the page's copy formats.
  * Listeners sit on `document`, so they survive the router swapping the page.
  */
 import { onPage } from "@/scripts/page";
@@ -56,9 +57,56 @@ function showTab(name: string): void {
   for (const panel of document.querySelectorAll<HTMLElement>("[data-sheet-panel]")) panel.hidden = panel.dataset.sheetPanel !== name;
 }
 
+/** A finger or a pointer on the sheet's top part: where it began, how far down it is, how fast it goes, in pixels a millisecond, and when that was. */
+interface Pull {
+  from: number;
+  by: number;
+  speed: number;
+  at: number;
+  isMoving: boolean;
+}
+let pull: Pull | undefined;
+/** Whether the last press moved the sheet. What a mouse lets go of is then clicked too, which was no press on it. */
+let hasPulled = false;
+
+document.addEventListener("pointerdown", (event) => {
+  const isOnGrab = event.target instanceof Element && event.target.closest("[data-sheet-grab]") !== null;
+  hasPulled = false;
+  pull = isOnGrab && event.isPrimary && event.button === 0 ? { from: event.clientY, by: 0, speed: 0, at: event.timeStamp, isMoving: false } : undefined;
+});
+
+document.addEventListener("pointermove", (event) => {
+  const pages = sheet();
+  if (!pull || !pages || !event.isPrimary) return;
+  const by = Math.max(0, event.clientY - pull.from);
+  // A finger is never quite still, so a tap may move a little.
+  if (!pull.isMoving && by < 8) return;
+  if (!pull.isMoving && event.target instanceof Element) event.target.closest("[data-sheet-grab]")?.setPointerCapture(event.pointerId);
+  pull = { ...pull, by, speed: (by - pull.by) / Math.max(1, event.timeStamp - pull.at), at: event.timeStamp, isMoving: true };
+  pages.style.transitionProperty = "none";
+  pages.style.translate = `0 ${by}px`;
+});
+
+/** Lets the sheet go: down when it was pulled a quarter of its height or flicked, and otherwise back up. */
+function letGo(event: PointerEvent): void {
+  const pages = sheet();
+  const last = pull;
+  pull = undefined;
+  if (!last?.isMoving || !pages) return;
+  hasPulled = true;
+  pages.style.removeProperty("transition-property");
+  pages.style.removeProperty("translate");
+  // A finger that rested before it was lifted is not flicking.
+  const isFlick = last.speed > 0.5 && event.timeStamp - last.at < 80;
+  if (event.type === "pointerup" && (isFlick || last.by > pages.offsetHeight / 4)) pages.close();
+}
+document.addEventListener("pointerup", letGo);
+document.addEventListener("pointercancel", letGo);
+
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  if (!target) return;
+  // A key's click has no detail, and is always a press.
+  if (!target || (hasPulled && event.detail > 0)) return;
   const pages = target.closest("[data-open-pages]");
   if (pages) {
     // With script the link opens the sheet. Without it, it goes to the list at the foot of the page.
@@ -70,8 +118,8 @@ document.addEventListener("click", (event) => {
   if (target.closest("[data-open-formats]")) return menu()?.hidden ? openMenu() : closeMenu();
   const tab = target.closest<HTMLElement>("[data-sheet-tab]");
   if (tab) return showTab(tab.dataset.sheetTab ?? "pages");
-  // A jump to a section, or a press on the backdrop, puts the sheet away.
-  if (target.closest("[data-sheet-jump]") || target === sheet()) sheet()?.close();
+  // The handle, a jump to a section, or a press on the backdrop puts the sheet away.
+  if (target.closest("[data-sheet-close], [data-sheet-jump]") || target === sheet()) sheet()?.close();
   closeMenu();
 });
 

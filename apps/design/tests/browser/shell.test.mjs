@@ -458,6 +458,59 @@ describe("on a phone", { skip }, () => {
     await phone.key("Escape");
   });
 
+  test("the sheet's handle closes it, with a tap, a swipe or a flick, and nothing else at its top does", async () => {
+    const open = `document.querySelector('[data-pages-sheet]').open`;
+    const settled = `document.querySelector('[data-pages-sheet]').getAnimations().length === 0`;
+    const top = `Math.round(document.querySelector('[data-pages-sheet]').getBoundingClientRect().top)`;
+    const show = async () => {
+      await phone.click("[data-open-pages]", { touch: true });
+      await phone.until(`${open} && ${settled}`);
+    };
+    /** Puts a finger down on an element, moves it down 10ms a step, and lifts it: at once, or after a rest. Says where the sheet rested. */
+    const swipe = async (selector, by, { steps = 6, rests = true } = {}) => {
+      const [x, y] = JSON.parse(await phone.run(`JSON.stringify((() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })())`));
+      // Each says its own time, so a busy machine flicks as fast as an idle one.
+      const from = Date.now() / 1000;
+      await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }], timestamp: from });
+      for (let step = 1; step <= steps; step++) await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (by * step) / steps }], timestamp: from + step / 100 });
+      if (rests) await phone.sleep(150);
+      const pulled = rests ? await phone.run(top) : undefined;
+      await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [], timestamp: from + steps / 100 + (rests ? 1 : 0.01) });
+      return pulled;
+    };
+    await phone.open("/colors", size);
+
+    await show();
+    // Focus is on what the sheet holds, so no control in it wears a ring that nobody asked for.
+    assert.equal(await phone.run("document.activeElement.matches('[data-sheet-body]')"), true);
+    assert.equal(await phone.run("document.querySelectorAll('[data-pages-sheet] [aria-label=\"Close\"]').length"), 1);
+    const rest = await phone.run(top);
+    await phone.click("[data-sheet-close]", { touch: true });
+    await phone.until(`!${open} && ${settled}`);
+
+    // A short pull follows the finger and goes back.
+    await show();
+    assert.equal(await swipe("[data-sheet-close]", 60), rest + 60, "the sheet does not follow the finger");
+    await phone.until(settled);
+    assert.deepEqual([await phone.run(open), await phone.run(top)], [true, rest]);
+
+    // A long one closes it, from the tabs as from the handle, and leaves the tab it began on alone.
+    await swipe('[data-sheet-tab="sections"]', 400);
+    await phone.until(`!${open} && ${settled}`);
+    assert.equal(await phone.run(`document.querySelector('[data-sheet-tab="pages"]').getAttribute('aria-pressed')`), "true");
+
+    // So does a flick, however short.
+    await show();
+    await swipe("[data-sheet-close]", 90, { rests: false });
+    await phone.until(`!${open} && ${settled}`);
+
+    // Open again, it is back where it was.
+    await show();
+    assert.equal(await phone.run(top), rest);
+    await phone.key("Escape");
+    await phone.until(`!${open}`);
+  });
+
   test("the sheet's second tab holds the page's sections and its plain text", async () => {
     await phone.open("/colors", size);
     await phone.click("[data-open-pages]", { touch: true });
