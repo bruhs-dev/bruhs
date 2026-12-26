@@ -1540,6 +1540,8 @@ Put `sheet` on a native `dialog` in place of `dialog`. It sits at the foot of th
 
 Use a sheet on a phone, for a short list of actions or a few settings that belong to what is under it. It is never taller than the window, and what it holds scrolls. It keeps clear of the home indicator by itself.
 
+One way out on show is enough: a Cancel row, or a handle at the top that closes the sheet on a tap and on a swipe down. A handle that does nothing is a picture, so leave it out.
+
 On a wide window a sheet as wide as the window is too much. Give it a width and center it, as in `sheet sm:mx-auto sm:max-w-md`, or use `dialog` there.
 
 ### 10.26 Toast
