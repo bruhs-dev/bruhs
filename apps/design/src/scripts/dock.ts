@@ -57,8 +57,12 @@ function showTab(name: string): void {
   for (const panel of document.querySelectorAll<HTMLElement>("[data-sheet-panel]")) panel.hidden = panel.dataset.sheetPanel !== name;
 }
 
-/** A finger or a pointer on the sheet's top part: where it began, how far down it is, how fast it goes, in pixels a millisecond, and when that was. */
+/** How far a finger may slip, in pixels, and still tap. */
+const SLIP = 8;
+
+/** A finger or a pointer on the sheet's top part: where it began, across and down, how far down it is, how fast it goes, in pixels a millisecond, and when that was. */
 interface Pull {
+  across: number;
   from: number;
   by: number;
   speed: number;
@@ -72,15 +76,14 @@ let hasPulled = false;
 document.addEventListener("pointerdown", (event) => {
   const isOnGrab = event.target instanceof Element && event.target.closest("[data-sheet-grab]") !== null;
   hasPulled = false;
-  pull = isOnGrab && event.isPrimary && event.button === 0 ? { from: event.clientY, by: 0, speed: 0, at: event.timeStamp, isMoving: false } : undefined;
+  pull = isOnGrab && event.isPrimary && event.button === 0 ? { across: event.clientX, from: event.clientY, by: 0, speed: 0, at: event.timeStamp, isMoving: false } : undefined;
 });
 
 document.addEventListener("pointermove", (event) => {
   const pages = sheet();
   if (!pull || !pages || !event.isPrimary) return;
   const by = Math.max(0, event.clientY - pull.from);
-  // A finger is never quite still, so a tap may move a little.
-  if (!pull.isMoving && by < 8) return;
+  if (!pull.isMoving && by < SLIP) return;
   if (!pull.isMoving && event.target instanceof Element) event.target.closest("[data-sheet-grab]")?.setPointerCapture(event.pointerId);
   pull = { ...pull, by, speed: (by - pull.by) / Math.max(1, event.timeStamp - pull.at), at: event.timeStamp, isMoving: true };
   pages.style.transitionProperty = "none";
@@ -102,6 +105,17 @@ function letGo(event: PointerEvent): void {
 }
 document.addEventListener("pointerup", letGo);
 document.addEventListener("pointercancel", letGo);
+
+/**
+ * Claims a swipe on the sheet's top part, whichever way it goes, as the page's own. Unclaimed, Chrome takes a flick for a
+ * scroll that runs on after it, and the next tap, such as the one that opens the sheet again, only stops that scroll:
+ * nothing is clicked.
+ */
+function claim(event: TouchEvent): void {
+  const finger = event.touches[0];
+  if (!pull || !finger || !event.cancelable) return;
+  if (Math.hypot(finger.clientX - pull.across, finger.clientY - pull.from) >= SLIP) event.preventDefault();
+}
 
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
@@ -130,4 +144,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("bruhs:format", showFormat);
-onPage(showFormat);
+onPage(() => {
+  showFormat();
+  // On the sheet's top part alone: heard from the document, it would hold up every scroll of the page.
+  document.querySelector<HTMLElement>("[data-sheet-grab]")?.addEventListener("touchmove", claim, { passive: false });
+});

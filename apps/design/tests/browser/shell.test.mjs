@@ -471,8 +471,7 @@ describe("on a phone", { skip }, () => {
     /** Puts a finger down on an element, moves it down, and lifts it: at once, or after a rest. Says where the sheet rested. */
     const swipe = async (selector, by, { steps = 6, rests = true } = {}) => {
       const [x, y] = JSON.parse(await phone.run(`JSON.stringify((() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })())`));
-      // A flick says its own times, 10ms a step, so a busy machine flicks as fast as an idle one. They have all just
-      // passed: a touch from the future would put the taps after it out of order.
+      // A flick says its own times, 10ms a step and all just passed, so a busy machine flicks as fast as an idle one.
       const from = Date.now() / 1000 - (steps + 1) / 100;
       const at = (step) => (rests ? {} : { timestamp: from + step / 100 });
       await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }], ...at(0) });
@@ -508,10 +507,16 @@ describe("on a phone", { skip }, () => {
     await swipe("[data-sheet-close]", 90, { rests: false });
     await phone.until(gone);
 
-    // Open again, it is back where it was.
+    // The next tap counts, which Chrome on Linux would otherwise take for the end of a scroll, and the sheet is back
+    // where it was.
     await show();
     assert.equal(await phone.run(top), rest);
-    await phone.key("Escape");
+
+    // A flick up leaves it where it is, and the tap after that one counts too.
+    await swipe("[data-sheet-close]", -90, { rests: false });
+    await phone.sleep(100);
+    assert.deepEqual([await phone.run(open), await phone.run(top)], [true, rest]);
+    await phone.click("[data-sheet-close]", { touch: true });
     await phone.until(gone);
   });
 
