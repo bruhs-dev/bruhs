@@ -281,6 +281,22 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-page-main] [data-rove]')].filter((group) => !group.hidden).map((group) => group.querySelectorAll('[data-icon][tabindex="0"]').length)`), [1, 1, 1]);
   });
 
+  test("in the narrowest window that shows the bar, a class is whole, a longer copy is cut short, and the bar ends where the page does", async () => {
+    await desk.open("/icons", { width: 1024, height: 900 });
+    await desk.run("localStorage.clear()");
+    await desk.until("document.documentElement.hasAttribute('data-ready')");
+    const longest = await desk.run(`(() => { const tile = ${shown}.sort((a, b) => b.id.length - a.id.length)[0]; tile.focus(); return tile.id; })()`);
+    // Focus moved by script is not told to a window that has had no key yet: one step away and back tells the bar.
+    await desk.key("ArrowRight");
+    await desk.key("ArrowLeft");
+    const bar = async () => JSON.parse(await desk.run(`JSON.stringify((() => { const bar = document.querySelector("[data-key-bar]"); const name = bar.querySelector("[data-bar-copy]"); const words = document.createRange(); const caps = [...bar.querySelectorAll(".kbd")].filter((cap) => cap.checkVisibility()); return { says: name.textContent, cut: name.scrollWidth > name.clientWidth, squeezed: caps.filter((cap) => { words.selectNodeContents(cap); return cap.getBoundingClientRect().width - words.getBoundingClientRect().width < 11.5; }).map((cap) => cap.textContent), end: Math.round(innerWidth - bar.lastElementChild.getBoundingClientRect().right) }; })())`));
+    assert.deepEqual(await bar(), { says: longest, cut: false, squeezed: [], end: 24 });
+    // F takes the next format, HTML. That is longer than its place: it gives way, and the key caps beside it don't.
+    await desk.key("f");
+    assert.deepEqual(await bar(), { says: `<span class="${longest}"></span>`, cut: true, squeezed: [], end: 24 });
+    await desk.run("localStorage.clear()");
+  });
+
   test("an icon's address opens the page on it, fetching the rest when it is not a core one", async () => {
     const inSight = `(() => { const box = document.activeElement.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; })()`;
     // Each arrival is from another page: an address that differs only after its # loads nothing, and is the last case.
@@ -319,7 +335,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-magnifying-glass");
   });
 
-  test("in search, an icon's picture sits on the middle of its row", async () => {
+  test("in search, an icon's picture sits on the middle of its row, under the icon in the field", async () => {
     await desk.open("/colors");
     await desk.key("k", { meta: true });
     await desk.until(`document.querySelector('[data-search-dialog]')?.open`);
@@ -327,8 +343,9 @@ describe("the Icons page, in a browser", { skip }, () => {
     const row = `[...document.querySelectorAll('[data-search-results] [role="option"]')].find((option) => option.textContent.includes('magnifying-glass'))`;
     await desk.until(row);
     await desk.until(`getComputedStyle(${row}.querySelector('[data-draw]')).maskImage.startsWith('url("data:image/svg+xml')`);
-    const off = await desk.run(`(() => { const option = ${row}; const picture = option.querySelector('[data-draw]').getBoundingClientRect(); const name = option.children[1].getBoundingClientRect(); return (picture.top + picture.bottom) / 2 - (name.top + name.bottom) / 2; })()`);
+    const [off, out] = await desk.run(`(() => { const option = ${row}; const picture = option.querySelector('[data-draw]').getBoundingClientRect(); const name = option.children[1].getBoundingClientRect(); const field = option.closest('[data-search-dialog]').querySelector('.palette-field [class*="icon-"]').getBoundingClientRect(); return [(picture.top + picture.bottom) / 2 - (name.top + name.bottom) / 2, picture.left - field.left]; })()`);
     assert.ok(Math.abs(off) <= 1, `the picture is ${off}px off the middle of the words beside it`);
+    assert.equal(out, 0, `the picture starts ${out}px to the right of the icon in the field`);
   });
 
   test("in search, an icon whose drawing has not come shows nothing where it will be, not a block of ink", async () => {
@@ -418,9 +435,9 @@ describe("the Icons page, in a browser", { skip }, () => {
     const [small, wide] = await desk.run(`[${shown}.filter((tile) => { const box = tile.getBoundingClientRect(); return box.width < 44 || box.height < 44; }).length, document.documentElement.scrollWidth - document.documentElement.clientWidth]`);
     assert.equal(small, 0);
     assert.equal(wide, 0);
-    // The size control is there to press, and the formats are in the dock.
-    const control = await desk.run(`(() => { const box = document.querySelector('[data-set-icon-size="20"]').getBoundingClientRect(); return [box.width >= 44, box.height >= 44]; })()`);
-    assert.deepEqual(control, [true, true]);
+    // The size control is there to press, through 44px both ways, and the formats are in the dock.
+    const control = await desk.run(`(() => { const size = document.querySelector('[data-set-icon-size="20"]'); size.scrollIntoView({ block: "center" }); const box = size.getBoundingClientRect(); return [box.width >= 44, ...[-21.9, 21.9].map((by) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2 + by) === size)]; })()`);
+    assert.deepEqual(control, [true, true, true]);
   });
 });
 

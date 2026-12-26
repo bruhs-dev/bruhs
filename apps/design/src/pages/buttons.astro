@@ -53,6 +53,7 @@ const actions = (label: 1 | 2) =>
       <p class={p}>
         Use the default size for form submissions and page actions.
         Choose <code class="code-inline">btn-sm</code> for inline actions such as "Resend code".
+        The default is 40px tall and the small one 32px, as a field and a small field are.
         Disabled buttons fade and ignore hover.
       </p>
       <Demo
@@ -72,21 +73,27 @@ const actions = (label: 1 | 2) =>
         controls={[{ label: "Busy", on: ".btn", attribute: "aria-busy", value: "true" }]}
         code={`<button type="button" class="btn btn-primary" aria-busy="true" aria-disabled="true">Save</button>
 <button type="button" class="btn btn-soft" aria-busy="true" aria-disabled="true">Scan again</button>
-<button type="button" class="btn btn-outline pl-2" aria-busy="true" aria-disabled="true"><span class="icon-arrows-clockwise"></span> Refresh</button>`}
+<button type="button" class="btn btn-outline pl-2.5" aria-busy="true" aria-disabled="true"><span class="icon-arrows-clockwise"></span> Refresh</button>`}
       />
     </Section>
 
     <Section id="with-icons">
       <p class={p}>
-        Match the padding beside the icon to the vertical padding.
+        Beside an icon the padding is 2px less than beside words: <code class="code-inline">pl-2.5</code> or <code class="code-inline">pr-2.5</code>, and <code class="code-inline">pl-2</code> or <code class="code-inline">pr-2</code> on a <code class="code-inline">btn-sm</code>.
         Use <code class="code-inline">btn-icon</code> for a square button with a 48px touch target.
         Give it an <code class="code-inline">aria-label</code> that names the action.
       </p>
       <Demo
-        controls={[{ label: "Size", on: ".btn", classes: ["", "btn-sm"], names: ["Default", "Small"] }]}
-        code={`<button type="button" class="btn btn-primary pl-2"><span class="icon-magnifying-glass"></span> Search</button>
-<button type="button" class="btn btn-outline pr-2">Choose a plan <span class="icon-caret-right"></span></button>
-<button type="button" class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x"></span></button>`}
+        previewClass="flex flex-col gap-4"
+        code={`<div class="flex flex-wrap items-center gap-3">
+  <button type="button" class="btn btn-primary pl-2.5"><span class="icon-magnifying-glass"></span> Search</button>
+  <button type="button" class="btn btn-outline pr-2.5">Choose a plan <span class="icon-caret-right"></span></button>
+  <button type="button" class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x"></span></button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+  <button type="button" class="btn btn-soft btn-sm pl-2"><span class="icon-play"></span> Scan</button>
+  <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="More"><span class="icon-dots-three"></span></button>
+</div>`}
       />
     </Section>
 
@@ -97,7 +104,7 @@ const actions = (label: 1 | 2) =>
         Both sit in the same place, so the button is as wide as the longer one and never changes size.
       </p>
       <Demo
-        code={`<button type="button" class="btn btn-outline copy-button pl-2" data-copy-text="pnpm add @bruhs/theme">
+        code={`<button type="button" class="btn btn-outline copy-button pl-2.5" data-copy-text="pnpm add @bruhs/theme">
   <span class="copy-idle"><span class="icon-copy"></span>Copy command</span>
   <span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>
@@ -112,7 +119,7 @@ const actions = (label: 1 | 2) =>
       </p>
       <Demo
         code={`<code class="code-inline" id="install">pnpm add @bruhs/theme</code>
-<button type="button" class="btn btn-ghost btn-sm copy-button" data-copy-from="install">
+<button type="button" class="btn btn-ghost btn-sm copy-button pl-2" data-copy-from="install">
   <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
   <span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>`}

@@ -8,6 +8,10 @@
  * Every colour here is a role (`--role-*`, generated into roles.css from src/lib/semantic.ts),
  * so one set of classes renders in dark, light and increased contrast. Rings are the ring ink
  * at a strength: `--ring-5`, `--ring-10`, `--ring-15` or `--ring-20`.
+ *
+ * What stands in a row of controls is one of two heights: 2.5rem, or 2rem for the small size. Each is a least
+ * height, over padding and a line that come to it or under it. So a control is as tall as the one beside it, with
+ * words in it, an icon of up to 20px, a badge or a key cap, and still grows for someone who reads at a larger size.
  */
 
 /* A popover with more in it than either side has room for. */
@@ -29,7 +33,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    /* For one that a utility makes a block, as `hidden md:block` does: its words stay in the middle too. */
+    align-content: center;
     gap: --spacing(1.5);
+    min-height: 2.5rem;
     padding: --spacing(2) --spacing(3);
     border-radius: var(--radius-grape);
     font-family: var(--font-argon), var(--font-fallback);
@@ -80,6 +87,7 @@
   }
 
   .btn-sm {
+    min-height: 2rem;
     padding: --spacing(1.5) --spacing(2.5);
     font-size: 0.75rem;
     letter-spacing: 0.025em;
@@ -87,13 +95,17 @@
 
   /* Square, icon-only. */
   .btn-icon {
+    min-width: 2.5rem;
     padding: --spacing(2);
+  }
+  .btn-sm.btn-icon {
+    min-width: 2rem;
+    padding: --spacing(1.5);
   }
 
   .btn-primary {
     background-color: var(--role-accent-fill);
     color: var(--role-on-accent-fill);
-    box-shadow: 0 0 0 1px var(--role-accent-fill);
   }
   .btn-soft {
     background-color: var(--role-accent-soft);
@@ -112,7 +124,6 @@
   .btn-danger {
     background-color: var(--role-danger-fill);
     color: var(--role-on-danger-fill);
-    box-shadow: 0 0 0 1px var(--role-danger-fill);
   }
   /* Destructive but not the page's main action — the default for delete buttons. */
   .btn-soft-danger {
@@ -124,11 +135,19 @@
   .btn-soft-danger:focus-visible {
     outline-color: var(--role-status-critical);
   }
+  /* Paper leaves a fill out, and would show a filled button as bare words. */
+  @media print {
+    .btn-primary {
+      box-shadow: inset 0 0 0 1px var(--role-accent-fill);
+    }
+    .btn-danger {
+      box-shadow: inset 0 0 0 1px var(--role-danger-fill);
+    }
+  }
 
   @media (hover: hover) {
     .btn-primary:hover:not(:disabled, [aria-disabled="true"]) {
       background-color: var(--role-accent-fill-hover);
-      box-shadow: 0 0 0 1px var(--role-accent-fill-hover);
     }
     .btn-soft:hover:not(:disabled, [aria-disabled="true"]) {
       background-color: var(--role-accent-soft-hover);
@@ -143,7 +162,6 @@
     }
     .btn-danger:hover:not(:disabled, [aria-disabled="true"]) {
       background-color: var(--role-danger-fill-hover);
-      box-shadow: 0 0 0 1px var(--role-danger-fill-hover);
     }
   }
   /*
@@ -152,11 +170,9 @@
    */
   .btn-primary:active:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--role-accent-fill-active);
-    box-shadow: 0 0 0 1px var(--role-accent-fill-active);
   }
   .btn-danger:active:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--role-danger-fill-active);
-    box-shadow: 0 0 0 1px var(--role-danger-fill-active);
   }
   .btn-soft:active:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--role-accent-soft-hover);
@@ -176,6 +192,7 @@
   .input {
     display: block;
     width: 100%;
+    min-height: 2.5rem;
     padding: --spacing(2) --spacing(3);
     border: 0;
     border-radius: var(--radius-grape);
@@ -184,7 +201,7 @@
     color: var(--role-text);
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.5;
   }
   .input::placeholder {
     color: var(--role-text-tertiary);
@@ -207,9 +224,15 @@
   textarea.input {
     resize: vertical;
   }
-  /* A file field: the browser's own button, in the look of a quiet one, clear of the file's name. */
+  /* A browser sets a textarea's words at the top of its room, so a single row fills it. */
+  textarea.input-sm[rows="1"] {
+    padding-block: --spacing(1.375);
+  }
+  /*
+   * A file field: the browser's own button, in the look of a quiet one, clear of the file's name. The browser sets it
+   * at the top of the room, so it fills the field but for 6px on each side, and 4px in a small one.
+   */
   .input[type="file"] {
-    height: calc(1.6rem + --spacing(4));
     padding: --spacing(1.5);
     color: var(--role-text-secondary);
     font-size: 0.875rem;
@@ -219,14 +242,16 @@
   .input::file-selector-button {
     margin: 0;
     margin-inline-end: --spacing(3);
-    padding: --spacing(1) --spacing(2.5);
+    min-height: 1.75rem;
+    padding: --spacing(0.5) --spacing(2.5);
     border: 0;
     border-radius: var(--radius-seed);
     background-color: var(--role-fill-hover);
     color: var(--role-text);
     font-family: var(--font-argon), var(--font-fallback);
     font-size: 0.875rem;
-    line-height: 1.5;
+    /* 4, 20 and 4: a line of 21px would leave half a pixel, and set these words off the file's name beside them. */
+    line-height: 1.25rem;
     font-weight: 500;
     cursor: pointer;
   }
@@ -245,10 +270,27 @@
   }
   /* The small field, beside a small button and as tall as one. */
   .input-sm {
-    min-height: 1.875rem;
+    min-height: 2rem;
     padding: --spacing(1) --spacing(2.5);
     font-size: 0.875rem;
     line-height: 1.5;
+  }
+  /*
+   * Safari sets a date at the top of the room it has, where the words of every other field are in the middle. So a
+   * date's line fills its field. A flex box would center it, and in Chrome leave the calendar beside the words.
+   */
+  .input-sm:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+    line-height: calc(1.5 / 0.875);
+  }
+  .input-sm[type="file"] {
+    padding: --spacing(1);
+    font-size: 0.75rem;
+  }
+  .input-sm::file-selector-button {
+    min-height: 1.5rem;
+    padding-inline: --spacing(2);
+    font-size: 0.75rem;
+    letter-spacing: 0.025em;
   }
 
   /* Field: a control with its label above and its help or its error below. A fieldset can be one. */
@@ -302,6 +344,7 @@
   .select > select {
     grid-area: 1 / 1;
     width: 100%;
+    min-height: 2.5rem;
     appearance: none;
     padding-block: --spacing(2);
     padding-inline: --spacing(3) --spacing(8);
@@ -311,7 +354,7 @@
     color: inherit;
     font-family: var(--font-neon), var(--font-fallback);
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.5;
     cursor: pointer;
   }
   .select > select:focus-visible {
@@ -344,7 +387,7 @@
     cursor: not-allowed;
   }
   .select-sm > select {
-    min-height: 1.875rem;
+    min-height: 2rem;
     padding-block: --spacing(1);
     padding-inline: --spacing(2.5) --spacing(7);
     font-size: 0.875rem;
@@ -901,7 +944,8 @@
     flex-shrink: 0;
     align-items: center;
     gap: --spacing(3);
-    padding-inline: --spacing(4) --spacing(2);
+    /* In line with the words of the rows, which are 8px and 12px in. */
+    padding-inline: --spacing(5) --spacing(2);
     border-bottom: 1px solid var(--role-hairline);
     color: var(--role-text-tertiary);
   }
@@ -983,7 +1027,7 @@
   .palette-keys {
     height: 2.5rem;
     flex-shrink: 0;
-    padding: 0 --spacing(4);
+    padding: 0 --spacing(5);
     border-top: 1px solid var(--role-hairline);
   }
   @media (pointer: fine) {
@@ -1045,6 +1089,13 @@
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1;
+  }
+  /*
+   * It is 1px taller than the room in a small button, or in a segmented control that a page makes small, and would make
+   * either 1px taller. One that a page places itself takes no room, and the margin would only move it.
+   */
+  :is(.btn-sm, .segmented-item) > .kbd:not([class~="absolute"], [class~="fixed"]) {
+    margin-block: --spacing(-0.5);
   }
 
   /*
@@ -1125,9 +1176,11 @@
     }
   }
 
-  /* Segmented control. Mark the active item with aria-pressed, aria-selected or aria-checked. */
+  /* Segmented control. Mark the active item with aria-pressed, aria-selected or aria-checked. The items stretch to
+   * its height, whatever they hold. Their words have a button's line, so they are level with one beside it. */
   .segmented {
     display: inline-flex;
+    min-height: 2.5rem;
     gap: --spacing(1);
     padding: --spacing(1);
     border-radius: var(--radius-grape);
@@ -1138,7 +1191,7 @@
     display: inline-flex;
     align-items: center;
     gap: --spacing(1.5);
-    padding: --spacing(1.5) --spacing(3);
+    padding: --spacing(1.375) --spacing(3);
     border-radius: var(--radius-seed);
     color: var(--role-text-secondary);
     font-family: var(--font-argon), var(--font-fallback);
@@ -1213,7 +1266,7 @@
   /*
    * Badge. Soft by default, in the neutral tone: Pith's badge. A tone class beside it sets the fruit, as in
    * `badge tone-pandan`. `badge-outline` drops the fill, for a quieter one. Beside an icon it takes `pl-1` or `pr-1`,
-   * as a button takes `pl-2`: no rule can see whether bare words come before an icon or after it.
+   * as a button takes `pl-2.5`: no rule can see whether bare words come before an icon or after it.
    */
   .badge {
     display: inline-flex;
@@ -1230,6 +1283,25 @@
     font-weight: 500;
     letter-spacing: 0.025em;
     white-space: nowrap;
+  }
+  /*
+   * A badge is 5px taller than a line of words. Set straight in a row it gives that back, so the row is as tall as the
+   * next, with words beside it or none. A control has its own least height, and a table's cell sets a badge on its line
+   * of words, so in those it gives back more. Not in a cell with a second badge, a line under it or a button of words:
+   * they wrap or stand below, and the badge would lie over them. Nor one that a page places itself, as a count on a
+   * button's corner: it takes no room, and would only move.
+   */
+  :is(.menu-item, .list-row, .sidebar-item, .tab, .choice, .disclosure > summary) > .badge:not([class~="absolute"], [class~="fixed"]) {
+    margin-block: --spacing(-0.625);
+  }
+  :is(.btn, .segmented-item) > .badge:not([class~="absolute"], [class~="fixed"]),
+  table.table :is(td, th):not(:has(> .badge ~ :is(.badge, br, p, div, [class~="block"]), > .btn:not(.btn-icon))) > .badge:not([class~="absolute"], [class~="fixed"]) {
+    margin-block: --spacing(-1);
+  }
+  /* A badge takes its line from the first thing in it, and an icon has none: it would stand on the cell's line by its
+     foot, and lift the badge. So where one holds an icon or a picture, every badge in the cell is set by its middle. */
+  table.table :is(td, th):has(> .badge > :is([class^="icon-"], [class*=" icon-"], svg, img), > .badge[class*="before:icon-"]) > .badge {
+    vertical-align: middle;
   }
   /* With no fill, the edge carries the badge. It is the ring at its strongest step, drawn twice: about 36%, and 75%
    * with increased contrast, where one flat percentage would stay as it was. */
@@ -1530,7 +1602,7 @@
   .toast {
     display: flex;
     max-width: 100%;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     align-items: center;
     gap: --spacing(2.5);
     padding-block: --spacing(1.5);
@@ -1877,6 +1949,12 @@
   .prose [data-scroll] {
     overflow-x: auto;
   }
+  /* It cuts off what is drawn past its edge, where the first column starts. This is the room for a link's focus ring.
+     A box with a class of its own is left as it is. */
+  .prose [data-scroll]:not([class]) {
+    margin-inline-start: --spacing(-1);
+    padding-inline-start: --spacing(1);
+  }
   .prose table {
     border-collapse: collapse;
     font-size: var(--prose-inline);
@@ -1905,6 +1983,11 @@
   }
   .prose tbody tr:last-child td {
     border-bottom: 0;
+  }
+  /* Its words start where the text around it does. `:where` leaves a table with the class its own padding. Where a cell
+     spans rows, the first cell of the next row is not in the first column, so that table keeps its padding too. */
+  .prose :where(table:not(:has([rowspan]:not([rowspan="1"])))) :is(th, td):where(:first-child) {
+    padding-inline-start: 0;
   }
 
   /*
@@ -2156,8 +2239,8 @@
 
   /*
    * Under a finger. A button keeps its look and takes room around it, 44px tall, that draws nothing. A row in a
-   * stack grows to 44px instead: room that reached over the next row would send a press to the wrong one. A field
-   * is 44px tall, and a small one is set in type a phone does not zoom the page for.
+   * stack grows to 44px instead: room that reached over the next row would send a press to the wrong one. A field and
+   * a segmented control are 44px tall, and a small field is set in type a phone does not zoom the page for.
    * Keep this block below every rule it changes: at equal specificity its sizes must win.
    */
   @media (pointer: coarse) {
@@ -2185,7 +2268,21 @@
     .input-sm,
     .select-sm > select {
       font-size: 1rem;
-      line-height: 1.6;
+      line-height: 1.5;
+    }
+    /* A date's padding and a file's button grow with the field, so each stays in the middle. */
+    .input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+      padding-block: --spacing(2.5);
+      line-height: 1.5;
+    }
+    .input[type="file"] {
+      padding: --spacing(1.5);
+    }
+    .input::file-selector-button {
+      min-height: 2rem;
+    }
+    textarea.input[rows="1"] {
+      padding-block: --spacing(2.5);
     }
     .menu-item {
       min-height: 2.75rem;
@@ -2208,13 +2305,19 @@
     .breadcrumb :is(a, button) {
       padding-block: calc((2.75rem - 1lh) / 2);
     }
+    /* 36px inside the control's 4px of padding, which is its room: a press anywhere in the 44px meets an item. */
     .segmented-item {
+      position: relative;
       min-width: 2.75rem;
-      min-height: 2.75rem;
+      min-height: 2.25rem;
       justify-content: center;
     }
-    /* A heading's button keeps its look, as a button does. Its arrow is its ::after, so the room is its ::before. */
-    table.table th > button::before {
+    /*
+     * A heading's button keeps its look, as a button does. Its arrow is its ::after, so the room is its ::before. So is
+     * an item's, whose ::after is its frame in forced colors.
+     */
+    table.table th > button::before,
+    .segmented-item::before {
       content: "";
       position: absolute;
       top: 50%;

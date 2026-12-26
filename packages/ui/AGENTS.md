@@ -73,9 +73,9 @@ Start from this. It has a header that stays, a sidebar that becomes a sheet on a
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <a href="#content" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip">Skip to the content</a>
+    <a href="#content" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:px-3">Skip to the content</a>
     <div class="isolate flex min-h-dvh flex-col">
-      <header class="sticky top-0 z-sticky flex h-14 items-center gap-2 border-b border-hairline bg-canvas px-4">
+      <header class="sticky top-0 z-sticky flex h-14 items-center gap-2 border-b border-hairline bg-canvas px-3 md:px-5 lg:px-6">
         <button type="button" class="btn btn-ghost btn-icon lg:hidden" aria-label="Menu" aria-haspopup="dialog" onclick="places.showModal()"><span class="icon-list"></span></button>
         <a href="/" class="text-label text-fg">Shop</a>
       </header>
@@ -469,8 +469,8 @@ Use the fruit radius classes below. Tailwind's default radius classes, from `rou
 | Class | Value | Use for |
 |-------|-------|---------|
 | `rounded-seed` | 4px | Tags and compact controls |
-| `rounded-grape` | 8px | Buttons, inputs, badges |
-| `rounded-lychee` | 14px | Cards, panels, sidebar items |
+| `rounded-grape` | 8px | Buttons, inputs, badges, rows |
+| `rounded-lychee` | 14px | Cards, panels |
 | `rounded-mango` | 22px | Hero tiles, media containers |
 | `rounded-pomelo` | 36px | Marketing blocks and pull quotes |
 | `rounded-orb` | full | Avatars, pills, toggles, dots |
@@ -686,7 +686,7 @@ Keep anything over a second for a splash screen or onboarding.
 
 ## 8. Spacing
 
-Use Tailwind's spacing scale, based on `--spacing: 0.25rem`. Choose the common values below for a consistent rhythm.
+Use Tailwind's spacing scale, based on `--spacing: 0.25rem`.
 
 ### Common patterns
 
@@ -700,9 +700,25 @@ Use Tailwind's spacing scale, based on `--spacing: 0.25rem`. Choose the common v
 | Section to section | `gap-12 md:gap-16` (48/64px) | Room between sections |
 | Page padding | `p-6 md:p-8` (24/32px) | More space on larger screens |
 
+### Two control heights
+
+With a mouse a row of controls is 40px tall: `btn`, `btn-icon`, `input`, `select` and `segmented`. The small size is 32px: `btn-sm`, `btn-sm btn-icon`, `input-sm` and `select-sm`. Keep to one size in a row.
+
+Each is a least height: it grows for larger text, and `h-8` does not shorten it.
+
+### One left edge
+
+Words down a page start on one line. What lights up under the pointer holds its words in, so set it back by as much. Not in a panel with no padding.
+
+| What | Set it back with |
+|---|---|
+| A list of `list-row`, or the box around a `table` | `-mx-3` |
+| A `breadcrumb` | `-ml-1.5` on its `nav` |
+| A bar that starts with a `btn-icon` | 12px less padding than the page: `px-3` over `p-6`. 8px less for a small one |
+
 ### Rules
 
-Use `gap-*` on the parent to space flex or grid children. Keep margin utilities out of that spacing.
+Use `gap-*` on the parent to space flex or grid children, and no margins.
 
 Use shorthand such as `p-4`. Split axes when a variant overrides one, as in `p-6 md:px-8`.
 
@@ -730,8 +746,6 @@ Start with the mobile layout. Use Tailwind's default breakpoints to adapt it for
 | Two to three columns | `lg:` (1024px) |
 | Three to four columns | `xl:` (1280px) |
 | Hidden navigation to visible sidebar | `lg:` (1024px) |
-| Page padding from 24px to 32px | `md:` (768px) |
-| Section gap from 48px to 64px | `md:` (768px) |
 
 ### Typography
 
@@ -741,20 +755,20 @@ Body text uses a fixed size. A dense layout that uses `text-body-sm` for text pe
 
 ### Under a finger
 
-With a coarse pointer the theme sizes its own controls. A touch screen is known by its pointer and not by its width: a tablet on its side is as wide as a laptop.
+With a coarse pointer the theme sizes its own controls. A touch screen is known by its pointer, not its width: a tablet on its side is as wide as a laptop.
 
 | Kind | What happens | Which |
 |------|--------------|-------|
 | A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`, and the button in a heading of a `table`. `btn-icon` takes 48px both ways. |
-| A row in a stack | Grows to 44px | `menu-item`, `list-row`, `sidebar-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
-| A field | 44px tall | `input`, `select`, `range`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
+| A row in a stack | Grows to 44px | `menu-item`, `list-row`, `sidebar-item`, `tab`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
+| A field | 44px tall | `input`, `select`, `range`, `segmented`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
 | A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
 
 A checkbox, a radio or a toggle takes no room it does not draw. Set it in a `choice`, whose row is the room and is as wide as its column under a finger. Outside one, give it a row 44px tall of your own.
 
-A small button's room reaches 7px above and below it, and an icon button's 8px past it on every side. Leave 8px or more between such a button and the control next to it, so a press on one never lands in the room of the other.
+A small button's room reaches 6px above and below it, and a small icon button's 8px on every side. Leave 8px or more between one and the next control, so a press on either stays on it.
 
-A control of your own needs its size written. Ask for it by the pointer: `pointer-coarse:min-h-11`.
+Size a control of your own by the pointer: `pointer-coarse:min-h-11`.
 
 ### Rules
 
@@ -766,7 +780,7 @@ Keep touch targets at least 44px square at every breakpoint.
 
 ## 10. Component patterns
 
-Use the component classes in `@bruhs/theme`. They live in `src/styles/components.css` and share the design rules across apps.
+Use the component classes in `@bruhs/theme`. They live in `src/styles/components.css`.
 
 Utilities on the same element override component defaults. Use `btn btn-primary w-full` for a full width button or `surface-card rounded-mango` for a different radius.
 
@@ -784,7 +798,7 @@ Look for a class here before you draw a control, a label or a panel of your own.
 
 ### 10.1 Buttons
 
-Use `btn` with a tone class. Add `btn-sm` for a smaller button. Use `btn-icon` for a square button that shows only an icon.
+Use `btn` with a tone class. Add `btn-sm` for a small button, `btn-icon` for a square one that shows only an icon, or both.
 
 ```html
 <button type="button" class="btn btn-primary">Save</button>
@@ -807,11 +821,11 @@ Name what a button does, in a verb and the thing it acts on. Someone who reads o
 
 Save, Cancel, Close, Back and Continue say enough where the page is plain. The linter's `button` rule reports the ones on the left.
 
-Use one `btn-primary` per page or dialog. Match its ring to its fill.
+Use one `btn-primary` per page or dialog.
 
 Use `btn-soft-danger` for destructive actions. Choose `btn-danger` when deletion is the main action.
 
-The default button is about 37px tall. `btn-sm` is about 30px. Use at most two sizes per surface.
+A button is 40px tall, and `btn-sm` is 32px. Use at most two sizes per surface.
 
 Set `disabled` on a button to prevent activation and show disabled styles. With `aria-disabled="true"`, the styles apply but your code must prevent activation. This also applies to links with `class="btn"`.
 
@@ -823,16 +837,16 @@ A button that is working carries `aria-busy="true"` and `aria-disabled="true"`. 
 
 Set both when the work starts, take both off when it ends, and ignore a press between the two. Don't use `disabled` here: it drops keyboard focus. Say how it went beside the button or in a toast. Write no spinner inside, and don't change the words to "Saving".
 
-Match the padding beside an icon to the vertical padding. Use `pl-2` for a leading icon or `pr-2` for a trailing icon.
+Beside an icon the padding is 2px less than beside words: `pl-2.5` or `pr-2.5`, and `pl-2` or `pr-2` on a `btn-sm`.
 
-Give icon buttons an `aria-label`. On a touch screen a button keeps its size and takes room around it that draws nothing: 44px tall, and 48px both ways for `btn-icon`. See Under a finger in section 9.
+Give icon buttons an `aria-label`.
 
 ```html
-<button type="button" class="btn btn-primary pl-2">
+<button type="button" class="btn btn-primary pl-2.5">
   <span class="icon-magnifying-glass"></span>
   Search
 </button>
-<button type="button" class="btn btn-outline pr-2">
+<button type="button" class="btn btn-outline pr-2.5">
   Choose a plan
   <span class="icon-caret-right"></span>
 </button>
@@ -858,7 +872,7 @@ Put `input` on a text field or a textarea. Set it in a `field` with its label: s
 
 Set `aria-invalid="true"` for the lychee error state. Point `aria-describedby` to the error message. The focus ring stays inside the field.
 
-Add `input-sm` for a small field beside a small button. It is as tall as `btn-sm`.
+Add `input-sm` for a small field beside a small button.
 
 ```html
 <input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm" />
@@ -1101,7 +1115,7 @@ Add `badge-outline` for a quieter one, with an edge and no fill.
 <span class="badge badge-outline tone-persimmon">Beta</span>
 ```
 
-Put an icon inside it at `size-3.5`. Match the padding beside the icon to the padding above it, as on a button: `pl-1` for a leading icon and `pr-1` for a trailing one.
+Put an icon inside it at `size-3.5`. Match the padding beside it to that above it: `pl-1` or `pr-1`.
 
 ```html
 <span class="badge tone-warning pl-1">
@@ -1119,6 +1133,8 @@ Mark a thing as live only while it is. Take the mark from data, put it on the on
 ```
 
 In a `menu-item`, which can be highlighted or chosen, a badge takes the stronger of its colors by itself: a neutral one the row's text color, and an outline one its soft text. Its usual colors fall under 4.5:1 on a row's fill.
+
+A badge set straight in a row, a control or a cell of one line adds no height.
 
 A badge is a label. Use a button for something that can be pressed.
 
@@ -1204,7 +1220,7 @@ The wrapper shows focus, an error and a disabled control by looking at the selec
 
 Alone, it is as wide as its longest option. In a `field` it fills the width, and `w-full` does the same anywhere else.
 
-Add `select-sm` for the small size. It is as tall as `input-sm` and `btn-sm`.
+Add `select-sm` for the small size.
 
 ```html
 <span class="select select-sm">
@@ -1337,7 +1353,7 @@ Use tabs for views that each fill the space under them. For two to four views of
 Put `breadcrumb` on the list, inside a `nav` named "Breadcrumb". The class draws the carets between the items, so none is written and none is read out. The current place carries `aria-current="page"` and is no link.
 
 ```html
-<nav aria-label="Breadcrumb">
+<nav aria-label="Breadcrumb" class="-ml-1.5">
   <ol role="list" class="breadcrumb">
     <li><a href="/">Macintosh HD</a></li>
     <li><a href="/library">Library</a></li>
@@ -1380,30 +1396,32 @@ What a disclosure holds is set in the small body type, in the secondary color, a
 
 ### 10.21 Table
 
-Put `table` on a native `table`. Rows sit on hairlines, with no stripes. Numbers sit right, with `text-right tabular-nums` on their cells. The class is written for the element. On a div the name is Tailwind's own utility, and draws nothing of this.
+Put `table` on a native `table`. Rows sit on hairlines, with no stripes. Numbers sit right, with `text-right tabular-nums` on their cells. On a div the name is Tailwind's own utility, and draws nothing of this.
 
 ```html
-<table class="table table-hover">
-  <thead>
-    <tr>
-      <th scope="col" aria-sort="none"><button type="button">Name</button></th>
-      <th scope="col">Kind</th>
-      <th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr aria-selected="true">
-      <td>Xcode</td>
-      <td>Apps</td>
-      <td class="text-right tabular-nums">38.7 GB</td>
-    </tr>
-    <tr>
-      <td>node_modules</td>
-      <td>Code</td>
-      <td class="text-right tabular-nums">12.4 GB</td>
-    </tr>
-  </tbody>
-</table>
+<div class="-mx-3 overflow-x-auto">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col" aria-sort="none"><button type="button">Name</button></th>
+        <th scope="col">Kind</th>
+        <th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr aria-selected="true">
+        <td>Xcode</td>
+        <td>Apps</td>
+        <td class="text-right tabular-nums">38.7 GB</td>
+      </tr>
+      <tr>
+        <td>node_modules</td>
+        <td>Code</td>
+        <td class="text-right tabular-nums">12.4 GB</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 ```
 
 `table-hover` lights the row under the pointer. Use it where a row opens something, with `row-link` on the link. `table-compact` is the dense one. A `caption` names the table, and a `tfoot` holds its totals.
@@ -1415,20 +1433,22 @@ A row with `aria-selected="true"` takes the selection tint. Say the choice some 
 Where a row opens something, make the whole row the target. Put `row-link` on the link in its first cell. It stretches over the row, lights with it, and puts the focus ring around it.
 
 ```html
-<table class="table table-hover">
-  <thead>
-    <tr>
-      <th scope="col">Name</th>
-      <th scope="col">Arrives</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="/shipments/1284" class="row-link">Antwerp to Bergen</a></td>
-      <td>Dec 29 <span class="badge tone-critical ml-2">Delayed</span></td>
-    </tr>
-  </tbody>
-</table>
+<div class="-mx-3 overflow-x-auto">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Arrives</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="/shipments/1284" class="row-link">Antwerp to Bergen</a></td>
+        <td>Dec 29 <span class="badge tone-critical ml-2">Delayed</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 ```
 
 Give a row one `row-link`. A checkbox or a button elsewhere in the row stays above it and can still be pressed. Leave out a "View" column: the row already does that.
@@ -1441,15 +1461,15 @@ Give a row one `row-link`. A checkbox or a button elsewhere in the row stays abo
 
 A badge in a row that can be lit or chosen takes the stronger of its colors, as it does in a `menu-item`. Other text in such a row is secondary at most.
 
-A wide table goes in a box that scrolls sideways and can take focus. A number keeps its unit beside it with `whitespace-nowrap` on its cell.
+The box scrolls a wide table sideways. With something in it to focus, such as a checkbox, it needs no `tabindex`, role or name. Otherwise it takes all three, for the keyboard:
 
 ```html
-<div class="overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
+<div class="-mx-3 overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
   <table class="table"><!-- the rows --></table>
 </div>
 ```
 
-The box is how the keyboard scrolls the table. Where the table holds something that takes focus, such as a heading that sorts or a box that chooses a row, focus already reaches inside and the box needs no `tabindex`, role or name.
+A number keeps its unit beside it with `whitespace-nowrap` on its cell.
 
 A table in long text keeps the look `prose` gives it. One that carries `table` keeps the class's look there.
 
@@ -1660,7 +1680,7 @@ Use `list-row` for a row of a list that opens something. Put it on the link or t
 </ul>
 ```
 
-The caret says that the row opens. Don't add a "View" link beside it. `-mx-3` on the list sets the words in line with the heading above, and lets the fill reach past them.
+The caret says that the row opens. Don't add a "View" link beside it.
 
 It takes the plain fill under the pointer. The row that is open now takes the selection tint: mark a link with `aria-current="true"` and a button with `aria-pressed="true"`. A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
@@ -1697,7 +1717,7 @@ Below `lg:` the sidebar goes away. Put the same links in a `sheet` that a button
 Put `copy-button` beside `btn`. `copy-idle` holds what it says at rest and `copy-done` what it says once it has copied.
 
 ```html
-<button type="button" class="btn btn-ghost btn-sm copy-button" data-copy-text="pnpm add @bruhs/theme">
+<button type="button" class="btn btn-ghost btn-sm copy-button pl-2" data-copy-text="pnpm add @bruhs/theme">
   <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
   <span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>
@@ -1991,7 +2011,7 @@ Set an explicit `type` on every button. Use `submit` to submit a form and `butto
 
 Add `role="list"` to every `<ul>` and `<ol>` that shows no markers. The theme removes them, and Safari then stops calling the element a list. A list inside a `<nav>`, one with `list-disc` or `list-decimal`, and a plain one in `prose` don't need it. The linter's `list` rule checks this.
 
-Keep touch targets at least 44px square. The theme's controls size themselves for a finger: see Under a finger in section 9. Give a control of your own its size with `pointer-coarse:min-h-11`.
+Keep touch targets at least 44px square. The theme's controls size themselves for a finger: see Under a finger in section 9.
 
 Keep a visible focus ring. Replace it before removing the default outline. Use `-outline-offset-1` on text fields to keep the ring inside.
 
@@ -2019,7 +2039,7 @@ Use icons at 16, 20 or 24 and place them directly in the layout. A size between 
 
 Set text people read in `text-body`, or in `text-body-sm` where a layout is dense. Keep `text-label-sm` for labels and notes. Use three sizes at most on one card, dialog or panel, and put no small label above a heading.
 
-Match a solid primary button's ring to its fill. Use one filled primary button per page or dialog.
+Use one filled primary button per page or dialog.
 
 Leave colored bars off the side of a card, a row or an alert. Say a state with words, and with a `badge` where the item is an exception. A neutral `border-hairline` between columns is a divider, and is fine. The linter's `edge` rule checks this.
 

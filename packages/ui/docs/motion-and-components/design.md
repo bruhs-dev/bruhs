@@ -585,7 +585,7 @@ Badge and link:
 Form controls:
 
 - **The check sits a sixteenth in from the edge of its box,** and it and a radio's dot follow the box when a utility sizes it. The prototype drew the check edge to edge, where its tip met the corner, and fixed both sizes.
-- **The small field and the small select are 30px tall,** as `btn-sm` is. The prototype's were 29px.
+- **The small field and the small select are 30px tall,** as `btn-sm` is. The prototype's were 29px. All three are 32px since 0.15.0: see [control heights](../control-heights/design.md).
 - **The knob's slide and the check's growing stop for reduced motion,** and fade. The prototype eased both for everyone, and the failure list says nothing moves for someone who asked.
 - **The three choice controls print their state.** A browser leaves backgrounds out of a print, and a chosen radio printed as an empty one.
 - **A choice is as wide as its words with a mouse, and the whole row under a finger.** A field stretches what it holds, and with a mouse the empty space beside a short choice took a press.

@@ -458,6 +458,18 @@ describe("on a phone", { skip }, () => {
     await phone.key("Escape");
   });
 
+  test("nothing in the sheet reaches past its edge, so a finger can't drag it sideways", async () => {
+    // The room around a button draws nothing, and still counts toward what a box can scroll to.
+    for (const width of [390, 320]) {
+      await phone.open("/colors", { ...size, width });
+      await phone.click("[data-open-pages]", { touch: true });
+      await phone.until("document.querySelector('[data-pages-sheet]').open");
+      const [holds, shows] = JSON.parse(await phone.run("JSON.stringify((({ scrollWidth, clientWidth }) => [scrollWidth, clientWidth])(document.querySelector('[data-pages-sheet]')))"));
+      assert.equal(holds, shows, `at ${width}px the sheet holds ${holds}px and shows ${shows}`);
+      await phone.key("Escape");
+    }
+  });
+
   test("the sheet's handle closes it, with a tap, a swipe or a flick, and nothing else at its top does", async () => {
     const open = `document.querySelector('[data-pages-sheet]').open`;
     const settled = `document.querySelector('[data-pages-sheet]').getAnimations().length === 0`;

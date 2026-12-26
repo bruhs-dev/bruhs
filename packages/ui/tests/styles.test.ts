@@ -142,6 +142,16 @@ describe("badge and link", () => {
     // the last. A rule that guessed took the padding off both sides.
     assert.equal(components.includes('.badge:has(> [class*="icon-"]'), false);
   });
+  test("a badge gives back what it is taller than a line of words, where it is set straight in a row, a control or a cell", () => {
+    // One that a page places itself, as a count on a button's corner, takes no room: the margin would only move it.
+    const badge = '.badge:not([class~="absolute"], [class~="fixed"])';
+    // 5px: 26 for the badge and 21 for the line. Deeper down it may be in a box that wraps, or in a name that is cut.
+    assert.ok(ruleOf(`:is(.menu-item, .list-row, .sidebar-item, .tab, .choice, .disclosure > summary) > ${badge}`).includes("margin-block: --spacing(-0.625);"));
+    // 8px in a control, since a small button's line is 18. A cell with a second badge, a line under it or a button of
+    // words keeps its height: the badge would lie over them.
+    const oneLine = ':not(:has(> .badge ~ :is(.badge, br, p, div, [class~="block"]), > .btn:not(.btn-icon)))';
+    assert.ok(ruleOf(`:is(.btn, .segmented-item) > ${badge},\n  table.table :is(td, th)${oneLine} > ${badge}`).includes("margin-block: --spacing(-1);"));
+  });
   test("a link takes the tone's ink or the accent, with a line at 40% of its color that is whole under the pointer", () => {
     const link = ruleOf(".link");
     assert.ok(link.includes("color: var(--tone-ink, var(--role-accent));"));
@@ -160,6 +170,54 @@ describe("badge and link", () => {
   });
   test("a badge keeps an edge in forced colors", () => {
     assert.match(forced.slice(0, forced.indexOf("outline: 1px solid CanvasText;")), /\n    \.badge,\n/);
+  });
+});
+
+describe("the two control heights", () => {
+  // Controls stand beside each other, so each is one of two heights, with words in it, an icon, a badge or a key cap. A
+  // least height, so that one with larger words in it still grows.
+  test("a button, a field, a select and a segmented control are 40px tall, and the small ones 32", () => {
+    for (const selector of [".btn", ".input", ".select > select", ".segmented"]) assert.ok(ruleOf(selector).includes("min-height: 2.5rem;"), selector);
+    for (const selector of [".btn-sm", ".input-sm", ".select-sm > select"]) assert.ok(ruleOf(selector).includes("min-height: 2rem;"), selector);
+  });
+  test("a field's words and its padding come to 40px and no more: 8, 24 and 8", () => {
+    for (const selector of [".input", ".select > select"]) {
+      for (const line of ["font-size: 1rem;", "line-height: 1.5;"]) assert.ok(ruleOf(selector).includes(line), `${selector}: ${line}`);
+    }
+  });
+  test("an icon button is as wide as it is tall, with an icon of 16px or of 20", () => {
+    for (const line of ["min-width: 2.5rem;", "padding: --spacing(2);"]) assert.ok(ruleOf(".btn-icon").includes(line), line);
+    for (const line of ["min-width: 2rem;", "padding: --spacing(1.5);"]) assert.ok(ruleOf(".btn-sm.btn-icon").includes(line), line);
+  });
+  test("a date's line fills its field, since Safari sets it at the top of any room that is left", () => {
+    const dates = ':is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"])';
+    // 4, 24 and 4 in a small field. In a full one 8, 24 and 8 already fill it, and under a finger 10, 24 and 10.
+    assert.ok(ruleOf(`.input-sm${dates}`).includes("line-height: calc(1.5 / 0.875);"));
+    for (const line of ["padding-block: --spacing(2.5);", "line-height: 1.5;"]) assert.ok(coarseRule(`.input${dates}`).includes(line), line);
+  });
+  test("a segmented control's words have a button's line, so the two round alike: 4, 5.5, 21, 5.5 and 4 come to 40px", () => {
+    assert.ok(ruleOf(".segmented").includes("padding: --spacing(1);"));
+    for (const line of ["align-items: center;", "padding: --spacing(1.375) --spacing(3);", "font-size: 0.875rem;", "line-height: 1.5;"]) assert.ok(ruleOf(".segmented-item").includes(line), line);
+    for (const line of ["font-size: 0.875rem;", "line-height: 1.5;"]) assert.ok(ruleOf(".btn").includes(line), line);
+  });
+  test("a button that a utility makes a block keeps its words in the middle", () => {
+    assert.ok(ruleOf(".btn").includes("align-content: center;"));
+  });
+  test("one row of a textarea fills its field, since a browser sets it at the top of any room that is left", () => {
+    // 5.5, 21 and 5.5 in a small field. In a full one 8, 24 and 8 already fill it, and under a finger 10, 24 and 10.
+    assert.ok(ruleOf('textarea.input-sm[rows="1"]').includes("padding-block: --spacing(1.375);"));
+    assert.ok(coarseRule('textarea.input[rows="1"]').includes("padding-block: --spacing(2.5);"));
+  });
+  test("a file field's own button is as tall as the room in its field, since the browser sets it at the top of that", () => {
+    // 6, 28 and 6, or 4, 24 and 4 in a small field. Under a finger both are 6, 32 and 6.
+    assert.ok(ruleOf(".input::file-selector-button").includes("min-height: 1.75rem;"));
+    assert.ok(ruleOf(".input-sm::file-selector-button").includes("min-height: 1.5rem;"));
+    assert.ok(coarseRule('.input[type="file"]').includes("padding: --spacing(1.5);"));
+    assert.ok(coarseRule(".input::file-selector-button").includes("min-height: 2rem;"));
+  });
+  test("nothing draws an edge outside its own box, which would make it look larger than what stands beside it", () => {
+    const outside = rulesIn(components).filter((rule) => /box-shadow: 0 0 0 /.test(rule.body)).flatMap((rule) => rule.selectors);
+    assert.deepEqual(outside, []);
   });
 });
 
@@ -192,7 +250,7 @@ describe("the form classes", () => {
   });
   test("the small field is set in the small body size, and is as tall as a small button", () => {
     for (const selector of [".input-sm", ".select-sm > select"]) {
-      for (const line of ["font-size: 0.875rem;", "line-height: 1.5;", "min-height: 1.875rem;"]) assert.ok(ruleOf(selector).includes(line), `${selector}: ${line}`);
+      for (const line of ["font-size: 0.875rem;", "line-height: 1.5;", "min-height: 2rem;"]) assert.ok(ruleOf(selector).includes(line), `${selector}: ${line}`);
     }
     assert.ok(ruleOf(".input-sm").includes("padding: --spacing(1) --spacing(2.5);"));
   });
@@ -202,7 +260,7 @@ describe("the form classes", () => {
     assert.ok(wrapper.includes("box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);"));
     const control = ruleOf(".select > select");
     // As wide as its wrapper, which also lets it narrow below its longest option.
-    for (const line of ["appearance: none;", "width: 100%;", "line-height: 1.6;"]) assert.ok(control.includes(line), line);
+    for (const line of ["appearance: none;", "width: 100%;", "line-height: 1.5;"]) assert.ok(control.includes(line), line);
     assert.ok(built(".select::after").includes(maskOf("caret-down")), "the caret is not the caret-down drawing");
     assert.ok(ruleOf(".select::after").includes("color: var(--role-text-secondary);"));
   });
@@ -730,7 +788,8 @@ describe("a toast", () => {
     const toast = ruleOf(".toast");
     for (const line of [
       "display: flex;",
-      "min-height: 2.5rem;",
+      // As tall as one with a small button in it: 6, 32 and 6.
+      "min-height: 2.75rem;",
       "align-items: center;",
       "border-radius: var(--radius-lychee);",
       "background-color: var(--role-surface-floating);",
@@ -858,7 +917,7 @@ describe("polish that newer browsers add", () => {
     const outside = components.replace(`@supports (anchor-scope: --bruhs-on) {${supporting("anchor-scope: --bruhs-on")}}`, "");
     assert.ok(outside.length < components.length - 500, "the block was not found whole");
     assert.doesNotMatch(outside, /anchor-name|anchor-scope: |anchor\(/);
-    assert.doesNotMatch(outside.slice(0, outside.indexOf("@media (forced-colors: active) {")), /\.tabs[^{]*::after|\.segmented[^{]*::before/);
+    assert.doesNotMatch(outside.slice(0, outside.indexOf("@media (forced-colors: active) {")), /\.tabs[^{]*::after|\.segmented(?!-item)[^{]*::before/);
   });
   test("in forced colors the sliding mark is the system's highlight too", () => {
     assert.ok(rulesIn(forced).some((rule) => rule.selectors.includes(".tabs::after") && rule.body.includes("border-bottom-color: Highlight;")));
@@ -953,7 +1012,7 @@ describe("a table", () => {
   });
   test("under a finger a heading's button takes room 44px tall that draws nothing, as a button does", () => {
     assert.ok(ruleOf("table.table th > button").includes("position: relative;"));
-    const room = coarseRule("table.table th > button::before");
+    const room = coarseRule("table.table th > button::before,\n    .segmented-item::before");
     for (const line of ['content: "";', "position: absolute;", "top: 50%;", "left: 0;", "width: 100%;", "height: max(100%, 2.75rem);", "translate: 0 -50%;"]) assert.ok(room.includes(line), line);
     assert.equal(components.replace(coarseBlock, "").includes("table.table th > button::before"), false, "a mouse meets the room too");
   });
@@ -1026,15 +1085,22 @@ describe("under a finger", () => {
   });
   test("a field is 44px tall, and a small one is set in type a phone does not zoom for", () => {
     holds(".input,\n    .select > select,\n    .range", "min-height: 2.75rem;");
-    holds(".input-sm,\n    .select-sm > select", "font-size: 1rem;", "line-height: 1.6;");
+    holds(".input-sm,\n    .select-sm > select", "font-size: 1rem;", "line-height: 1.5;");
   });
   test("a row in a stack grows to 44px", () => {
     holds(".menu-item", "min-height: 2.75rem;");
-    holds(".segmented-item", "min-width: 2.75rem;", "min-height: 2.75rem;", "justify-content: center;");
     // A choice keeps its control on its first line, so the room goes above and below its words.
     holds(".choice", "padding-block: calc((2.75rem - 1lh) / 2);");
     // With no words, as in a table's row, a 20px box makes a line half a pixel short of the words' own.
     holds(".choice", "min-height: 2.75rem;");
+  });
+  test("a segmented control is as tall as a field: an item is 36px, and its room is the 4px of padding around it", () => {
+    holds(".segmented-item", "position: relative;", "min-width: 2.75rem;", "min-height: 2.25rem;", "justify-content: center;");
+    // Not its ::after, which is the frame of a chosen one in forced colors.
+    holds("table.table th > button::before,\n    .segmented-item::before", 'content: "";', "position: absolute;", "top: 50%;", "left: 0;", "width: 100%;", "height: max(100%, 2.75rem);", "translate: 0 -50%;");
+    assert.equal(coarse.includes(".segmented-item::after"), false);
+    assert.match(components, /\.segmented-item:is\(\[aria-pressed="true"\], \[aria-selected="true"\], \[aria-checked="true"\]\)::after \{\n      content: "";\n      position: absolute;\n      inset: 0;/);
+    assert.equal(components.replace(coarse, "").includes(".segmented-item::before"), false);
   });
   test("a checkbox and a radio are 20px, and a toggle 44 by 24", () => {
     holds(".checkbox,\n    .radio", "width: 1.25rem;", "height: 1.25rem;");

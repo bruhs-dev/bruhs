@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.15.0 (2026-12-26)
+
+Controls that line up. A field, a select, a segmented control and a button are now one height, and what the guide has you copy starts on one left edge. Buttons are a little taller than they were, so look at a tight toolbar after you update.
+
+### Added
+
+- **Two control heights and One left edge,** in section 8 of the guide. They say how tall each control is, and how far to set back a list, a table, a breadcrumb and a bar that starts with a button.
+
+### Changed
+
+- **Every control is 40px tall, and its small size 32px.** `btn` was 37px and `btn-sm` 30px. `input` and `select` were 41.6px and their small ones 30px. `segmented` was 41px. Each is a least height, so a control still grows for larger text. One that you made shorter with `h-8` or less padding is 40px now: give it the small size, or add `min-h-8`. On a select, take `h-8` off and put `min-h-8 py-1` on the `<select>` inside. A field or a `segmented` with `min-h-8` takes `pointer-coarse:min-h-11` too, which keeps its 44px under a finger.
+- **`btn-icon` is 40px square,** from 32px. With `btn-sm` on it, it is 32px as before. With a 20px icon, the small one was 36px and is 32px now. One that you made small with `size-8` takes `btn-sm`.
+- **A filled button is as large as the one beside it.** `btn-primary` and `btn-danger` drew 1px outside their box on every side.
+- **Beside an icon a `btn` takes `pl-2.5` or `pr-2.5`,** which is 2px less than beside words. A `btn-sm` keeps `pl-2` and `pr-2`.
+- **A `segmented` is 44px tall under a finger,** as a field is. It was 52px. A press anywhere in its height still meets an item. One that wraps with a smaller gap takes `gap-y-1`.
+- **A badge adds nothing to the height of what it stands in.** It added 5px to a `btn`, a `segmented-item`, a `menu-item`, a `list-row`, a `sidebar-item`, a `tab`, a `choice`, a disclosure's summary and a cell of a `table`. Take off a negative margin of your own there. Set the badge straight in the row: inside a box or a name it still adds to the height. So does one in a cell with a second badge, a second line or a button of words, which it would lie over. Where the words after a badge wrap, give it `my-0`.
+- **A toast is 44px tall with a button in it or without.** A plain one was 40px.
+- **A command palette's field and its keys start where its rows do,** 20px in. They started at 16px.
+- **The guide's page, table and breadcrumb line up.** A page built from them was 6px to 12px out. Give the header `px-3 md:px-5 lg:px-6`, and a breadcrumb's `nav` `-ml-1.5`. The `div` around a table takes `-mx-3`, and a bare table goes in such a `div`. Leave the class off in a panel with no padding.
+- **A plain table in `prose` starts where the text around it does.** The words of its first column stood 14px in.
+- **The lines of an `input` are 24px apart,** from 25.6px, which shows in a `textarea`.
+
+### Fixed
+
+- **`input-sm` makes a file field small.** It was as tall as a full one.
+- **A date and a file under a finger stand in the middle of their field.** Safari set a date at the top of its field, up to 6px above the words beside it, and every browser did so with a file's button.
+- **A `textarea` with one row has its words in the middle.** They stood up to 6px too high.
+- **The guide's link past the header** had no room beside its words. It takes `focus:px-3`.
+- **The guide's table of radii** put sidebar items at 14px. They are 8px, as every row is.
+
 ## 0.14.0 (2026-12-26)
 
 Plain interfaces, ten more. What makes a screen look machine-made, each written beside the piece it is about, and checked by the linter where a machine can tell. Two names are gone, so read Removed first.

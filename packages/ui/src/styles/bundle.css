@@ -129,7 +129,7 @@
 @source inline("scrollbar-gutter-{auto,stable}");
 @source inline("{visible,invisible,sr-only,not-sr-only,focus:not-sr-only}");
 /* The way past the header for the keyboard, as the guide's Quick start writes it. */
-@source inline("focus:{fixed,top-2,left-2,z-tooltip}");
+@source inline("focus:{fixed,top-2,left-2,z-tooltip,px-3}");
 
 /* ---- Behaviour ---- */
 

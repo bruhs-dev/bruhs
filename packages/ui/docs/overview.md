@@ -223,6 +223,8 @@ Its design settles: where the Swift package lives and how Pith links it.
 
 **Plain interfaces, ten more** (2026-12-25, package 0.14.0). Ten further rules for what to leave out, among them glows, emoji for icons, a label above a heading and buttons that say only "OK". The theme's own glow and its `text-eyebrow` are gone, and five rules in the linter keep them from coming back. See [its design](plain-interfaces/design-second-ten.md).
 
+**Controls that line up** (2026-12-26, package 0.15.0). A field, a select, a segmented control and a button are one height, 40px or 32px, and what the guide has an app copy starts on one left edge. See [its design](control-heights/design.md).
+
 ## Risks
 
 | Risk | Held by |

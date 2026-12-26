@@ -149,7 +149,7 @@ function render(groups: SearchGroup[], query: string): void {
         option.dataset.actions = "search-actions";
       }
       const lead = document.createElement("span");
-      lead.className = "flex w-5 shrink-0 justify-center";
+      lead.className = "flex w-4 shrink-0 justify-center";
       if (record.w) {
         const swatch = document.createElement("span");
         swatch.className = "block size-4 rounded-seed inset-ring inset-ring-hairline forced-color-adjust-none";

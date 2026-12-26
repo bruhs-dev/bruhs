@@ -19,7 +19,7 @@ function snippet(html: string, code: string, lang: Language): string {
   return `<div data-snippet class="code-block overflow-hidden p-0">
 <div class="flex items-center justify-between py-1 pr-2 pl-4">
 <span class="text-label-sm text-fg-tertiary">${LABELS[lang]}</span>
-<button type="button" data-copy-text="${attribute(code)}" data-needs-script class="btn btn-ghost btn-sm copy-button">
+<button type="button" data-copy-text="${attribute(code)}" data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
 <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
 <span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>
@@ -40,6 +40,11 @@ const marked = new Marked({
   renderer: {
     code(token) {
       return snippet((token as Highlighted).html ?? "", token.text, languageOf(token));
+    },
+    // A line breaks after a minus, and `-mx-3` would read as `mx-3`, the opposite. So a class that starts with one goes
+    // to the next line whole, and breaks inside only where it is longer than a line: a phone with large text.
+    codespan(token) {
+      return /^-[a-z]/.test(token.text) && `<code class="inline-block leading-none">${attribute(token.text)}</code>`;
     },
   },
 });

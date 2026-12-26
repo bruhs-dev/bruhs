@@ -18,7 +18,10 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
  */
 const KINDS = [".btn", ".menu-item", ".list-row", ".sidebar-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a", "table.table th > button"];
 /** The kinds that are rows in a stack: under a finger each is itself 44px tall. */
-const ROWS = [".menu-item", ".list-row", ".sidebar-item", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+const ROWS = [".menu-item", ".list-row", ".sidebar-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+
+/** What the specimen has in the small size alone. */
+const FULL = '<button type="button" class="btn btn-primary">Full size</button><button type="button" class="btn btn-ghost btn-icon" aria-label="Full size, icon"><span class="icon-x"></span></button>';
 
 const measure = (within) => `(async () => {
   const sink = ${within};
@@ -67,7 +70,7 @@ const measure = (within) => `(async () => {
         // A part of the control that is placed over it, reaches past it and draws nothing: room for a finger.
         room: target.room,
         icon: control.matches(".btn-icon"),
-        small: control.matches(".input-sm, .select-sm"),
+        small: control.matches(".input-sm, .select-sm, .btn-sm"),
         alone: control.matches(".checkbox, .radio, .toggle") && !control.closest("label.choice"),
         palette: Boolean(control.closest(".palette-list")),
       });
@@ -79,6 +82,9 @@ const measure = (within) => `(async () => {
 const MEASURE = measure(`document.querySelector("[data-page-main] fieldset.field").closest("[data-theme]")`);
 /** A whole page, with the shell around it. What is not shown, such as a closed dialog's buttons, is left out, and so is a picture of a control, which is inert. */
 const MEASURE_PAGE = measure(`{ querySelectorAll: (kind) => [...document.querySelectorAll(kind)].filter((control) => !control.closest("[inert]") && control.checkVisibility({ visibilityProperty: true }) && control.getClientRects().length > 0) }`);
+
+/** How tall each segmented control of the site's own is: its theme, its formats, the size of its icons, and the two under a demo. */
+const OWN_SEGMENTED = `JSON.stringify([...document.querySelectorAll(".segmented")].filter((item) => item.checkVisibility() && !item.closest("[data-demo-preview]")).map((item) => item.getBoundingClientRect().height))`;
 
 const named = (control) => `${control.kind} "${control.words}"`;
 const of = (controls, kind) => controls.filter((control) => control.kind === kind);
@@ -97,6 +103,9 @@ for (const [what, size] of [
       assert.equal(await phone.run(`matchMedia("(pointer: coarse)").matches`), true, "the pointer is not coarse");
       await phone.run("document.fonts.ready");
       controls = JSON.parse(await phone.run(MEASURE));
+      await phone.run(`(() => { const host = document.createElement("div"); host.id = "full"; host.style.cssText = "display:flex;gap:24px;padding:24px"; host.innerHTML = ${JSON.stringify(FULL)}; document.querySelector("[data-page-main]").prepend(host); })()`);
+      controls.push(...JSON.parse(await phone.run(measure(`document.getElementById("full")`))));
+      await phone.run(`document.getElementById("full").remove()`);
     });
     after(() => phone?.close());
 
@@ -113,8 +122,10 @@ for (const [what, size] of [
     });
 
     test("a button keeps its look, and takes the room around it", () => {
-      for (const control of of(controls, ".btn")) {
-        assert.ok(control.height <= 37, `${named(control)} grew to ${control.height}px`);
+      const buttons = of(controls, ".btn");
+      for (const [small, icon] of [[true, false], [true, true], [false, false], [false, true]]) assert.ok(buttons.some((control) => control.small === small && control.icon === icon), `no ${small ? "small" : "full"} ${icon ? "icon button" : "button"} was measured`);
+      for (const control of buttons) {
+        assert.equal(control.height, control.small ? 32 : 40, named(control));
         assert.equal(control.room, true, `${named(control)} takes no room around it`);
         // An icon button is 48px both ways.
         if (control.icon) assert.ok(control.reach >= 48 && control.reachWide >= 48, `${named(control)} is reached through ${control.reachWide} by ${control.reach}px`);
@@ -133,7 +144,29 @@ for (const [what, size] of [
       for (const kind of [".input", ".select", ...ROWS]) {
         for (const control of of(controls, kind)) assert.ok(control.height >= 43.99, `${named(control)} is ${control.height}px tall`);
       }
-      for (const control of of(controls, ".segmented-item")) assert.ok(control.width >= 43.99, `${named(control)} is ${control.width}px wide`);
+    });
+
+    test("a segmented control is as tall as a field, and a press anywhere down it lands on an item", async () => {
+      for (const control of of(controls, ".segmented-item")) {
+        assert.deepEqual([control.height, control.room], [36, true], named(control));
+        assert.ok(control.width >= 43.99, `${named(control)} is ${control.width}px wide`);
+      }
+      const [heights, lands] = JSON.parse(
+        await phone.run(`(() => {
+          const host = document.createElement("div");
+          host.style.cssText = "display:flex;gap:12px";
+          host.innerHTML = '<div class="segmented"><button type="button" class="segmented-item" aria-pressed="true">Map</button><button type="button" class="segmented-item" aria-pressed="false">List</button></div><input class="input" aria-label="Name" style="width:100px" />';
+          document.querySelector("[data-page-main]").prepend(host);
+          host.scrollIntoView({ block: "center", behavior: "instant" });
+          const own = host.firstElementChild.getBoundingClientRect();
+          const lands = [...host.querySelectorAll(".segmented-item")].flatMap((item) => { const box = item.getBoundingClientRect(); return [own.top + 0.5, own.bottom - 0.5].map((y) => document.elementFromPoint(box.left + box.width / 2, y) === item); });
+          const out = [[...host.children].map((item) => item.getBoundingClientRect().height), lands];
+          host.remove();
+          return JSON.stringify(out);
+        })()`),
+      );
+      assert.deepEqual(heights, [44, 44]);
+      assert.deepEqual(lands, [true, true, true, true], "a press at the head or the foot of the control meets none of its items");
     });
 
     test("a checkbox and a radio are 20px, and a toggle 44 by 24", () => {
@@ -144,6 +177,35 @@ for (const [what, size] of [
     test("a small field is set in type a phone does not zoom for", async () => {
       const sizes = JSON.parse(await phone.run(`JSON.stringify([...document.querySelector("[data-page-main] fieldset.field").closest("[data-theme]").querySelectorAll(".input-sm, .select-sm > select")].map((field) => getComputedStyle(field).fontSize))`));
       assert.deepEqual(sizes, ["16px", "16px"]);
+    });
+
+    test("a file field's own button fills it but for 6px on every side, at both sizes", async () => {
+      // The browser sets it at the top of the room, so a field that grew alone would leave it 6px down and 10px up.
+      const got = JSON.parse(
+        await phone.run(`(() => {
+          const host = document.createElement("div");
+          host.innerHTML = '<input type="file" class="input" /><input type="file" class="input input-sm" />';
+          document.querySelector("[data-page-main]").prepend(host);
+          const out = [...host.children].map((field) => { const own = getComputedStyle(field); return [field.clientHeight, parseFloat(own.paddingTop), parseFloat(own.paddingLeft), parseFloat(getComputedStyle(field, "::file-selector-button").height)]; });
+          host.remove();
+          return JSON.stringify(out);
+        })()`),
+      );
+      for (const field of got) assert.deepEqual(field, [44, 6, 6, 32]);
+    });
+
+    test("one row of a textarea fills its field, at both sizes", async () => {
+      const got = JSON.parse(
+        await phone.run(`(() => {
+          const host = document.createElement("div");
+          host.innerHTML = '<textarea rows="1" class="input"></textarea><textarea rows="1" class="input input-sm"></textarea>';
+          document.querySelector("[data-page-main]").prepend(host);
+          const out = [...host.children].map((field) => { const own = getComputedStyle(field); return [field.clientHeight, parseFloat(own.paddingTop), parseFloat(own.lineHeight), parseFloat(own.paddingBottom)]; });
+          host.remove();
+          return JSON.stringify(out);
+        })()`),
+      );
+      for (const field of got) assert.deepEqual(field, [44, 10, 24, 10]);
     });
 
     test("a choice control takes no room around it, so a press on one box of a stack never lands on the next", async () => {
@@ -210,18 +272,17 @@ describe("under a mouse", { skip }, () => {
   });
   after(() => desk?.close());
 
-  test("nothing has grown: each control is the size it was", () => {
-    for (const control of of(controls, ".btn")) assert.ok(control.height <= 37, `${named(control)} is ${control.height}px tall`);
+  test("each control is the size it is drawn at, and none has a finger's", () => {
+    // What stands in a row of controls is one of two heights.
+    for (const kind of [".btn", ".input", ".select"]) for (const control of of(controls, kind)) assert.equal(control.height, control.small ? 32 : 40, named(control));
     // A row of a menu is 33px, and a row of a command palette 40px.
     for (const control of of(controls, ".menu-item")) assert.equal(control.height, control.palette ? 40 : 33, named(control));
     assert.ok(of(controls, ".menu-item").some((control) => control.palette) && of(controls, ".menu-item").some((control) => !control.palette), "the specimen lacks one of the two kinds of row");
     for (const kind of [".checkbox", ".radio"]) for (const control of of(controls, kind)) assert.deepEqual([control.width, control.height], [16, 16], named(control));
     for (const control of of(controls, ".toggle")) assert.deepEqual([control.width, control.height], [36, 20], named(control));
-    for (const kind of [".input", ".select"]) {
-      for (const control of of(controls, kind)) assert.ok(Math.abs(control.height - (control.small ? 30 : 41.6)) < 0.1, `${named(control)} is ${control.height}px tall`);
-    }
     for (const control of of(controls, ".choice")) assert.ok(control.height < 44, `${named(control)} is ${control.height}px tall`);
-    for (const control of of(controls, ".segmented-item")) assert.ok(control.height < 44, `${named(control)} is ${control.height}px tall`);
+    // 4px less than the control it is in, above and below.
+    for (const control of of(controls, ".segmented-item")) assert.equal(control.height, 32, named(control));
     // A tab and a summary: 14px type at 1.5, with 10px above and below. A breadcrumb's link: the same type with 2px.
     for (const kind of [".tab", ".disclosure > summary"]) for (const control of of(controls, kind)) assert.equal(control.height, 41, named(control));
     for (const control of of(controls, ".breadcrumb a")) assert.equal(control.height, 25, named(control));
@@ -235,6 +296,15 @@ describe("under a mouse", { skip }, () => {
 
   test("a press on a control still lands on that control", () => {
     for (const control of controls) assert.deepEqual(control.lands, [true, true, true, true, true], named(control));
+  });
+
+  test("the site's own segmented controls are as tall as the small buttons beside them", async () => {
+    for (const path of ["/buttons", "/icons"]) {
+      await desk.open(path, { width: 1440, height: 900 });
+      const heights = JSON.parse(await desk.run(OWN_SEGMENTED));
+      assert.ok(heights.length >= 2, `${path} shows ${heights.length}`);
+      for (const height of heights) assert.equal(height, 32, `one on ${path} is ${height}px tall`);
+    }
   });
 });
 
@@ -267,6 +337,15 @@ for (const [what, size] of [
         }
       });
     }
+
+    test("the site's own segmented controls are as tall as a field", async () => {
+      for (const path of ["/buttons", "/icons"]) {
+        await screen.open(path, { ...size, touch: true });
+        const heights = JSON.parse(await screen.run(OWN_SEGMENTED));
+        assert.ok(heights.length >= 1, `${path} shows none`);
+        for (const height of heights) assert.equal(height, 44, `one on ${path} is ${height}px tall`);
+      }
+    });
 
     test("the pages hold controls to measure", () => {
       assert.ok(seen >= 250, `only ${seen} controls were measured`);

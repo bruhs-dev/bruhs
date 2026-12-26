@@ -60,7 +60,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <button type="button" class="btn btn-soft-danger btn-sm">Remove</button>
     <button type="button" class="btn btn-outline btn-sm" disabled>Disabled</button>
     <button type="button" class="btn btn-soft btn-sm" aria-busy="true" aria-disabled="true">Save</button>
-    <button type="button" class="btn btn-ghost btn-icon" aria-label={`Close, ${label}`}>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label={`Close, ${label}`}>
       <span class="icon-x"></span>
     </button>
   </div>
@@ -125,7 +125,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     </div>
     <span class="flex items-center gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
     <code class="code-inline text-body-sm">pnpm check</code>
-    <button type="button" class="btn btn-ghost btn-sm copy-button" data-copy-text="pnpm check">
+    <button type="button" class="btn btn-ghost btn-sm copy-button pl-2" data-copy-text="pnpm check">
       <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
       <span class="copy-done"><span class="icon-check"></span>Copied</span>
     </button>
@@ -237,7 +237,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
   </nav>
 
   <!-- Where you are: a breadcrumb, tabs with their panel, and two disclosures on a hairline. -->
-  <nav aria-label={`Breadcrumb, ${label}`}>
+  <nav aria-label={`Breadcrumb, ${label}`} class="-ml-1.5">
     <ol role="list" class="breadcrumb">
       <li><a href="#breadcrumb">Macintosh HD</a></li>
       <li><a href="#breadcrumb">Library</a></li>
@@ -299,7 +299,7 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
   </ul>
 
   <!-- A dense table that can be lit: two headings that sort, a chosen row with a badge, and a row that is a link. -->
-  <div class="overflow-x-auto" role="region" aria-label={`Largest files, ${label}`} tabindex="0">
+  <div class="-mx-3 overflow-x-auto" role="region" aria-label={`Largest files, ${label}`} tabindex="0">
     <table class="table table-hover table-compact">
       <thead>
         <tr>

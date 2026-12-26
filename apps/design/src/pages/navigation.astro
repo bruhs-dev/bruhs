@@ -121,17 +121,18 @@ const ROWS = [
         Put <code class="code-inline">breadcrumb</code> on the list, inside a <code class="code-inline">nav</code> named "Breadcrumb".
         The class draws the carets, so none is written and none is read out.
         The current place says <code class="code-inline">aria-current="page"</code> and is no link. A long name is cut at 15rem.
+        <code class="code-inline whitespace-nowrap">-ml-1.5</code> on the <code class="code-inline">nav</code> sets the first place in line with the words above and below.
       </p>
       <Demo
         previewClass="flex flex-col gap-4"
-        code={`<nav aria-label="Breadcrumb">
+        code={`<nav aria-label="Breadcrumb" class="-ml-1.5">
   <ol role="list" class="breadcrumb">
     <li><a href="#breadcrumb">Macintosh HD</a></li>
     <li><a href="#breadcrumb">Library</a></li>
     <li><span aria-current="page">Caches</span></li>
   </ol>
 </nav>
-<nav aria-label="Breadcrumb, with a long name">
+<nav aria-label="Breadcrumb, with a long name" class="-ml-1.5">
   <ol role="list" class="breadcrumb">
     <li><button type="button">Macintosh HD</button></li>
     <li><button type="button">Library</button></li>
@@ -146,7 +147,7 @@ const ROWS = [
       <p class={p}>
         Put <code class="code-inline">list-row</code> on the link or the button itself, so the whole row is what a person presses.
         The caret says that it opens, so it needs no "View" beside it.
-        <code class="code-inline">-mx-3</code> on the list sets the words in line with the heading above.
+        <code class="code-inline whitespace-nowrap">-mx-3</code> on the list sets the words in line with the heading above.
         The row that is open now says <code class="code-inline">aria-current="true"</code>, as the second does here.
       </p>
       <Demo

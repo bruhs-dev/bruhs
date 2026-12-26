@@ -1,7 +1,8 @@
 ---
 /**
  * The bar along the foot of the window: the keys that work on this page, what Enter will copy, the copy format and
- * the theme. It shows where there is a keyboard to use it: from `lg`, on a device with a fine pointer.
+ * the theme. It shows where there is a keyboard to use it: from `lg`, on a device with a fine pointer. The theme waits
+ * for `xl`: a long name needs its room before that, and the switch in the header says it.
  */
 const key = (...caps: string[]) => caps;
 const tokens = [
@@ -21,16 +22,17 @@ const plain = [
 ];
 ---
 
-<aside data-key-bar data-needs-script aria-label="Keys for this page" class="fixed inset-x-0 bottom-0 z-sticky hidden h-9 items-center gap-5 border-t border-hairline bg-canvas px-4 text-label-sm whitespace-nowrap text-fg-secondary lg:pointer-fine:flex">
+<aside data-key-bar data-needs-script aria-label="Keys for this page" class="fixed inset-x-0 bottom-0 z-sticky hidden h-9 items-center gap-5 border-t border-hairline bg-canvas px-6 text-label-sm whitespace-nowrap text-fg-secondary lg:pointer-fine:flex">
   {
     [
       { on: "tokens", keys: tokens },
       { on: "pages", keys: plain },
     ].map((set) => (
-      <span data-keys-for={set.on} class="key-hints">
+      <span data-keys-for={set.on} class="key-hints min-w-0">
         {set.keys.map((entry) => (
-          <span>
-            {entry.caps.map((cap, index) => <kbd class="kbd" data-mod-key={"mod" in entry && index === 0 ? "" : undefined}>{cap}</kbd>)}
+          // A long name is cut short before the bar runs past the window. The key caps keep their size.
+          <span class={"copies" in entry ? "min-w-0" : undefined}>
+            {entry.caps.map((cap, index) => <kbd class="kbd shrink-0" data-mod-key={"mod" in entry && index === 0 ? "" : undefined}>{cap}</kbd>)}
             {entry.label}
             {"copies" in entry && <span data-bar-copy class="max-w-72 truncate text-fg" />}
           </span>
@@ -38,8 +40,8 @@ const plain = [
       </span>
     ))
   }
-  <span class="ml-auto flex items-center gap-5">
+  <span class="ml-auto flex shrink-0 items-center gap-5">
     <span data-keys-for="tokens">Copies as <span data-bar-format class="text-fg">Class</span></span>
-    <span>Theme <span data-bar-theme class="text-fg">Dark</span></span>
+    <span class="max-xl:hidden">Theme <span data-bar-theme class="text-fg">Dark</span></span>
   </span>
 </aside>

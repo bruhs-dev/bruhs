@@ -104,10 +104,34 @@ describe("long text, in a browser", { skip }, () => {
     assert.ok(wide <= room, `the line is ${wide}px wide in ${room}px`);
   });
 
-  test("a table's heading starts where its column does, and one Markdown aligns stays aligned", async () => {
+  test("a table's first column starts where the text does, a heading where its column does, and one Markdown aligns stays aligned", async () => {
     const got = await inPage('<div class="prose"><table><thead><tr><th>Piece</th><th align="right">Size</th></tr></thead><tbody><tr><td>A long enough cell</td><td align="right">12</td></tr></tbody></table></div>', '(host) => [...host.querySelectorAll("th")].map((cell) => { const range = document.createRange(); range.selectNodeContents(cell); const words = range.getBoundingClientRect(); const box = cell.getBoundingClientRect(); return [Math.round(words.left - box.left), Math.round(box.right - words.right)]; })');
-    assert.equal(got[0][0], 14, "the first heading is not at the start of its column");
+    assert.equal(got[0][0], 0, "the first heading does not start where the text around the table does");
     assert.equal(got[1][1], 14, "the heading Markdown set to the right is not there");
+  });
+
+  test("a link in a table's first column keeps its whole focus ring, inside the box that scrolls", async () => {
+    // The box cuts off what is drawn past its edge, and the column's words start where the text around it does.
+    // Chrome without a window has no focus, and so no ring, before its first key.
+    await desk.key("Tab");
+    for (const [dir, side] of [["ltr", "left"], ["rtl", "right"]]) {
+      const [ring, room, words, text] = await inPage(
+        `<div class="prose" dir="${dir}"><p>Text</p><div data-scroll><table><tbody><tr><td><a href="#row">Row</a></td></tr></tbody></table></div></div>`,
+        `(host, style, px) => { const link = host.querySelector("a"); link.focus({ focusVisible: true }); const edge = (item) => { const range = document.createRange(); range.selectNodeContents(host.querySelector(item)); return range.getBoundingClientRect().${side}; }; const { outlineStyle, outlineWidth, outlineOffset } = style("a"); return [outlineStyle === "none" ? 0 : px(outlineWidth) + px(outlineOffset), Math.abs(edge("a") - host.querySelector("[data-scroll]").getBoundingClientRect().${side}), edge("a"), edge("p")]; }`,
+      );
+      assert.ok(ring > 0, "the link drew no ring");
+      assert.ok(room >= ring, `${dir}: the ring reaches ${ring}px past the words, and the box ends ${room}px past them`);
+      assert.equal(words, text, `${dir}: the words don't start where the text does`);
+    }
+  });
+
+  test("a table whose cells span rows keeps each column's words on one line", async () => {
+    // Under a cell that spans rows, the first cell in the markup is in the second column.
+    const got = await inPage('<div class="prose"><table><tbody><tr><td rowspan="2">Apps</td><td>Xcode</td></tr><tr><td>Figma</td></tr></tbody></table></div>', '(host) => [...host.querySelectorAll("td")].map((cell) => { const range = document.createRange(); range.selectNodeContents(cell); return range.getBoundingClientRect().left; })');
+    assert.equal(got[2], got[1], `the second row's words start ${got[1] - got[2]}px to the left of the first's`);
+    // An editor writes a span of one on every cell, which spans nothing.
+    const [words, text] = await inPage('<div class="prose"><p>Text</p><table><tbody><tr><td rowspan="1" colspan="1">Apps</td></tr></tbody></table></div>', '(host) => ["td", "p"].map((name) => { const range = document.createRange(); range.selectNodeContents(host.querySelector(name)); return range.getBoundingClientRect().left; })');
+    assert.equal(words, text, "a table with a span of one does not start where the text does");
   });
 
   test("a word too long for its line breaks, in a heading as in a paragraph", async () => {

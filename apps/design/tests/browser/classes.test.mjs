@@ -130,6 +130,122 @@ describe("a badge in a row and an icon in a link, in a browser", { skip }, () =>
     assert.equal(got.inRow[3], got.text);
   });
 
+  test("a badge set straight in a row leaves it as tall as the next, beside words, beside another or alone", async () => {
+    const badge = '<span class="badge">New</span>';
+    const rows = {
+      "a menu's row": (inside) => `<button type="button" class="menu-item">${inside}</button>`,
+      "a list's row": (inside) => `<a href="#row" class="list-row">${inside}</a>`,
+      "a sidebar's row": (inside) => `<a href="#row" class="sidebar-item">${inside}</a>`,
+      "a tab": (inside) => `<button type="button" class="tab" style="display:flex">${inside}</button>`,
+      "a disclosure's summary": (inside) => `<details class="disclosure"><summary>${inside}</summary></details>`,
+      "a choice": (inside) => `<label class="choice"><input type="radio" class="radio" />${inside}</label>`,
+    };
+    const inside = { words: "Row", "words and a badge": `<span class="flex-1">Row</span>${badge}`, "words and two": `<span class="flex-1">Row</span>${badge}${badge}`, "a badge alone": badge };
+    const got = await read(Object.values(rows).flatMap((row) => Object.values(inside).map(row)).join(""), `[...host.children].map((item) => item.getBoundingClientRect().height)`);
+    Object.keys(rows).forEach((name, at) => {
+      const heights = got.slice(at * 4, at * 4 + 4);
+      assert.deepEqual(heights, Array(4).fill(heights[0]), `${name}, with ${Object.keys(inside).join(", ")}`);
+    });
+  });
+
+  // Every way to put an icon in a badge. The site has no utility for the second, so its rule comes along.
+  const withIcon = {
+    "a badge with an icon": '<span class="badge pl-1"><span class="icon-check" style="width:14px;height:14px"></span>New</span>',
+    "a badge that draws its icon itself": '<style>.before\\:icon-check::before { content: ""; width: 14px; height: 14px; }</style><span class="badge pl-1 before:icon-check">New</span>',
+    "a badge with a picture": '<span class="badge pl-1"><svg viewBox="0 0 14 14" width="14" height="14"></svg>New</span>',
+  };
+
+  test("one badge in a table's cell leaves its row as tall as the next, whatever stands beside it", async () => {
+    const badges = { "a badge": '<span class="badge">New</span>', ...withIcon };
+    const names = { "bare words": "Row", "the row's link": '<a href="#row" class="row-link">Row</a>', "a link": '<a href="#row" class="link">Row</a>', "bold words": "<strong>Row</strong>", "an icon": '<span class="icon-check"></span> Row', "a small icon button": '<button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Copy"><span class="icon-check"></span></button> Row' };
+    const table = (cell, look = "") => `<table class="table ${look}"><tbody><tr>${cell}</tr></tbody></table>`;
+    const kinds = Object.entries(names).flatMap(([name, words]) => [
+      [`${name}, in a cell`, (end) => table(`<td>${words}${end}</td>`)],
+      [`${name}, in a heading`, (end) => table(`<th scope="row">${words}${end}</th>`)],
+      [`${name}, in a compact table`, (end) => table(`<td>${words}${end}</td>`, "table-compact")],
+    ]);
+    for (const [what, badge] of Object.entries(badges)) {
+      const got = await read(kinds.flatMap(([, row]) => [row(""), row(` ${badge}`)]).join(""), `[...host.children].map((item) => item.getBoundingClientRect().height)`);
+      kinds.forEach(([name], at) => assert.equal(got[at * 2 + 1], got[at * 2], `${name}: ${got[at * 2]}px tall, and ${got[at * 2 + 1]}px with ${what}`));
+    }
+  });
+
+  test("in a table's cell a badge with an icon stands level with one without", async () => {
+    // A badge takes its line from the first thing in it, and an icon has none.
+    for (const [what, badge] of Object.entries(withIcon)) {
+      const [first, second] = await read(
+        `<table class="table"><tbody><tr><td>${badge} <span class="badge">Late</span></td></tr></tbody></table>`,
+        `[...host.querySelectorAll(".badge")].map((badge) => badge.getBoundingClientRect().top)`,
+      );
+      assert.equal(first, second, `${what} stands ${second - first}px higher`);
+    }
+  });
+
+  test("a badge in a table's cell keeps off the line under it, and off a button that wraps", async () => {
+    // The margin that saves it room on a line of words would put it over whatever comes next.
+    const badge = '<span class="badge">Late</span>';
+    const button = '<button type="button" class="btn btn-soft btn-sm">Retry</button>';
+    const cells = {
+      "a break and words": `Antwerp ${badge}<br><span>Tall letters</span>`,
+      "a paragraph": `Antwerp ${badge}<p class="text-caption">Tall letters</p>`,
+      "a box": `Antwerp ${badge}<div class="text-caption">Tall letters</div>`,
+      "a block": `Antwerp ${badge}<span class="block" style="display:block">Tall letters</span>`,
+      "a button": `${badge} ${button}`,
+      "a button before it": `${button} ${badge}`,
+    };
+    for (const look of ["", "table-compact"]) {
+      const got = await read(
+        Object.entries(cells).map(([name, cell]) => `<table class="table ${look}" style="width:${name.includes("button") ? 90 : 300}px"><tbody><tr><td>${cell}</td></tr></tbody></table>`).join(""),
+        `[...host.children].map((table) => [...table.querySelector("td").children].filter((item) => item.localName !== "br").map((item) => { const box = item.getBoundingClientRect(); return [box.top, box.bottom]; }))`,
+      );
+      Object.keys(cells).forEach((name, at) => {
+        const [[, end], [start]] = got[at];
+        assert.ok(got[at][1][0] > got[at][0][0] + 8, `${name} stands beside the badge, not under it`);
+        assert.ok(start >= end, `${look || "table"}, ${name}: the lower one starts ${end - start}px above the end of the upper one`);
+      });
+    }
+  });
+
+  test("a badge or a key cap that a page places itself stays where it was put", async () => {
+    // A count on a control's corner takes no room in it, so the margin that saves room elsewhere would only move it.
+    const placed = (name) => `<span class="${name} absolute" style="position:absolute;top:-4px;right:-4px">3</span>`;
+    const hosts = {
+      "a button": `<button type="button" class="btn btn-ghost" style="position:relative">Row${placed("badge")}</button>`,
+      "a small button": `<button type="button" class="btn btn-ghost btn-sm" style="position:relative">Row${placed("kbd")}</button>`,
+      "a segmented control's item": `<button type="button" class="segmented-item" style="position:relative">Row${placed("badge")}</button>`,
+      "a list's row": `<a href="#row" class="list-row" style="position:relative">Row${placed("badge")}</a>`,
+      "a table's cell": `<table class="table"><tbody><tr><td style="position:relative">Row${placed("badge")}</td></tr></tbody></table>`,
+    };
+    const got = await read(Object.values(hosts).join(""), `[...host.querySelectorAll(".absolute")].map((item) => item.getBoundingClientRect().top - item.parentElement.getBoundingClientRect().top)`);
+    Object.keys(hosts).forEach((name, at) => assert.equal(got[at], -4, `on ${name} it stands ${-got[at]}px over the edge, and was put 4px over it`));
+  });
+
+  test("badges that wrap don't lie over each other, in a table's cell or in a row", async () => {
+    const badges = (between) => ["Late", "Fragile", "Paid", "Held"].map((word) => `<span class="badge">${word}</span>`).join(between);
+    const got = await read(
+      [
+        `<table class="table" style="width:90px"><tbody><tr><td>${badges(" ")}</td></tr></tbody></table>`,
+        `<a href="#row" class="list-row" style="width:190px"><span class="min-w-0 flex-1">Antwerp<span class="flex flex-wrap" style="gap:4px">${badges("")}</span></span></a>`,
+        `<a href="#row" class="list-row" style="width:190px"><span class="min-w-0 flex-1">Antwerp ${badges(" ")}</span></a>`,
+        `<button type="button" class="menu-item" style="width:190px"><span class="min-w-0 flex-1">Antwerp ${badges(" ")}</span></button>`,
+      ].join(""),
+      `[...host.children].map((item) => [...item.querySelectorAll(".badge")].map((badge) => { const box = badge.getBoundingClientRect(); return [box.top, box.bottom]; }))`,
+    );
+    got.forEach((boxes, at) => {
+      const lines = boxes.filter(([top], index) => index === 0 || top > boxes[index - 1][0] + 1);
+      assert.ok(lines.length >= 2, `the badges of ${at} did not wrap`);
+      for (let line = 1; line < lines.length; line++) assert.ok(lines[line][0] >= lines[line - 1][1], `in ${at}, a line of badges starts ${lines[line - 1][1] - lines[line][0]}px above the end of the one before it`);
+    });
+  });
+
+  test("a badge inside a name that is cut to its line keeps its whole edge", async () => {
+    const got = await read(
+      ["list-row", "menu-item", "sidebar-item"].map((row) => `<a href="#row" class="${row}" style="width:300px"><span class="min-w-0 flex-1 truncate">Antwerp <span class="badge">Late</span></span></a>`).join(""),
+      `[...host.querySelectorAll(".badge")].map((badge) => { const [own, name] = [badge.getBoundingClientRect(), badge.parentElement.getBoundingClientRect()]; return [own.top - name.top, name.bottom - own.bottom]; })`,
+    );
+    for (const [over, under] of got) assert.ok(over >= 0 && under >= 0, `the name cuts ${-over}px off the top of its badge and ${-under}px off its foot`);
+  });
+
   test("a link gives an icon inside it no margin of its own, so one before the words sits right too", async () => {
     const got = await read(
       `<a href="#" class="link"><span class="icon-arrow-left mr-1"></span>Back</a><a href="#" class="link">Phosphor<span class="icon-arrow-up-right ml-1"></span></a>`,
@@ -242,13 +358,128 @@ describe("the form classes, in a browser", { skip }, () => {
     assert.deepEqual(got, ["16px", "16px", "50% 2px"]);
   });
 
-  test("a select is as tall as a field, and the two small sizes are as tall as a small button", async () => {
+  /** The markup of several controls, as an object of names, to the size of each: { name: [width, height] }. */
+  const sizesOf = async (controls) => {
+    const sizes = await inPage(Object.values(controls).join(""), `[...host.children].map((item) => { const box = item.getBoundingClientRect(); return [box.width, box.height]; })`);
+    return Object.fromEntries(Object.keys(controls).map((name, at) => [name, sizes[at]]));
+  };
+  /** An icon, at a size the site need not have a class for. */
+  const icon = (size) => `<span style="flex:none;width:${size}px;height:${size}px"></span>`;
+  const OPTIONS = "<select><option>Lychee</option><option>Durian</option></select>";
+
+  test("whatever stands in a row of controls is 40px tall, and its small size 32", async () => {
+    const usual = await sizesOf({
+      field: '<input class="input" />',
+      date: '<input type="date" class="input" />',
+      time: '<input type="time" class="input" />',
+      number: '<input type="number" class="input" />',
+      search: '<input type="search" class="input" value="fig" />',
+      file: '<input type="file" class="input" />',
+      select: `<span class="select">${OPTIONS}</span>`,
+      segmented: '<div class="segmented"><button type="button" class="segmented-item" aria-pressed="true">Day</button><button type="button" class="segmented-item" aria-pressed="false">Week</button></div>',
+      "segmented icons": `<div class="segmented"><button type="button" class="segmented-item" aria-pressed="true">${icon(16)}</button><button type="button" class="segmented-item" aria-pressed="false">${icon(16)}</button></div>`,
+      primary: '<button type="button" class="btn btn-primary">Apply</button>',
+      ghost: '<button type="button" class="btn btn-ghost">Apply</button>',
+      "link and icon": `<a href="#apply" class="btn btn-outline">${icon(16)}Apply</a>`,
+      submit: '<input type="submit" class="btn btn-soft" value="Apply" />',
+      "icon button": `<button type="button" class="btn btn-ghost btn-icon">${icon(16)}</button>`,
+      "larger icon": `<button type="button" class="btn btn-ghost btn-icon">${icon(20)}</button>`,
+      "one row of text": '<textarea rows="1" class="input"></textarea>',
+      "button and badge": '<button type="button" class="btn btn-outline">Filters<span class="badge">3</span></button>',
+      "button and key": '<button type="button" class="btn btn-outline">Search<kbd class="kbd">K</kbd></button>',
+      "segmented and badge": '<div class="segmented"><button type="button" class="segmented-item" aria-pressed="true">Late<span class="badge">3</span></button><button type="button" class="segmented-item" aria-pressed="false">All</button></div>',
+      "segmented and key": '<div class="segmented"><button type="button" class="segmented-item" aria-pressed="true">Day<kbd class="kbd">D</kbd></button><button type="button" class="segmented-item" aria-pressed="false">Week</button></div>',
+    });
+    for (const [name, [, height]] of Object.entries(usual)) assert.equal(height, 40, `${name} is ${height}px tall`);
+    const small = await sizesOf({
+      field: '<input class="input input-sm" />',
+      date: '<input type="date" class="input input-sm" />',
+      file: '<input type="file" class="input input-sm" />',
+      select: `<span class="select select-sm">${OPTIONS}</span>`,
+      button: '<button type="button" class="btn btn-soft btn-sm">Apply</button>',
+      "button and icon": `<button type="button" class="btn btn-soft btn-sm">${icon(16)}Apply</button>`,
+      "button and key": '<button type="button" class="btn btn-ghost btn-sm"><kbd class="kbd">Esc</kbd></button>',
+      "button and badge": '<button type="button" class="btn btn-soft btn-sm">Filters<span class="badge">3</span></button>',
+      "row of text": '<textarea rows="1" class="input input-sm"></textarea>',
+      "icon button": `<button type="button" class="btn btn-ghost btn-sm btn-icon">${icon(16)}</button>`,
+      "larger icon": `<button type="button" class="btn btn-ghost btn-sm btn-icon">${icon(20)}</button>`,
+      // It has no small size of its own. A page makes one with utilities, as this site does under each demo.
+      "segmented and key": '<div class="segmented" style="min-height:2rem;padding:2px"><button type="button" class="segmented-item" style="padding-block:4px;font-size:12px" aria-pressed="true">Day<kbd class="kbd">D</kbd></button></div>',
+    });
+    for (const [name, [, height]] of Object.entries(small)) assert.equal(height, 32, `a small ${name} is ${height}px tall`);
+    // An icon button is square, at both sizes.
+    assert.deepEqual([usual["icon button"], usual["larger icon"], small["icon button"], small["larger icon"]], [[40, 40], [40, 40], [32, 32], [32, 32]]);
+  });
+
+  test("a file field's own button is as far from the top of the field as from the bottom, and small in a small one", async () => {
+    // The browser sets it at the top of the room, so the two are equal only where it fills that room. Its line is 20px,
+    // which leaves whole pixels over it and under it, and its words level with the file's name.
     const got = await inPage(
-      `<input class="input" /><span class="select"><select><option>Lychee</option></select></span><input class="input input-sm" /><span class="select select-sm"><select><option>Lychee</option></select></span><button type="button" class="btn btn-soft btn-sm">Apply</button>`,
-      `[...host.children].map((item) => item.getBoundingClientRect().height)`,
+      `<input type="file" class="input" /><input type="file" class="input input-sm" />`,
+      `[...host.children].map((field) => { const [own, button] = [getComputedStyle(field), getComputedStyle(field, "::file-selector-button")]; return { room: field.clientHeight - parseFloat(own.paddingTop) - parseFloat(own.paddingBottom), button: parseFloat(button.height), line: button.lineHeight, type: [own.fontSize, button.fontSize], beside: button.paddingLeft }; })`,
     );
-    assert.equal(got[1], got[0], "a select and a field differ in height");
-    assert.deepEqual(got.slice(2), [30, 30, 30]);
+    assert.deepEqual(got, [
+      { room: 28, button: 28, line: "20px", type: ["14px", "14px"], beside: "10px" },
+      { room: 24, button: 24, line: "20px", type: ["12px", "12px"], beside: "8px" },
+    ]);
+  });
+
+  test("one row of a textarea fills its field, so its words are in the middle", async () => {
+    const got = await inPage(
+      `<textarea rows="1" class="input"></textarea><textarea rows="1" class="input input-sm"></textarea>`,
+      `[...host.children].map((field) => { const own = getComputedStyle(field); return [field.clientHeight, parseFloat(own.paddingTop), parseFloat(own.lineHeight), parseFloat(own.paddingBottom)]; })`,
+    );
+    assert.deepEqual(got, [[40, 8, 24, 8], [32, 5.5, 21, 5.5]]);
+  });
+
+  test("a button that a utility makes a block keeps its words in the middle, at both sizes", async () => {
+    // No longer a flex box, it would leave the room over its padding and its line at the foot.
+    for (const size of ["", "btn-sm"]) {
+      const [plain, block, inline] = await inPage(
+        ["", "block", "inline-block"].map((display) => `<a href="#save" class="btn btn-soft ${size}" style="display:${display}">Save</a>`).join(""),
+        `[...host.children].map((item) => { const words = document.createRange(); words.selectNodeContents(item); const [its, own] = [words.getBoundingClientRect(), item.getBoundingClientRect()]; return [its.top - own.top, own.bottom - its.bottom]; })`,
+      );
+      assert.deepEqual([block, inline], [plain, plain], size);
+    }
+  });
+
+  test("the words in a segmented control are level with the words of a button beside it", async () => {
+    // Two controls in a row share a middle, so their words are level when each has its own as far from it. Chrome
+    // rounds the room over a line down to a whole pixel: a line a 64th short of 20px once set these 1px higher.
+    const [button, link, submit, segmented] = await inPage(
+      `<button type="button" class="btn btn-ghost">Map</button><a href="#map" class="btn btn-soft">Map</a><button type="submit" class="btn btn-primary">Map</button><div class="segmented"><button type="button" class="segmented-item" aria-pressed="true">Map</button></div>`,
+      `[...host.children].map((item) => { const words = document.createRange(); words.selectNodeContents(item.querySelector("button") ?? item); const [its, own] = [words.getBoundingClientRect(), item.getBoundingClientRect()]; return its.top + its.height / 2 - own.top - own.height / 2; })`,
+    );
+    assert.deepEqual([link, submit, segmented], [button, button, button]);
+    assert.ok(Math.abs(button) <= 0.5, `a button's words are ${button}px off its middle`);
+  });
+
+  test("a control's height is the least it takes: with larger words in it, it grows and cuts nothing off", async () => {
+    const large = 'style="font-size:32px"';
+    const got = await inPage(
+      [
+        ...["btn btn-primary", "btn btn-primary btn-sm"].map((name) => `<button type="button" class="${name}" ${large}>Apply</button>`),
+        ...["input", "input input-sm"].map((name) => `<input class="${name}" ${large} value="Apply" />`),
+        ...["select", "select select-sm"].map((name) => `<span class="${name}"><select ${large}><option>Apply</option></select></span>`),
+        `<div class="segmented"><button type="button" class="segmented-item" ${large}>Apply</button></div>`,
+      ].join(""),
+      `[...host.children].map((item) => [item.className, item.getBoundingClientRect().height, [item, ...item.children].every((part) => part.scrollHeight <= part.clientHeight)])`,
+    );
+    // A line of 32px type is 46px or 48px tall. A small field has the least padding over it, 4px and 4px.
+    for (const [name, height, whole] of got) assert.ok(height >= 56 && whole, `${name} is ${height}px tall${whole ? "" : ", and its words are cut off"}`);
+  });
+
+  test("a filled button is no larger to look at than the one beside it: it draws nothing outside its box", async () => {
+    const edges = () => inPage(`<button type="button" class="btn btn-primary">Save</button><button type="button" class="btn btn-danger">Delete</button>`, `[...host.children].map((item) => { const own = getComputedStyle(item); return own.boxShadow.replace(own.backgroundColor, "its fill"); })`);
+    assert.deepEqual(await edges(), ["none", "none"]);
+    // Paper leaves out the fill, so there it has an edge in the same color, as a soft one has everywhere. That is
+    // inside its box too.
+    await desk.send("Emulation.setEmulatedMedia", { media: "print", features: [] });
+    try {
+      assert.deepEqual(await edges(), Array(2).fill("its fill 0px 0px 0px 1px inset"));
+    } finally {
+      await desk.send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    }
   });
 
   test("in a field a select fills the width, and a choice is only as wide as its words", async () => {
@@ -587,7 +818,8 @@ describe("a table, in a browser", { skip }, () => {
       `[...host.querySelectorAll("table")].map((table) => { const [th, td] = [table.querySelector("th"), table.querySelector("td")]; return { size: getComputedStyle(table).fontSize, cell: getComputedStyle(td).padding, align: getComputedStyle(td).verticalAlign, head: getComputedStyle(th).fontSize, wide: Math.round(table.getBoundingClientRect().width) === Math.round(host.querySelector(".prose").getBoundingClientRect().width) }; })`,
     );
     assert.deepEqual(got[0], { size: "14px", cell: "10px 12px", align: "middle", head: "12px", wide: true });
-    assert.deepEqual([got[1].cell, got[1].align], ["8px 14px", "top"]);
+    // Its first cell starts where the text around it does.
+    assert.deepEqual([got[1].cell, got[1].align], ["8px 14px 8px 0px", "top"]);
   });
 
   test("a heading that sorts draws the caret both ways, and an arrow once it says which way", async () => {
@@ -1232,7 +1464,8 @@ describe("toast and command palette, in a browser", { skip }, () => {
       for (const toast of got.toasts) {
         assert.ok(Math.abs(toast.right - got.corner.right) < 0.5, "a toast does not end at the corner's right edge");
         assert.ok(toast.width < 384, "a short toast is as wide as the corner");
-        assert.ok(toast.height >= 40);
+        // With a button in it or without one.
+        assert.equal(toast.height, 44);
       }
       assert.equal(got.gap, 8);
       // With no action a toast's right edge is as far from its words as its left. With one it is close to the button.
@@ -1296,7 +1529,7 @@ describe("toast and command palette, in a browser", { skip }, () => {
     await desk.key("Enter");
     await desk.until(`document.getElementById("commands").open && document.getElementById("commands").getAnimations().length === 0`);
   };
-  const PALETTE = `JSON.stringify((() => { const palette = document.getElementById("commands"); const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom }; }; const rows = [...palette.querySelectorAll(".palette-list .menu-item")]; const keys = palette.querySelector(".palette-keys"); const list = palette.querySelector(".palette-list"); return { palette: box(palette), window: [document.documentElement.getBoundingClientRect().width, innerHeight], field: box(palette.querySelector(".palette-field")).height, rows: [...new Set(rows.map((row) => row.getBoundingClientRect().height))], keys: getComputedStyle(keys).display, status: getComputedStyle(palette.querySelector(".palette-status")).display, list: [list.scrollHeight, list.clientHeight], focus: document.activeElement === palette.querySelector("input"), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => getComputedStyle(row).backgroundColor), plain: getComputedStyle(rows.find((row) => row.getAttribute("aria-selected") !== "true")).backgroundColor, padding: getComputedStyle(palette).padding, input: getComputedStyle(palette.querySelector("input")).fontSize }; })())`;
+  const PALETTE = `JSON.stringify((() => { const palette = document.getElementById("commands"); const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom }; }; const rows = [...palette.querySelectorAll(".palette-list .menu-item")]; const keys = palette.querySelector(".palette-keys"); const list = palette.querySelector(".palette-list"); return { palette: box(palette), window: [document.documentElement.getBoundingClientRect().width, innerHeight], field: box(palette.querySelector(".palette-field")).height, rows: [...new Set(rows.map((row) => row.getBoundingClientRect().height))], keys: getComputedStyle(keys).display, status: getComputedStyle(palette.querySelector(".palette-status")).display, list: [list.scrollHeight, list.clientHeight], focus: document.activeElement === palette.querySelector("input"), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => getComputedStyle(row).backgroundColor), plain: getComputedStyle(rows.find((row) => row.getAttribute("aria-selected") !== "true")).backgroundColor, starts: [".palette-field", ".palette-heading", ".menu-item", ".palette-keys"].map((part) => { const found = palette.querySelector(part); return found.getBoundingClientRect().left + parseFloat(getComputedStyle(found).paddingLeft) - palette.getBoundingClientRect().left; }), close: palette.querySelector(".palette-field button").getBoundingClientRect().height, padding: getComputedStyle(palette).padding, input: getComputedStyle(palette.querySelector("input")).fontSize }; })())`;
 
   test("an open palette is a column near the top of the window: a field 52px tall, rows 40px, and the keys that work in it", async () => {
     await desk.open("/overlays", { width: 1280, height: 900 });
@@ -1307,6 +1540,9 @@ describe("toast and command palette, in a browser", { skip }, () => {
     assert.ok(Math.abs(got.palette.left - (got.window[0] - 640) / 2) < 0.6, "the palette is not in the middle of the window");
     assert.equal(got.field, 52);
     assert.deepEqual(got.rows, [40]);
+    // The field's icon, a heading's words, a row's and the first key all start 20px in.
+    assert.deepEqual(got.starts, [20, 20, 20, 20]);
+    assert.equal(got.close, 32, "the close button is not as tall as a small button");
     assert.equal(got.padding, "0px");
     assert.equal(got.input, "16px");
     assert.equal(got.keys, "flex");

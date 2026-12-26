@@ -1,8 +1,10 @@
 ---
+import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
 
 // Patterns of Tailwind's own steps: the theme adds no spacing tokens.
@@ -50,6 +52,86 @@ const patterns = [
           ))
         }
       </div>
+    </Section>
+
+    <Section id="control-heights">
+      <p class={p}>
+        What stands in a row of controls is 40px tall, and the small size is 32px. Keep to one size in a row.
+        Each is a least height, so a control grows for larger text.
+        Under a finger a field and a segmented control are 44px tall. A button keeps its size and takes room around it.
+      </p>
+      <Demo
+        previewClass="flex flex-col gap-6"
+        code={`<div class="flex flex-wrap items-center gap-3">
+  <input class="input w-44" name="search" placeholder="Search orders" aria-label="Search orders" />
+  <span class="select">
+    <select name="status" aria-label="Status">
+      <option>Any status</option>
+      <option>Late</option>
+    </select>
+  </span>
+  <div class="segmented" role="group" aria-label="View">
+    <button type="button" class="segmented-item" aria-pressed="true">List</button>
+    <button type="button" class="segmented-item" aria-pressed="false">Map</button>
+  </div>
+  <button type="button" class="btn btn-outline btn-icon" aria-label="Refresh"><span class="icon-arrows-clockwise"></span></button>
+  <button type="button" class="btn btn-primary">Create order</button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+  <input class="input input-sm w-44" name="filter" placeholder="Filter" aria-label="Filter" />
+  <span class="select select-sm">
+    <select name="sort" aria-label="Sort">
+      <option>By date</option>
+      <option>By price</option>
+    </select>
+  </span>
+  <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="More"><span class="icon-dots-three"></span></button>
+  <button type="button" class="btn btn-soft btn-sm">Apply</button>
+</div>`}
+      />
+    </Section>
+
+    <Section id="left-edge">
+      <p class={p}>
+        Words down a page start on one line.
+        A row that lights up holds its words in from its edge, so set it back by as much:
+        <code class="code-inline whitespace-nowrap">-mx-3</code> on a list or round a table, and <code class="code-inline whitespace-nowrap">-ml-1.5</code> on a breadcrumb.
+        Leave both off in a panel with no padding.
+      </p>
+      <Demo
+        previewClass="flex flex-col gap-4"
+        code={`<nav aria-label="Breadcrumb, orders" class="-ml-1.5">
+  <ol role="list" class="breadcrumb">
+    <li><a href="#left-edge">Shop</a></li>
+    <li><span aria-current="page">Orders</span></li>
+  </ol>
+</nav>
+<h3 class="text-h3">Orders</h3>
+<ul role="list" class="-mx-3 flex flex-col">
+  <li><a href="#left-edge" class="list-row"><span class="min-w-0 flex-1 truncate">Antwerp to Bergen</span><span class="icon-caret-right text-fg-secondary"></span></a></li>
+  <li><a href="#left-edge" class="list-row"><span class="min-w-0 flex-1 truncate">Hanoi to Lyon</span><span class="badge tone-critical">Late</span><span class="icon-caret-right text-fg-secondary"></span></a></li>
+</ul>
+<div class="-mx-3 overflow-x-auto" role="region" aria-label="Costs" tabindex="0">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Cost</th>
+        <th scope="col" class="text-right">Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Freight</td>
+        <td class="text-right whitespace-nowrap tabular-nums">$1,284</td>
+      </tr>
+      <tr>
+        <td>Insurance</td>
+        <td class="text-right whitespace-nowrap tabular-nums">$96</td>
+      </tr>
+    </tbody>
+  </table>
+</div>`}
+      />
     </Section>
 
     <Section id="rules">

@@ -368,7 +368,7 @@ test("the guide says what the theme does under a finger, and no longer sizes a c
   const body = sections(guide).find((section) => section.title === "Under a finger")?.body ?? "";
   assert.ok(body, "the guide has no section on sizes under a finger");
   // Each kind the theme sizes, and what it does to it.
-  for (const text of ["`btn`", "`btn-icon`", "`menu-item`", "`segmented-item`", "`choice`", "`input`", "`select`", "`input-sm`", "`checkbox`", "`radio`", "`toggle`", "44px", "48px", "20px", "44 by 24"]) assert.ok(body.includes(text), `the section lacks ${text}`);
+  for (const text of ["`btn`", "`btn-icon`", "`menu-item`", "`segmented`", "`choice`", "`input`", "`select`", "`input-sm`", "`checkbox`", "`radio`", "`toggle`", "44px", "48px", "20px", "44 by 24"]) assert.ok(body.includes(text), `the section lacks ${text}`);
   // A control of an app's own still needs its size written, and by the pointer.
   assert.ok(body.includes("pointer-coarse:min-h-11"));
   // Stacked buttons: how far a small one's room reaches.
@@ -422,8 +422,17 @@ test("the 0.8.0 entry reads as one entry: what was added, what changed, and what
 
 test("the guide's sizes and promises are the ones the stylesheet keeps", () => {
   const body = (title: string): string => sections(guide).find((section) => section.title === title)?.body ?? "";
-  // A button is 37px and a small one 30px: 14px and 12px type at 1.5, with 8px and 6px above and below.
-  assert.match(body("10.1 Buttons"), /about 37px tall\. `btn-sm` is about 30px\./);
+  // What stands in a row of controls is one of two heights. Section 8 names every class of each, and what sets a
+  // padded thing back to the page's left edge.
+  const [usual, small = ""] = body("Two control heights").split("The small size is");
+  assert.match(usual, /40px/);
+  assert.match(small, /^ 32px/);
+  for (const name of ["btn", "btn-icon", "input", "select", "segmented"]) assert.ok(usual.includes(`\`${name}\``), `40px lacks ${name}`);
+  for (const name of ["btn-sm", "btn-sm btn-icon", "input-sm", "select-sm"]) assert.ok(small.includes(`\`${name}\``), `32px lacks ${name}`);
+  // Each is a least height, so the utility someone reaches for first does nothing.
+  assert.match(small, /`h-8` does not shorten it/);
+  assert.match(body("10.1 Buttons"), /40px tall, and `btn-sm` is 32px\./);
+  for (const text of ["`-mx-3`", "`-ml-1.5`", "`px-3` over `p-6`"]) assert.ok(body("One left edge").includes(text), `One left edge lacks ${text}`);
   // With a mouse a choice ends at its words. Under a finger it is the whole row.
   assert.doesNotMatch(body("10.15 Checkbox"), /A press anywhere on the row/);
   assert.match(body("10.15 Checkbox"), /Under a finger/);
@@ -441,6 +450,25 @@ test("the guide's sizes and promises are the ones the stylesheet keeps", () => {
   assert.match(body("Under a finger"), /`choice`/);
   // What an entrance leaves behind, and what moves with an element that moves.
   assert.match(body("Enter and leave"), /fixed/);
+});
+
+test("the guide's own markup starts on one left edge, since a page is built by copying it", () => {
+  const markup = [...whole.matchAll(/```html\n([\s\S]*?)```/g)].map((match) => match[1]);
+  const having = (pattern: RegExp) => markup.filter((block) => pattern.test(block));
+  const tables = having(/<table class="table/);
+  assert.ok(tables.length >= 3, `only ${tables.length} tables were read`);
+  for (const block of tables) assert.match(block, /<div class="-mx-3 overflow-x-auto"[^>]*>\s*<table class="table/, block);
+  for (const block of having(/class="breadcrumb/)) assert.match(block, /<nav aria-label="Breadcrumb" class="-ml-1\.5">/, block);
+  // A list on a page. One in a sidebar, a menu or a sheet stands in that thing's own padding.
+  for (const block of having(/class="list-row"/)) assert.match(block, /<ul role="list" class="-mx-3 /, block);
+  // The first page: 12px less than `p-6 md:p-8` puts the menu's icon over the words, and from lg the name over the
+  // sidebar's, which stand 12px into its `p-3`.
+  const first = markup.find((block) => block.includes("<!doctype html>")) ?? "";
+  assert.match(first, /<header class="[^"]*\bpx-3 md:px-5 lg:px-6">/);
+  assert.match(first, /<main [^>]*class="[^"]*\bp-6 outline-none md:p-8">/);
+  assert.match(first, /<nav class="sidebar [^"]*\bp-3 lg:flex"/);
+  // `not-sr-only` takes a button's padding off, and the way past the header is read by whoever it shows for.
+  assert.match(first, /<a href="#content" class="[^"]*\bfocus:px-3"/);
 });
 
 const bodyOf = (title: string): string => sections(guide).find((section) => section.title === title)?.body ?? "";
@@ -487,7 +515,7 @@ test("the readme and the changelog name tabs, breadcrumb and disclosure", () => 
 test("the table is a class in the guide, and sorting stays the app's", () => {
   assert.match(guide, titled("10.21 Table"));
   const body = bodyOf("10.21 Table");
-  for (const text of ['class="table table-hover"', "`table-compact`", '<th scope="col"', 'aria-sort="none"', 'aria-sort="descending"', '<button type="button">', 'aria-selected="true"', "text-right tabular-nums", 'class="overflow-x-auto" role="region"', 'tabindex="0"', "`prose`"]) assert.ok(body.includes(text), `10.21 lacks ${text}`);
+  for (const text of ['class="table table-hover"', "`table-compact`", '<th scope="col"', 'aria-sort="none"', 'aria-sort="descending"', '<button type="button">', 'aria-selected="true"', "text-right tabular-nums", 'class="-mx-3 overflow-x-auto" role="region"', 'tabindex="0"', "`prose`"]) assert.ok(body.includes(text), `10.21 lacks ${text}`);
   assert.match(body, /Sorting the rows is the app's/);
   // A number stays with its unit, and a box that scrolls needs a tab stop only when nothing in it takes one.
   assert.ok(body.includes("`whitespace-nowrap`"), "10.21 does not say how a number keeps its unit");

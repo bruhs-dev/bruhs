@@ -129,13 +129,73 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const controls = [...all.matchAll(/aria-controls="([^"]+)"/g)].map((match) => match[1]);
     assert.ok(controls.length >= 3, `${controls.length} tabs name a panel`);
     for (const id of controls) assert.match(all, new RegExp(`role="tabpanel" id="${id}" aria-labelledby="[^"]+"`), id);
-    for (const text of ['<nav aria-label="Breadcrumb">', '<ol role="list" class="breadcrumb">', 'aria-current="page"']) assert.ok(all.includes(text), text);
+    for (const text of ['<nav aria-label="Breadcrumb" class="-ml-1.5">', '<ol role="list" class="breadcrumb">', 'aria-current="page"']) assert.ok(all.includes(text), text);
     for (const text of ['<details class="disclosure"', 'class="disclosure-group"', 'name="', "<summary>"]) assert.ok(all.includes(text), text);
     // The carets are the class's: none is written.
     for (const demo of demos(markup).filter((shown) => /class="(?:breadcrumb|disclosure)"/.test(shown.code))) assert.doesNotMatch(demo.code, /icon-caret-right/);
     // A row that opens is the link itself, and says so with a caret and not with a link of its own.
     assert.match(all, /<a href="#list-row" class="list-row">/);
     assert.match(all, /<a href="#list-row" class="list-row" aria-current="true">/);
+  });
+
+  test("every table, breadcrumb and list on the site is set back, so its words start on the page's line", () => {
+    const found = { tables: 0, breadcrumbs: 0, lists: 0 };
+    /** The tag that opens just before a place in the markup. */
+    const tagBefore = (markup, at) => markup.slice(0, at).match(/<[^<>]*>\s*$/)?.[0] ?? "";
+    for (const { path } of pages) {
+      const markup = html(path);
+      for (const { index } of markup.matchAll(/<table\b[^>]*\sclass="(?:[^"]*\s)?table[ "]/g)) {
+        found.tables++;
+        assert.match(tagBefore(markup, index), /^<div class="-mx-3 overflow-x-auto"/, `${path}: a table is not set back`);
+      }
+      for (const { index } of markup.matchAll(/<ol\b[^>]*\sclass="(?:[^"]*\s)?breadcrumb[ "]/g)) {
+        found.breadcrumbs++;
+        assert.match(tagBefore(markup, index), /^<nav\b[^>]*\sclass="-ml-1\.5"/, `${path}: a breadcrumb is not set back`);
+      }
+      // From each row back to the list it is in.
+      const lists = [...markup.matchAll(/<ul\b[^>]*>/g)];
+      const own = [...markup.matchAll(/\sclass="(?:[^"]*\s)?list-row[ "]/g)].map((row) => lists.filter((list) => list.index < row.index).at(-1));
+      for (const list of new Set(own)) {
+        found.lists++;
+        assert.match(list?.[0] ?? "", /\sclass="-mx-3 /, `${path}: a list is not set back`);
+      }
+    }
+    // About half of what the pages have, so that a demo can go.
+    assert.ok(found.tables >= 5 && found.breadcrumbs >= 3 && found.lists >= 5, JSON.stringify(found));
+  });
+
+  test("a button has 2px less room beside an icon than beside words, on the site and in the guide", () => {
+    // No rule can see which side of bare words an icon is on, so each button says it: 10px, and 8px on a small one.
+    const icon = String.raw`<span class="icon-(?![^"]*\bhidden\b)[^"]*"[^>]*><\/span>`;
+    const sides = [["pl", new RegExp(`^\\s*(?:<span class="copy-idle">\\s*)?${icon}`)], ["pr", new RegExp(`${icon}\\s*$`)]];
+    const check = (where, markup) => {
+      let found = 0;
+      for (const [, classes, inside] of markup.matchAll(/<(?:button|a)\b[^>]*\sclass="((?:[^"]*\s)?btn(?:\s[^"]*)?)"[^>]*>([\s\S]*?)<\/(?:button|a)>/g)) {
+        const own = classes.split(" ");
+        if (own.includes("btn-icon")) continue;
+        for (const [side] of sides.filter(([, edge]) => edge.test(inside))) {
+          found++;
+          const wanted = `${side}-${own.includes("btn-sm") ? "2" : "2.5"}`;
+          assert.ok(own.includes(wanted), `${where}: a button beside an icon has no ${wanted}: ${classes}`);
+        }
+      }
+      return found;
+    };
+    const onSite = pages.map(({ path }) => check(path, html(path))).reduce((sum, count) => sum + count, 0);
+    const inGuide = check("the guide", [...guideText.matchAll(/```html\n([\s\S]*?)```/g)].map((match) => match[1]).join("\n"));
+    assert.ok(onSite >= 30 && inGuide >= 2, `${onSite} on the site and ${inGuide} in the guide were read`);
+  });
+
+  test("a class that starts with a minus stays on one line: after a break it would read as the opposite", () => {
+    let found = 0;
+    for (const { path } of pages) {
+      // A block of code scrolls, and breaks nowhere.
+      for (const [, tag] of html(path).replace(/<pre\b[\s\S]*?<\/pre>/g, "").matchAll(/(<code\b[^>]*>)-[a-z]/g)) {
+        found++;
+        assert.match(tag, /\sclass="(?:[^"]*\s)?(?:whitespace-nowrap|inline-block)[ "]/, `${path}: ${tag}`);
+      }
+    }
+    assert.ok(found >= 4, `${found} were read`);
   });
 
   test("no list or table on the site has a badge on every row, but for the picture of how not to", () => {
@@ -254,7 +314,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       // A button opens it and says what it opens. Each row that can be used closes it.
       const id = demo.code.match(/<div id="([a-z-]+)" popover class="popover w-64" role="menu" aria-label="[^"]+">/)?.[1];
       assert.ok(id, demo.code.slice(0, 120));
-      assert.match(demo.code, new RegExp(`<button type="button" class="btn btn-soft pr-2" popovertarget="${id}" aria-haspopup="menu">`));
+      assert.match(demo.code, new RegExp(`<button type="button" class="btn btn-soft pr-2\\.5" popovertarget="${id}" aria-haspopup="menu">`));
       const rows = demo.code.match(/<button type="button" class="[^"]*\bmenu-item\b[^"]*" role="menuitem(?:radio)?"[^>]*>/g) ?? [];
       assert.ok(rows.length >= 4, `${id} has ${rows.length} rows`);
       for (const row of rows) assert.ok(/\s(?:disabled|aria-disabled="true")/.test(row) || row.includes(`popovertarget="${id}" popovertargetaction="hide"`), `${row} neither closes its menu nor is disabled`);
@@ -304,7 +364,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(all, /<th scope="col" aria-sort="none"><button type="button">[^<]+<\/button><\/th>/);
     assert.match(all, /<th scope="col" aria-sort="descending" class="text-right"><button type="button">[^<]+<\/button><\/th>/);
     // A wide table sits in a box that scrolls sideways, has a name and takes focus.
-    assert.match(all, /<div class="overflow-x-auto" role="region" aria-label="[^"]+" tabindex="0">\s*<table class="table/);
+    assert.match(all, /<div class="-mx-3 overflow-x-auto" role="region" aria-label="[^"]+" tabindex="0">\s*<table class="table/);
     // A chosen row, said twice: by the attribute and by a checked box in a label that is its target under a finger.
     assert.match(all, /<tr aria-selected="true">\s*<td[^>]*><label class="choice[^"]*"><input type="checkbox"[^>]*\schecked[^>]*\/><\/label><\/td>/);
     // Every heading cell says what it heads.

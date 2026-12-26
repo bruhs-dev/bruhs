@@ -54,7 +54,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
         isPick(control) ? (
           <div class="flex items-center gap-2">
             <span aria-hidden="true" class="text-label-sm text-fg-secondary">{control.label}</span>
-            <div data-demo-pick data-on={control.on} data-classes={JSON.stringify(control.classes)} class="segmented flex-wrap gap-0.5 p-0.5" role="group" aria-label={control.label}>
+            <div data-demo-pick data-on={control.on} data-classes={JSON.stringify(control.classes)} class="segmented min-h-8 pointer-coarse:min-h-11 flex-wrap gap-0.5 p-0.5 pointer-coarse:gap-y-2" role="group" aria-label={control.label}>
               {namesOf(control).map((name, at) => (
                 <button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="false" data-value={control.classes[at]}>{name}</button>
               ))}
@@ -80,7 +80,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
     {/* Under a finger the contrast button takes 48px both ways. The wider gap keeps that room off the switch beside it. */}
     <div class="ml-auto flex items-center gap-1 pointer-coarse:gap-2">
       {play && <button type="button" data-demo-play={play} class="btn btn-outline btn-sm mr-2 pl-2"><span class="icon-play"></span>Play</button>}
-      <div data-demo-theme class="segmented gap-0.5 p-0.5" role="group" aria-label="Appearance of this demo">
+      <div data-demo-theme class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-label="Appearance of this demo">
         <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="dark" aria-label="Dark" title="Dark"><span class="icon-moon"></span></button>
         <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="light" aria-label="Light" title="Light"><span class="icon-sun"></span></button>
       </div>
@@ -90,7 +90,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
       <span class="text-label-sm text-fg-tertiary">HTML</span>
-      <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button">
+      <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
         <span class="copy-idle"><span class="icon-copy"></span>Copy HTML</span>
         <span class="copy-done"><span class="icon-check"></span>Copied</span>
       </button>
@@ -114,7 +114,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       <div data-demo-script class="border-t border-hairline">
         <div class="flex items-center justify-between py-1 pr-2 pl-4">
           <span class="text-label-sm text-fg-tertiary">Script</span>
-          <button type="button" data-copy-text={script} data-needs-script class="btn btn-ghost btn-sm copy-button">
+          <button type="button" data-copy-text={script} data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
             <span class="copy-idle"><span class="icon-copy"></span>Copy script</span>
             <span class="copy-done"><span class="icon-check"></span>Copied</span>
           </button>

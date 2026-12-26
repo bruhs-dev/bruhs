@@ -60,7 +60,8 @@ test("the demos that have controls are the ones the plan names, each with its ow
   const size = (on, small) => ({ kind: "pick", label: "Size", on, classes: ["", small] });
   const off = (on, name, value = null) => ({ kind: "switch", on, class: null, attribute: name, value });
   assert.deepEqual([named("/buttons", "tones").picks, named("/buttons", "tones").switches], [[size(".btn", "btn-sm")], [off(".btn", "disabled")]]);
-  assert.deepEqual(named("/buttons", "with-icons").picks, [size(".btn", "btn-sm")]);
+  // The padding beside an icon goes with the size, so this demo shows both sizes and switches neither.
+  assert.deepEqual(named("/buttons", "with-icons").picks, []);
   for (const section of ["soft", "with-icons"]) assert.deepEqual(named("/badges", section).switches, [{ kind: "switch", on: ".badge", class: "badge-outline", attribute: null, value: null }]);
   assert.deepEqual([named("/forms", "text-input").picks, named("/forms", "text-input").switches], [[size(".input", "input-sm")], [off(".input", "disabled"), off(".input", "aria-invalid", "true")]]);
   assert.deepEqual(named("/forms", "select").picks, [size(".select", "select-sm")]);

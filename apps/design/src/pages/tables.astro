@@ -16,7 +16,7 @@ const FILES = [
   ["icon-archive", "node_modules", "Code", "Last year", "12.4 GB"],
 ] as const;
 
-const files = `<div class="overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
+const files = `<div class="-mx-3 overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
   <table class="table">
     <thead>
       <tr>
@@ -47,7 +47,7 @@ ${FILES.map(
   </table>
 </div>`;
 
-const kinds = `<div class="overflow-x-auto" role="region" aria-label="Space by kind" tabindex="0">
+const kinds = `<div class="-mx-3 overflow-x-auto" role="region" aria-label="Space by kind" tabindex="0">
   <table class="table table-compact">
     <caption>Space by kind</caption>
     <thead>
@@ -89,7 +89,7 @@ const CRATES = [
   ["Penang to Oslo", "Dec 24", ""],
 ] as const;
 
-const opening = `<div class="overflow-x-auto">
+const opening = `<div class="-mx-3 overflow-x-auto">
   <table class="table table-hover">
     <thead>
       <tr>
@@ -110,7 +110,7 @@ ${CRATES.map(
   </table>
 </div>`;
 
-const sorting = `<div class="overflow-x-auto">
+const sorting = `<div class="-mx-3 overflow-x-auto">
   <table class="table">
     <thead>
       <tr>
@@ -131,7 +131,7 @@ ${FILES.map(
   </table>
 </div>`;
 
-const choosing = `<div class="overflow-x-auto">
+const choosing = `<div class="-mx-3 overflow-x-auto">
   <table class="table">
     <thead>
       <tr>
@@ -164,6 +164,8 @@ ${FILES.map(
       <p class={p}>
         Rows sit on hairlines, with no stripes. Numbers sit right, with <code class="code-inline">text-right tabular-nums</code> on their cells.
         A wide table goes in a box that scrolls sideways, has a name and takes focus.
+        <code class="code-inline whitespace-nowrap">-mx-3</code> on the box sets the first column in line with the heading above.
+        Leave it off in a panel with no padding.
         A number keeps its unit beside it with <code class="code-inline">whitespace-nowrap</code>.
       </p>
       <Demo
