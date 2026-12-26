@@ -48,8 +48,7 @@ export function mailText({ site, title, lines, button }: Mail): string {
     '',
     ...lines.flatMap((line) => [line, '']),
     ...(button ? [`${button.label}: ${button.href}`, ''] : []),
-    '--',
-    `outside, a bruhs game · ${site}`,
+    `outside, a bruhs game: ${site}`,
     `leave the waitlist any time: ${site}/privacy/#leave`,
   ].join('\n');
 }
@@ -122,7 +121,8 @@ ${fallback}
 </td></tr>
 <tr><td style="padding:18px 2px 0;font-family:${PIXEL};font-size:13px;line-height:20px;color:${C['rambutan-500']}">
 outside, a pixel adventure that runs on walking.<br>
-<a href="${html(`${site}/privacy/#leave`)}" target="_blank" style="color:${C['rambutan-300']};text-decoration:underline">leave the waitlist</a> any time · <a href="${html(site)}" target="_blank" style="color:${C['rambutan-300']};text-decoration:underline">${html(new URL(site).host)}</a>
+<a href="${html(`${site}/privacy/#leave`)}" target="_blank" style="color:${C['rambutan-300']};text-decoration:underline">leave the waitlist</a> any time.<br>
+<a href="${html(site)}" target="_blank" style="color:${C['rambutan-300']};text-decoration:underline">${html(new URL(site).host)}</a>
 </td></tr>
 </table>
 </td></tr>
