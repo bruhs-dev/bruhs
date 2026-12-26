@@ -52,8 +52,8 @@ public final class BruhsScroller: NSScroller {
 }
 
 extension View {
-    /// Gives a SwiftUI ScrollView bruhs scroll bars. Apply it to the scroll view's content: SwiftUI has no API for a
-    /// scroll bar's look, so a probe inside the content finds the AppKit scroll view that hosts it. Pass the
+    /// Gives a SwiftUI ScrollView, or a Form, bruhs scroll bars. Apply it to the scroll view or to its content: SwiftUI
+    /// has no API for a scroll bar's look, so a probe finds the AppKit scroll view that hosts either. Pass the
     /// container's corner clearance as `inset` when the scroll view fills a rounded card or popover.
     public func bruhsScrollers(inset: CGFloat = 0) -> some View { background(BruhsScrollerProbe(inset: inset)) }
 }
@@ -63,10 +63,60 @@ private struct BruhsScrollerProbe: NSViewRepresentable {
 
     final class Probe: NSView {
         var inset: CGFloat = 0
+        private weak var styled: NSScrollView?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if let scrollView = enclosingScrollView { BruhsScroller.install(in: scrollView, inset: inset) }
+            look()
+        }
+
+        override func setFrameSize(_ newSize: NSSize) {
+            super.setFrameSize(newSize)
+            look()
+        }
+
+        /// SwiftUI adds a scroll view after the probe behind it, and takes away one it replaces later still. So the
+        /// probe looks once all of that is done.
+        private func look() {
+            guard window != nil, styled == nil else { return }
+            DispatchQueue.main.async { [weak self] in self?.install() }
+        }
+
+        private func install() {
+            guard window != nil, styled == nil, let found = scrollViewBeside() ?? enclosingScrollView else { return }
+            BruhsScroller.install(in: found, inset: inset)
+            styled = found
+        }
+
+        /// The scroll view this probe is the background of: beside it in the tree, in the same place on screen. It looks
+        /// no further out than the scroll view it is in, which is the one to style where nothing is beside it.
+        private func scrollViewBeside() -> NSScrollView? {
+            let mine = convert(bounds, to: nil)
+            guard mine.width > 0, mine.height > 0 else { return nil }
+            let end = enclosingScrollView
+            var branch: NSView = self
+            while branch !== end, let above = branch.superview, let at = above.subviews.firstIndex(of: branch) {
+                // In front of the probe first. One that comes back after it was gone can land behind.
+                let nearest = above.subviews[(at + 1)...] + above.subviews[..<at].reversed()
+                if let found = Self.scrollView(in: Array(nearest), over: mine) { return found }
+                branch = above
+            }
+            return nil
+        }
+
+        /// One that has these scroll bars already belongs to another probe, such as the one on its way out. A scroll view
+        /// can run on under a title bar, so it may be taller than the probe by some of its own height.
+        private static func scrollView(in views: [NSView], over place: NSRect) -> NSScrollView? {
+            for child in views {
+                if let scrollView = child as? NSScrollView, !(scrollView.verticalScroller is BruhsScroller) {
+                    let own = scrollView.convert(scrollView.bounds, to: nil)
+                    let shared = own.intersection(place)
+                    let area = shared.width * shared.height
+                    if area >= 0.9 * place.width * place.height, area >= 0.7 * own.width * own.height { return scrollView }
+                }
+                if let found = Self.scrollView(in: child.subviews, over: place) { return found }
+            }
+            return nil
         }
     }
 
