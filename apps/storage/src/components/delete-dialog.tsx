@@ -131,7 +131,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
             type="button"
             onClick={confirm}
             disabled={busy}
-            className="btn btn-danger pl-2"
+            className="btn btn-danger pl-2.5"
           >
             {busy ? (
               <span aria-hidden="true" className="spinner size-4" />

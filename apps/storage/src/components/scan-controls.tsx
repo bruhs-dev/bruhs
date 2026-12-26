@@ -46,7 +46,7 @@ export function ScanControls({ scanning, progress, onScan, onCancel }: Props) {
           <button
             type="button"
             onClick={onCancel}
-            className="btn btn-outline pl-2"
+            className="btn btn-outline pl-2.5"
           >
             <span className="icon-x" /> Cancel
           </button>
@@ -59,7 +59,7 @@ export function ScanControls({ scanning, progress, onScan, onCancel }: Props) {
           <button
             type="button"
             onClick={onScan}
-            className="btn btn-primary pl-2"
+            className="btn btn-primary pl-2.5"
           >
             <span className="icon-magnifying-glass" /> Scan whole disk
           </button>

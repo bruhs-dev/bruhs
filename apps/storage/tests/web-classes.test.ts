@@ -121,7 +121,7 @@ describe("the web app's page, on the theme's classes", () => {
     const page = source();
     assert.ok(
       page.includes(
-        '<nav aria-label="Folder path" className="min-w-0 flex-1 overflow-x-auto" >',
+        '<nav aria-label="Folder path" className="min-w-0 flex-1 overflow-x-auto first:-ml-1.5" >',
       ),
     );
     assert.ok(
@@ -140,9 +140,25 @@ describe("the web app's page, on the theme's classes", () => {
     // Up is an icon button of the theme's, with its name.
     assert.ok(
       page.includes(
-        'aria-label="Go up one level" title="Go up one level" className="btn btn-ghost btn-sm btn-icon"',
+        'aria-label="Go up one level" title="Go up one level" className="btn btn-ghost btn-sm btn-icon -ml-2"',
       ),
     );
+  });
+
+  test("a button that starts with an icon has 2px less room before it than before words", () => {
+    // Its icon may be a spinner for a while, in the same place.
+    const starts =
+      /className="(btn [^"]*)"[^<>]*>\s*(?:\{busy \? \(\s*)?<span [^>]*className="(?:icon-|spinner)/g;
+    const buttons = [
+      "src/components/scan-controls.tsx",
+      "src/components/delete-dialog.tsx",
+      "src/routes/index.tsx",
+    ]
+      .flatMap((file) => [...read(file).matchAll(starts)])
+      .map(([, classes]) => classes)
+      .filter((classes) => !classes.includes("btn-icon"));
+    assert.ok(buttons.length > 0, "no button was read");
+    for (const classes of buttons) assert.match(classes, / pl-2\.5$/);
   });
 
   test("a kind's share is a meter in the kind's own color, with its share in words", async () => {

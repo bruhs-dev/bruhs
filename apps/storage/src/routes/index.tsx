@@ -138,15 +138,16 @@ function ScanView({ result }: { result: ResultEvent }) {
                 onClick={() => breadcrumbTo(stack.length - 2)}
                 aria-label="Go up one level"
                 title="Go up one level"
-                className="btn btn-ghost btn-sm btn-icon"
+                className="btn btn-ghost btn-sm btn-icon -ml-2"
               >
                 <span className="icon-arrow-elbow-left-up" />
               </button>
             )}
-            {/* The theme's breadcrumb: it draws the carets and cuts a long name. Where the map stands is plain text. */}
+            {/* The theme's breadcrumb: it draws the carets and cuts a long name. Where the map stands is plain text.
+                Whichever comes first in the row, the button or the path, is set back to start where the map does. */}
             <nav
               aria-label="Folder path"
-              className="min-w-0 flex-1 overflow-x-auto"
+              className="min-w-0 flex-1 overflow-x-auto first:-ml-1.5"
             >
               <ol role="list" className="breadcrumb text-code flex-nowrap">
                 {stack.map((p, i) => {
@@ -307,7 +308,7 @@ function SelectedCard({
           type="button"
           onClick={onTrash}
           // No soft danger tone in the theme yet; restyle btn with the lychee soft-badge recipe.
-          className="btn btn-soft-danger mt-3 w-full"
+          className="btn btn-soft-danger mt-3 w-full pl-2.5"
         >
           <span className="icon-trash" /> Move to Trash
         </button>
@@ -338,7 +339,7 @@ function EmptyState({
         <button
           type="button"
           onClick={onScan}
-          className="btn btn-outline mt-4 pl-2"
+          className="btn btn-outline mt-4 pl-2.5"
         >
           <span className="icon-hard-drive" /> Scan whole disk
         </button>
