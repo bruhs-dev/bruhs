@@ -124,7 +124,8 @@ export async function launch({ args = [], scrollBars = false } = {}) {
       for (const identifier of scripts) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
       scripts = [];
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: touch });
-      if (touch) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      // Touch emulation persists across navigations, even after the viewport goes back to desktop.
+      await send("Emulation.setTouchEmulationEnabled", touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
       await send("Emulation.setScriptExecutionDisabled", { value: !script });
       await send("Network.setBlockedURLs", { urls: block });
       const boot = [

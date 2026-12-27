@@ -15,21 +15,35 @@ const attribute = (value: string): string => value.replaceAll("&", "&amp;").repl
  * frame is the theme's `code-block`, which long text leaves alone, so the code inside takes no second frame, and it
  * keeps the size long text sets code in. The code scrolls sideways in a box of its own, under the button.
  */
-function snippet(html: string, code: string, lang: Language): string {
+function snippet(html: string, code: string, lang: Language, fold: boolean): string {
+  const label = fold && lang === "text" ? "grid" : LABELS[lang];
+  const button = `<button type="button" data-copy-text="${attribute(code)}" data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
+<span class="copy-idle"><span class="icon-copy"></span>Copy${fold ? " " + label : ""}</span>
+<span class="copy-done"><span class="icon-check"></span>Copied</span>
+</button>`;
+  const body = `<div data-scroll class="overflow-x-auto px-4 pb-4 text-(length:--prose-code) leading-[1.6]">${html}</div>`;
+  if (fold) return `<div data-snippet class="code-block @container grid grid-cols-[minmax(0,1fr)_auto] items-start overflow-hidden p-0">
+<details class="group/code col-span-full row-start-1 min-w-0">
+<summary class="@3xs:mr-32 min-h-11 cursor-pointer content-center pl-4 text-label-sm text-fg-secondary hover:text-fg">
+<span class="group-open/code:hidden">Show ${label}</span>
+<span class="hidden group-open/code:inline">Hide ${label}</span>
+</summary>
+${body}
+</details>
+<div class="relative col-start-2 @3xs:row-start-1 my-1 mr-2">${button}</div>
+</div>
+`;
   return `<div data-snippet class="code-block overflow-hidden p-0">
 <div class="flex items-center justify-between py-1 pr-2 pl-4">
-<span class="text-label-sm text-fg-tertiary">${LABELS[lang]}</span>
-<button type="button" data-copy-text="${attribute(code)}" data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
-<span class="copy-idle"><span class="icon-copy"></span>Copy</span>
-<span class="copy-done"><span class="icon-check"></span>Copied</span>
-</button>
+<span class="text-label-sm text-fg-tertiary">${label}</span>
+${button}
 </div>
-<div data-scroll class="overflow-x-auto px-4 pb-4 text-(length:--prose-code) leading-[1.6]">${html}</div>
+${body}
 </div>
 `;
 }
 
-const marked = new Marked({
+const parser = (fold: boolean) => new Marked({
   gfm: true,
   async: true,
   async walkTokens(token) {
@@ -39,7 +53,7 @@ const marked = new Marked({
   },
   renderer: {
     code(token) {
-      return snippet((token as Highlighted).html ?? "", token.text, languageOf(token));
+      return snippet((token as Highlighted).html ?? "", token.text, languageOf(token), fold);
     },
     // A line breaks after a minus, and `-mx-3` would read as `mx-3`, the opposite. So a class that starts with one goes
     // to the next line whole, and breaks inside only where it is longer than a line: a phone with large text.
@@ -56,6 +70,10 @@ const marked = new Marked({
  */
 const boxed = (html: string): string => html.replaceAll("<table>", '<div data-scroll="Table"><table>').replaceAll("</table>", "</table></div>");
 
-export async function renderMarkdown(markdown: string): Promise<string> {
+const inline = parser(false);
+const folded = parser(true);
+
+export async function renderMarkdown(markdown: string, foldCode = false): Promise<string> {
+  const marked = foldCode ? folded : inline;
   return boxed((await marked.parse(markdown)) as string);
 }

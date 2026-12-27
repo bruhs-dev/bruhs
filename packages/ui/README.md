@@ -1,16 +1,25 @@
 # @bruhs/theme
 
-A framework-agnostic design system. OKLCH fruit-named colors, Monaspace all-mono typography, warm-dark neutrals, elevation by tone and ring (no drop shadows, no gradients).
-
-Works anywhere Tailwind CSS v4 runs (React, Vue, Svelte, Astro, Solid, Leptos, Go templates, Rails, raw HTML), and zero-build via a precompiled CSS bundle.
+Bruhs uses Monaspace type, fruit palettes and warm neutrals. Use the theme with Tailwind v4 or serve the compiled CSS and fonts.
 
 ## Install
 
 ### Tailwind v4 project
 
-```bash
-pnpm add @bruhs/theme
+From an app in the Bruhs workspace, link the local theme.
+
+```sh
+pnpm add '@bruhs/theme@workspace:*'
 ```
+
+For a separate project, run these commands from the Bruhs repository root.
+
+```sh
+pnpm --filter @bruhs/theme build
+pnpm --dir packages/ui pack --out bruhs-theme.tgz
+```
+
+Copy `packages/ui/bruhs-theme.tgz` into the project and run `pnpm add ./bruhs-theme.tgz`.
 
 ```css
 /* your-app.css */
@@ -25,24 +34,21 @@ A site with a look of its own imports `@bruhs/theme/styles/base.css` in place of
 ### Zero-build (any language, any framework)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
+<link rel="stylesheet" href="/bruhs/bruhs.css">
+<script type="module" src="/bruhs/bruhs.js"></script>
 ```
 
-Drop into any HTML document. The theme's classes are compiled in, with the palette, the roles and a set of layout utilities. Anything else needs Tailwind. The fonts load from the same place. The second line is the optional script, and can be left out.
+Copy the built theme’s `dist/bruhs.css`, `dist/bruhs.js` and `dist/fonts/` to your public `/bruhs/` folder. The theme's classes are compiled in, with the palette, the roles and a set of layout utilities. Anything else needs Tailwind. The fonts load from the same place. The second line is the optional script, and can be left out.
 
 ### What you get
 
-- **Tokens:** fruit-named OKLCH colors, the fruit radius scale, motion durations and easings, stacking layers.
-- **Roles:** what a color is for (`bg-canvas`, `text-fg-secondary`, `border-hairline`), with a value for each appearance.
-- **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, increased contrast when the system asks for it, and forced colors.
-- **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
-- **Document defaults:** canvas and text colors, Monaspace as the default family, and the focus ring, set in the base layer.
+Use roles like `bg-canvas`, `text-fg-secondary` and `border-hairline` to follow the appearance. The default is dark. Set `data-theme` to `light` or `system` to switch. The theme handles increased contrast, forced colors and keyboard focus.
+
 - **Component classes:** `btn`, `input`, `field`, `select`, `checkbox`, `radio`, `toggle`, `choice`, `range`, `surface-*`, `dialog`, `sheet`, `popover`, `menu-item`, `list-row`, `sidebar`, `sidebar-heading`, `sidebar-item`, `tooltip`, `segmented`, `badge`, `link`, `tabs`, `tab`, `breadcrumb`, `disclosure`, `table`, `row-link`, `alert`, `toast`, `progress`, `meter`, `skeleton`, `show-late`, `palette`, `key-hints`, `copy-button`, `kbd`, `code-block`, `spinner`, `empty-state`. Each reads its state from native attributes and ARIA, and sizes itself for a finger on a touch screen.
-- **Tones:** a fruit as four colors that follow the appearance: a soft fill, its text, an ink and a ring. One class sets them, such as `tone-pandan`, or `tone-critical` for what a color means. `badge tone-pandan` is a status label. What is inside a toned element takes its tone, and `tone-none` takes it away.
-- **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in`, each with an `-out`. None of them runs for someone who asked for reduced motion.
-- **Script:** `@bruhs/theme/script`, one optional file with no dependencies, under 7 KB compressed. It does what markup alone can't: the arrow keys in tabs, menus and a command palette, a palette's filtering, a palette row's menu of actions, a popover menu placed where the browser can't, copying, and three functions, `toast()`, `copy()` and `leave()`. A page on the compiled stylesheet loads it as `dist/bruhs.js`. Nothing in the stylesheet needs it.
-- **Icons:** `icon-copy`, `icon-copy/20`, `icon-lock-fill`. An icon is one class, in the text's color. The 47 core icons are Bruhs' own drawings, and so are the Bruh's seven faces and the nine fruits, which no other set has. Every other Phosphor icon works too. The drawings of the core icons for a canvas, and the SF Symbol for each on the Mac. With no build, `bruhs.css` holds the 47 core icons, the seven faces and the nine fruits at the three sizes.
+- **Tones:** `tone-pandan` and `tone-critical` each set a fill, text, ink and ring.
+- **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in` have matching exits and respect reduced motion.
+- **Script:** The optional `@bruhs/theme/script` handles keyboard controls, menus, filtering and copying. It exports `toast()`, `copy()` and `leave()`. For plain HTML use `dist/bruhs.js`.
+- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. The compiled `bruhs.css` holds the 47 core icons, the seven faces and the nine fruits in three sizes. These are Bruhs' own drawings. Tailwind projects can also use the full Phosphor set.
 
 ### Tokens in other forms
 

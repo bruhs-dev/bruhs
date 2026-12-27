@@ -18,17 +18,12 @@ const ROWS = [
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Ways through a page and between pages.
-      A link, a sidebar, a breadcrumb, a list row and a disclosure are each a class on the native element, and need no script.
-      Tabs that swap a panel take the theme's.
+      Links take people to a destination. Tabs switch panels. Disclosures reveal details in place.
     </Fragment>
 
     <Section id="link">
       <p class={p}>
-        Use <code class="code-inline">link</code> for a text link outside long text. Inside <code class="code-inline">prose</code> a plain link already looks the same.
-        <code class="code-inline">link-quiet</code> takes the color of the words around it, and a tone gives a link a fruit.
-        An icon inside a link takes <code class="code-inline">ml-1</code> after the words or <code class="code-inline">mr-1</code> before them.
-        A utility beside the class still wins, as in <code class="code-inline">link no-underline</code>.
+        Use <code class="code-inline">link</code> outside <code class="code-inline">prose</code>. Choose <code class="code-inline">link-quiet</code> to inherit text color or a tone for emphasis. Space a leading icon with <code class="code-inline">mr-1</code> and a trailing icon with <code class="code-inline">ml-1</code>.
       </p>
       <Demo
         previewClass="flex flex-col gap-4"
@@ -52,9 +47,7 @@ const ROWS = [
 
     <Section id="tabs">
       <p class={p}>
-        Put <code class="code-inline">tabs</code> on the list and <code class="code-inline">tab</code> on each tab.
-        Tabs that swap a panel are buttons. The chosen one says <code class="code-inline">aria-selected="true"</code>, and a panel that is not shown is <code class="code-inline">hidden</code>.
-        The theme's script chooses a tab on a press, and on Left, Right, Home and End. Without it, leave <code class="code-inline">hidden</code> off and every panel shows.
+        Mark the active <code class="code-inline">tab</code> button with <code class="code-inline">aria-selected="true"</code>. The theme script handles clicks, Left, Right, Home and End. Without it, leave every panel visible.
       </p>
       <Demo
         previewClass="block"
@@ -89,9 +82,7 @@ const ROWS = [
 
     <Section id="sidebar">
       <p class={p}>
-        Put <code class="code-inline">sidebar</code> on the <code class="code-inline">nav</code>, <code class="code-inline">sidebar-heading</code> on the name of a group and <code class="code-inline">sidebar-item</code> on each link.
-        A sidebar is quieter than the page it leads to, so it sits on the canvas in secondary text.
-        The place a person is in says <code class="code-inline">aria-current="page"</code>. It takes a neutral fill and medium weight, and no colored bar.
+        Group <code class="code-inline">sidebar-item</code> links under a <code class="code-inline">sidebar-heading</code> in the <code class="code-inline">sidebar</code> navigation. Mark the current link with <code class="code-inline">aria-current="page"</code>.
       </p>
       <Demo
         previewClass="block"
@@ -118,10 +109,7 @@ const ROWS = [
 
     <Section id="breadcrumb">
       <p class={p}>
-        Put <code class="code-inline">breadcrumb</code> on the list, inside a <code class="code-inline">nav</code> named "Breadcrumb".
-        The class draws the carets, so none is written and none is read out.
-        The current place says <code class="code-inline">aria-current="page"</code> and is no link. A long name is cut at 15rem.
-        <code class="code-inline whitespace-nowrap">-ml-1.5</code> on the <code class="code-inline">nav</code> sets the first place in line with the words above and below.
+        Name the navigation "Breadcrumb" and apply <code class="code-inline">breadcrumb</code> to its list. The class draws separators. End with plain text marked <code class="code-inline">aria-current="page"</code>.
       </p>
       <Demo
         previewClass="flex flex-col gap-4"
@@ -145,10 +133,7 @@ const ROWS = [
 
     <Section id="list-row">
       <p class={p}>
-        Put <code class="code-inline">list-row</code> on the link or the button itself, so the whole row is what a person presses.
-        The caret says that it opens, so it needs no "View" beside it.
-        <code class="code-inline whitespace-nowrap">-mx-3</code> on the list sets the words in line with the heading above.
-        The row that is open now says <code class="code-inline">aria-current="true"</code>, as the second does here.
+        Apply <code class="code-inline">list-row</code> to the link or button so the entire row responds. Mark the open row with <code class="code-inline">aria-current="true"</code>. Use <code class="code-inline whitespace-nowrap">-mx-3</code> to align the text with its heading.
       </p>
       <Demo
         previewClass="block"
@@ -170,8 +155,7 @@ ${ROWS.map(
 
     <Section id="disclosure">
       <p class={p}>
-        Put <code class="code-inline">disclosure</code> on a native <code class="code-inline">details</code>.
-        The class draws a caret before the words, which turns as it opens. The keyboard and the state are the browser's, so it needs no script.
+        Add <code class="code-inline">disclosure</code> to a native <code class="code-inline">details</code> element. The browser handles the keyboard and open state.
       </p>
       <Demo
         previewClass="block"

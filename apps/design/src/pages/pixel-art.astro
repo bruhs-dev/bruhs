@@ -72,17 +72,16 @@ const caption = "text-label-sm text-fg-tertiary";
         </div>
       </div>
       <p class="mt-4 max-w-[65ch] text-body-sm text-fg-secondary">
-        A persimmon on its 16 by 16 grid, at four whole multiples, with the eight colors in it.
-        Under them are the frame and both fonts. Press the button to see its bevel turn.
+        The same eight colors at four scales. Press the button to reverse the bevel.
       </p>
     </Section>
 
     {expand(pageAt("/pixel-art").renders ?? [], guide.blocks).map(({ address, markdown }) => (
       <Section id={address.split("/")[1]}>
-        <Prose markdown={markdown} />
         {address === "pixel-art/the-grid" && <PixelStudies />}
         {address === "pixel-art/silhouette-and-pose" && <PixelStudies persimmon={drawing} />}
         {address === "pixel-art/layering" && <Robin />}
+        <Prose markdown={markdown} foldCode />
       </Section>
     ))}
   </Page>

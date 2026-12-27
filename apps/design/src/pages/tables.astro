@@ -156,17 +156,12 @@ ${FILES.map(
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use <code class="code-inline">table</code> for rows a person compares.
-      The class goes on a native table, so a screen reader still reads each cell with its heading.
+      Use a native <code class="code-inline">table</code> so screen readers can associate each cell with its heading.
     </Fragment>
 
     <Section id="table">
       <p class={p}>
-        Rows sit on hairlines, with no stripes. Numbers sit right, with <code class="code-inline">text-right tabular-nums</code> on their cells.
-        A wide table goes in a box that scrolls sideways, has a name and takes focus.
-        <code class="code-inline whitespace-nowrap">-mx-3</code> on the box sets the first column in line with the heading above.
-        Leave it off in a panel with no padding.
-        A number keeps its unit beside it with <code class="code-inline">whitespace-nowrap</code>.
+        Align numbers with <code class="code-inline">text-right tabular-nums</code>. Keep units attached with <code class="code-inline">whitespace-nowrap</code>. Give a wide table a named, focusable scroll container. Use <code class="code-inline whitespace-nowrap">-mx-3</code> to align the first column with the heading unless the panel has no padding.
       </p>
       <Demo
         previewClass="block"
@@ -185,31 +180,21 @@ ${FILES.map(
 
     <Section id="rows-that-open">
       <p class={p}>
-        Where a row opens something, the whole row is the target.
-        Put <code class="code-inline">row-link</code> on the link in its first cell and <code class="code-inline">table-hover</code> on the table.
-        The link stretches over the row, and the focus ring goes round it.
-        A button or a checkbox in the row stays above the link.
-        A menu in the row needs the native <code class="code-inline">popover</code> attribute, since the table clips what is in it.
-        Leave out a "View" column. A badge marks only the crate that is late.
+        Add <code class="code-inline">table-hover</code> to the table and <code class="code-inline">row-link</code> to the first link. The whole row opens, so skip the View column. Buttons and checkboxes stay clickable. Use a native <code class="code-inline">popover</code> for menus to avoid clipping.
       </p>
       <Demo previewClass="block" code={opening} />
     </Section>
 
     <Section id="sorting">
       <p class={p}>
-        A column that sorts has a button in its heading and <code class="code-inline">aria-sort</code> on the heading.
-        The class draws the arrow from that: both ways for <code class="code-inline">none</code>, and up or down once the heading says which.
-        Sorting the rows is the app's. Here the page reorders them.
-        The box around this table needs no <code class="code-inline">tabindex</code>: its headings take focus, which brings the keyboard in.
+        Put a button in the column heading and <code class="code-inline">aria-sort</code> on the heading itself. The class draws the arrow. Your app sorts the rows. The buttons already give keyboard access to the scroll container.
       </p>
       <Demo previewClass="block" code={sorting} />
     </Section>
 
     <Section id="choosing-rows">
       <p class={p}>
-        A row with <code class="code-inline">aria-selected="true"</code> takes the selection tint.
-        Say the choice some other way as well, as the checked box does here: the tint is gone in forced colors.
-        The box sits in a <code class="code-inline">choice</code>, which is its 44px under a finger.
+        Pair <code class="code-inline">aria-selected="true"</code> with a checked box so selection stays visible in forced colors. Wrap the box in <code class="code-inline">choice</code> for a 44px touch target.
       </p>
       <Demo previewClass="block" code={choosing} />
     </Section>

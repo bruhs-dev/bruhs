@@ -4,9 +4,10 @@ import { renderMarkdown } from "@/site/markdown";
 
 interface Props {
   markdown: string;
+  foldCode?: boolean;
 }
 
-const html = await renderMarkdown(Astro.props.markdown);
+const html = await renderMarkdown(Astro.props.markdown, Astro.props.foldCode);
 ---
 
 <div class="prose" set:html={html} />

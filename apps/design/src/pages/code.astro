@@ -10,8 +10,7 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Code uses Monaspace Neon, the same font as body text.
-      Use these classes for code blocks, keyboard shortcuts and a line of the keys that work here.
+      Use Monaspace Neon for code, keyboard shortcuts and key hints.
     </Fragment>
 
     <Section id="code-block">
@@ -52,8 +51,7 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
 
     <Section id="key-hints">
       <p class={p}>
-        <code class="code-inline">key-hints</code> is a line of keys and what each does. Two caps side by side read as one combination.
-        It shows only where there is a mouse or a trackpad, and so a keyboard. On a phone or a tablet this demo is empty.
+        Use <code class="code-inline">key-hints</code> for shortcuts. Group keys pressed together. The example appears only with a fine pointer.
       </p>
       <Demo
         code={`<div class="key-hints" aria-hidden="true">

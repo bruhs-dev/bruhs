@@ -22,7 +22,7 @@ function extraFor(page: PageEntry): string {
   if (page.path === "/start") return unpublished(tokenFile.version) ?? "";
   if (page.path === "/changelog") return changelog.replace(/^# .*\n+/, "");
   if (page.path === "/bruhs") return `The face as a React component with no dependencies. Replace each placeholder with a color.\n\n\`\`\`tsx\n${buildLogoCode(LOGO_CODE_PLACEHOLDERS)}\n\`\`\``;
-  if (page.path === "/agents") return `The guide is at /llms.txt. It opens with a quick start, which is enough to build a page. Each page also has its own plain text:\n\n${listed()}`;
+  if (page.path === "/agents") return `Copy the full guide from /llms.txt or choose one topic.\n\n${listed()}`;
   return "";
 }
 

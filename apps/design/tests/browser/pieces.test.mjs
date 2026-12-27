@@ -32,8 +32,8 @@ describe("the copy button", { skip }, () => {
     assert.deepEqual([copied.idle, copied.done], [false, true]);
     assert.deepEqual(copied.size, rest.size, "the button changed size");
     // Once, though the site copies in ways of its own as well.
-    assert.deepEqual(await desk.run("window.__copied"), ["pnpm add @bruhs/theme"]);
-    assert.deepEqual(await desk.run("window.__tries"), [{ ok: true, text: "pnpm add @bruhs/theme" }]);
+    assert.deepEqual(await desk.run("window.__copied"), ["pnpm add ./bruhs-theme.tgz"]);
+    assert.deepEqual(await desk.run("window.__tries"), [{ ok: true, text: "pnpm add ./bruhs-theme.tgz" }]);
     assert.deepEqual(await desk.until("window.__told.length && window.__told"), ["Copied"]);
     await desk.until(`!document.querySelector(${JSON.stringify(BUTTON)}).hasAttribute("data-copied")`);
     assert.deepEqual(await faces(BUTTON), rest);
@@ -53,7 +53,7 @@ describe("the copy button", { skip }, () => {
   test("data-copy-from copies the words of the element it names", async () => {
     await desk.open("/buttons");
     await desk.click(FROM);
-    assert.deepEqual(await desk.run("window.__copied"), ["pnpm add @bruhs/theme"]);
+    assert.deepEqual(await desk.run("window.__copied"), ["pnpm add ./bruhs-theme.tgz"]);
   });
 
   test("when the browser refuses, the button doesn't say Copied, the words are selected and a toast says so", async () => {
@@ -61,7 +61,7 @@ describe("the copy button", { skip }, () => {
     await desk.click(FROM);
     const said = await desk.until(`document.querySelector(".toaster > .toast p")?.textContent`);
     assert.equal(said, "Couldn't copy. The text is selected.");
-    assert.equal(await desk.run("getSelection().toString()"), "pnpm add @bruhs/theme");
+    assert.equal(await desk.run("getSelection().toString()"), "pnpm add ./bruhs-theme.tgz");
     assert.equal((await faces(FROM)).done, false);
     // With the text only in the attribute there is nothing to select, and the toast doesn't say there is.
     await desk.click(BUTTON);
@@ -119,8 +119,8 @@ describe("the copy button", { skip }, () => {
     // Where nothing can be selected, or nothing is drawn, the words are still the words.
     await from('<div style="user-select:none;-webkit-user-select:none"><p id="source">One<br>Two</p></div>');
     assert.deepEqual(await press(), ["One\nTwo"]);
-    await from('<span id="source" hidden>\n      pnpm add @bruhs/theme\n    </span>');
-    assert.deepEqual(await press(), ["pnpm add @bruhs/theme"]);
+    await from('<span id="source" hidden>\n      pnpm add ./bruhs-theme.tgz\n    </span>');
+    assert.deepEqual(await press(), ["pnpm add ./bruhs-theme.tgz"]);
   });
 
   test("a press leaves what a person had selected as it was", async () => {

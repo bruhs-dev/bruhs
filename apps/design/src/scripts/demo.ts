@@ -24,8 +24,6 @@ function watch(preview: HTMLElement): void {
     box.innerHTML = colorHtml(code);
     const copy = demo.querySelector<HTMLElement>("[data-demo-copy]");
     if (copy) copy.dataset.copyText = code;
-    const lines = demo.querySelector("[data-demo-lines]");
-    if (lines) lines.textContent = String(code.split("\n").length);
   }).observe(preview, { subtree: true, childList: true, attributes: true, characterData: true });
 }
 

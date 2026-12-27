@@ -56,10 +56,7 @@ const flat = order("surface-card [&>p+p]:text-fg-secondary", "btn-primary");
 
     <Section id="flat-color">
       <p class={p}>
-        Fill a surface, a button or a word with one flat color.
-        Bruhs has no colored gradients, no glows and no blurred shapes behind a page.
-        One gradient is fine: a neutral that fades to nothing, where words sit on a picture or a list runs on under an edge.
-        The linter's <code class="code-inline">glow</code> rule finds the rest.
+        Use flat fills. Reserve neutral fades for text over an image or content that continues past an edge. The <code class="code-inline">glow</code> rule flags decorative gradients and glows.
       </p>
       <Pair
         avoid={{ markup: glowing, says: "The card, the button and the light around them all ask to be seen first." }}

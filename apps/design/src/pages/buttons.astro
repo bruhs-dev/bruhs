@@ -20,9 +20,7 @@ const actions = (label: 1 | 2) =>
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use <code class="code-inline">btn</code> with a tone class.
-      Reserve the filled persimmon style for the page's primary action.
-      Utilities can override the defaults, as in <code class="code-inline">btn btn-primary w-full</code>.
+      Pair <code class="code-inline">btn</code> with a tone. Reserve <code class="code-inline">btn-primary</code> for the main action.
     </Fragment>
 
     <Section id="tones">
@@ -39,9 +37,7 @@ const actions = (label: 1 | 2) =>
 
     <Section id="name-the-action">
       <p class={p}>
-        Name what a button does, in a verb and the thing it acts on.
-        Someone who reads only the buttons should know what each will do.
-        The linter's <code class="code-inline">button</code> rule reports Submit, OK, Confirm and their like.
+        Use a verb and its object. The <code class="code-inline">button</code> rule flags vague labels like Submit and OK.
       </p>
       <Pair
         avoid={{ markup: actions(1), says: "Read the buttons alone, and none says what it will do." }}
@@ -51,10 +47,7 @@ const actions = (label: 1 | 2) =>
 
     <Section id="sizes-and-states">
       <p class={p}>
-        Use the default size for form submissions and page actions.
-        Choose <code class="code-inline">btn-sm</code> for inline actions such as "Resend code".
-        The default is 40px tall and the small one 32px, as a field and a small field are.
-        Disabled buttons fade and ignore hover.
+        Use the default 40px size for page actions and the 32px <code class="code-inline">btn-sm</code> for inline actions like "Resend code". Match adjacent fields.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-primary">Default</button>
@@ -65,9 +58,7 @@ const actions = (label: 1 | 2) =>
 
     <Section id="busy">
       <p class={p}>
-        While its action is running, give a button <code class="code-inline">aria-busy="true"</code> and <code class="code-inline">aria-disabled="true"</code>.
-        A spinner takes the place of its words. Its size and its name stay the same.
-        Don't use <code class="code-inline">disabled</code> for this. It drops keyboard focus.
+        While an action runs, set <code class="code-inline">aria-busy="true"</code> and <code class="code-inline">aria-disabled="true"</code>. Guard against repeat presses in the handler. Native <code class="code-inline">disabled</code> drops focus.
       </p>
       <Demo
         controls={[{ label: "Busy", on: ".btn", attribute: "aria-busy", value: "true" }]}
@@ -79,9 +70,7 @@ const actions = (label: 1 | 2) =>
 
     <Section id="with-icons">
       <p class={p}>
-        Beside an icon the padding is 2px less than beside words: <code class="code-inline">pl-2.5</code> or <code class="code-inline">pr-2.5</code>, and <code class="code-inline">pl-2</code> or <code class="code-inline">pr-2</code> on a <code class="code-inline">btn-sm</code>.
-        Use <code class="code-inline">btn-icon</code> for a square button with a 48px touch target.
-        Give it an <code class="code-inline">aria-label</code> that names the action.
+        Reduce padding beside an icon with <code class="code-inline">pl-2.5</code> or <code class="code-inline">pr-2.5</code> (<code class="code-inline">pl-2</code> or <code class="code-inline">pr-2</code> on <code class="code-inline">btn-sm</code>). Give an icon-only <code class="code-inline">btn-icon</code> an <code class="code-inline">aria-label</code> and a 48px touch target.
       </p>
       <Demo
         previewClass="flex flex-col gap-4"
@@ -99,12 +88,10 @@ const actions = (label: 1 | 2) =>
 
     <Section id="copy-button">
       <p class={p}>
-        Put <code class="code-inline">copy-button</code> beside <code class="code-inline">btn</code>.
-        <code class="code-inline">copy-idle</code> holds what it says at rest and <code class="code-inline">copy-done</code> what it says once it has copied.
-        Both sit in the same place, so the button is as wide as the longer one and never changes size.
+        Add <code class="code-inline">copy-button</code> to a <code class="code-inline">btn</code>. The wider of <code class="code-inline">copy-idle</code> and <code class="code-inline">copy-done</code> sets the width so the button stays put.
       </p>
       <Demo
-        code={`<button type="button" class="btn btn-outline copy-button pl-2.5" data-copy-text="pnpm add @bruhs/theme">
+        code={`<button type="button" class="btn btn-outline copy-button pl-2.5" data-copy-text="pnpm add ./bruhs-theme.tgz">
   <span class="copy-idle"><span class="icon-copy"></span>Copy command</span>
   <span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>
@@ -118,7 +105,7 @@ const actions = (label: 1 | 2) =>
         Where the text is on the page, name its element with <code class="code-inline">data-copy-from</code> instead. If the browser refuses to copy, the script selects those words and says so in a toast.
       </p>
       <Demo
-        code={`<code class="code-inline" id="install">pnpm add @bruhs/theme</code>
+        code={`<code class="code-inline" id="install">pnpm add ./bruhs-theme.tgz</code>
 <button type="button" class="btn btn-ghost btn-sm copy-button pl-2" data-copy-from="install">
   <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
   <span class="copy-done"><span class="icon-check"></span>Copied</span>
@@ -128,7 +115,7 @@ const actions = (label: 1 | 2) =>
 
     <Section id="rules">
       <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Use one filled primary button per page or dialog. Keep secondary actions lower in contrast.</p>
+        <p class={rule}>Keep secondary actions quieter than the primary action.</p>
         <p class={rule}>Use <code class="code-inline">btn-soft-danger</code> for destructive actions. Choose <code class="code-inline">btn-danger</code> when deletion is the main action.</p>
         <p class={rule}>Use <code class="code-inline">&lt;a&gt;</code> for navigation, even when styled as a button.</p>
         <p class={rule}>Keep the focus ring provided by the theme.</p>

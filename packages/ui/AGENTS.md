@@ -1,14 +1,8 @@
 # Bruhs design system guide
 
-Use Bruhs to build interfaces with warm dark surfaces and Monaspace type. Colors use OKLCH and names drawn from fruit. Background tones and inset rings show depth.
+Use Bruhs with Tailwind v4 or plain HTML. For a single topic, add `.md` to its address on [design.bruhs.dev](https://design.bruhs.dev). The overview is `/index.md`.
 
-Bruhs works anywhere Tailwind CSS v4 runs. A compiled CSS bundle also works in plain HTML.
-
-Use the tokens and classes in this guide. Keep custom values within the documented scales.
-
-Read the Quick start first. It is enough to build a page. The rest is for looking things up.
-
-This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each page there is plain text at its address plus `.md`, for when you need one topic. The first page's is `/index.md`.
+Start each screen with the task. Show the result or a working example first. Add words only where a person needs to make a choice, avoid a mistake or recover from one. Use the tokens and classes below.
 
 | Section | Holds |
 |---|---|
@@ -36,11 +30,20 @@ Six subjects have files of their own beside this one.
 
 ## Quick start
 
-### Set it up
+From an app in the Bruhs workspace, link the local theme.
 
 ```sh
-pnpm add @bruhs/theme
+pnpm add '@bruhs/theme@workspace:*'
 ```
+
+For a separate project, run these commands from the Bruhs repository root.
+
+```sh
+pnpm --filter @bruhs/theme build
+pnpm --dir packages/ui pack --out bruhs-theme.tgz
+```
+
+Copy `packages/ui/bruhs-theme.tgz` into the project and run `pnpm add ./bruhs-theme.tgz`.
 
 ```css
 @import "tailwindcss";
@@ -59,7 +62,7 @@ pnpm add @bruhs/theme
 
 ### A whole page
 
-Start from this. It has a header that stays, a sidebar that becomes a sheet on a phone, and a way past both for the keyboard.
+This template includes a sticky header, a mobile sidebar and a skip link.
 
 ```html
 <!doctype html>
@@ -191,16 +194,12 @@ In an app that supports light, add `--light`. It adds the `neutral` rule, which 
 ### Option B: Compiled CSS
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.css">
+<link rel="stylesheet" href="/bruhs/bruhs.css">
 ```
 
-Add this stylesheet to any HTML document. The CDN serves the fonts too.
+Copy `dist/bruhs.css`, `dist/fonts/` including `extended/`, and optionally `dist/bruhs.js` from the built theme into your public `/bruhs/` folder.
 
-It holds every theme class, the palette, the roles and a set of layout utilities. Display, flex, grid, gap, padding, width, order and text alignment also come with `sm:`, `md:`, `lg:` and `xl:`. Tints come at 5, 10, 15, 20, 30, 50 and 80. It has no arbitrary values beyond this guide's examples, and only two group variants, `group-hover:opacity-100` and `group-focus-visible:opacity-100`. For anything else, use Tailwind. It is 1.7 MB, about 150 KB compressed.
-
-### Option C: Host the files
-
-Download `dist/bruhs.css` and the `dist/fonts/` directory from the package, with its `extended` folder. Serve both from your own host, the fonts beside the stylesheet.
+The stylesheet includes every theme class, the palette, the roles and a set of layout utilities. Display, flex, grid, gap, padding, width, order and text alignment also come with `sm:`, `md:`, `lg:` and `xl:`. Tints come at 5, 10, 15, 20, 30, 50 and 80. It has no arbitrary values beyond this guide's examples, and only two group variants, `group-hover:opacity-100` and `group-focus-visible:opacity-100`. For anything else, use Tailwind. It is 1.7 MB, about 150 KB compressed.
 
 ### The other commands
 
@@ -233,15 +232,9 @@ What a newer browser adds, such as a tab's line that slides, is missing in an ol
 
 ## 2. Core philosophy
 
-Set all text in Monaspace. Each text role uses a specific family.
+Give the main task the most space. Start with the working control or example. Keep the next action visible and let people open the details when they need them.
 
-Use `longan` for the warm dark canvas. Keep gray and pure black out of the neutral palette.
-
-Show depth with background tones and `inset-ring`, on flat color.
-
-Dark is the default. The same classes render in light and with increased contrast. See Appearance in section 3.
-
-Reserve persimmon for primary actions, links, focus and the choice made. Use it sparingly to draw attention.
+Use Monaspace, warm surfaces and flat color. Reserve persimmon for actions, links, focus and selection. The same roles work in dark, light and increased contrast.
 
 ---
 
@@ -1055,7 +1048,7 @@ Where the browser can tie one thing to another, the raised part slides from the 
 ### 10.8 Code and keys
 
 ```html
-<pre class="code-block"><code>pnpm add @bruhs/theme</code></pre>
+<pre class="code-block"><code>pnpm add ./bruhs-theme.tgz</code></pre>
 <p class="text-body">Run <code class="code-inline">pnpm check</code> first.</p>
 <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd>
 ```
@@ -1717,7 +1710,7 @@ Below `lg:` the sidebar goes away. Put the same links in a `sheet` that a button
 Put `copy-button` beside `btn`. `copy-idle` holds what it says at rest and `copy-done` what it says once it has copied.
 
 ```html
-<button type="button" class="btn btn-ghost btn-sm copy-button pl-2" data-copy-text="pnpm add @bruhs/theme">
+<button type="button" class="btn btn-ghost btn-sm copy-button pl-2" data-copy-text="pnpm add ./bruhs-theme.tgz">
   <span class="copy-idle"><span class="icon-copy"></span>Copy</span>
   <span class="copy-done"><span class="icon-check"></span>Copied</span>
 </button>
@@ -2045,7 +2038,7 @@ Leave colored bars off the side of a card, a row or an alert. Say a state with w
 
 Make the whole of a row that opens something the target, with `list-row` or `row-link`.
 
-Give one job one control on every screen. Name the action on every button.
+Give each task one control. Keep the main action visible when examples, code or advanced options are closed.
 
 Open one dialog at a time. Hold the room for what loads late.
 
@@ -2131,28 +2124,19 @@ Going back also brings back the scroll position and what was typed in a form.
 
 ## 17. Writing
 
-Lead with the point. Use the fewest words that keep the meaning.
+Lead with the point. Use sentence case and one idea per paragraph. Name the thing in a heading. Use a verb and its object for an action, such as "Send invite".
 
-Write short, complete sentences. Keep one idea per paragraph. Use fragments for labels when the action or meaning is clear.
-
-Use sentence case in the interface, including chat messages and placeholders. Use lowercase for conversational replies outside the product. Preserve the case of product names and code identifiers.
-
-Write instructions as short paragraphs. Use a table when readers need to compare values.
-
-Name the action on each button: see section 10.1. Say what failed and what to do next in errors.
-
-Name the thing in a heading, not the feeling. A person looks for the word they already have in mind.
-
-| Don't write | Write |
+| If you see | Try |
 |---|---|
-| Your files, finally free | Files |
-| Sleep well tonight | Backups |
-| Let's go! | Upload files |
-| Welcome back, Sam. Here is what is happening today. | Nothing: start with the content |
+| A welcome, slogan or label above a heading | Start with the heading |
+| A heading and a sentence that repeat each other | Keep the heading |
+| Help that describes a press | Delete it or explain a consequence |
+| A list of features under a control | Show the control with a useful example |
+| An error | Say what failed and how to fix it |
 
-Delete text that repeats what is beside it: an introduction under a heading that says the same, help that restates its label, a line under a button that describes a press.
+Use a sentence for one thought, a list for separate choices, numbered steps for a sequence and a table for comparison. Leave bullets off ordinary paragraphs. The linter flags a paragraph that duplicates the heading above it (`repeated-copy`). Read the page once for paraphrases too.
 
-Cut filler and repeated claims. Split packed sentences instead of joining more clauses.
+Keep product names and code identifiers as written. Use lowercase for conversational replies outside the product.
 
 ### Plain characters
 
@@ -2201,11 +2185,11 @@ Look at how three real apps solve the same screen. Note what all three do, such 
 
 ### Before you ship
 
-Look at the finished screen and ask of each thing on it: what would a person miss if it were gone? Delete it if the answer is nothing. Then look once more, since the first pass makes the next extra thing show.
+Read the screen at phone width. Hide each badge, icon, line of help and secondary action in turn. What decision gets harder? Restore only what helps. Keep labels, focus, warnings and error recovery available to everyone.
 
 | Look for | Then |
 |---|---|
-| A greeting or an introduction | Delete it |
+| A greeting or a repeated instruction | Delete it |
 | Figures nobody acts on, or nobody measured | Delete them |
 | A filter over a list that fits on one screen | Delete it until the list is long |
 | A third line in every row | Keep the one a person chooses by |

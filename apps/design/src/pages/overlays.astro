@@ -47,8 +47,7 @@ const single = `<div>
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use native <code class="code-inline">&lt;dialog&gt;</code> and <code class="code-inline">popover</code> elements where possible.
-      The browser places them in the top layer, above the page's stacking order.
+      Native <code class="code-inline">&lt;dialog&gt;</code> and <code class="code-inline">popover</code> elements sit above the page.
     </Fragment>
 
     <Section id="dialog">
@@ -94,8 +93,7 @@ const single = `<div>
 
     <Section id="one-at-a-time">
       <p class={p}>
-        Open one dialog at a time. Pick from a list in a field with a menu under it.
-        For a further step, swap what the dialog holds. For a delete that can be undone, do it and offer Undo in a toast.
+        Keep one dialog open at a time. Use a menu for choices and update the current dialog for another step. For reversible deletes, offer Undo in a toast.
       </p>
       <Pair
         avoid={{ markup: stacked, says: "The second dialog hides the first, and each has its own way out." }}
@@ -105,10 +103,7 @@ const single = `<div>
 
     <Section id="sheet">
       <p class={p}>
-        Put <code class="code-inline">sheet</code> on the dialog in place of <code class="code-inline">dialog</code>, for a phone.
-        It sits at the foot of the window, as wide as it, and rises into place. It is never taller than the window.
-        On a wide window give it a width, as here, or use <code class="code-inline">dialog</code> there.
-        <code class="code-inline">closedby="any"</code> lets a press outside close it. Newer browsers do that themselves, and the theme's script does where they don't.
+        Use <code class="code-inline">sheet</code> on a dialog for a full-width bottom sheet. Limit its width on larger screens. Set <code class="code-inline">closedby="any"</code> to allow dismissal from outside. The theme script covers older browsers.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="share.showModal()">Share file</button>
@@ -126,10 +121,7 @@ const single = `<div>
 
     <Section id="menu">
       <p class={p}>
-        Use <code class="code-inline">popover</code> for the surface and <code class="code-inline">menu-item</code> for each row, on a native <code class="code-inline">[popover]</code> that a button opens.
-        It opens under its button, and the browser closes it on Escape or a press outside.
-        With the theme's script, Up, Down, Home and End move among the rows, and a letter jumps to the row that starts with it.
-        Add <code class="code-inline">menu-item-danger</code> to a destructive row.
+        Apply <code class="code-inline">popover</code> to the native popover and <code class="code-inline">menu-item</code> to each row. Add <code class="code-inline">menu-item-danger</code> for destructive actions. Escape or an outside press closes the menu. The theme script supports arrow keys, Home, End and typing a first letter.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="file-menu" aria-haspopup="menu">File<span class="icon-caret-down"></span></button>
@@ -161,10 +153,7 @@ const single = `<div>
 
     <Section id="tooltip">
       <p class={p}>
-        Use <code class="code-inline">tooltip</code> for the bubble. Show it on hover and keyboard focus.
-        Name the button with <code class="code-inline">aria-label</code>, and hide a bubble that says the same from a screen reader.
-        A bubble that says more takes <code class="code-inline">role="tooltip"</code> and an <code class="code-inline">id</code> for the button's <code class="code-inline">aria-describedby</code>.
-        With the theme's script, Escape puts it away.
+        Show a <code class="code-inline">tooltip</code> on hover and focus. Name the button with <code class="code-inline">aria-label</code>. Hide duplicate text from screen readers. For extra information, use <code class="code-inline">role="tooltip"</code> and link it with <code class="code-inline">aria-describedby</code>. The theme script handles Escape.
       </p>
       <Demo
         previewClass="flex pt-14"
@@ -179,20 +168,13 @@ const single = `<div>
 
     <Section id="command-palette">
       <p class={p}>
-        Put <code class="code-inline">palette</code> beside <code class="code-inline">dialog</code> for commands a person searches.
-        Its rows are <code class="code-inline">menu-item</code>, under a <code class="code-inline">palette-heading</code> for each group.
-        Focus stays in the field, and the row the arrow keys are on is marked <code class="code-inline">aria-selected="true"</code>.
-        It opens near the top of the window, and its list scrolls.
+        Add <code class="code-inline">palette</code> to a <code class="code-inline">dialog</code> and group <code class="code-inline">menu-item</code> rows under a <code class="code-inline">palette-heading</code>. Keep focus in the search field and mark the active row <code class="code-inline">aria-selected="true"</code>.
       </p>
       <p class={p}>
-        The theme's script moves the mark with Down and Up, presses the marked row on Enter and closes the palette.
-        With <code class="code-inline">data-filter</code> it also leaves only the rows that hold every word typed, in their own words or in their <code class="code-inline">data-keywords</code>.
-        Type "night" to find Dark.
-        <code class="code-inline">data-hotkey="k"</code> on a palette opens and closes it on Command K or Control K. This one asks for no key, since the site's search has that one.
+        Use Up and Down to select a command and Enter to run it. With <code class="code-inline">data-filter</code>, each word must match the row or its <code class="code-inline">data-keywords</code>. Try "night" to find Dark. Set <code class="code-inline">data-hotkey="k"</code> for Command K or Control K when available. This site reserves it for search.
       </p>
       <p class={p}>
-        Enter runs the main thing a row does. Where a row can do more, name a menu inside the palette with <code class="code-inline">data-actions</code>.
-        The Right arrow opens it under the marked row, and Left goes back. The first two rows here share one, and the site's search has one on every row it copies.
+        Use <code class="code-inline">data-actions</code> to name a menu of secondary actions. Right opens it for the active row. Left returns to the list. The first two rows share a menu.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>

@@ -110,7 +110,7 @@ row.remove();
 if (await copy(link)) note.textContent = "Copied";`;
 
 const noBuild = `<script type="module">
-  import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";
+  import { toast } from "/bruhs/bruhs.js";
 
   toast("Link copied");
 </script>`;
@@ -119,8 +119,7 @@ const noBuild = `<script type="module">
 <Shell>
   <Page>
     <Fragment slot="lead">
-      One file with no dependencies, for what markup alone can't do: the arrow keys, a palette's filter, and toasts.
-      It is optional. Nothing in the stylesheet needs it.
+      The optional script adds keyboard navigation, search, copying and toasts.
     </Fragment>
 
     <Section id="what-it-does">
@@ -176,8 +175,8 @@ const noBuild = `<script type="module">
     <Section id="how-to-load-it">
       <p class={p}>In an app with a bundler, import it once, anywhere that runs in the browser.</p>
       <Snippet label="Script" lang="tsx" code={`import "@bruhs/theme/script";`} />
-      <p class={p}>A page on the compiled stylesheet loads the same module as one file.</p>
-      <Snippet label="HTML" lang="html" code={`<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>`} />
+      <p class={p}>For plain HTML, serve the built theme’s dist/bruhs.js at /bruhs/bruhs.js.</p>
+      <Snippet label="HTML" lang="html" code={`<script type="module" src="/bruhs/bruhs.js"></script>`} />
       <p class={p}>There is no global. A page with no build calls <code class="code-inline">toast()</code> from a module of its own that imports the same file.</p>
       <Snippet label="HTML" lang="html" code={noBuild} />
       <p class={p}>

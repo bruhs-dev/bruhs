@@ -9,12 +9,12 @@ const version = tokenFile.version.split(".").slice(0, 2).join(".");
 const links = pages.filter((page) => page.group === "Header");
 ---
 
-<header data-header class="sticky top-0 z-sticky hidden h-13 border-b border-hairline bg-canvas lg:block">
+<header data-header class="@container sticky top-0 z-sticky hidden h-13 border-b border-hairline bg-canvas lg:block">
   <div class="mx-auto flex h-full max-w-384 items-center">
-    <div class="flex w-58 shrink-0 items-center gap-2.5 px-6">
+    <div class="flex w-58 shrink-0 items-center gap-2.5 px-6 @max-3xl:w-auto @max-3xl:px-3">
       <a href="/" class="flex items-center gap-2.5 rounded-grape pointer-coarse:min-h-11">
         <BruhLogo class="size-6 shrink-0" />
-        <span class="font-krypton text-h4 font-semibold tracking-tight text-fg">Bruhs</span>
+        <span class="font-krypton text-h4 font-semibold tracking-tight text-fg @max-3xl:sr-only">Bruhs</span>
       </a>
       <a
         href="/changelog"
@@ -24,7 +24,7 @@ const links = pages.filter((page) => page.group === "Header");
         {version}
       </a>
     </div>
-    <div class="flex min-w-0 flex-1 items-center px-10">
+    <div class="flex min-w-0 flex-1 items-center px-10 @max-3xl:px-2">
       <button
         type="button"
         data-open-search
@@ -32,12 +32,13 @@ const links = pages.filter((page) => page.group === "Header");
         class="flex h-8 w-96 max-w-full items-center gap-2 rounded-grape bg-fill pr-1.5 pl-2.5 text-body-sm text-fg-tertiary inset-ring inset-ring-hairline transition-colors hover:text-fg-secondary pointer-coarse:h-11"
       >
         <span class="icon-magnifying-glass"></span>
-        <span>Search pages, tokens and classes</span>
-        <span class="ml-auto flex gap-1 pointer-coarse:hidden" aria-hidden="true"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">K</kbd></span>
+        <span class="truncate">Search<span class="@max-3xl:sr-only"> pages, tokens and classes</span></span>
+        <span class="ml-auto flex gap-1 pointer-coarse:hidden @max-3xl:hidden" aria-hidden="true"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">K</kbd></span>
       </button>
     </div>
     <div class="flex shrink-0 items-center gap-1 pr-4">
-      {links.map((page) => <a href={page.path} class="btn btn-ghost btn-sm" aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
+      {/* The version already links to the changelog. Keep room for Search at large text sizes. */}
+      {links.map((page) => <a href={page.path} class:list={["btn btn-ghost btn-sm", page.path === "/changelog" && "@max-3xl:hidden"]} aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
       <span class="ml-2"><ThemeSwitch /></span>
     </div>
   </div>

@@ -29,10 +29,7 @@ const rest = alone ? blocks.filter((block) => block !== sections[0]) : blocks;
       behind && (
         <div data-unpublished class="alert tone-warning mt-8 max-w-[72ch]">
           <span class="icon-warning" />
-          <div>
-            <p class="alert-title">Not on npm yet</p>
-            <p>{behind}</p>
-          </div>
+          <p>{behind}</p>
         </div>
       )
     }

@@ -39,25 +39,22 @@ const people = (marked: (index: number) => boolean) =>
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use <code class="code-inline">badge</code> to mark the exception.
-      A tone class beside it gives it a fruit, as in <code class="code-inline">badge tone-pandan</code>.
+      Use a <code class="code-inline">badge</code> to flag the row that needs attention.
     </Fragment>
 
     <Section id="when-to-use-one">
       <p class={p}>
-        In a list, leave the usual state out or say it in plain text.
-        When most rows would carry a badge, it is a column of text or a filter.
+        If most rows need a status, use plain text in a column or offer a filter.
       </p>
       <Pair
-        avoid={{ markup: crates(() => true), says: "Every crate has a badge, so none stands out." }}
-        prefer={{ markup: crates((index) => index === 1), says: "One badge, on the crate that needs a person." }}
+        avoid={{ markup: crates(() => true), says: "Marking every shipment hides the delay." }}
+        prefer={{ markup: crates((index) => index === 1), says: "Flag only the delayed shipment." }}
       />
     </Section>
 
     <Section id="soft">
       <p class={p}>
-        A badge is soft, and neutral by itself.
-        Each fruit has a tone, with a color for dark, light and increased contrast.
+        Add a tone class such as <code class="code-inline">tone-pandan</code> to change the default neutral fill.
       </p>
       <Demo
         previewClass={row}
@@ -79,23 +76,14 @@ const people = (marked: (index: number) => boolean) =>
       </p>
       <Demo
         previewClass={row}
-        code={`<span class="badge badge-outline">Neutral</span>
-<span class="badge badge-outline tone-lychee">Lychee</span>
-<span class="badge badge-outline tone-persimmon">Persimmon</span>
-<span class="badge badge-outline tone-durian">Durian</span>
-<span class="badge badge-outline tone-pandan">Pandan</span>
-<span class="badge badge-outline tone-blueberry">Blueberry</span>
-<span class="badge badge-outline tone-mangosteen">Mangosteen</span>
-<span class="badge badge-outline tone-dragonfruit">Dragonfruit</span>`}
+        code={`<span class="badge badge-outline tone-warning">Delayed</span>`}
       />
     </Section>
 
     <Section id="with-icons">
       <p class={p}>
-        Put an icon inside a badge at <code class="code-inline">size-3.5</code>, and match the padding beside it to the padding above:
-        <code class="code-inline">pl-1</code> for a leading icon and <code class="code-inline">pr-1</code> for a trailing one.
-        Four tones are named for what they mean. Say the state in words too.
-        A utility beside the class still wins, as in <code class="code-inline">badge rounded-orb</code>.
+        Name the state in words. For a <code class="code-inline">size-3.5</code> icon, use
+        <code class="code-inline">pl-1</code> on the left or <code class="code-inline">pr-1</code> on the right.
       </p>
       <Demo
         previewClass={row}
@@ -123,13 +111,11 @@ const people = (marked: (index: number) => boolean) =>
 
     <Section id="live">
       <p class={p}>
-        Mark a thing as live only while it is.
-        Take the mark from data, put it on the one row it is true of, and take it away when it ends.
-        The dot holds still, and words beside it say what is going on.
+        Pair a steady dot with a live status. Remove it when the activity ends.
       </p>
       <Pair
         avoid={{ markup: people(() => true), says: "Every person has a dot, so it doesn't say who is on a call." }}
-        prefer={{ markup: people((index) => index === 0), says: "One dot, on the one person it is true of." }}
+        prefer={{ markup: people((index) => index === 0), says: "Only Ada is on a call." }}
       />
     </Section>
 

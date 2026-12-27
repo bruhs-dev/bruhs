@@ -29,15 +29,12 @@ const choices = [
 <Shell>
   <Page>
     <Fragment slot="lead">
-      One set of classes renders in dark, light and increased contrast.
-      Dark is the default. An app opts in to light with one attribute.
+      Dark is the default. Switch to light or increase contrast with the same component classes.
     </Fragment>
 
     <Section id="every-component">
       <p class={p}>
-        The same markup four times. Each block is an island: an element with
-        <code class="code-inline">data-theme</code>. Every role and the text color inside it follow that appearance.
-        An island paints no background, so give it one, such as <code class="code-inline">bg-canvas</code>.
+        Each example sets <code class="code-inline">data-theme</code> on its container. Text and roles follow that appearance. Add <code class="code-inline">bg-canvas</code> to paint the background.
       </p>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         {
@@ -52,11 +49,7 @@ const choices = [
 
     <Section id="choosing-an-appearance">
       <p class={p}>
-        Set the attribute on <code class="code-inline">&lt;html&gt;</code> for the whole page, or on any element for an island.
-        Put <code class="code-inline">data-contrast</code> on <code class="code-inline">&lt;html&gt;</code> or beside
-        <code class="code-inline">data-theme</code>. Islands nest, and the nearest one decides.
-        For contrast, the attribute beside <code class="code-inline">data-theme</code> comes first,
-        then the one on <code class="code-inline">&lt;html&gt;</code>, then the system.
+        Set <code class="code-inline">data-theme</code> on &lt;html&gt; or a container. The nearest theme wins. Contrast follows the local <code class="code-inline">data-contrast</code>, then the page setting, then the system.
       </p>
       <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
         {

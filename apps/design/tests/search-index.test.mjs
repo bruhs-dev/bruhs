@@ -23,6 +23,16 @@ const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTo
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
 
+test("ordinary names for a control or technique lead to the relevant example", () => {
+  for (const [query, url] of Object.entries({
+    "loading button": "/buttons#busy",
+    modal: "/overlays#dialog",
+    drawer: "/overlays#sheet",
+    dropdown: "/forms#select",
+    parallax: "/pixel-art#layering",
+  })) assert.equal(search(index, query)[0]?.results[0]?.u, url, query);
+});
+
 test("finds the theme's 79 component classes, once each, before the forced-colors block", () => {
   assert.equal(classes.length, 79);
   assert.equal(new Set(classes).size, 79);

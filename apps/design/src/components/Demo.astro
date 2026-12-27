@@ -34,7 +34,7 @@ interface Props {
 
 const { code, previewClass = "flex flex-wrap items-center gap-3", note, script, still = false, controls = [], play } = Astro.props;
 if (Astro.slots.has("default")) throw new Error("A Demo takes its markup as `code` alone. Remove what is between its tags.");
-const lines = code.split("\n").length;
+
 // By the site's own function, which draws what the highlighter draws and can run again in the browser.
 const html = colorHtml(code);
 const scriptHtml = script ? await highlight(script, "tsx") : "";
@@ -87,40 +87,23 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       <button type="button" data-demo-contrast aria-pressed="false" aria-label="Increase contrast" title="Increase contrast" class="btn btn-ghost btn-sm btn-icon aria-pressed:bg-fill-hover"><span class="icon-circle-half"></span></button>
     </div>
   </div>
-  <div class="border-t border-hairline">
-    <div class="flex items-center justify-between py-1 pr-2 pl-4">
-      <span class="text-label-sm text-fg-tertiary">HTML</span>
-      <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
-        <span class="copy-idle"><span class="icon-copy"></span>Copy HTML</span>
+  {[
+    { label: "HTML", source: code, highlighted: html, markup: true },
+    ...(script ? [{ label: "script", source: script, highlighted: scriptHtml, markup: false }] : []),
+  ].map(({label, source, highlighted, markup}) => (
+    <div data-demo-script={!markup || undefined} class="@container grid grid-cols-[minmax(0,1fr)_auto] items-start border-t border-hairline">
+      <details class="group/code col-span-full row-start-1 min-w-0">
+        <summary class="@3xs:mr-32 min-h-11 cursor-pointer content-center pl-4 text-label-sm text-fg-secondary hover:text-fg">
+          <span class="group-open/code:hidden">Show {label}</span>
+          <span class="hidden group-open/code:inline">Hide {label}</span>
+        </summary>
+        <div data-scroll data-demo-code={markup || undefined} class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={highlighted} />
+      </details>
+      <button type="button" data-demo-copy={markup || undefined} data-copy-text={source} data-needs-script
+        class="btn btn-ghost btn-sm copy-button relative col-start-2 @3xs:row-start-1 my-1 mr-2 pl-2">
+        <span class="copy-idle"><span class="icon-copy"></span>Copy {label}</span>
         <span class="copy-done"><span class="icon-check"></span>Copied</span>
       </button>
     </div>
-    {
-      lines > 20 ? (
-        <details class="group/code">
-          <summary class="cursor-pointer px-4 pb-3 text-label-sm text-fg-secondary hover:text-fg pointer-coarse:min-h-11 pointer-coarse:content-center pointer-coarse:pb-0">
-            <span class="group-open/code:hidden">Show all <span data-demo-lines>{lines}</span> lines</span>
-            <span class="hidden group-open/code:inline">Hide the code</span>
-          </summary>
-          <div data-scroll data-demo-code class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
-        </details>
-      ) : (
-        <div data-scroll data-demo-code class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
-      )
-    }
-  </div>
-  {
-    script && (
-      <div data-demo-script class="border-t border-hairline">
-        <div class="flex items-center justify-between py-1 pr-2 pl-4">
-          <span class="text-label-sm text-fg-tertiary">Script</span>
-          <button type="button" data-copy-text={script} data-needs-script class="btn btn-ghost btn-sm copy-button pl-2">
-            <span class="copy-idle"><span class="icon-copy"></span>Copy script</span>
-            <span class="copy-done"><span class="icon-check"></span>Copied</span>
-          </button>
-        </div>
-        <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={scriptHtml} />
-      </div>
-    )
-  }
+  ))}
 </div>

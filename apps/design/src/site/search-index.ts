@@ -40,6 +40,24 @@ export interface SearchGroup {
 /** The page each kind of token is listed on. The mascot's colors sit on the logo's page, which has no row for them. */
 const TOKEN_PAGES: Readonly<Record<TokenKind, string>> = { color: "/colors", role: "/roles", radius: "/radius", duration: "/motion", ease: "/motion", font: "/typography", type: "/typography", layer: "/overlays" };
 
+// Match the reader’s words without renaming a component or duplicating its search result.
+const sectionTerms: Readonly<Record<string, readonly string[]>> = {
+  "/buttons#busy": ["loading", "pending", "spinner"],
+  "/buttons#tones": ["primary", "secondary", "destructive"],
+  "/forms#select": ["dropdown"],
+  "/forms#toggle": ["switch"],
+  "/forms#text-input": ["textarea", "textbox"],
+  "/overlays#dialog": ["modal"],
+  "/overlays#sheet": ["drawer"],
+  "/overlays#command-palette": ["search", "shortcuts"],
+  "/feedback#toast": ["notification", "snackbar"],
+  "/feedback#skeleton": ["loading placeholder"],
+  "/feedback#spinner": ["loading indicator"],
+  "/pixel-art#the-grid": ["resolution", "sprite size"],
+  "/pixel-art#layering": ["layers", "parallax", "foreground", "robin"],
+  "/pixel-art#motion-and-loops": ["animation", "timing"],
+};
+
 export function buildIndex(input: {
   readonly pages: readonly PageEntry[];
   readonly blocks: readonly GuideBlock[];
@@ -87,7 +105,10 @@ export function buildIndex(input: {
     // Overview's sections are the sidebar's groups: nothing a search should land on.
     if (page.kind === "home") continue;
     for (const entry of outlineOf(page, input.blocks, input.changelog)) {
-      for (const section of [entry, ...(entry.children ?? [])]) records.push({ k: "section", n: section.title, h: page.name, u: `${page.path}#${section.id}` });
+      for (const section of [entry, ...(entry.children ?? [])]) {
+        const u = `${page.path}#${section.id}`;
+        records.push({ k: "section", n: section.title, h: page.name, u, a: sectionTerms[u] });
+      }
     }
   }
   for (const page of input.pages) records.push({ k: "page", n: page.name, h: page.group === "Header" ? "" : page.group, u: page.path });

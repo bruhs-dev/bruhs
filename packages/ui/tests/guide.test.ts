@@ -687,7 +687,7 @@ test("the readme and the changelog name the script, and the entry says what a st
   const line = readme.match(/^- \*\*Script:\*\* (.*)$/m)?.[1] ?? "";
   for (const text of ["`@bruhs/theme/script`", "`dist/bruhs.js`", "`toast()`", "`leave()`", "optional"]) assert.ok(line.includes(text), `the readme's line on the script lacks ${text}`);
   // A page on the compiled stylesheet is shown how to load it.
-  assert.match(readme, /<script type="module" src="https:\/\/cdn\.jsdelivr\.net\/npm\/@bruhs\/theme\/dist\/bruhs\.js"><\/script>/);
+  assert.match(readme, /<script type="module" src="\/bruhs\/bruhs\.js"><\/script>/);
   // Added, in the order it was built: the classes, the script, then the linter's rules.
   const lines = added080.split("\n").filter((entry) => entry.startsWith("- **"));
   const at = (text: string): number => lines.findIndex((entry) => entry.startsWith(`- **${text}`));
@@ -720,7 +720,7 @@ test("the guide says what the script acts on, how to keep it off, what it writes
   // Everything it writes into the page.
   for (const text of ["an `id`", "a popover", "inline styles"]) assert.ok(section.includes(text), `the section does not say the script writes ${text}`);
   // There is no global: a page with no build imports the same file.
-  assert.ok(section.includes('import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";'), "a page with no build is not shown how to call toast()");
+  assert.ok(section.includes('import { toast } from "/bruhs/bruhs.js";'), "a page with no build is not shown how to call toast()");
 });
 
 test("the guide says where a toast goes while a dialog is open, and the key that reaches a toast", () => {
@@ -831,7 +831,7 @@ const quick = guide.slice(guide.indexOf("## Quick start"), guide.indexOf("## 1. 
 
 test("the guide opens with a Quick start, and is short enough to read", () => {
   assert.equal(guide.match(/^## (.+)$/m)?.[1], "Quick start");
-  assert.deepEqual([...quick.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["Set it up", "A whole page", "Ten rules", "Every class"]);
+  assert.deepEqual([...quick.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["A whole page", "Ten rules", "Every class"]);
   // It was 116 KB with everything in one file. A subject few pages need goes in guide/, not here. The limit went up
   // once, by 4 KB, for the ten rules of 0.14.0, which every page needs.
   assert.ok(Buffer.byteLength(guide) <= 116_000, `AGENTS.md is ${Buffer.byteLength(guide)} bytes`);

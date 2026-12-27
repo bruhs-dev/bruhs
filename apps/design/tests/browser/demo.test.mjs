@@ -87,15 +87,20 @@ describe("a demo's code, read back from the demo", { skip }, () => {
     assert.equal(await desk.run(PRINTED(DEMO)), before);
   });
 
-  test("a demo that is folded says how many lines it now has", async () => {
-    await open("/overlays");
-    const DEMO = `document.querySelector('[data-demo]:has([data-demo-preview] dialog.palette)')`;
-    const lines = () => desk.run(`${DEMO}.querySelector("[data-demo-lines]").textContent`);
-    const first = Number(await lines());
-    assert.equal(first, (await desk.run(PRINTED(DEMO))).split("\n").length);
-    // One more line of markup in the demo is one more line of code.
-    await desk.run(`${DEMO}.querySelector("[data-demo-preview]").append("\\n", Object.assign(document.createElement("p"), { textContent: "One more" }))`);
-    await desk.until(`Number(${DEMO}.querySelector("[data-demo-lines]").textContent) === ${first + 1}`);
+  test("code stays folded while controls change and Copy HTML uses the current example", async () => {
+    await open("/buttons");
+    const demo = 'document.querySelector("[data-demo]")';
+    const fold = `${demo}.querySelector("details")`;
+    assert.equal(await desk.run(`${fold}.open`), false);
+    await desk.click('[data-value="btn-sm"]');
+    await desk.click("[data-demo-copy]");
+    const code = await desk.run(PRINTED(demo));
+    assert.match(code, /btn-sm/);
+    assert.equal(await desk.run("window.__copied.at(-1)"), code);
+    assert.equal(await desk.run(`${fold}.open`), false);
+    await desk.run(`${fold}.querySelector("summary").focus()`);
+    await desk.key("Enter");
+    assert.equal(await desk.run(`${fold}.open`), true);
   });
 
   test("a demo that moves by itself keeps the code it was written with", async () => {
@@ -136,6 +141,17 @@ describe("a demo's controls", { skip }, () => {
   const pick = (demo, label, name) => desk.run(`[...${demo}.querySelectorAll('[data-demo-pick][aria-label="${label}"] button')].find((item) => item.textContent.trim() === ${JSON.stringify(name)}).click()`);
   const flip = (demo, words) => desk.run(`[...${demo}.querySelectorAll("[data-demo-controls] label.choice")].find((label) => label.textContent.trim() === ${JSON.stringify(words)}).querySelector("input").click()`);
   const pressed = (demo, label) => desk.run(`[...${demo}.querySelectorAll('[data-demo-pick][aria-label="${label}"] button')].filter((item) => item.getAttribute("aria-pressed") === "true").map((item) => item.textContent.trim()).join()`);
+
+  test("one badge palette shows every tone with or without an outline", async () => {
+    await desk.open("/badges");
+    const demo = DEMO("soft");
+    const original = await classes(demo, ".badge");
+    assert.equal(original.length, 8);
+    await flip(demo, "Outline");
+    assert.deepEqual(await classes(demo, ".badge"), original.map((name) => name + " badge-outline"));
+    await flip(demo, "Outline");
+    assert.deepEqual(await classes(demo, ".badge"), original);
+  });
 
   test("every control names something its demo holds, and shows at load what the demo is set to", async () => {
     for (const path of ["/buttons", "/badges", "/feedback", "/forms", "/tables"]) {

@@ -20,15 +20,12 @@ const room = (picture: string) =>
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Tell people what happened, when work is in progress and when content is missing.
-      Explain errors and give a useful next action.
+      Show what changed. When an action fails, explain how to recover.
     </Fragment>
 
     <Section id="alert">
       <p class={p}>
-        Use <code class="code-inline">alert</code> for a message that stays on the page, with <code class="code-inline">alert-title</code> for its first line.
-        A tone says what it is, and so do an icon and the words: color alone is not read by everyone.
-        With an icon first, everything after it lines up with the words, so an action sits under them.
+        Use <code class="code-inline">alert</code> for a persistent message. State the problem in words so it reads without color.
       </p>
       <Demo
         previewClass="block"
@@ -71,10 +68,7 @@ const room = (picture: string) =>
 
     <Section id="toast">
       <p class={p}>
-        A <code class="code-inline">toast</code> is a message that leaves by itself.
-        It floats over the page, so it is a floating surface and stays whole, and only its icon takes the tone.
-        Toasts stack in a <code class="code-inline">toaster</code>, at the bottom right of the window and across the foot of a phone.
-        These are written into the page, so they stay.
+        Use a <code class="code-inline">toast</code> for a brief update. A <code class="code-inline">toaster</code> stacks messages at the bottom of the screen. These examples stay visible.
       </p>
       <Demo
         previewClass="flex flex-col items-start gap-2"
@@ -97,9 +91,7 @@ const room = (picture: string) =>
 </div>`}
       />
       <p class={p}>
-        With the theme's script, <code class="code-inline">toast()</code> makes one, shows three at a time and takes each away after 5 seconds, or 10 when it has an action.
-        The clock stops while the pointer or focus is on a toast, and a duration of 0 keeps it until it is dismissed.
-        Its tone and its icon are classes, written whole where the app calls it.
+        <code class="code-inline">toast()</code> shows up to three messages for 5 seconds each, or 10 with an action. Hover or focus pauses the timer. Set duration to 0 for manual dismissal.
       </p>
       <Demo
         note="Each button makes the toast on its line of the script."
@@ -118,9 +110,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="progress-and-meter">
       <p class={p}>
-        <code class="code-inline">progress</code> and <code class="code-inline">meter</code> go on the native elements, in one look: a 6px track, filled in the accent or in a tone.
-        A progress with no value has a part that crosses the track.
-        A meter given <code class="code-inline">low</code>, <code class="code-inline">high</code> or <code class="code-inline">optimum</code> takes the status colors as the browser judges its value, and the words beside it must say the same.
+        Use <code class="code-inline">progress</code> for completion and <code class="code-inline">meter</code> for a value within a range. Omit <code class="code-inline">value</code> when progress is unknown. For a meter with <code class="code-inline">low</code>, <code class="code-inline">high</code> or <code class="code-inline">optimum</code>, describe the status in words too.
       </p>
       <Demo
         previewClass="flex flex-col gap-5"
@@ -146,9 +136,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="skeleton">
       <p class={p}>
-        Use <code class="code-inline">skeleton</code> to hold a place while something loads, and size it with utilities.
-        It is decoration. Hide it from a screen reader, and say "Loading" once in the region it sits in, with <code class="code-inline">aria-busy="true"</code>.
-        It breathes, and holds still for reduced motion.
+        Size each <code class="code-inline">skeleton</code> to match the content it replaces. Hide it from screen readers, mark the region <code class="code-inline">aria-busy="true"</code> and announce loading once.
       </p>
       <Demo
         previewClass="block"
@@ -163,9 +151,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="holding-the-room">
       <p class={p}>
-        Nothing on the page moves because something arrived.
-        Use one skeleton for one wait, in the shape of what replaces it: as many rows, as tall, in the same places.
-        Give a picture its <code class="code-inline">width</code> and <code class="code-inline">height</code>, or its box an <code class="code-inline">aspect-*</code> utility.
+        Match the row count and height. Reserve image space with <code class="code-inline">width</code> and <code class="code-inline">height</code> or an <code class="code-inline">aspect-*</code> utility.
       </p>
       <div class="flex flex-col gap-4">
         <Pair
@@ -181,9 +167,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="spinner">
       <p class={p}>
-        Set the spinner's size with <code class="code-inline">size-*</code> and its color with a text color class.
-        Use <code class="code-inline">--spinner-width</code> to adjust the stroke.
-        Say beside it what is happening. The spinner slows down for reduced motion.
+        Say what is loading. Set the spinner size with <code class="code-inline">size-*</code>, the stroke with <code class="code-inline">--spinner-width</code> and the color with a text class. Reduced motion slows the spin.
       </p>
       <Demo
         code={`<span class="spinner size-4 text-fg-secondary" aria-hidden="true"></span>
@@ -199,8 +183,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="waiting">
       <p class={p}>
-        Most waits are over before a person notices them, and a spinner that shows for a moment makes the app feel slower than showing nothing.
-        Put <code class="code-inline">show-late</code> on the box around a spinner or a skeleton. It holds the room from the start and shows what is inside after 200ms.
+        Wrap a spinner or skeleton in <code class="code-inline">show-late</code> to reserve space immediately and show it only after 200ms.
       </p>
       <Demo
         previewClass="block"
@@ -217,8 +200,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
 
     <Section id="empty-state">
       <p class={p}>
-        Use <code class="code-inline">empty-state</code> to center a message and one action.
-        Say what's missing and what to do next. Add <code class="code-inline">min-h-dvh</code> for a full page.
+        Use <code class="code-inline">empty-state</code> for a message and one next action. Add <code class="code-inline">min-h-dvh</code> for a full page.
       </p>
       <Demo
         previewClass=""

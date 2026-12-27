@@ -83,7 +83,7 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
       Bruhs draws {ours + faces.length + fruits.length} of them itself, and the other {count(total - ours)} are Phosphor's.
     </Fragment>
     <Toolbar slot="toolbar" filter="Filter icons" formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }} tight>
-      <div data-icon-sizes data-needs-script class="flex items-center gap-3">
+      <div data-icon-sizes data-needs-script class="flex flex-wrap items-center gap-3">
         {/* Its caption shows where the bar has room for it: on a phone, where the formats are in the dock, and on a wide
             window, as the caption of the formats beside it does. */}
         <span id="icon-size" class="text-label text-fg-secondary lg:sr-only min-[90rem]:not-sr-only">Size</span>

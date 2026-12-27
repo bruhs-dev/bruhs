@@ -25,7 +25,7 @@ const captions = persimmon ? ["Pear", "Persimmon", "Strawberry"] : ["16 × 16", 
 const choices = persimmon ? [["color", "Color"], ["ink", "Silhouette"], ["focus", "Featured"]] : [["equal", "Same size"], ["native", "Actual size"]];
 const quiet = ["longan-900", "longan-200", "longan-300", "longan-500", "longan-700", "longan-200", "longan-400", "longan-600"];
 ---
-<figure data-study={persimmon ? "fruit" : "grid"} data-view={choices[0][0]} class="mt-6">
+<figure data-study={persimmon ? "fruit" : "grid"} data-view={choices[0][0]} class="mb-6">
   <div data-theme="light" class="-mx-4 grid grid-cols-3 items-end gap-y-5 rounded-grape bg-surface py-6 text-fg sm:mx-0">
     {drawings.map(({ width, paths }, i) => (
       <div class="flex min-w-0 flex-col items-center gap-3">
@@ -49,8 +49,8 @@ const quiet = ["longan-900", "longan-200", "longan-300", "longan-500", "longan-7
   </div>
   <figcaption class="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
     {persimmon ?
-      <>All three fruits sit on the same line. <span data-needs-script>Compare their outlines in Silhouette. In Featured, the pear and strawberry change color. The persimmon stays exactly the same.</span></> :
-      <>Three drawings of the same robin. The smallest keeps the beak and tail. The largest adds a catchlight in the eye and a pale stripe on the wing.</>}
+      <>The three fruits share a baseline. <span data-needs-script>Choose Featured. Only the colors around the persimmon change.</span></> :
+      <>The smallest robin keeps the beak and tail. The largest adds a catchlight and a wing stripe.</>}
   </figcaption>
 </figure>
 <style>

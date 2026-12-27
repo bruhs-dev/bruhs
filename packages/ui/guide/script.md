@@ -55,17 +55,17 @@ In an app with a bundler, import it once, anywhere that runs in the browser:
 import "@bruhs/theme/script";
 ```
 
-A page on the compiled stylesheet loads the same module as one file:
+For plain HTML, serve `dist/bruhs.js` at `/bruhs/bruhs.js`.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
+<script type="module" src="/bruhs/bruhs.js"></script>
 ```
 
 There is no global. A page with no build calls `toast()` from a module of its own that imports the same file:
 
 ```html
 <script type="module">
-  import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";
+  import { toast } from "/bruhs/bruhs.js";
 
   toast("Link copied");
 </script>

@@ -321,6 +321,30 @@ const eyebrow = {
   say: (name) => `"<${name}>": a small label right above a heading; ${NOTHING_ABOVE}`,
 };
 
+/** Only adjacent, literal text. A live region or an expression can change after the first render. */
+const repeatedCopy = {
+  id: "repeated-copy",
+  find(page) {
+    const found = [];
+    const plain = (line) => line.trim().replace(/\s+/g, " ").replace(/\.$/, "").toLowerCase();
+    for (const { text, tags, from: offset } of markupOf(page)) {
+      for (let i = 0; i + 3 < tags.length; i++) {
+        const heading = tags[i];
+        if (heading.closes || heading.itself || !/^h[1-6]$/.test(heading.name)) continue;
+        const end = tags[i + 1], paragraph = tags[i + 2], close = tags[i + 3];
+        if (!end.closes || end.name !== heading.name || text.slice(end.to, paragraph.from).trim()) continue;
+        if (paragraph.name !== "p" || paragraph.closes || paragraph.itself || close.name !== "p" || !close.closes) continue;
+        const attributes = text.slice(heading.from, heading.to) + text.slice(paragraph.from, paragraph.to);
+        if (/\b(?:hidden|sr-only|aria-live|role)\b/.test(attributes)) continue;
+        const title = plain(text.slice(heading.to, end.from));
+        if (title && !/[{}<>]/.test(title) && title === plain(text.slice(paragraph.to, close.from))) found.push([offset + paragraph.from, "p"]);
+      }
+    }
+    return found;
+  },
+  say: () => "The paragraph repeats its heading. Delete it or explain what the reader needs next.",
+};
+
 /** What a button says when it doesn't say what it does. "Continue" leads to the next step, so it is a true name. */
 const VAGUE = new Set(["submit", "ok", "okay", "yes", "no", "confirm", "proceed", "go", "click here", "click me", "press here", "tap here"]);
 
@@ -427,4 +451,4 @@ const character = {
   },
 };
 
-export const PLAIN_RULES = [glow, emoji, eyebrow, button, character];
+export const PLAIN_RULES = [glow, emoji, eyebrow, repeatedCopy, button, character];

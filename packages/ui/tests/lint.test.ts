@@ -727,6 +727,21 @@ test("emoji and character: every icon the linter offers is in the set", () => {
   allPass("page.html", names.map((name) => `<i class="icon-${name}"></i>`));
 });
 
+test("repeated-copy: only a literal paragraph repeating its heading fails", () => {
+  eachFails("repeated-copy", "page.html", [
+    `<h2>Order history</h2> <p>Order history.</p>`,
+    `<h3 class="text-h3">Saved drafts</h3><p>Saved   Drafts</p>`,
+  ]);
+  eachFails("repeated-copy", "page.tsx", [`const title = <><h1>Invoices</h1><p>Invoices</p></>;`]);
+  allPass("page.tsx", [
+    `<h2>Order history</h2><p>Order history goes back 90 days.</p>`,
+    `<h2>{name}</h2><p>{name}</p>`,
+    `<h2>Saved</h2><p aria-live="polite">Saved</p>`,
+    `<h2 className="sr-only">Account</h2><p>Account</p>`,
+    `<h2>Orders</h2><p><a href="/orders">Orders</a></p>`,
+  ]);
+});
+
 test("eyebrow: a small label above a heading fails, however it is drawn", () => {
   eachFails("eyebrow", "page.html", [
     `<p class="text-eyebrow text-fg-tertiary">404</p>`,

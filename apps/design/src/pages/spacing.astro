@@ -22,8 +22,7 @@ const patterns = [
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use Tailwind's spacing scale for a consistent rhythm.
-      Start with the values below for each layout.
+      Group related items with smaller gaps. Leave more space between sections.
     </Fragment>
 
     <Section id="common-values">
@@ -56,9 +55,7 @@ const patterns = [
 
     <Section id="control-heights">
       <p class={p}>
-        What stands in a row of controls is 40px tall, and the small size is 32px. Keep to one size in a row.
-        Each is a least height, so a control grows for larger text.
-        Under a finger a field and a segmented control are 44px tall. A button keeps its size and takes room around it.
+        Match control heights within a row. The minimum is 40px by default and 32px for small controls. On touch screens, fields and segmented controls grow to 44px. Buttons expand their hit area.
       </p>
       <Demo
         previewClass="flex flex-col gap-6"
@@ -93,10 +90,7 @@ const patterns = [
 
     <Section id="left-edge">
       <p class={p}>
-        Words down a page start on one line.
-        A row that lights up holds its words in from its edge, so set it back by as much:
-        <code class="code-inline whitespace-nowrap">-mx-3</code> on a list or round a table, and <code class="code-inline whitespace-nowrap">-ml-1.5</code> on a breadcrumb.
-        Leave both off in a panel with no padding.
+        Align padded rows with their heading. Use <code class="code-inline whitespace-nowrap">-mx-3</code> for a list or table wrapper and <code class="code-inline whitespace-nowrap">-ml-1.5</code> for a breadcrumb. Skip negative margins in unpadded panels.
       </p>
       <Demo
         previewClass="flex flex-col gap-4"

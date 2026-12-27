@@ -23,6 +23,35 @@ describe("with larger text", { skip }, () => {
     }
   });
 
+  test("Show and Copy stay separate when the text doubles on a phone", async () => {
+    for (const path of ["/forms", "/pixel-art", "/start"]) {
+      await desk.open(path, { width: 390, height: 844, touch: true });
+      const rows = await desk.run(`document.documentElement.style.fontSize = "200%";
+        [...document.querySelectorAll("[data-demo] details:has([data-scroll]), [data-snippet] details")].map(details => {
+          const show = details.querySelector("summary").getBoundingClientRect();
+          const copy = details.parentElement.querySelector("[data-copy-text]").getBoundingClientRect();
+          return show.width > 0 && copy.width > 0 && (show.right <= copy.left || show.bottom <= copy.top);
+        })`);
+      assert.ok(rows.length && rows.every(Boolean), path);
+    }
+  });
+
+  test("the header and icon sizes fit a touch screen at double text size", async () => {
+    for (const width of [390, 1024, 1280]) {
+      await desk.open("/icons", { width, height: 900, touch: true });
+      const [need, room] = await desk.run(`document.documentElement.style.fontSize = "200%";
+        [document.documentElement.scrollWidth, document.documentElement.clientWidth]`);
+      assert.ok(need <= room, `icons needs ${need}px at ${width}px`);
+      if (width >= 1024) {
+        const fits = await desk.run(`(() => {
+          const button = document.querySelector("[data-header] [data-open-search]");
+          return button.clientWidth >= button.scrollWidth && button.clientWidth >= 44;
+        })()`);
+        assert.ok(fits, `Search fits at ${width}px`);
+      }
+    }
+  });
+
   for (const [width, size] of [[1280, 200], [390, 200], [320, 150]]) {
     test(`no page scrolls sideways at ${width}px with text at ${size}%`, async () => {
       const wide = [];

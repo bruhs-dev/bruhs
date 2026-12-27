@@ -143,9 +143,11 @@ export function outlineOf(page: PageEntry, blocks: readonly GuideBlock[], change
 /** A page as plain text for an agent: its name, its line, then the guide's own words for every block it covers. */
 export function markdownOf(page: PageEntry, guide: Guide, extra = ""): string {
   const parts = [`# ${page.name}`, `${page.line}.`];
+  // Show the version notice before the install commands, as on the site.
+  if (page.path === "/start" && extra.trim()) parts.push(extra.trim());
   for (const block of expand(page.guide, guide.blocks)) {
     parts.push(`${"#".repeat(block.depth)} ${block.heading}${block.markdown ? `\n\n${block.markdown}` : ""}`);
   }
-  if (extra.trim()) parts.push(extra.trim());
+  if (page.path !== "/start" && extra.trim()) parts.push(extra.trim());
   return `${parts.join("\n\n")}\n`;
 }

@@ -113,7 +113,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.equal(FRUIT.test(demo.code), false, `a badge demo names a raw color: ${demo.code.slice(0, 80)}`);
     }
     const all = shown.map((demo) => demo.code).join("\n");
-    for (const tone of ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"]) assert.ok(all.includes(`class="badge tone-${tone}"`) && all.includes(`class="badge badge-outline tone-${tone}"`), tone);
+    for (const tone of ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"]) assert.ok(all.includes(`class="badge tone-${tone}"`), tone);
+    assert.ok(all.includes('class="badge badge-outline tone-warning"'), "no outline example");
     for (const meaning of ["accent", "normal", "warning", "critical"]) assert.ok(all.includes(`tone-${meaning}`), meaning);
     assert.ok(all.includes('class="badge"'), "no neutral badge");
   });
@@ -199,14 +200,15 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("no list or table on the site has a badge on every row, but for the picture of how not to", () => {
-    for (const path of ["/tables", "/navigation", "/surfaces", "/badges", "/feedback", "/appearance"]) {
-      const shown = html(path).replace(/<div inert[^>]*>[\s\S]*?<figcaption/g, "");
+    for (const { path } of pages) {
+      const shown = html(path).replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/g, (figure) =>
+        figure.includes("Don&#39;t.") && figure.includes("<div inert") ? "" : figure);
       for (const [, , body] of shown.matchAll(/<(tbody|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
         const rows = body.split(/<(?:tr|li)\b/).slice(1);
         assert.ok(rows.length < 2 || rows.some((row) => !row.includes('class="badge')), `${path}: a badge on every row`);
       }
     }
-    const [avoid, prefer] = [...html("/badges").matchAll(/<div inert[^>]*>([\s\S]*?)<figcaption/g)].map((match) => match[1].split('class="badge').length - 1);
+    const [prefer, avoid] = [...html("/badges").matchAll(/<div inert[^>]*>([\s\S]*?)<\/figure>/g)].map((match) => match[1].split('class="badge').length - 1);
     assert.deepEqual([avoid, prefer], [4, 1]);
   });
 
@@ -216,9 +218,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.ok(pairs.length >= 1, `${path} has no pair`);
       for (const pair of pairs) {
         const figures = pair.match(/<figure[\s\S]*?<\/figure>/g).slice(0, 2);
-        assert.deepEqual(figures.map((figure) => figure.match(/<strong[^>]*>([^<]+)<\/strong>/)[1]), ["Don&#39;t.", "Do."]);
+        assert.deepEqual(figures.map((figure) => figure.match(/<strong[^>]*>([^<]+)<\/strong>/)[1]), ["Do.", "Don&#39;t."]);
         for (const figure of figures) {
-          assert.match(figure, /<div inert/, path);
+          assert.match(figure, /<figcaption[\s\S]*?<div inert/, path);
           // A second copy of an id would take a label from the demo beside it.
           assert.doesNotMatch(figure, /\sid="/, path);
         }
@@ -508,6 +510,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const main = region(markup, "data-page-main");
     for (const page of pages.filter((entry) => entry.guide.length)) assert.ok(main.includes(`href="${page.path}.md"`), page.path);
     assert.match(main, /href="\/llms\.txt"/);
+    assert.match(main, /Copy full guide/);
     assert.match(main, /\sdata-copy-url="\/llms\.txt"/);
   });
 
@@ -519,6 +522,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("the contents column offers a page's plain text", () => {
     const markup = html("/colors");
+    assert.match(markup, /Copy this page/);
     assert.match(markup, /\sdata-copy-url="\/colors\.md"/);
     assert.match(markup, /<a\b[^>]*href="\/colors\.md"/);
   });
@@ -772,8 +776,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     every("/motion", /<button\b[^>]*\sdata-motion-play\b[^>]*>/g, 9);
     every("/motion", /<input\b[^>]*\sdata-motion-scrub\b[^>]*>/g, 4);
     every("/motion", /<button\b[^>]*\sdata-enter-play\b[^>]*>/g, 4);
-    // The fold over a long demo's code, not a disclosure a demo shows. On classes, one demo is still that long.
-    every("/forms", /(?<=<details class="group\/code">\s*)<summary\b[^>]*>/g, 1);
+    // Every demo keeps code available by keyboard.
+    every("/forms", /<summary\b[^>]*>/g, demos(html("/forms")).length);
     every("/agents", /<(?:button|a)\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g, 2);
     every("/agents", /<a\b[^>]*\shref="\/[a-z]+(?:\.md)?"[^>]*class="[^"]*\blink\b[^"]*"[^>]*>/g, 40);
     // Every way to change the logo is a class of the theme's, which has the room. The expressions were 24px dots once.
@@ -936,6 +940,14 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(unpublished("1.2.0", "1.1.0"), /version 1\.2\.0\. npm still has 1\.1\.0/);
     const says = version !== PUBLISHED;
     assert.equal(html("/start").includes("data-unpublished"), says);
+    const start = readFileSync(new URL("start.md", OUT), "utf8");
+    for (const id of ["set-it-up", "option-c-host-the-files"]) assert.ok(html("/start").includes(`id="${id}"`));
+    if (says) {
+      assert.ok(start.indexOf("npm still has") < start.indexOf("pnpm add"));
+      assert.ok(start.includes("@bruhs/theme@workspace:*"));
+      assert.ok(start.includes("pnpm add ./bruhs-theme.tgz"));
+      assert.doesNotMatch(start, /pnpm add @bruhs\/theme(?:\s|$)/);
+    }
     for (const file of ["llms.txt", "start.md"]) assert.equal(readFileSync(new URL(file, OUT), "utf8").includes("npm still has"), says, file);
   });
 
@@ -1092,7 +1104,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const page = readFileSync(new URL("404.html", OUT), "utf8");
     assert.match(page, /<title>Page not found \| Bruhs<\/title>/);
     assert.match(page, /<meta name="robots" content="noindex"/);
-    assert.doesNotMatch(page, /rel="canonical"|og:url|og:image|type="text\/markdown"|View as Markdown|Copy for an agent/);
+    assert.doesNotMatch(page, /rel="canonical"|og:url|og:image|type="text\/markdown"|View as Markdown|Copy this page/);
     const found = region(page, "data-not-found");
     assert.equal(text(found.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/)[0]), "This page doesn't exist");
     // Before script finds the page it meant, the one way on is the overview.
@@ -1681,7 +1693,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
   test("shows the three functions and both ways to load it, each with a button that copies it", () => {
     const copies = [...page().matchAll(/<button\b[^>]*\sdata-copy-text="([^"]*)"[^>]*>/g)].map((found) => decode(found[1]));
     assert.ok(copies.includes('import "@bruhs/theme/script";'), "the import is not there to copy");
-    assert.ok(copies.includes('<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>'), "the script tag is not there to copy");
+    assert.ok(copies.includes('<script type="module" src="/bruhs/bruhs.js"></script>'), "the script tag is not there to copy");
     const functions = copies.find((code) => code.startsWith('import { copy, leave, toast } from "@bruhs/theme/script";'));
     assert.ok(functions, "the three functions are not shown");
     // A tone is its class, as everywhere.
@@ -1712,7 +1724,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     assert.match(text(sectionOf("what-it-does")), /data-bruhs="off"/);
     assert.doesNotMatch(text(page()), /acts only on markup that asks for it/);
     const copies = [...page().matchAll(/<button\b[^>]*\sdata-copy-text="([^"]*)"[^>]*>/g)].map((found) => decode(found[1]));
-    assert.ok(copies.some((code) => code.includes('import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";')), "a page with no build is not shown how to call toast()");
+    assert.ok(copies.some((code) => code.includes('import { toast } from "/bruhs/bruhs.js";')), "a page with no build is not shown how to call toast()");
   });
 
   test("the site's own list of keys names the one that reaches a toast", () => {
