@@ -448,9 +448,9 @@ extension AppDelegate {
         return sent.map { "\($0.bytes.map(String.init) ?? "none") \($0.withMap ? "with its map" : "alone")" }.joined(separator: ", ")
     }
 
-    /// Writes `bytes` zeros to `path` from another process, as a download outside Pith does: FSEvents tells a scanned map's
-    /// watcher nothing of what Pith writes itself. Zeros written, not a copy, which APFS could make a clone that takes no
-    /// space of its own.
+    /// Writes `bytes` zeros to `path` from another process, as a download outside Pith does: once a scanned map's watcher
+    /// is past its replay, FSEvents tells it nothing of what Pith writes itself. Zeros written, not a copy, which APFS
+    /// could make a clone that takes no space of its own.
     private static func writeOutsidePith(_ path: String, bytes: Int) -> Bool {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/dd")
@@ -460,6 +460,20 @@ extension AppDelegate {
         guard (try? process.run()) != nil else { return false }
         process.waitUntilExit()
         return process.terminationStatus == 0
+    }
+
+    /// Makes the stand-in volume's folder under another name, then renames it. FSEvents can record a new folder late, after
+    /// a scan of it has begun, and a scanned map's watcher starts by replaying all recorded since then, Pith's own changes
+    /// too. The folder itself would then count as changed, and Refresh would scan all of it, as it should, while the check
+    /// waits for a scan of the one folder it writes into. Late events carry the other name and don't count.
+    private static func makeVolume(_ volume: String) -> Bool {
+        let files = FileManager.default
+        let making = volume.replacingOccurrences(of: "pith-smoke-volume", with: "pith-smoke-making")
+        defer { try? files.removeItem(atPath: making) }
+        return (try? files.createDirectory(atPath: making + "/folder", withIntermediateDirectories: true)) != nil
+            && files.createFile(atPath: making + "/folder/kept.bin", contents: Data(count: 1 << 20))
+            && files.createFile(atPath: making + "/top.bin", contents: Data(count: 2 << 20))
+            && (try? files.moveItem(atPath: making, toPath: volume)) != nil
     }
 
     /// A scanned map of a whole volume keeps its Not measured through Refresh. A folder of the run's own stands in for
@@ -475,9 +489,7 @@ extension AppDelegate {
         let folder = (volume as NSString).appendingPathComponent("folder")
         let download = (folder as NSString).appendingPathComponent("download.bin")
         defer { try? files.removeItem(atPath: volume) }
-        guard let web = webView, (try? files.createDirectory(atPath: folder, withIntermediateDirectories: true)) != nil,
-              files.createFile(atPath: (folder as NSString).appendingPathComponent("kept.bin"), contents: Data(count: 1 << 20)),
-              files.createFile(atPath: (volume as NSString).appendingPathComponent("top.bin"), contents: Data(count: 2 << 20)),
+        guard let web = webView, Self.makeVolume(volume),
               let walked = (try? await ScannerRunner().scan(binary: disk.binary, root: URL(fileURLWithPath: volume)) { _ in })?.summary.bytes else {
             return [check: false]
         }
@@ -499,7 +511,11 @@ extension AppDelegate {
         let listed = await pageAnswer(web, Self.notMeasuredItem) { (text: String?) in text == figure.map { "Not measured " + $0 } }
         let keeping = await keepNotMeasuredSent(web)
         let written = Self.writeOutsidePith(download, bytes: 1 << 20)
-        let noticed = await eventually { !self.disk.changes.isEmpty }
+        let noticed = await eventually { self.disk.changes.touches(folder) }
+        // The folders FSEvents named, for the log, read before Refresh clears them. With `volume` itself among them, or
+        // when FSEvents lost track, Refresh scans all of it.
+        let changes = disk.changes
+        let named = changes.everything ? "everything" : "\(changes.folders.union(changes.subtrees).sorted())"
         disk.refresh()
         let refreshed = await eventually { !self.disk.isScanning && self.disk.edited }
         let grown = used.map { $0 + (1 << 20) }
@@ -515,7 +531,7 @@ extension AppDelegate {
         let back = await eventually { self.disk.liveView == fixture && self.disk.result?.root.path == fixture && self.disk.notMeasured == nil }
         let settled = await mapSettles()
         print("refreshed volume: scanned \(scanned) with Not measured \(block.map(String.init) ?? "none") of \(used.map(String.init) ?? "none") used, listed "
-              + "\(listed ?? "nothing"); a file written outside Pith noticed \(noticed), refreshed \(refreshed), used "
+              + "\(listed ?? "nothing"); a file written outside Pith noticed \(noticed) in \(named), refreshed \(refreshed), used "
               + "\(usedAfter.map(String.init) ?? "none") for \(grown.map(String.init) ?? "none"), Not measured \(held.map(String.init) ?? "none"), the "
               + "page's \(heldOnThePage ?? "nothing"); the page got \(Self.figures(figuresSent)); the live map back \(back), settled \(settled)")
         return [check: scanned && block != nil && listed == figure.map { "Not measured " + $0 } && written && noticed && refreshed && grew
