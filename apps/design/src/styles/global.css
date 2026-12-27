@@ -91,8 +91,35 @@ html[data-switching] *::after {
   transition: none !important;
 }
 
-/* The dock keeps out of the way of typing, and carries a copy format only on a page of tokens. */
-body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus) [data-dock],
+/* Keep focused controls clear of the sticky header, including while a field has focus. */
+@media (width < 64rem) {
+  html {
+    scroll-padding-top: calc(--spacing(14) + env(safe-area-inset-top));
+  }
+  [data-heading] {
+    scroll-margin-top: --spacing(4);
+  }
+  [data-phone-header] :is(a, button) {
+    min-height: 44px;
+  }
+}
+
+/* At enlarged text sizes leave room for the title without pushing Search off screen. */
+@container (width < 18rem) {
+  [data-phone-header] :is(a, button):not([data-open-pages], [role="menuitemradio"]) {
+    width: 44px;
+    min-width: 44px;
+    padding-inline: 0;
+  }
+  [data-phone-header] svg {
+    width: 28px;
+    height: 28px;
+  }
+  [data-phone-header] [data-open-pages] {
+    gap: 0;
+    padding-inline: 0;
+  }
+}
 body:not(:has([data-toolbar])) [data-dock-format] {
   display: none;
 }

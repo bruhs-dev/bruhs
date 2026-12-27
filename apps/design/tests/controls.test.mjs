@@ -17,9 +17,9 @@ function stripsOf(path) {
   const page = html(path);
   const out = [];
   let section = "";
-  for (const found of page.matchAll(/<section aria-labelledby="([^"]+)"|<div\b[^>]*\sdata-demo-controls(?=[\s=>])[^>]*>/g)) {
+  for (const found of page.matchAll(/<section aria-labelledby="([^"]+)"|<div\b[^>]*\sdata-demo(?=[\s=>])[^>]*>/g)) {
     if (found[1]) { section = found[1].replace(/-name$/, ""); continue; }
-    // The strip, through to the close of its own box.
+    // Read the whole demo, including its optional controls and its collapsed appearance settings.
     const tags = /<(\/?)div\b[^>]*>/g;
     tags.lastIndex = found.index;
     let end = found.index;
@@ -35,7 +35,7 @@ function stripsOf(path) {
   return out;
 }
 
-test("every demo has a strip that waits for script, with an appearance of its own to choose", { skip }, () => {
+test("each demo offers appearance on demand and omits unused control rows", { skip }, () => {
   let count = 0;
   for (const path of ["/buttons", "/badges", "/code", "/dither", "/feedback", "/forms", "/icons", "/navigation", "/overlays", "/tables"]) {
     const demos = (html(path).match(/<div\b[^>]*\sdata-demo(?=[\s=>])/g) ?? []).length;
@@ -50,7 +50,12 @@ test("every demo has a strip that waits for script, with an appearance of its ow
       assert.match(strip, /<button\b[^>]*\sdata-demo-contrast(?=[\s=>])[^>]*aria-label="Increase contrast"|<button\b[^>]*aria-label="Increase contrast"[^>]*\sdata-demo-contrast/);
       count += 1;
     }
-    assert.match(html(path), /<div\b[^>]*\sdata-demo-controls(?=[\s=>])[^>]*\sdata-needs-script|<div\b[^>]*\sdata-needs-script[^>]*\sdata-demo-controls/);
+    assert.equal((html(path).match(/data-demo-appearance-toggle\b/g) ?? []).length, demos);
+    for (const { strip, picks, switches, play } of strips) {
+      assert.match(strip, /data-demo-appearance hidden/);
+      assert.match(strip, /data-demo-appearance-toggle data-needs-script[^>]*aria-expanded="false"/);
+      assert.equal(strip.includes("data-demo-controls"), !!(picks.length || switches.length || play));
+    }
   }
   assert.ok(count >= 40);
 });

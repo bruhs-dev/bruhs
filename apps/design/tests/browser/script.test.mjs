@@ -685,11 +685,11 @@ describe("toasts", { skip }, () => {
     assert.deepEqual(got, [1, true, ["Before", "After"]]);
   });
 
-  test("the site's own corner holds its toasts clear of the key bar on a desktop and of the dock on a phone, and the next page has one too", async () => {
+  test("the site's own corner holds its toasts clear of the key bar on a desktop and of the mobile header, and the next page has one too", async () => {
     await start({ own: true });
     assert.equal(await desk.run(`document.querySelectorAll(".toaster").length`), 1, "the site writes no corner of its own");
     await desk.run(`toast("Link copied", { duration: 0 })`);
-    const CLEAR = (bar) => `JSON.stringify((() => { const made = document.querySelector(".toaster > .toast").getBoundingClientRect(); const bar = document.querySelector(${JSON.stringify(bar)}).getBoundingClientRect(); return { shown: bar.height > 0, gap: Math.round(bar.top - made.bottom), inside: made.bottom <= innerHeight && made.right <= innerWidth && made.left >= 0 }; })())`;
+    const CLEAR = (bar) => `JSON.stringify((() => { const made = document.querySelector(".toaster > .toast").getBoundingClientRect(); const bar = document.querySelector(${JSON.stringify(bar)}).getBoundingClientRect(); return { shown: bar.height > 0, gap: Math.round(bar.top > made.top ? bar.top - made.bottom : made.top - bar.bottom), inside: made.bottom <= innerHeight && made.right <= innerWidth && made.left >= 0 }; })())`;
     const wide = JSON.parse(await desk.run(CLEAR("[data-key-bar]")));
     assert.ok(wide.shown && wide.inside && wide.gap >= 8, `on a desktop the toast is ${wide.gap}px above the key bar`);
     // The router brings the next page's corner, and a toast made there goes into it.
@@ -704,7 +704,7 @@ describe("toasts", { skip }, () => {
       await phone.open("/feedback", { width: 390, height: 844, touch: true });
       await phone.run(`import(${JSON.stringify(MODULE)}).then((script) => script.toast("Link copied", { duration: 0 }))`);
       const narrow = JSON.parse(await phone.run(CLEAR("[data-dock-pill]")));
-      assert.ok(narrow.shown && narrow.inside && narrow.gap >= 8, `on a phone the toast is ${narrow.gap}px above the dock`);
+      assert.ok(narrow.shown && narrow.inside && narrow.gap >= 8, `on a phone the toast is ${narrow.gap}px below the header`);
     } finally {
       await phone.close();
     }
@@ -768,7 +768,8 @@ describe("toasts", { skip }, () => {
     const WHERE = `JSON.stringify((() => { const made = document.querySelector(".toaster > .toast"); const corner = made?.parentElement; return made ? { dialog: made.closest("dialog")?.id ?? null, corner: [corner.className, corner.getAttribute("role"), corner.getAttribute("aria-label"), corner.matches(":popover-open")], corners: document.querySelectorAll(".toaster").length } : null; })())`;
     const inside = JSON.parse(await desk.run(WHERE));
     // The corner the script made in the dialog stands where the page's own does, by the page's own classes.
-    assert.deepEqual(inside, { dialog: "in-probe", corner: ["toaster bottom-24 lg:bottom-14", "region", "Notifications", true], corners: 2 });
+    const pageCorner = await desk.run(`document.querySelector("body > .toaster").className`);
+    assert.deepEqual(inside, { dialog: "in-probe", corner: [pageCorner, "region", "Notifications", true], corners: 2 });
     // Nothing in an open dialog is out of reach, so it is in the tree a screen reader reads.
     const { nodes } = await desk.send("Accessibility.getFullAXTree");
     assert.ok(nodes.some((node) => !node.ignored && node.name?.value === "Undo" && node.role?.value === "button"), "the toast's action is not in the accessibility tree");

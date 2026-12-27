@@ -1,53 +1,44 @@
 ---
-/**
- * The phone's bar: a pill at the foot of the screen, under the thumb, holding the pages, search and, on a page of
- * tokens, the copy format. It is the key bar's place and job below `lg`. Without script its first part is still a
- * link to the list of pages at the foot of the page.
- */
+/** The compact header keeps page navigation, section jumps and search within reach while reading. */
+import BruhLogo from "@/components/BruhLogo.astro";
 import { pageAt } from "@/site/pages";
 
+interface Props { hasSections: boolean }
+const { hasSections } = Astro.props;
 const page = pageAt(Astro.url.pathname);
-const part = "h-11 items-center gap-2 rounded-orb text-label text-fg transition-colors hover:bg-fill-hover";
-/**
- * A picker: a picture, its word and a caret. Its name is what it holds, after a word for what it is: "Page: Colors",
- * "Copy as Class". The words on show are part of the name, so they can be spoken to.
- *
- * The word's column is the only one that gives, so a long word shortens with an ellipsis and the picture never runs
- * into the caret. Under 390px a long page name and a long format don't both fit beside two pictures, so the pictures
- * go and the words stay.
- */
-const picker = [part, "grid grid-cols-[auto_minmax(0,1fr)_auto] pr-3 pl-3.5 max-[24.375rem]:grid-cols-[minmax(0,1fr)_auto]"];
-const picture = "max-[24.375rem]:hidden";
-// The caret is the icon's own 16px. It carried size-3.5 as well, which the old icon component's size-4 outranked, so
-// 16px is what the dock has always shown. An icon class gives way to a size utility, and would now take it.
-const caret = "-ml-1 text-fg-secondary";
+const action = "flex min-h-11 items-center justify-center rounded-grape text-label transition-colors hover:bg-fill-hover";
 ---
 
-<nav data-dock aria-label="Site" class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-sticky flex justify-center px-3 lg:hidden">
-  <div class="pointer-events-auto relative max-w-full min-w-0">
-    {/* The page's name gives way before the format does. Only very large text can ask for more room than both can
-        give, and then the pill scrolls sideways instead of growing wider than the screen. */}
-    <div data-dock-pill class="surface-floating flex items-center gap-0.5 overflow-x-auto rounded-orb p-1 [scrollbar-width:none]">
-      {/* `data-astro-reload` keeps the router's hands off this link. It listens first, and would write #pages into
-          the address and the history before the dock's own script could open the sheet instead. */}
-      <a href="#pages" data-open-pages data-astro-reload aria-haspopup="dialog" class:list={[picker, "shrink-[999]"]}>
-        <span class:list={["icon-list", picture]}></span>
-        <span class="truncate"><span class="sr-only">Page: </span>{page.name}</span>
-        <span class:list={["icon-caret-up-down", caret]}></span>
-      </a>
-      <span data-needs-script class="h-5 w-px shrink-0 bg-hairline"></span>
-      <button type="button" data-open-search data-needs-script aria-label="Search" class:list={[part, "flex w-11 shrink-0 justify-center"]}><span class="icon-magnifying-glass/20"></span></button>
-      <span data-dock-format data-needs-script class="flex min-w-0 items-center gap-0.5">
-        <span class="h-5 w-px shrink-0 bg-hairline"></span>
-        <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" class:list={picker}>
-          <span class:list={["icon-copy", picture]}></span>
-          <span class="truncate"><span class="sr-only">Copy as </span><span data-dock-format-label>Class</span></span>
-          <span class:list={["icon-caret-up-down", caret]}></span>
+<header data-phone-header class="@container sticky top-0 z-sticky border-b border-hairline bg-canvas pt-[env(safe-area-inset-top)] lg:hidden">
+  <div class="flex min-h-14 items-center px-3.5 md:px-7.5">
+    <a href="/" aria-label="Bruhs home" class:list={[action, "w-11 shrink-0"]}>
+      <BruhLogo class="size-6 max-h-8 max-w-8 shrink-0" />
+    </a>
+    <nav data-dock aria-label="Site" class="relative min-w-0 flex-1">
+      <div data-dock-pill class="flex items-center">
+        {/* Without script the link still takes the reader to the complete page list. */}
+        <a href="#pages" data-open-pages data-astro-reload aria-haspopup="dialog" class:list={[action, "mr-auto min-w-0 gap-1.5 px-2"]}>
+          <span class="truncate"><span class="sr-only">Page: </span>{page.name}</span>
+          <span class="icon-caret-down shrink-0 text-fg-secondary" />
+        </a>
+        <span data-dock-format data-needs-script class="shrink-0">
+          <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" class:list={[action, "min-w-11 gap-1.5 px-2 text-fg-secondary"]}>
+            <span class="icon-copy @min-[22rem]:hidden"></span>
+            <span class="@max-[22rem]:sr-only"><span class="sr-only">Copy as </span><span data-dock-format-label>Class</span></span>
+            <span class="icon-caret-down @max-[22rem]:hidden"></span>
+          </button>
+        </span>
+        {hasSections && (
+          <button type="button" data-open-sections data-needs-script aria-haspopup="dialog" aria-label="On this page" title="On this page" class:list={[action, "w-11 shrink-0"]}>
+            <span class="icon-list/20"></span>
+          </button>
+        )}
+        <button type="button" data-open-search data-needs-script aria-label="Search" aria-haspopup="dialog" class:list={[action, "w-11 shrink-0"]}>
+          <span class="icon-magnifying-glass/20"></span>
         </button>
-      </span>
-    </div>
-    <div data-format-menu hidden role="menu" aria-label="Copy format" class="popover absolute right-0 bottom-full mb-2 min-w-40"></div>
-    {/* The check that marks the chosen format in the menu. The script copies it into that row. */}
-    <template data-format-check><span class="icon-check ml-auto"></span></template>
+      </div>
+      <div data-format-menu hidden role="menu" aria-label="Copy format" class="popover absolute right-0 top-full mt-2 max-h-[70dvh] min-w-40 overflow-y-auto"></div>
+      <template data-format-check><span class="icon-check ml-auto"></span></template>
+    </nav>
   </div>
-</nav>
+</header>

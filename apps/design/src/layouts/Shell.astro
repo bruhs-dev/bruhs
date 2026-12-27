@@ -5,7 +5,6 @@
  */
 import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
-import BruhLogo from "@/components/BruhLogo.astro";
 import Contents from "@/components/shell/Contents.astro";
 import Dock from "@/components/shell/Dock.astro";
 import Header from "@/components/shell/Header.astro";
@@ -24,7 +23,6 @@ const sections = outline(page);
 const title = page.kind === "home" ? "Bruhs design system" : `${page.name} | Bruhs`;
 /** This page as plain text for an agent. */
 const markdown = missing ? undefined : plainTextOf(page);
-const version = tokenFile.version.split(".").slice(0, 2).join(".");
 const description = `${page.line}.`;
 const canonical = new URL(page.path, Astro.site).href.replace(/\/$/, page.path === "/" ? "/" : "");
 const card = new URL(`/og/${page.path === "/" ? "index" : page.path.slice(1)}.png`, Astro.site).href;
@@ -89,7 +87,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </script>
     <ClientRouter />
   </head>
-  <body data-shell class="bg-canvas font-neon text-fg max-lg:pb-24 lg:pointer-fine:pb-9">
+  <body data-shell class="bg-canvas font-neon text-fg lg:pointer-fine:pb-9">
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
@@ -97,19 +95,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
       Skip to content
     </a>
     <Header />
-    {/* Below lg nothing sticks to the top: the brand opens the page, and the dock at the foot steers. It comes
-        early in the document, so a screen reader meets it before the page. The wide header is not shown here, so
-        this row is the page's header. Each link is a 44px target, whatever it shows. */}
-    <header data-phone-header class="flex h-14 items-center px-6 md:px-10 lg:hidden">
-      <a href="/" class="flex min-h-11 items-center gap-2.5 rounded-grape">
-        <BruhLogo class="size-6 shrink-0" />
-        <span class="font-krypton text-h4 font-semibold tracking-tight text-fg">Bruhs</span>
-      </a>
-      <a href="/changelog" aria-label={`Version ${version}, see what changed`} class="ml-auto flex min-h-11 min-w-11 items-center justify-end rounded-grape">
-        <span class="badge tabular-nums">{version}</span>
-      </a>
-    </header>
-    <Dock />
+    <Dock hasSections={sections.length >= 2} />
     {/* The columns are a grid with their widths written out, so the page has its place before the column after it
         has arrived. On a slow connection a flex row gave the page the contents' room, then took it back. */}
     <div class="mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)] xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]">
@@ -140,8 +126,8 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     <KeysDialog />
     <SearchDialog />
     <div id="copy-status" class="sr-only" aria-live="polite"></div>
-    {/* What a failed copy shows: why, and the value to select or the text's address. Above the dock and the key bar. */}
-    <div data-copy-failed hidden role="alert" class="pointer-events-none fixed inset-x-0 bottom-24 z-toast flex justify-center px-3 lg:bottom-14">
+    {/* What a failed copy shows: why, and the value to select or the text's address. Clear of the desktop key bar. */}
+    <div data-copy-failed hidden role="alert" class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-toast flex justify-center px-3 lg:bottom-14">
       <div class="surface-floating pointer-events-auto flex max-w-xl items-start gap-3 rounded-lychee py-3 pr-2 pl-4">
         <div class="min-w-0 flex-1">
           <p data-copy-words class="text-body-sm text-fg"></p>
@@ -151,9 +137,9 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
         <button type="button" data-copy-dismiss class="btn btn-ghost btn-sm btn-icon shrink-0" aria-label="Close"><span class="icon-x"></span></button>
       </div>
     </div>
-    {/* Where the theme's script stacks its toasts: over the dock on a phone and over the key bar on a desktop, as the
+    {/* Where the theme's script stacks its toasts: at the bottom on a phone and over the key bar on a desktop, as the
         failed copy above is. A page that writes no corner gets the script's, at the foot of the window. */}
-    <div class="toaster bottom-24 lg:bottom-14" role="region" aria-label="Notifications"></div>
+    <div class="toaster bottom-[max(1rem,env(safe-area-inset-bottom))] lg:bottom-14" role="region" aria-label="Notifications"></div>
     <script>
       // The theme's own script: tabs, menus, where a popover opens, a partly chosen box. The site is its first user.
       import "@bruhs/theme/script";

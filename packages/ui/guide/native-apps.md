@@ -1,6 +1,6 @@
 # Native apps
 
-Native apps keep the system's controls and use Bruhs for their surfaces and content. Window buttons, toolbar items, search fields, menus, alerts and form controls stay standard AppKit and SwiftUI, in the system font. Bruhs sets what they sit on and what they show: the canvas and panel tones, colors, data type, radii and motion. Pith, in `apps/storage/native`, is the reference Mac app. A React Native app takes the tokens: see React Native below.
+Keep native controls and system fonts for menus, dialogs and toolbars. Use Bruhs for surfaces, data, color and motion. See Pith in `apps/storage/native` for a Mac example.
 
 ## The Swift package
 

@@ -30,6 +30,12 @@ test("ordinary names for a control or technique lead to the relevant example", (
     drawer: "/overlays#sheet",
     dropdown: "/forms#select",
     parallax: "/pixel-art#layering",
+    scrolling: "/start#scroll-bars",
+    "drop down": "/forms#select",
+    accordion: "/navigation#disclosure",
+    "range input": "/forms#slider",
+    "check boxes": "/forms#checkbox",
+    a11y: "/accessibility#accessibility",
   })) assert.equal(search(index, query)[0]?.results[0]?.u, url, query);
 });
 

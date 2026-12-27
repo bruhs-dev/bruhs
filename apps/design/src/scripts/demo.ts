@@ -106,6 +106,14 @@ document.addEventListener("click", (event) => {
   const demo = target?.closest("[data-demo]");
   const preview = demo?.querySelector<HTMLElement>("[data-demo-preview]");
   if (!target || !demo || !preview) return;
+  const toggle = target.closest("[data-demo-appearance-toggle]");
+  const appearance = demo.querySelector<HTMLElement>("[data-demo-appearance]");
+  if (toggle && appearance) {
+    appearance.hidden = !appearance.hidden;
+    toggle.setAttribute("aria-expanded", String(!appearance.hidden));
+    if (!appearance.hidden && event.detail === 0) appearance.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    return;
+  }
   const item = target.closest<HTMLElement>("[data-demo-pick] .segmented-item");
   if (item) return pick(item);
   const theme = target.closest<HTMLElement>("[data-demo-theme] .segmented-item");

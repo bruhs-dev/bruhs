@@ -1998,21 +1998,13 @@ Scroll one thing at a time. A list that scrolls inside a page that scrolls stops
 
 ## 13. Accessibility
 
-Give every form control a `name` and an accessible label. Connect a `<label>` through `for` and `id`, or use `aria-label`.
+Give every form control a `name` and an accessible label. Connect a `<label>` with `for` and `id`, or use `aria-label`. Set each button's `type` to `submit` for submission or `button` for other actions.
 
-Set an explicit `type` on every button. Use `submit` to submit a form and `button` for other actions.
+Safari can drop list semantics when markers are hidden. Add `role="list"` to unmarked lists outside `<nav>`. Lists with `list-disc`, `list-decimal` or visible markers in `prose` already qualify. The linter checks this.
 
-Add `role="list"` to every `<ul>` and `<ol>` that shows no markers. The theme removes them, and Safari then stops calling the element a list. A list inside a `<nav>`, one with `list-disc` or `list-decimal`, and a plain one in `prose` don't need it. The linter's `list` rule checks this.
+Keep touch targets at least 44px square. Separate a field and its button with a gap or put the button inside the field. Keep focus visible. Use `-outline-offset-1` to keep the ring inside a text field.
 
-Keep touch targets at least 44px square. The theme's controls size themselves for a finger: see Under a finger in section 9.
-
-Keep a visible focus ring. Replace it before removing the default outline. Use `-outline-offset-1` on text fields to keep the ring inside.
-
-Leave a gap between a field and its button, or place the button inside the field.
-
-On a row that can be hovered or selected, use secondary text at most. The token check holds tertiary text to 4.5:1 on resting surfaces and in fields, not on highlighted rows.
-
-Say a state in words or a symbol as well as in color or tone. Forced colors replace both. See Forced colors in section 3.
+Use primary or secondary text on hoverable or selectable rows. Tertiary text meets 4.5:1 on resting surfaces and in fields. Include words or a symbol for each state so it survives forced colors.
 
 ---
 

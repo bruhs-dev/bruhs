@@ -6,10 +6,35 @@
  */
 import { onPage } from "@/scripts/page";
 
-const CANDIDATES = "[data-page-main] :is(pre, [data-scroll])";
+const CANDIDATES = "[data-page-main] :is(pre, [data-scroll], .overflow-x-auto:has(> table))";
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
+/** A persistent position cue on devices with overlay scrollbars. Keep it outside copied markup. */
+function indicator(box: HTMLElement): () => void {
+  const preview = box.closest("[data-demo-preview]");
+  const track = document.createElement("div");
+  track.dataset.scrollTrack = "";
+  track.setAttribute("aria-hidden", "true");
+  track.className = "mx-4 mb-2 h-1 overflow-hidden rounded-orb bg-fill";
+  const thumb = document.createElement("div");
+  thumb.className = "h-full rounded-orb bg-fg-tertiary forced-colors:bg-[CanvasText]";
+  track.append(thumb);
+  const position = () => {
+    thumb.style.width = `${100 * box.clientWidth / box.scrollWidth}%`;
+    thumb.style.marginLeft = `${100 * box.scrollLeft / box.scrollWidth}%`;
+  };
+  box.addEventListener("scroll", position, { passive: true });
+  return () => {
+    const overflow = box.clientWidth && box.scrollWidth > box.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(box).overflowX);
+    if (!overflow) return track.remove();
+    if (!track.isConnected) (preview ?? box).after(track);
+    position();
+  };
+}
+
 function settle(box: HTMLElement): void {
+  // Live demos supply their own focus targets. Their source must remain unchanged.
+  if (box.closest("[data-demo-preview]")) return;
   const overflows = /auto|scroll/.test(getComputedStyle(box).overflowX) && box.scrollWidth > box.clientWidth + 1;
   // Something inside that takes focus already brings the keyboard in.
   const needs = overflows && !box.querySelector(FOCUSABLE);
@@ -35,10 +60,19 @@ function settle(box: HTMLElement): void {
 function bind(): void {
   if (!("ResizeObserver" in window)) return;
   // A block is measured when it is first laid out and whenever its width changes, such as when its fold opens.
+  const indicators = new Map<HTMLElement, () => void>();
   const observer = new ResizeObserver((entries) => {
-    for (const entry of entries) settle(entry.target as HTMLElement);
+    for (const entry of entries) {
+      const box = entry.target as HTMLElement;
+      settle(box);
+      indicators.get(box)?.();
+    }
   });
-  for (const box of document.querySelectorAll<HTMLElement>(CANDIDATES)) observer.observe(box);
+  for (const box of document.querySelectorAll<HTMLElement>(CANDIDATES)) {
+    if (box.matches("pre") && box.closest("[data-scroll]")) continue;
+    indicators.set(box, indicator(box));
+    observer.observe(box);
+  }
   document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
 }
 

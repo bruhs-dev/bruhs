@@ -57,9 +57,9 @@ const link = "sidebar-item min-h-11";
             <ul role="list">
               {sections.map((section) => (
                 <>
-                  <li><a href={`#${section.id}`} data-sheet-jump class={link}>{section.title}</a></li>
+                  <li><a href={`#${section.id}`} data-sheet-jump class:list={[link, "aria-[current]:bg-fill aria-[current]:text-fg"]}>{section.title}</a></li>
                   {(section.children ?? []).map((child) => (
-                    <li><a href={`#${child.id}`} data-sheet-jump class:list={[link, "pl-7"]}>{child.title}</a></li>
+                    <li><a href={`#${child.id}`} data-sheet-jump class:list={[link, "pl-7 aria-[current]:bg-fill aria-[current]:text-fg"]}>{child.title}</a></li>
                   ))}
                 </>
               ))}

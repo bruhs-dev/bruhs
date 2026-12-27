@@ -94,7 +94,10 @@ export function expand(addresses: readonly string[], blocks: readonly GuideBlock
 }
 
 const last = (address: string): string => address.slice(address.lastIndexOf("/") + 1);
-const entry = (block: GuideBlock): { id: string; title: string } => ({ id: last(block.address), title: block.title });
+const entry = (block: GuideBlock): { id: string; title: string } => ({
+  id: last(block.address),
+  title: block.address === "accessibility" ? "Labels and controls" : block.title,
+});
 
 export interface Release {
   readonly version: string;

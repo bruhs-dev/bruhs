@@ -124,12 +124,8 @@ const noBuild = `<script type="module">
 
     <Section id="what-it-does">
       <p class={p}>
-        A page loads it once. It listens on the document, so it works on markup that arrives later and goes on working when a router swaps the page.
-      </p>
-      <p class={p}>
-        It acts on the markup this list names, wherever that is on the page: any tab list, menu or list, by its role, and whatever carries one of its attributes.
-        On a page with none of that, loading it changes nothing.
-        To keep it off something another library runs, put <code class="code-inline">data-bruhs="off"</code> on that element or on one around it.
+        Load the script once. It handles new content after navigation too.
+        Add <code class="code-inline">data-bruhs="off"</code> to any element another library controls.
       </p>
       <div aria-hidden="true" class:list={[labels, DOES_COLUMNS]}>
         <span>It does</span>

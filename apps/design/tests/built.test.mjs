@@ -628,12 +628,16 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
-  test("nothing but the dock is fixed below the header's breakpoint", () => {
+  test("the compact navigation stays in the top header below the desktop breakpoint", () => {
     // The header, the key bar and the sticky toolbar belong to wide windows: each is switched on from lg.
     const markup = html("/colors");
     assert.match(markup, /<header\b[^>]*\sdata-header\b[^>]*class="[^"]*\bhidden\b[^"]*\blg:block\b/);
     assert.match(markup, /<aside\b[^>]*\sdata-key-bar\b[^>]*class="[^"]*\bhidden\b/);
-    assert.match(markup, /<nav\b[^>]*\sdata-dock\b[^>]*class="[^"]*\blg:hidden\b/);
+    const mobile = region(markup, "data-phone-header");
+    assert.match(mobile, /<header\b[^>]*class="[^"]*\bsticky top-0\b/);
+    assert.match(mobile, /<nav\b[^>]*\sdata-dock\b/);
+    assert.match(mobile, /data-open-sections/);
+    assert.match(mobile, /data-open-search/);
   });
 
   const stylesheets = () => readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
@@ -643,11 +647,12 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const path of ["/", "/colors", "/writing"]) {
       const brand = region(html(path), "data-phone-header");
       assert.match(brand, /^<header\b[^>]*class="[^"]*\blg:hidden\b/, path);
-      const [home, version] = [...brand.matchAll(/<a\b[^>]*>/g)].map(([tag]) => ({ href: attribute(tag, "href"), classes: attribute(tag, "class").split(" ") }));
+      const [home, picker] = [...brand.matchAll(/<a\b[^>]*>/g)].map(([tag]) => ({ href: attribute(tag, "href"), classes: attribute(tag, "class").split(" ") }));
       assert.equal(home.href, "/", path);
       assert.ok(home.classes.includes("min-h-11"), `${path}: the brand is shorter than 44px`);
-      assert.equal(version.href, "/changelog", path);
-      assert.ok(version.classes.includes("min-h-11") && version.classes.includes("min-w-11"), `${path}: the version is smaller than 44px`);
+      assert.equal(picker.href, "#pages", path);
+      assert.ok(picker.classes.includes("min-h-11"), path);
+      assert.match(region(html(path), "data-pages-sheet"), /href="\/changelog"/);
     }
   });
 
@@ -1041,14 +1046,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(sheet, /<a href="\/colors" aria-current="page" class="sidebar-item min-h-11">/);
   });
 
-  test("on a narrow phone the dock's two pickers keep their words and drop their pictures", () => {
-    // Under 390px a long page name and a long format don't both fit beside two icons. Words say more than pictures.
+  test("the format picker has a compact icon and search always has a dedicated target", () => {
     const dock = region(html("/typography"), "data-dock");
-    const narrow = [...dock.matchAll(/<span\b[^>]*\sclass="(icon-[^"]*)"/g)].map((match) => match[1]).filter((names) => names.split(" ").includes("max-[24.375rem]:hidden"));
-    assert.equal(narrow.length, 2, "the list icon and the copy icon each give way");
-    assert.match(stylesheets(), /@media[^{]*24\.375rem[^{]*\{[^{}]*\.max-\\\[24\\\.375rem\\\]\\:hidden\{display:none/);
-    // The search button is only a picture, so it keeps it.
-    assert.doesNotMatch(dock.match(/<button\b[^>]*\sdata-open-search\b[\s\S]*?<\/button>/)[0], /24\.375rem/);
+    assert.match(dock, /data-open-formats[^>]*>[\s\S]*?class="icon-copy /);
+    assert.match(dock, /data-open-search[^>]*class="[^"]*w-11 shrink-0/);
   });
 
   test("a change of theme or contrast lands in one frame, with nothing fading behind the rest", () => {
@@ -1364,7 +1365,7 @@ describe("the site's own icons", () => {
     // An icon is an empty element a screen reader passes over, so it carries no aria-hidden of its own.
     assert.doesNotMatch(header, /<span class="icon-[^"]*"[^>]*aria-hidden/);
     // And the stylesheet the pages share has the classes they name.
-    for (const name of ["icon-magnifying-glass", "icon-copy", "icon-check", "icon-x\\/20", "icon-caret-up-down"]) assert.ok(stylesheets().includes(`.${name}{`), `the site's CSS has no ${name}`);
+    for (const name of ["icon-magnifying-glass", "icon-copy", "icon-check", "icon-x\\/20", "icon-caret-down"]) assert.ok(stylesheets().includes(`.${name}{`), `the site's CSS has no ${name}`);
   });
 });
 

@@ -448,6 +448,49 @@ describe("on a phone", { skip }, () => {
     assert.deepEqual(JSON.parse(await phone.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])")), [390, 390]);
   });
 
+  test("search stays reachable while reading or editing, and a section jump clears the header", async () => {
+    await phone.open("/forms", size);
+    const tapHeader = async (selector) => {
+      // ScrollIntoView would move the page under a sticky control.
+      const point = await phone.run(`(() => {
+        const node = document.querySelector('${selector}');
+        const rect = node.getBoundingClientRect();
+        const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+        return node.contains(document.elementFromPoint(x, y)) && rect.height >= 44 && { x, y };
+      })()`);
+      assert.ok(point, selector);
+      await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+      await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await phone.run('document.getElementById("field-handle").focus()');
+    await tapHeader("[data-dock] [data-open-search]");
+    await phone.until('document.querySelector("[data-search-dialog]").open');
+    await phone.key("Escape");
+    await phone.run('document.getElementById("radio").scrollIntoView({behavior:"instant"})');
+    await tapHeader("[data-open-sections]");
+    await phone.until(`document.querySelector("[data-pages-sheet]").open && document.querySelector("[data-pages-sheet]").getAnimations().length === 0`);
+    assert.equal(await phone.run(`document.querySelector("[data-sheet-jump][aria-current]")?.hash`), "#radio");
+    await phone.click('[data-sheet-jump][href="#checkbox"]', { touch: true });
+    await phone.until(`location.hash === "#checkbox" && !document.querySelector("[data-pages-sheet]").open`);
+    await phone.until(`(() => {
+      const top = document.querySelector("#checkbox").getBoundingClientRect().top;
+      return top >= document.querySelector("[data-phone-header]").getBoundingClientRect().bottom && top < 140;
+    })()`);
+  });
+
+  test("wide tables and code show position as they scroll, without adding anything to the example", async () => {
+    await phone.open("/tables", size);
+    const demo = 'document.querySelector("[data-demo]")';
+    const table = `${demo}.querySelector("[data-demo-preview] .overflow-x-auto")`;
+    await phone.until(`${demo}.querySelector("[data-scroll-track]")`);
+    assert.equal(await phone.run(`${demo}.querySelector("[data-demo-preview] [data-scroll-track]")`), null);
+    await phone.run(`${table}.scrollLeft = 80`);
+    await phone.until(`parseFloat(${demo}.querySelector("[data-scroll-track]").firstElementChild.style.marginLeft) > 0`);
+    await phone.run(`${demo}.querySelector("summary").click()`);
+    await phone.until(`${demo}.querySelector("details [data-scroll-track]")`);
+    assert.equal(await phone.run(`${demo}.querySelector("[data-demo-copy]").dataset.copyText.includes("data-scroll-track")`), false);
+  });
+
   test("opening the pages leaves the address and the history alone", async () => {
     await phone.open("/colors", size);
     const before = await phone.run("history.length");

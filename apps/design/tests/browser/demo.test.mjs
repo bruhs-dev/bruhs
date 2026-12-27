@@ -242,6 +242,9 @@ describe("a demo's controls", { skip }, () => {
     let got = JSON.parse(await desk.run(SEEN));
     // At load it is drawn as the page is, and says so.
     assert.deepEqual([got.theme, got.pressed, got.more], [null, "dark", "false"]);
+    assert.equal(await desk.run(`${demo}.querySelector("[data-demo-appearance]").hidden`), true);
+    await desk.run(`${demo}.querySelector("[data-demo-appearance-toggle]").click()`);
+    assert.equal(await desk.run(`${demo}.querySelector("[data-demo-appearance]").hidden`), false);
     await desk.run(`${demo}.querySelector('[data-demo-theme] [data-value="light"]').click()`);
     got = JSON.parse(await desk.run(SEEN));
     assert.deepEqual([got.theme, got.pressed, got.page], ["light", "light", null]);

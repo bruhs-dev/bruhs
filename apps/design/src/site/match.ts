@@ -12,7 +12,16 @@ function fit(term: string, text: string): number {
   const parts = text.split(BREAK);
   if (parts.includes(term)) return 2.5;
   if (parts.some((part) => part.startsWith(term))) return 2;
-  return text.includes(term) ? 1 : 0;
+  if (text.includes(term)) return 1;
+  // A prefix can cross a separator ("scrollb" matches "Scroll bars").
+  const compact = term.replace(/[-_.]/g, "");
+  if (compact.length >= 4 && text.replace(/[-_. ]/g, "").includes(compact)) return 0.9;
+  // Keep literal matches ahead of word forms. Avoid stemming short names and numeric tokens.
+  if (/^[a-z]{4,}(ing|ed|s)$/.test(term)) {
+    const stem = term.replace(/(ing|ed|s)$/, "");
+    if (parts.some((part) => part.startsWith(stem))) return 0.8;
+  }
+  return 0;
 }
 
 /**

@@ -10,6 +10,13 @@ test("ranks equal over prefix over part over inside", () => {
   assert.ok(ranked[3] > 0);
 });
 
+test("partial matches can cross word boundaries or use a common word ending", () => {
+  assert.ok(score("scrollb", "Scroll bars") > 0);
+  assert.ok(score("sliders", "Slider") > 0);
+  assert.ok(score("sliders", "Sliders") > score("sliders", "Slider"));
+  assert.equal(score("500", "50"), 0);
+});
+
 test("every term must match", () => {
   assert.ok(score("pers 5", "persimmon-500") > 0);
   assert.equal(score("pers zz", "persimmon-500"), 0);

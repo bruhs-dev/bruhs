@@ -1,26 +1,29 @@
 /**
- * Marks the section in view in the contents column. The list is plain links without this, so it only adds the mark.
+ * Marks the section in view in the contents column and the mobile sheet. The list is plain links without this, so it only adds the mark.
  * Bound on every page load, since the router swaps the page without a reload.
  */
 import { onPage } from "@/scripts/page";
 
 function bind(): void {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-contents] a[href^='#']")];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-contents] a[href^='#'], [data-sheet-jump]")];
   const headings = [...document.querySelectorAll<HTMLElement>("[data-page-main] [data-heading]")];
   if (!links.length || !headings.length || !("IntersectionObserver" in window)) return;
-  const byId = new Map(links.map((link) => [decodeURIComponent(link.hash.slice(1)), link]));
-
   /** The last heading that has passed the top third of the window is the section being read. */
   const mark = (): void => {
     let current = headings[0];
     for (const heading of headings) if (heading.getBoundingClientRect().top <= window.innerHeight / 3) current = heading;
-    for (const link of links) link.removeAttribute("aria-current");
-    byId.get(current.id)?.setAttribute("aria-current", "location");
+    if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1) current = headings[headings.length - 1];
+    for (const link of links) {
+      if (decodeURIComponent(link.hash.slice(1)) === current.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
   };
 
   const observer = new IntersectionObserver(mark, { rootMargin: "0px 0px -66% 0px", threshold: [0, 1] });
   for (const heading of headings) observer.observe(heading);
   mark();
+  // A jump can cross several headings between observer callbacks. Recheck when the sheet opens.
+  document.querySelector("[data-pages-sheet]")?.addEventListener("toggle", mark);
   document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
 }
 

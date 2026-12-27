@@ -1,6 +1,5 @@
 /**
- * The phone's dock: its first part opens the sheet of pages, which a swipe down puts away again, and its last a menu of
- * the page's copy formats.
+ * The mobile header opens the page and section sheet, or the menu of copy formats.
  * Listeners sit on `document`, so they survive the router swapping the page.
  */
 import { onPage } from "@/scripts/page";
@@ -55,6 +54,16 @@ function openMenu(): void {
 function showTab(name: string): void {
   for (const tab of document.querySelectorAll<HTMLElement>("[data-sheet-tab]")) tab.setAttribute("aria-pressed", String(tab.dataset.sheetTab === name));
   for (const panel of document.querySelectorAll<HTMLElement>("[data-sheet-panel]")) panel.hidden = panel.dataset.sheetPanel !== name;
+}
+
+/** Keep the active row visible without moving the document behind the sheet. */
+function revealCurrent(): void {
+  const panel = sheet()?.querySelector<HTMLElement>("[data-sheet-panel]:not([hidden])");
+  const row = panel?.querySelector<HTMLElement>("[aria-current]");
+  if (panel && row) {
+    const offset = row.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    panel.scrollTop += offset - (panel.clientHeight - row.offsetHeight) / 2;
+  }
 }
 
 /** How far a finger may slip, in pixels, and still tap. */
@@ -121,17 +130,22 @@ document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
   // A key's click has no detail, and is always a press.
   if (!target || (hasPulled && event.detail > 0)) return;
-  const pages = target.closest("[data-open-pages]");
-  if (pages) {
+  const sections = target.closest("[data-open-sections]");
+  if (sections || target.closest("[data-open-pages]")) {
     // With script the link opens the sheet. Without it, it goes to the list at the foot of the page.
     event.preventDefault();
-    showTab("pages");
+    closeMenu();
+    showTab(sections ? "sections" : "pages");
     sheet()?.showModal();
+    requestAnimationFrame(revealCurrent);
     return;
   }
   if (target.closest("[data-open-formats]")) return menu()?.hidden ? openMenu() : closeMenu();
   const tab = target.closest<HTMLElement>("[data-sheet-tab]");
-  if (tab) return showTab(tab.dataset.sheetTab ?? "pages");
+  if (tab) {
+    showTab(tab.dataset.sheetTab ?? "pages");
+    return revealCurrent();
+  }
   // The handle, a jump to a section, or a press on the backdrop puts the sheet away.
   if (target.closest("[data-sheet-close], [data-sheet-jump]") || target === sheet()) sheet()?.close();
   closeMenu();
