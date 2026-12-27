@@ -6,6 +6,8 @@ import { guideText } from "./guide-text.mjs";
 import { cutGuide, expand } from "../src/site/guide.ts";
 import { paints, palettes, reflections } from "../src/site/lantern.ts";
 import { pageAt } from "../src/site/pages.ts";
+import { materials } from "../src/site/materials.ts";
+import { changes, frameCount, strong, windColors, windFrame } from "../src/site/wind.ts";
 import { hop, landscape, plumage } from "../src/site/robin.ts";
 import { drawingOf, drawingSvg, fenced, pixelPaths } from "../src/site/pixel-art.ts";
 
@@ -122,4 +124,45 @@ test("the robin clears the branch in flight and lands on the same two feet", () 
     }
   }
   assert.deepEqual(contacts, ["Rest", "Crouch", "Land", "Settle"]);
+});
+
+test("five 16px beads share one contour and differ even on the same ramp", () => {
+  assert.equal(materials.length, 5);
+  const masks = new Set();
+  const patterns = new Set();
+  for (const { rows, shades } of materials) {
+    const colors = new Map([..."kabcde"].map((letter, i) => [letter, i ? shades[i - 1] : "bruh-eye"]));
+    const drawing = pixelPaths(rows, colors);
+    assert.deepEqual([drawing.width, drawing.height], [16, 16]);
+    for (const { color } of drawing.paths) assert.ok(tokens.colors[color], color);
+    masks.add(rows.join("").replace(/[abcde]/g, "_"));
+    patterns.add(rows.join(""));
+  }
+  assert.equal(masks.size, 1);
+  assert.equal(patterns.size, 5);
+});
+
+test("both wind timings loop with a fixed knot and a pattern attached to the hem", () => {
+  const still = grid("wind");
+  const paints = new Map(Object.entries(windColors));
+  for (const color of [...paints.values(), ...Object.values(strong)]) assert.ok(tokens.colors[color], color);
+  for (const shared of [true, false]) {
+    const first = windFrame(still, 0, shared);
+    assert.deepEqual(first, windFrame(still, frameCount, shared));
+    const positions = new Set();
+    for (let i = 0; i < frameCount; i++) {
+      const frame = windFrame(still, i, shared);
+      const { width, height } = pixelPaths(frame, paints);
+      assert.deepEqual([width, height], [112, 56]);
+      assert.equal(frame[10].slice(34, 37), "krk");
+      assert.ok(frame[25].includes("rwwuuwr"));
+      positions.add(frame[25].indexOf("rwwuuwr"));
+    }
+    assert.ok(positions.size >= 5);
+  }
+  assert.notDeepEqual(windFrame(still, 4, true), windFrame(still, 4, false));
+});
+
+test("the comparison marks newly covered and uncovered pixels", () => {
+  assert.deepEqual(changes(["AABA", "AAAB"], ["ABAA", "AAAB"]), [".xx.", "...."]);
 });

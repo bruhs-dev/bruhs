@@ -185,3 +185,80 @@ describe("pixel art exercises", { skip }, () => {
     assert.notEqual(await desk.run(count), stopped);
   });
 });
+
+describe("material, light and wind studies on a touch screen", { skip }, () => {
+  let phone;
+  before(async () => { phone = await launch(); });
+  after(() => phone?.close());
+  const tap = selector => phone.click(selector, { touch: true });
+
+  test("the same five drawings can share one palette at native size", async () => {
+    await phone.open("/pixel-art", { width: 390, touch: true });
+    const fills = () => phone.run(`Array.from(document.querySelectorAll('[data-materials] svg'),
+      svg => Array.from(svg.querySelectorAll("path"), path => getComputedStyle(path).fill).join())`);
+    assert.equal(new Set(await fills()).size, 5);
+    await tap("[data-tones]");
+    assert.equal(new Set(await fills()).size, 1);
+    await tap("[data-size]");
+    assert.deepEqual(await phone.run(`Array.from(document.querySelectorAll('[data-materials] svg'), svg => svg.getBoundingClientRect().width)`), [16,16,16,16,16]);
+  });
+
+  test("the lamp changes the branch, pier and reflection but leaves the moon alone", async () => {
+    await phone.open("/pixel-art", { width: 390, touch: true });
+    const colors = () => phone.run(`Object.fromEntries(Array.from(document.querySelectorAll("[data-lantern] svg > path"),
+      path => [path.getAttribute("fill").slice(-2, -1), getComputedStyle(path).fill]))`);
+    const lit = await colors();
+    await tap("[data-play]");
+    await tap("[data-lamp]");
+    const dark = await colors();
+    assert.equal(dark.L, lit.L);
+    for (const letter of ["J", "S", "P", "R"]) assert.notEqual(dark[letter], lit[letter]);
+    assert.equal(dark.S, dark.J);
+    assert.ok(await phone.run(`document.querySelector('[data-play]').disabled && document.querySelector('[data-step]').disabled &&
+      [...document.querySelectorAll('[data-reflection]')].every(g => getComputedStyle(g).display === "none")`));
+    await tap("[data-lamp]");
+    assert.deepEqual(await colors(), lit);
+    assert.equal(await phone.run('document.querySelector("[data-play]").textContent'), "Play");
+  });
+
+  test("wind starts still, compares the seam and keeps the frame when timing or contrast changes", async () => {
+    await phone.send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await phone.open("/pixel-art", { width: 320, touch: true });
+    const count = 'document.querySelector("[data-frame]").textContent';
+    const scene = 'document.querySelector("[data-wind] > svg")';
+    const art = () => phone.run(`${scene}.innerHTML`);
+    assert.equal(await phone.run(count), "1 of 16");
+    const first = await art();
+    await tap("[data-compare]");
+    const captions = () => phone.run('Array.from(document.querySelectorAll("[data-caption]"), el => el.textContent)');
+    const seam = await captions();
+    assert.deepEqual(seam.slice(0, 2), ["Frame 16", "Frame 1"]);
+    assert.match(seam[2], /^[1-9]\d* changed pixels$/);
+    await tap("[data-advance]");
+    assert.deepEqual((await captions()).slice(0, 2), ["Frame 1", "Frame 2"]);
+    const second = await art();
+    assert.notEqual(second, first);
+    await tap("[data-mode=separate]");
+    assert.notEqual(await art(), second);
+    await tap("[data-mode=shared]");
+    assert.equal(await art(), second);
+    const fills = () => phone.run(`Array.from(${scene}.querySelectorAll('path'), p => getComputedStyle(p).fill)`);
+    const soft = await fills();
+    await tap("[data-distance]");
+    const dark = await fills();
+    assert.equal(dark.filter((fill, i) => soft[i] !== fill).length, 3);
+    assert.equal(await phone.run(count), "2 of 16");
+    await phone.run('for (let i = 0; i < 15; i++) document.querySelector("[data-advance]").click()');
+    assert.equal(await art(), first);
+    assert.deepEqual(await captions(), seam);
+    await phone.run('document.querySelector("[data-start]").focus()');
+    await phone.key("Enter");
+    await phone.until(`${count} !== "1 of 16"`);
+    await phone.key("Enter");
+    const paused = await phone.run(count);
+    await phone.sleep(350);
+    assert.equal(await phone.run(count), paused);
+    assert.ok(await phone.run('document.documentElement.style.fontSize="200%"; document.documentElement.scrollWidth <= 320'));
+    assert.deepEqual(phone.logs, []);
+  });
+});

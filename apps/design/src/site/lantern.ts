@@ -13,11 +13,17 @@ export const paints: Readonly<Record<string, readonly [string, string, string]>>
   V: ["mangosteen-800", "blueberry-900", "mangosteen-800"],
   W: ["mangosteen-900", "blueberry-950", "mangosteen-950"],
   I: ["mangosteen-950", "bruh-eye", "mangosteen-950"],
+  J: ["persimmon-900", "persimmon-900", "mangosteen-800"],
+  S: ["mangosteen-950", "bruh-eye", "mangosteen-950"],
+  P: ["durian-50", "durian-50", "mangosteen-100"],
   R: ["persimmon-700", "persimmon-700", "mangosteen-800"],
   O: ["persimmon-400", "persimmon-400", "mangosteen-400"],
   T: ["persimmon-200", "persimmon-200", "mangosteen-100"],
   G: ["durian-300", "durian-300", "mangosteen-100"],
 };
+
+// The moon and stars keep their colors. The cast shadow (S) disappears into the boards (J).
+export const unlit: Readonly<Record<string, string>> = { P: "V", G: "V", T: "V", O: "V", R: "V", J: "W", S: "W" };
 
 // The lit rows are staggered. Walk the six poses around the loop, starting each row a little later.
 const ripples = [

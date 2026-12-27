@@ -1,6 +1,6 @@
 ---
 import grid from "@/data/lantern.txt?raw";
-import { paints, palettes, reflections } from "@/site/lantern";
+import { paints, palettes, reflections, unlit } from "@/site/lantern";
 import { pixelPaths } from "@/site/pixel-art";
 
 const letters = new Map(Object.keys(paints).map((key) => [key, key]));
@@ -16,14 +16,14 @@ const colors = palettes.map((_, index) =>
   <div class="-mx-2 sm:mx-0">
     <svg
       role="img"
-      aria-label="A lantern hanging over a lake. Its reflection breaks into short strokes below the trees."
+      aria-label="A lantern above a wooden pier on a moonlit lake."
       class="mx-auto block max-w-full forced-color-adjust-none"
       shape-rendering="crispEdges"
       viewBox={`0 0 ${scene.width} ${scene.height}`}
       width={scene.width}
       style={`width:max(${scene.width}px,round(down,100%,${scene.width}px))`}
     >
-      {scene.paths.map(({ color, d }) => <path d={d} fill={`var(--paint-${color})`} />)}
+      {scene.paths.map(({ color, d }) => <path d={d} fill={`var(--paint-${color})`} style={`--unlit:var(--paint-${unlit[color] ?? color})`} />)}
       {frames.map(({ paths }, i) => (
         <g data-reflection transform="translate(33 49)" display={i === 0 ? "inline" : "none"}>
           {paths.map(({ color, d }) => <path d={d} fill={`var(--paint-${color})`} />)}
@@ -32,11 +32,12 @@ const colors = palettes.map((_, index) =>
     </svg>
   </div>
   <div data-needs-script class="mt-4 flex flex-wrap items-center justify-between gap-3">
-    <div class="segmented max-w-full flex-wrap" role="group" aria-label="Scene palette">
+    <div class="segmented max-w-full flex-wrap gap-y-1" role="group" aria-label="Scene palette">
       {palettes.map((name, i) => (
         <button type="button" class="segmented-item" aria-pressed={i === 0 ? "true" : "false"} data-paints={colors[i]}>{name}</button>
       ))}
     </div>
+    <label class="choice"><input type="checkbox" class="checkbox" data-lamp checked />Lantern light</label>
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="btn btn-outline min-w-20" data-play>Play</button>
       <button type="button" class="btn btn-outline" data-step>Next frame</button>
@@ -44,9 +45,14 @@ const colors = palettes.map((_, index) =>
     </div>
   </div>
   <figcaption class="mt-4 max-w-[65ch] text-body-sm text-fg-secondary">
-    Only the reflection moves. <span data-needs-script>Choose Values to check contrast.</span>
+    The post casts a shadow across the boards. <span data-needs-script>Switch off the lantern and watch the branch, pier and water.</span>
   </figcaption>
 </figure>
+
+<style>
+  [data-unlit] svg > path { fill: var(--unlit); }
+  [data-unlit] [data-reflection] { display: none; }
+</style>
 
 <script>
   import { onPage } from "@/scripts/page";
@@ -54,12 +60,13 @@ const colors = palettes.map((_, index) =>
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-lantern]");
     if (!root) return;
+    const light = root.querySelector<HTMLInputElement>("[data-lamp]");
     const play = root.querySelector<HTMLButtonElement>("[data-play]");
     const step = root.querySelector<HTMLButtonElement>("[data-step]");
     const count = root.querySelector("[data-count]");
     const frames = root.querySelectorAll("[data-reflection]");
     const choices = root.querySelectorAll<HTMLButtonElement>("[data-paints]");
-    if (!play || !step || !count || !frames.length) return;
+    if (!light || !play || !step || !count || !frames.length) return;
 
     for (const choice of choices) {
       choice.onclick = () => {
@@ -81,6 +88,13 @@ const colors = palettes.map((_, index) =>
       timer = undefined;
       play.textContent = "Play";
     };
+    const setLight = (): void => {
+      if (!light.checked) pause();
+      root.toggleAttribute("data-unlit", !light.checked);
+      play.disabled = step.disabled = !light.checked;
+    };
+    light.onchange = setLight;
+    setLight();
     step.onclick = () => {
       pause();
       advance();

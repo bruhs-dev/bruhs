@@ -64,6 +64,9 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/feedback#skeleton": ["loading placeholder"],
   "/feedback#spinner": ["loading indicator"],
   "/pixel-art#the-grid": ["resolution", "sprite size"],
+  "/pixel-art#materials": ["texture", "wood grain", "glass", "cloth", "metal"],
+  "/pixel-art#lantern-on-the-lake": ["lighting", "cast shadow", "reflection"],
+  "/pixel-art#wind": ["gust", "motion", "compare frames", "changed pixels"],
   "/pixel-art#layering": ["layers", "parallax", "foreground", "background", "robin"],
   "/pixel-art#motion-and-loops": ["animation", "timing"],
 };
