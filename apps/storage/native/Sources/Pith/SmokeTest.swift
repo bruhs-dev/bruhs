@@ -145,6 +145,7 @@ extension AppDelegate {
 
             // The fixture's map is a live one, as the startup disk's is: made once when Disk opens, then kept current.
             let fixture = root.resolvingSymlinksInPath().path
+            let history = eventHistory(of: fixture).id
             disk.startLive(root: fixture, keep: true)
             // macOS keeps the daily check's schedule for the app's bundle ID, the person's Pith's too, so an automated run
             // registers none.
@@ -190,7 +191,8 @@ extension AppDelegate {
             checks.merge(await checkUndoMarksAScannedMapEdited(fixture), uniquingKeysWith: { _, new in new })
             checks.merge(await checkOpenedFolderDetail(fixture), uniquingKeysWith: { _, new in new })
             checks.merge(try await checkLiveFollows(disk, in: fixture, prefix: "live_map"), uniquingKeysWith: { _, new in new })
-            checks.merge(try await checkLiveReopens(fixture, dailyChecks: &dailyChecks), uniquingKeysWith: { _, new in new })
+            checks.merge(try await checkLiveReopens(fixture, history: history, dailyChecks: &dailyChecks),
+                         uniquingKeysWith: { _, new in new })
             checks.merge(try await checkLocalCleanup(), uniquingKeysWith: { _, new in new })
             print("daily check registered with macOS's scheduler by the run's live maps: \(dailyChecks)")
             checks["left_the_daily_check_schedule_alone"] = dailyChecks.count == 2 && dailyChecks.allSatisfy { $0 == false }
@@ -306,18 +308,40 @@ extension AppDelegate {
             "map_follows_text_size": zooms, "map_keeps_size_on_select": before != nil && before == after, "remote_navigation_blocked": web.url?.scheme == "pith"]
     }
 
-    /// Whether the next two samples arrive about `interval` apart, as the model's cadence promises.
+    /// Whether the next full samples arrive about `interval` apart, as the model's cadence promises. Judges the median
+    /// of several gaps beside a bare timer, extending once when a brief stall skews the first batch, so one late wake on
+    /// a busy Mac doesn't fail it while a wrong cadence still does.
     private func samplesApart(_ interval: TimeInterval) async -> Bool {
         guard let start = activity.snapshot?.uptime else { return false }
+        let original = activity.onSample
         var arrivals: [Double] = []
-        let arrived = await eventually {
-            if let now = self.activity.snapshot?.uptime, now > (arrivals.last ?? start) { arrivals.append(now) }
-            return arrivals.count >= 2
+        activity.onSample = { [weak self] in
+            original?()
+            guard let self, let now = activity.snapshot?.uptime, now > (arrivals.last ?? start) else { return }
+            arrivals.append(now)
         }
-        guard arrived, arrivals.count >= 2 else { return false }
-        let gap = arrivals[1] - arrivals[0]
-        print("samples \(gap) s apart, expecting \(interval)")
-        return abs(gap - interval) < 0.35
+        defer { activity.onSample = original }
+        let timer = BareTimer(every: interval)
+        defer { timer.stop() }
+        let first = interval < 1.5 ? 6 : 4
+        let limit = first * 2 - 1
+        let least = interval - 0.35
+        var onTime = false
+        for count in [first, limit] where !onTime {
+            let arrived = await eventually { arrivals.count >= count && timer.ticks.count >= 2 }
+            let ticks = timer.ticks
+            guard arrived, let live = Self.gaps(between: arrivals), let bare = Self.gaps(between: ticks) else {
+                print("samples: \(arrivals.count) of \(count) wanted for \(interval) s, beside \(ticks.count) of a bare timer's")
+                return false
+            }
+            // Within 0.35 s of `interval`, or 0.25 s past a late bare timer, capped at +0.5 s so 1 s never passes at 2 s.
+            let most = min(max(interval + 0.35, bare.median + 0.25), interval + 0.5)
+            onTime = live.median >= least && live.median < most
+            let ms = { (seconds: Double) in Int((seconds * 1000).rounded()) }
+            print("samples (\(arrivals.count - 1) gaps, expecting \(interval) s): median \(ms(live.median)) ms "
+                  + "(\(ms(least)) to \(ms(most)) wanted), beside a bare timer's \(ms(bare.median)) ms")
+        }
+        return onTime
     }
 
     /// Command-X then Command-Z in Activity's search field, through the Edit menu as a key press would go. The user's

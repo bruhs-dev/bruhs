@@ -246,6 +246,10 @@ extension DiskModel {
 
     func dismissTrashNote() { trashed = nil }
 
+    /// Shows `record`'s Trash note in the smoke test, so a check testing the map's hold can keep the note's height steady
+    /// across Move to Trash and Undo without writing `trashed` from outside `DiskModel`.
+    func smokeTestShowsTrashNote(_ record: TrashRecord) { trashed = record }
+
     func finishCleanup(_ group: CleanupTrashGroup) {
         guard !isTrashing, !isScanning, cleanupTrash.contains(where: { $0.id == group.id }) else { return }
         isFinishingCleanup = true

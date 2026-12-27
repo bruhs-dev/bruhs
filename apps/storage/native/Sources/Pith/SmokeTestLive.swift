@@ -1,4 +1,5 @@
 import AppKit
+import CoreServices
 import PithCore
 import WebKit
 
@@ -114,7 +115,9 @@ extension AppDelegate {
     /// The person's own changes show at once, though the pointer rests on the map and holds a newer map from the live
     /// map still: Command-Delete takes the block under the pointer off the map, and Undo puts it back. The item is a
     /// file of the check's own. Move to Trash puts it in the run's own folder, as it does in any automated run, never
-    /// in the person's Trash, and Undo moves it back from there.
+    /// in the person's Trash, and Undo moves it back from there. At once is while the hold lasts, and at the size the map
+    /// is held at: at another size it shows whatever waits. So the note about an earlier move is up all along, as when
+    /// items go one after another, and the move's own note takes its place without changing the map's height.
     func checkOwnChangesShowAtOnce(_ fixture: String) async -> [String: Bool] {
         let names = ["trash_leaves_the_map_at_once", "undo_returns_to_the_map_at_once"]
         let files = FileManager.default
@@ -128,9 +131,22 @@ extension AppDelegate {
             if let inTrash { try? files.removeItem(at: inTrash) }
             disk.dismissTrashNote()
         }
-        // 1 MiB, the least the live map lists by name (`BIG_FILE`), so the item has a block of its own.
-        guard files.createFile(atPath: item, contents: Data(count: 1 << 20)), let web = webView, await liveMapShows(listed), await mapSettles(),
-              let payload = disk.resultJSON else {
+        // 1 MiB, the least the live map lists by name (`BIG_FILE`), so the item has a block of its own. The earlier note has
+        // the words the move's own will, from its plan, which moves nothing here, so it's as tall.
+        guard files.createFile(atPath: item, contents: Data(count: 1 << 20)), let web = webView, await liveMapShows(listed),
+              let words = (try? await disk.trashPlan(for: [item]).get())?.move(with: { _ in nil }).note else {
+            return Dictionary(uniqueKeysWithValues: names.map { ($0, false) })
+        }
+        let canvasHeight = "return document.querySelector('canvas')?.height ?? 0;"
+        let hadNote = disk.trashed != nil
+        let heightBefore = (try? await web.callAsyncJavaScript(canvasHeight, arguments: [:], in: nil, contentWorld: .page) as? NSNumber)?.intValue ?? 0
+        let earlier = TrashRecord(moves: [], note: words, items: [:])
+        disk.smokeTestShowsTrashNote(earlier)
+        // Wait for SwiftUI to put the note up and WebKit to resize the map, so that resize can't land mid-check.
+        if !hadNote, heightBefore > 0 {
+            _ = await pageAnswer(web, canvasHeight) { (height: NSNumber?) in (height?.intValue ?? heightBefore) < heightBefore }
+        }
+        guard await mapSettles(), let payload = disk.resultJSON else {
             return Dictionary(uniqueKeysWithValues: names.map { ($0, false) })
         }
         let trash = try? await web.callAsyncJavaScript(Self.trashUnderPointer, arguments: ["payload": payload, "name": name], in: nil,
@@ -140,29 +156,36 @@ extension AppDelegate {
         let own = disk.trashFolder.map { folder in inTrash?.path.hasPrefix(folder.path + "/") == true } ?? false
         let after = trash?["after"] as? Double
         let left = trash?["named"] as? Bool == true && trash?["waited"] as? Bool == true && trash?["left"] as? Bool == true
-            && (after ?? .infinity) < 1000 && own && !files.fileExists(atPath: item)
+            && own && !files.fileExists(atPath: item)
         print("Command-Delete under the pointer: the card named the item \(trash?["named"] as? Bool == true), a newer map waited "
               + "\(trash?["waited"] as? Bool == true), the item went to the run's own folder \(own), and its block left "
-              + "\(after.map { "\(Int($0)) ms" } ?? "never") after the key")
+              + "\(after.map { "\(Int($0)) ms" } ?? "never") after the key, at once \(trash?["left"] as? Bool == true)")
 
         // Undo as the Edit menu does it, through the undo manager the move registered with.
         let undo = web.window?.undoManager
         let action = undo?.undoActionName ?? ""
         var back = false
+        // Undo takes its own move's note away, so the earlier one is up again.
+        disk.smokeTestShowsTrashNote(earlier)
         if let at = trash?["at"] {
             let rest = try? await web.callAsyncJavaScript(Self.restAgain, arguments: ["payload": payload, "name": name, "at": at], in: nil,
                                                           contentWorld: .page) as? [String: Any]
             undo?.undo()
-            let named = try? await web.callAsyncJavaScript(Self.cardNames, arguments: ["name": name], in: nil, contentWorld: .page) as? [String: Any]
+            let named = try? await web.callAsyncJavaScript(Self.cardNames, arguments: ["name": name, "rested": rest?["rested"] ?? 0], in: nil,
+                                                           contentWorld: .page) as? [String: Any]
             let restored = await eventually { files.fileExists(atPath: item) }
             if restored { inTrash = nil }
             let took = named?["after"] as? Double
             back = action == "Move to Trash" && rest?["resting"] as? Bool == true && rest?["waited"] as? Bool == true
-                && named?["named"] as? Bool == true && (took ?? .infinity) < 1000 && restored
+                && named?["named"] as? Bool == true && restored
             print("Undo (\(action)) with the pointer resting \(rest?["resting"] as? Bool == true) and a newer map waiting "
-                  + "\(rest?["waited"] as? Bool == true): the item came back \(restored), its block under the pointer \(took.map { "\(Int($0)) ms" } ?? "never") after")
+                  + "\(rest?["waited"] as? Bool == true): the item came back \(restored), its block under the pointer \(took.map { "\(Int($0)) ms" } ?? "never") after, "
+                  + "at once \(named?["named"] as? Bool == true)")
         }
         try? files.removeItem(atPath: item)
+        // If Undo's relist hadn't seen the restored file before we deleted it, the index sees no net change and sends
+        // no tree on its own; Check Again asks for one anyway so `liveEdits` sees it's gone from disk.
+        disk.checkAgain(fixture)
         let gone = await liveMapShows { !listed() }
         let settled = await mapSettles()
         // The live map's own map again, for whatever comes next.
@@ -174,8 +197,11 @@ extension AppDelegate {
     /// map lists a folder's small parts one by one only in the open folder's finer tree: the coarser tree of the map
     /// around it folds together what's under a 20,000th of the map, and at least 4 KiB. So the check makes a folder of
     /// its own, with a 2 MiB file and six parts of 4 KiB, and 100 MiB beside it, which takes the map's threshold past
-    /// 4 KiB.
-    func checkOpenedFolderDetail(_ fixture: String) async -> [String: Bool] {
+    /// 4 KiB. Making and bringing that tree is work, over two seconds of it on a busy Mac, so the check doesn't time it. It
+    /// looks for the two waits Pith mustn't add: Pith asks for the tree in the turn the folder opens in, not at the next
+    /// refresh, and the map draws it as it comes, sooner than a hold begun on the folder left would let it. A tree that
+    /// comes once such a hold is over says nothing of it, so the check then starts again, up to `tries` times in all.
+    func checkOpenedFolderDetail(_ fixture: String, tries: Int = 3) async -> [String: Bool] {
         let check = "opened_folder_shows_its_detail_at_once"
         let files = FileManager.default, mark = UUID().uuidString.prefix(8).lowercased()
         let heavy = (fixture as NSString).appendingPathComponent("pith-heavy-\(mark)")
@@ -195,18 +221,32 @@ extension AppDelegate {
         // The map around the folder has its 2 MiB file and a group of the parts.
         func folded() -> Bool { disk.result?.item(at: folder)?.children?.count == 2 }
         guard made, let web = webView, await liveMapShows({ listed(heavy) && folded() }), await mapSettles() else { return [check: false] }
-        let answer = try? await web.callAsyncJavaScript(Self.openAndWatch, arguments: ["name": (folder as NSString).lastPathComponent, "path": folder,
-                                                                                     "items": parts + 1], in: nil, contentWorld: .page) as? [String: Any]
-        let opened = await eventually { self.disk.openFolder == folder }
-        disk.pageCommand?(.open(fixture))
-        let back = await eventually { self.disk.openFolder == fixture }
+        var passed = false
+        for attempt in 1...max(1, tries) {
+            // Whether Pith has asked for the finer tree once the turn the folder opens in is over. The two seconds between
+            // refreshes start over in that turn, so an ask left to the next refresh can't happen to fall in it.
+            let watch = DetailAskWatch(disk, folder: folder)
+            let answer = try? await web.callAsyncJavaScript(Self.openAndWatch, arguments: ["name": (folder as NSString).lastPathComponent, "path": folder,
+                                                                                         "items": parts + 1], in: nil, contentWorld: .page) as? [String: Any]
+            let opened = await eventually { self.disk.openFolder == folder && watch.done }
+            watch.stop()
+            let asked = opened && watch.asked
+            disk.pageCommand?(.open(fixture))
+            let back = await eventually { self.disk.openFolder == fixture }
+            let coarse = answer?["coarse"] as? Bool == true, received = answer?["received"] as? Double, drawn = answer?["drawn"] as? Double
+            let left = answer?["left"] as? Double ?? 0
+            print("double-click opened the folder \(opened) and drew it at once \(coarse); its finer tree came "
+                  + "\(received.map { "\(Int($0)) ms" } ?? "never") after, and drew \(drawn.map { "\(Int($0)) ms" } ?? "never") after that")
+            print("Pith asked for it as the folder opened \(asked); a hold begun before had \(Int(left)) ms left as it came")
+            let asItCame = left > 0 && (drawn ?? .infinity) < min(250, left)
+            passed = opened && coarse && asked && asItCame && back
+            if !(opened && asked && received != nil && left <= 0 && back && attempt < tries) { break }
+            _ = await mapSettles()
+        }
         for made in [heavy, folder] { try? files.removeItem(atPath: made) }
         let gone = await liveMapShows { !listed(heavy) && !listed(folder) }
         let settled = await mapSettles()
-        let coarse = answer?["coarse"] as? Bool == true, received = answer?["received"] as? Double, drawn = answer?["drawn"] as? Double
-        print("double-click opened the folder \(opened) and drew it at once \(coarse); its finer tree came "
-              + "\(received.map { "\(Int($0)) ms" } ?? "never") after, and drew \(drawn.map { "\(Int($0)) ms" } ?? "never") after that")
-        return [check: opened && coarse && (received ?? .infinity) < 1500 && (drawn ?? .infinity) < 250 && back && gone && settled]
+        return [check: passed && gone && settled]
     }
 
     /// Double-clicks the map with the newer map, in which `aimed` is a byte and `covering` a thousand times everything
@@ -301,13 +341,16 @@ extension AppDelegate {
 
     /// Rests the pointer on the block of the open folder's item `name` and clicks it, then sends a newer map with the
     /// item four times its size, which must wait, and presses Command-Delete on the map, which moves the item to the
-    /// Trash. Says where the block was, whether the card named it, whether the newer map waited, and whether, and how
-    /// many milliseconds after the key, the map drew without the item's block under the pointer.
+    /// Trash. Says where the block was, whether the card named it, whether the newer map waited, and whether the map drew
+    /// without the item's block under the pointer at once, and how many milliseconds after the key it did. The hold begins
+    /// as the pointer comes to rest and lets go three seconds later (`LONGEST_HOLD` in steady-map.ts), so what shows at the
+    /// same size before then wasn't held, however slow the Mac.
     private static let trashUnderPointer = mapScript("""
         const at = await blockOf(name);
         if (!at) return null;
         leave();
         await pause(100);
+        const rested = performance.now(), height = canvas.height;
         mouse("mousemove", at);
         await pause(100);
         const named = card().includes(name);
@@ -324,15 +367,17 @@ extension AppDelegate {
         const pressed = performance.now();
         canvas.parentElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", code: "Backspace", metaKey: true, bubbles: true, cancelable: true }));
         const left = await until(() => draws.length > before && !card().includes(name));
-        return { at, named, waited, left, after: performance.now() - pressed };
+        const now = performance.now();
+        return { at, named, waited, left: left && now < rested + 3000 && canvas.height === height, after: now - pressed };
         """)
 
     /// Rests the pointer at `at` again, on whatever block is there now, which holds the map afresh, then sends a newer
     /// map without the item `name` and with the largest of the rest three times its size, which must wait. Says whether
-    /// the card opened and the newer map waited.
+    /// the card opened and the newer map waited, and when the pointer came to rest, by the page's clock.
     private static let restAgain = mapScript("""
         leave();
         await pause(100);
+        const rested = performance.now();
         mouse("mousemove", at);
         await pause(100);
         const resting = card() !== "";
@@ -344,21 +389,23 @@ extension AppDelegate {
         const before = draws.length;
         window.pithReceive(JSON.stringify(newer));
         await pause(300);
-        return { resting, waited: draws.length === before };
+        return { resting, waited: draws.length === before, rested };
         """)
 
-    /// Whether the hover card names `name` within 3 s, and how many milliseconds that took: the card names the block
-    /// under the pointer in the map drawn.
+    /// Whether the hover card names `name` at once, as `trashUnderPointer` has it, for a pointer that came to rest at
+    /// `rested`, and how many milliseconds that took: the card names the block under the pointer in the map drawn.
     private static let cardNames = mapScript("""
-        const start = performance.now();
+        const start = performance.now(), height = canvas.height;
         const named = await until(() => card().includes(name));
-        return { named, after: performance.now() - start };
+        const now = performance.now();
+        return { named: named && now < rested + 3000 && canvas.height === height, after: now - start };
         """)
 
     /// Double-clicks the block of the open folder's item `name`, a folder at `path`, with the pointer resting on the map
     /// and staying there, then waits for the canvas to say it shows the folder's finer tree, of `items` items. Says
     /// whether the map drew the folder at once, how many milliseconds after the double-click the page had the finer
-    /// tree, and how many after that the map drew it.
+    /// tree, how many after that the map drew it, and how many were left then of a hold begun as the pointer came to rest,
+    /// which lasts three seconds (`LONGEST_HOLD` in steady-map.ts).
     private static let openAndWatch = mapScript("""
         const at = await blockOf(name);
         if (!at) return null;
@@ -371,6 +418,7 @@ extension AppDelegate {
         try {
           leave();
           await pause(100);
+          const rested = performance.now();
           mouse("mousemove", at);
           await pause(100);
           click(at, 1);
@@ -383,7 +431,8 @@ extension AppDelegate {
           if (!(await until(() => received !== null, 5000))) return { coarse: coarse() };
           await until(() => draws.some((draw) => finer(draw.label)));
           const drawn = draws.find((draw) => finer(draw.label));
-          return { coarse: coarse(), received: received - opened, drawn: drawn ? drawn.at - received : null };
+          return { coarse: coarse(), received: received - opened, drawn: drawn ? drawn.at - received : null,
+                   left: rested + 3000 - received };
         } finally {
           watch.disconnect();
         }
@@ -409,11 +458,16 @@ extension AppDelegate {
     }
 
     /// Quits the live map as Pith's quit does, which saves it, then opens it in a second model as the next launch
-    /// would: it must open on the saved map, not walk again, and go on following changes.
-    func checkLiveReopens(_ fixture: String, dailyChecks: inout [Bool?]) async throws -> [String: Bool] {
+    /// would: it must open on the saved map, not walk again, and go on following changes. A saved map catches up from
+    /// FSEvents' history of the disk, which macOS sometimes starts over while the Mac runs. Where it has since the run's
+    /// map began (`history`, its ID then), or doesn't reach back to the save yet, Pith is right to walk: the run says so,
+    /// and the map must still open, be the same and follow changes.
+    func checkLiveReopens(_ fixture: String, history: String, dailyChecks: inout [Bool?]) async throws -> [String: Bool] {
         guard let live = disk.live, let size = disk.result?.root.size else { return ["live_map_reopens": false] }
         final class Flag { var on = false }
         let stopped = Flag()
+        // Before the save and once reopened, so that a history started over in between shows too.
+        let before = eventHistory(of: fixture)
         live.stop(timeout: .seconds(10)) { stopped.on = true }
         try await waitUntil("the map to be saved") { stopped.on }
         let reopened = DiskModel()
@@ -424,15 +478,69 @@ extension AppDelegate {
         let opens = await eventually { reopened.result?.root.path == fixture }
         let restored = reopened.live?.restored == true && reopened.live?.rebuildReason == nil
         let same = reopened.result?.root.size == size
-        print("reopened: opens \(opens), restored \(restored), size \(reopened.result?.root.size ?? 0) against \(size)")
+        let after = eventHistory(of: fixture)
+        let reaches = before.last > 0 && before.id == history && after.id == history
+        print("reopened: opens \(opens), restored \(restored), rebuild \(reopened.live?.rebuildReason ?? "none"), "
+              + "size \(reopened.result?.root.size ?? 0) against \(size)")
+        print("FSEvents' history: \(history) as the map began, \(before.id) (\(before.last)) before the save, "
+              + "\(after.id) (\(after.last)) once reopened")
+        if !reaches { print("FSEvents' history doesn't reach back to the save, so Pith is right to walk again") }
         let follows = try await checkLiveFollows(reopened, in: fixture, prefix: "reopened_map")
         // As Pith's quit stops it: on the main thread, the scanner saving as it exits.
         let quitting = Date()
         reopened.live?.stopNow(timeout: 5)
         let quit = Date().timeIntervalSince(quitting)
         print("the reopened map stopped as at quit in \(String(format: "%.2f", quit)) s")
-        return ["live_map_reopens_without_walking": opens && restored, "live_map_reopens_the_same": same, "live_map_stops_at_quit": quit < 5]
-            .merging(follows) { _, new in new }
+        return ["live_map_reopens_without_walking": opens && (restored || !reaches), "live_map_reopens_the_same": same,
+                "live_map_stops_at_quit": quit < 5].merging(follows) { _, new in new }
+    }
+
+    /// FSEvents' history of the disk holding `path`, asked of FSEvents itself, so that a fault in how Pith asks still
+    /// shows: its ID, another one once macOS starts it over, and the last event in it before now, 0 when it doesn't
+    /// reach back that far.
+    func eventHistory(of path: String) -> (id: String, last: UInt64) {
+        var info = stat()
+        guard stat(path, &info) == 0, let id = FSEventsCopyUUIDForDevice(info.st_dev) else { return ("none", 0) }
+        // In whole seconds, as the scanner keeps the time of a save.
+        let now = Date().timeIntervalSince1970.rounded(.down)
+        return (CFUUIDCreateString(nil, id) as String, FSEventsGetLastEventIdForDeviceBeforeTime(info.st_dev, now))
+    }
+}
+
+/// Watches `DiskModel.openFolder` for `folder` and records whether Pith asked for its finer tree in the exact turn
+/// it opened, resetting `lastTree` in that turn's `willSet` so a throttled refresh can't happen to fall in it.
+@MainActor private final class DetailAskWatch {
+    private(set) var done = false
+    private(set) var asked = false
+    private let disk: DiskModel
+    private let folder: String
+    private var watching = true
+
+    init(_ disk: DiskModel, folder: String) {
+        self.disk = disk
+        self.folder = folder
+        watch()
+    }
+
+    func stop() { watching = false }
+
+    private func watch() {
+        withObservationTracking { _ = disk.openFolder } onChange: { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.watching else { return }
+                self.disk.lastTree = Date()
+                Task { @MainActor [weak self] in
+                    guard let self, self.watching else { return }
+                    if self.disk.openFolder == self.folder {
+                        self.asked = self.disk.detailAsked == self.folder
+                        self.done = true
+                        self.watching = false
+                    } else {
+                        self.watch()
+                    }
+                }
+            }
+        }
     }
 }
 

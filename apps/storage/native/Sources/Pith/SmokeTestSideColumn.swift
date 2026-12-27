@@ -63,9 +63,14 @@ extension AppDelegate {
         let grown: [String: Int64] = [deeper: 2_000_000, other: 1_000_000]
         // A newer map compares itself with the baseline again, which drops a growth put in memory, so it's put back.
         let keepGrowth = { if self.disk.growth != grown { self.disk.smokeTestShowsGrowth(grown, since: Date()) } }
+        _ = await pageAnswer(web, Self.sideColumnReady) { (ready: [String: Any]?) in
+            keepGrowth()
+            return ready?["writers"] as? Int == 2 && ready?["grew"] as? Int == 2 && (ready?["rows"] as? Int ?? 0) >= made.count
+        }
         let column = await pageAnswer(web, Self.sideColumnScrolls) { (column: [String: Any]?) in
             keepGrowth()
             return column?["writers"] as? Int == 2 && column?["grew"] as? Int == 2 && (column?["rows"] as? Int ?? 0) >= made.count
+                && column?["steady"] as? Bool == true
         }
         let flags = ["overflows", "hiddenAtTop", "firstShown", "lastShown", "focused", "spoken"]
         let scrolls = column.map { column in flags.allSatisfy { column[$0] as? Bool == true } && column["scrollers"] as? Int == 0 } ?? false
@@ -177,15 +182,28 @@ extension AppDelegate {
         if (column === document.body) column = null;
         """
 
+    /// Whether Grew since, Wrote the most since and Largest files' rows are in the column, without moving its scroll.
+    private static let sideColumnReady = findColumn + """
+        const count = (heading) => document.querySelectorAll('[aria-labelledby="' + heading + '"] li').length;
+        return { grew: count("grew-heading"), writers: count("writers-heading"), rows: largest?.querySelectorAll("li button").length ?? 0 };
+        """
+
     /// The column found, and what scrolling it shows: whether it overflows, how many lists in it scroll on their own,
     /// whether Largest files' last row is out of view at the top, its first rows in view once the column is scrolled to
     /// it, its last row in view at the end, and focused from the top, as a keyboard focuses it, and whether any row is
-    /// hidden from VoiceOver. Also how many rows Grew since and Wrote the most since have, so the check waits for both.
+    /// hidden from VoiceOver. Also whether the column's sections stayed steady throughout (a live map arriving mid-check
+    /// can drop the in-memory growth, shifting rows above Largest files by hundreds of pixels).
     private static let sideColumnScrolls = findColumn + """
         const count = (heading) => document.querySelectorAll('[aria-labelledby="' + heading + '"] li').length;
         const found = { grew: count("grew-heading"), writers: count("writers-heading"), rows: largest?.querySelectorAll("li button").length ?? 0 };
-        if (!largest || !column) return { ...found, column: false };
+        if (!largest || !column) return { ...found, column: false, steady: false };
         const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+        const wait = async (check, ms = 500) => {
+          const end = performance.now() + ms;
+          await frame();
+          while (!check() && performance.now() < end) await frame();
+          return check();
+        };
         const rows = [...largest.querySelectorAll("li button")];
         const inView = (element) => {
           const box = element.getBoundingClientRect(), view = column.getBoundingClientRect();
@@ -196,20 +214,19 @@ extension AppDelegate {
         await frame();
         const overflows = column.scrollHeight > column.clientHeight + 1, hiddenAtTop = !inView(rows.at(-1));
         largest.scrollIntoView({ block: "start" });
-        await frame();
-        const firstShown = rows.slice(0, 3).every(inView);
+        const firstShown = await wait(() => rows.slice(0, 3).every(inView));
         column.scrollTop = column.scrollHeight;
-        await frame();
-        const lastShown = inView(rows.at(-1));
+        const lastShown = await wait(() => inView(rows.at(-1)));
         column.scrollTop = 0;
         await frame();
         rows.at(-1).focus();
-        await frame();
-        const focused = document.activeElement === rows.at(-1) && inView(rows.at(-1));
+        const focused = await wait(() => document.activeElement === rows.at(-1) && inView(rows.at(-1)));
         rows.at(-1).blur();
         const spoken = rows.every((row) => row.closest('[aria-hidden="true"], [inert]') === null && row.checkVisibility());
+        const steady = count("grew-heading") === found.grew && count("writers-heading") === found.writers
+          && largest.querySelectorAll("li button").length === found.rows && rows.at(-1).isConnected;
         column.scrollTop = 0;
-        return { ...found, column: true, overflows, hiddenAtTop, scrollers, firstShown, lastShown, focused, spoken };
+        return { ...found, column: true, steady, overflows, hiddenAtTop, scrollers, firstShown, lastShown, focused, spoken };
         """
 
     /// The column's place, whether it overflows, its width for its content, how many rows Largest files has, Couldn't

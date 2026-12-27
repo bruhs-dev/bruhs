@@ -66,7 +66,7 @@ extension AppDelegate {
     }
 
     /// The median and 95th percentile of the gaps between `times`, or nil when there are none.
-    private static func gaps(between times: [Double]) -> (median: Double, p95: Double)? {
+    static func gaps(between times: [Double]) -> (median: Double, p95: Double)? {
         let gaps = zip(times.dropFirst(), times).map { $0 - $1 }.sorted()
         guard !gaps.isEmpty else { return nil }
         return (gaps[gaps.count / 2], gaps[Int(ceil(Double(gaps.count) * 0.95)) - 1])
@@ -87,7 +87,7 @@ extension AppDelegate {
 /// A timer that does nothing but note when it fires. It's the kind of timer a task's sleep is, set again each time as the
 /// readings' is, but on a queue of its own: work that blocks the main thread, or the threads tasks share, can't make it
 /// late.
-private final class BareTimer: @unchecked Sendable {
+final class BareTimer: @unchecked Sendable {
     private let queue = DispatchQueue(label: "app.bruhs.pith.bare-timer")
     private let source: any DispatchSourceTimer
     private var fired: [Double] = []

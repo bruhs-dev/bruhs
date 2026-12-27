@@ -247,6 +247,9 @@ fn estimate_deduplicates_nested_paths_and_respects_shared_blocks() {
     let file = fixture.write("selected/file", 16384);
     fs::hard_link(&file, fixture.0.join("link-outside-selection")).unwrap();
     let other = fixture.write("selected/unique", 8192);
+    // Commit APFS block allocation before measuring so a just-written file can't briefly read as 0 bytes.
+    fs::File::open(&file).unwrap().sync_all().unwrap();
+    fs::File::open(&other).unwrap().sync_all().unwrap();
     let expected = frees::measure(&[fixture.0.join("selected")]);
     let mut client = Client::new(&fixture.0);
     client.init();
@@ -255,7 +258,12 @@ fn estimate_deduplicates_nested_paths_and_respects_shared_blocks() {
         json!({ "paths": ["selected/file", "selected", "selected/unique", "selected"] }),
     );
     assert_eq!(estimate["isError"], false, "{estimate}");
-    assert_eq!(estimate["structuredContent"]["bytes"], expected.bytes);
+    assert_eq!(
+        estimate["structuredContent"]["bytes"],
+        expected.bytes,
+        "expected {expected:?}, estimate {estimate}, unique blocks {}",
+        fs::metadata(&other).unwrap().blocks()
+    );
     assert_eq!(
         estimate["structuredContent"]["shared"],
         fs::metadata(&file).unwrap().blocks() * 512

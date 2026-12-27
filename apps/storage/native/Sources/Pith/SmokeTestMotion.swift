@@ -31,18 +31,22 @@ extension AppDelegate {
             && (reading?.animationKeys() ?? []).allSatisfy { $0 == ReadingMotion.fadeKey }
         view.show("93%", face: face, color: BruhsNSColor.text, moves: false, duration: ReadingMotion.live)
         let stops = reading?.animationKeys()?.isEmpty != false && view.accessibilityLabel() == "93%"
-        // A delayed macOS file icon must not hold layout or a live reading on the main thread.
+        // A delayed macOS file icon must not hold layout or a live reading on the main thread. The lookup standing in for
+        // macOS's answers only once both calls are back, so a call that waits for it fails, and a slow Mac alone doesn't.
         let probe = MotionIconProbe()
         let icons = AppIconCache(lookup: probe.lookup)
         let path = "/Applications/Pith.app/Contents/MacOS/Pith"
         let began = ContinuousClock.now
         _ = icons.icon(for: path)
         _ = icons.icon(for: path)
-        let iconDidNotBlock = began.duration(to: .now) < .milliseconds(100)
+        let iconCalls = began.duration(to: .now)
+        probe.answer()
         let loadedIcon = await icons.loadedIcon(for: path)
         let iconSettled = await eventually { icons.icon(for: path) === probe.image }
-        let iconsLoadInBackground = iconDidNotBlock && loadedIcon === probe.image && iconSettled && probe.calls == 1
+        let iconsLoadInBackground = !probe.gaveUp && loadedIcon === probe.image && iconSettled && probe.calls == 1
         print("reading motion: subtle fade \(calmFade), stays in place \(staysInPlace), latest value accessible \(latest), Reduce Motion stops same-value fade \(stops)")
+        print("app icon while macOS holds its own: two calls back in \(iconCalls), \(probe.gaveUp ? "waiting for it" : "not waiting for it"), "
+              + "then shown \(iconSettled) after \(probe.calls) lookup(s)")
         return ["readings_use_subtle_crossfades": calmFade, "reading_updates_stay_in_place": staysInPlace,
                 "latest_reading_is_accessible_during_fade": latest, "reduce_motion_stops_same_value_fade": stops,
                 "app_icon_loading_does_not_block_live_readings": iconsLoadInBackground]
@@ -94,14 +98,23 @@ extension AppDelegate {
 
 }
 
+/// Stands in for macOS's icon lookup, and holds its answer until the check asks for it, or gives up after 5 seconds.
 private final class MotionIconProbe: @unchecked Sendable {
     let image = NSImage(size: NSSize(width: 16, height: 16))
     private let lock = NSLock()
+    private let held = DispatchGroup()
     private var count = 0
+    private var ranOut = false
     var calls: Int { lock.withLock { count } }
+    var gaveUp: Bool { lock.withLock { ranOut } }
+
+    init() { held.enter() }
+
+    func answer() { held.leave() }
+
     func lookup(_ key: IconKey) -> NSImage? {
         lock.withLock { count += 1 }
-        Thread.sleep(forTimeInterval: 0.25)
+        if held.wait(timeout: .now() + 5) == .timedOut { lock.withLock { ranOut = true } }
         return image
     }
 }
