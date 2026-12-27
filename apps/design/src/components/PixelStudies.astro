@@ -1,0 +1,83 @@
+---
+import fruit from "@/data/fruit.txt?raw";
+import small from "@/data/robin-16.txt?raw";
+import medium from "@/data/robin-24.txt?raw";
+import large from "@/data/robin-32.txt?raw";
+import { pixelPaths, type Drawing } from "@/site/pixel-art";
+import { plumage } from "@/site/robin";
+
+interface Props { persimmon?: Drawing }
+const { persimmon } = Astro.props;
+const colors = new Map(Object.entries(plumage));
+const produce = fruit.trim().split("\n");
+const letters = [..."kcabelgn"];
+const item = (rows: string[], tones: string[]) => {
+  const palette = ["bruh-eye", ...tones, "pandan-300", "pandan-500", "pandan-700"];
+  const drawing = pixelPaths(rows, new Map(letters.map((key) => [key, key])));
+  return { ...drawing, paths: drawing.paths.map(({ d }, i) => ({ d, color: palette[i] })) };
+};
+const drawings = persimmon ? [
+  item(produce.slice(0, 16), ["pandan-300", "pandan-400", "pandan-500", "pandan-700"]),
+  persimmon,
+  item(produce.slice(16), ["lychee-300", "lychee-500", "lychee-600", "lychee-800"]),
+] : [small, medium, large].map((grid) => pixelPaths(grid.trim().split("\n"), colors));
+const captions = persimmon ? ["Pear", "Persimmon", "Strawberry"] : ["16 × 16", "24 × 24", "32 × 32"];
+const choices = persimmon ? [["color", "Color"], ["ink", "Silhouette"], ["focus", "Featured"]] : [["equal", "Same size"], ["native", "Actual size"]];
+const quiet = ["longan-900", "longan-200", "longan-300", "longan-500", "longan-700", "longan-200", "longan-400", "longan-600"];
+---
+<figure data-study={persimmon ? "fruit" : "grid"} data-view={choices[0][0]} class="mt-6">
+  <div data-theme="light" class="-mx-4 grid grid-cols-3 items-end gap-y-5 rounded-grape bg-surface py-6 text-fg sm:mx-0">
+    {drawings.map(({ width, paths }, i) => (
+      <div class="flex min-w-0 flex-col items-center gap-3">
+        <div class="flex h-[96px] w-full items-end justify-center">
+          <svg data-neighbor={persimmon && i !== 1 ? "" : undefined} aria-hidden="true" class="forced-color-adjust-none" viewBox={`0 0 ${width} ${width}`} width={width} shape-rendering="crispEdges"
+            style={`--grid:${width}px`}>
+            {paths.map(({color,d}, index) => (
+              <path d={d} fill={`var(--color-${color})`} style={persimmon && i !== 1 ? `--quiet:var(--color-${quiet[index]})` : undefined} />
+            ))}
+          </svg>
+        </div>
+        <span class="text-label-sm tabular-nums wrap-anywhere text-center">{captions[i]}</span>
+      </div>
+    ))}
+  </div>
+  <div data-needs-script class="mt-4 flex flex-wrap items-center gap-3">
+    <div class="segmented max-w-full flex-wrap" role="group" aria-label={persimmon ? "Fruit palette" : "Drawing size"}>
+      {choices.map(([view, choice], i) => <button data-mode={view} class="segmented-item px-2 text-button-sm" type="button" aria-pressed={i === 0 ? "true" : "false"}>{choice}</button>)}
+    </div>
+    {persimmon && <label class="choice"><input type="checkbox" class="checkbox" /><span>Actual size</span></label>}
+  </div>
+  <figcaption class="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
+    {persimmon ?
+      <>All three fruits sit on the same line. <span data-needs-script>Compare their outlines in Silhouette. In Featured, the pear and strawberry change color. The persimmon stays exactly the same.</span></> :
+      <>Three drawings of the same robin. The smallest keeps the beak and tail. The largest adds a catchlight in the eye and a pale stripe on the wing.</>}
+  </figcaption>
+</figure>
+<style>
+  /* Make room for all three 96px drawings and their labels, even with enlarged text. */
+  [data-study] .grid { container-type: inline-size; }
+  @container (width < 288px) or (width < 16rem) {
+    [data-study] .grid > div { grid-column: 1 / -1; }
+  }
+  [data-study]:not([data-view="native"], [data-native]) svg {
+    width: min(96px, round(down, 100%, var(--grid)));
+  }
+  [data-view="ink"] path { fill: var(--color-bruh-eye); }
+  [data-view="focus"] [data-neighbor] path { fill: var(--quiet); }
+</style>
+<script>
+  import { onPage } from "@/scripts/page";
+  onPage(() => {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-study]")) {
+      const options = root.querySelectorAll("button");
+      for (const option of options) {
+        option.onclick = () => {
+          root.dataset.view = option.dataset.mode;
+          for (const other of options) other.setAttribute("aria-pressed", String(other === option));
+        };
+      }
+      const native = root.querySelector("input");
+      if (native) native.onchange = () => root.toggleAttribute("data-native", native.checked);
+    }
+  });
+</script>

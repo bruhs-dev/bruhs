@@ -29,7 +29,7 @@ Six subjects have files of their own beside this one.
 | [Type details](guide/type-details.md) | Characters, italics, joined symbols, what shows before the font loads |
 | [Native apps](guide/native-apps.md) | The Swift package for the Mac, and React Native |
 | [Dither](guide/dither.md) | The brand's dots |
-| [Pixel art](guide/pixel-art.md) | Drawings, frames and lettering for a game |
+| [Pixel art](guide/pixel-art.md) | Drawing, color, layering and animation on a pixel grid |
 | [Brand assets](guide/brand-assets.md) | Favicons, the manifest and the logo |
 
 ---

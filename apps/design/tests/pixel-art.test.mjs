@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { guideText } from "./guide-text.mjs";
 import { cutGuide, expand } from "../src/site/guide.ts";
-import { drawingOf, drawingSvg, fenced } from "../src/site/pixel-art.ts";
+import { paints, palettes, reflections } from "../src/site/lantern.ts";
+import { pageAt } from "../src/site/pages.ts";
+import { hop, landscape, plumage } from "../src/site/robin.ts";
+import { drawingOf, drawingSvg, fenced, pixelPaths } from "../src/site/pixel-art.ts";
 
 const { blocks } = cutGuide(guideText);
 const words = (address) => expand([address], blocks)[0].markdown;
@@ -40,4 +43,83 @@ test("the frame's CSS names only colors the palette has", () => {
   const named = [...css.matchAll(/var\(--color-([\w-]+)\)/g)].map(([, name]) => name);
   assert.ok(named.length);
   for (const name of named) assert.ok(tokens.colors[name], `the palette has no ${name}`);
+});
+
+test("each lantern palette paints every letter with a theme color", () => {
+  const rows = readFileSync(new URL("../src/data/lantern.txt", import.meta.url), "utf8").trim().split("\n");
+  const letters = new Set(rows.join(""));
+  assert.deepEqual(letters, new Set(Object.keys(paints)));
+  for (const colors of Object.values(paints)) {
+    assert.equal(colors.length, palettes.length);
+    for (const color of colors) assert.ok(tokens.colors[color], color);
+  }
+  assert.equal(new Set(Object.values(paints).map((colors) => colors[palettes.indexOf("Values")])).size, 4);
+});
+
+test("the reflection has six different poses with gaps between the lit rows", () => {
+  assert.equal(new Set(reflections.map((rows) => rows.join(""))).size, 6);
+  for (const rows of reflections) {
+    assert.ok(rows.every((row, i) => i % 2 ? /^\.+$/.test(row) : /^[.GO]+$/.test(row) && /[GO]/.test(row)));
+  }
+});
+
+test("the site's outline and plain text cover every pixel art lesson in guide order", () => {
+  const page = pageAt("/pixel-art");
+  const lessons = expand(page.guide, blocks).filter((block) => block.depth === 3);
+  assert.deepEqual(lessons.map((block) => block.address), page.renders);
+  const markup = readFileSync(new URL("../dist/pixel-art/index.html", import.meta.url), "utf8");
+  const text = readFileSync(new URL("../dist/pixel-art.md", import.meta.url), "utf8");
+  for (const lesson of lessons) {
+    assert.ok(markup.includes(`id="${lesson.address.split("/")[1]}"`), lesson.title);
+    assert.ok(text.includes(lesson.markdown), lesson.title);
+  }
+});
+
+const grid = (name) => readFileSync(new URL(`../src/data/${name}.txt`, import.meta.url), "utf8").trim().split("\n");
+
+test("the three robins are distinct native drawings and all use theme shades", () => {
+  for (const width of [16, 24, 32]) {
+    const rows = grid(`robin-${width}`);
+    const drawing = pixelPaths(rows, new Map(Object.entries(plumage)));
+    assert.deepEqual([drawing.width, drawing.height], [width, width]);
+    for (const path of drawing.paths) assert.ok(tokens.colors[path.color]);
+    assert.ok(rows.at(-1).includes("k"), "feet touch the baseline");
+  }
+  assert.ok(!grid("robin-16").join("").includes("h"));
+  assert.ok(grid("robin-32").join("").includes("h"));
+});
+
+test("the valley fills the frame and the perch continues behind the flowers", () => {
+  const valley = grid("valley");
+  const perch = grid("perch");
+  const flowers = grid("flowers");
+  for (const rows of [valley, perch, flowers]) {
+    const drawing = pixelPaths(rows, new Map(Object.entries(landscape)));
+    assert.deepEqual([drawing.width, drawing.height], [112, 56]);
+    for (const path of drawing.paths) assert.ok(tokens.colors[path.color]);
+  }
+  assert.ok(!valley.join("").includes("."));
+  assert.ok(perch.some((row, y) => [...row].some((c, x) => c !== "." && flowers[y][x] !== ".")));
+});
+
+test("the robin clears the branch in flight and lands on the same two feet", () => {
+  const poses = hop(grid("robin-24"));
+  const perch = grid("perch");
+  assert.equal(new Set(poses.map(p => p.rows.join(""))).size, 7);
+  const contacts = [];
+  for (const pose of poses) {
+    assert.equal(pixelPaths(pose.rows, new Map(Object.entries(plumage))).width, 24);
+    const touching = [];
+    pose.rows.forEach((row, dy) => [...row].forEach((c, dx) => {
+      if (c === ".") return;
+      const x = dx + 39, y = dy + pose.y;
+      assert.equal(perch[y][x], ".", pose.name);
+      if (perch[y + 1][x] !== ".") touching.push(x);
+    }));
+    if (touching.length) {
+      assert.deepEqual(touching, [49, 50, 51, 54, 55, 56]);
+      contacts.push(pose.name);
+    }
+  }
+  assert.deepEqual(contacts, ["Rest", "Crouch", "Land", "Settle"]);
 });

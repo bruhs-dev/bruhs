@@ -2,7 +2,10 @@
 // The game's own font files. Pixelify Sans has its figures redrawn there, so both come from the game and not from a package.
 import pixelify from "../../../outside/assets/fonts/PixelifySans-Bold.ttf?url";
 import silkscreen from "../../../outside/assets/fonts/Silkscreen-Regular.ttf?url";
-import GuideBlocks from "@/components/GuideBlocks.astro";
+import PixelStudies from "@/components/PixelStudies.astro";
+import Prose from "@/components/Prose.astro";
+import Robin from "@/components/Robin.astro";
+import Lantern from "@/components/Lantern.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -24,9 +27,12 @@ const caption = "text-label-sm text-fg-tertiary";
 <Shell>
   <Page>
     <Fragment slot="lead">
-      The look of the Bruhs games: small drawings on a low grid, in square frames.
-      Tools and pages of text keep the theme's own look.
+      {words("pixel-art")}
     </Fragment>
+
+    <Section id="lantern-on-the-lake">
+      <Lantern />
+    </Section>
 
     <Section id="up-close">
       <style is:inline set:html={css} />
@@ -71,6 +77,13 @@ const caption = "text-label-sm text-fg-tertiary";
       </p>
     </Section>
 
-    <GuideBlocks addresses={pageAt("/pixel-art").renders ?? []} />
+    {expand(pageAt("/pixel-art").renders ?? [], guide.blocks).map(({ address, markdown }) => (
+      <Section id={address.split("/")[1]}>
+        <Prose markdown={markdown} />
+        {address === "pixel-art/the-grid" && <PixelStudies />}
+        {address === "pixel-art/silhouette-and-pose" && <PixelStudies persimmon={drawing} />}
+        {address === "pixel-art/layering" && <Robin />}
+      </Section>
+    ))}
   </Page>
 </Shell>

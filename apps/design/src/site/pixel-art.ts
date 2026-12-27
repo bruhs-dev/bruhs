@@ -31,7 +31,6 @@ function namesIn(cell: string): string[] {
 
 export function drawingOf(markdown: string): Drawing {
   const rows = fenced(markdown, "text").split("\n");
-  const width = rows[0].length;
   const colors = new Map<string, string>();
   const ramps: string[][] = [];
   for (const line of markdown.split("\n")) {
@@ -42,6 +41,12 @@ export function drawingOf(markdown: string): Drawing {
     letters.forEach((letter, at) => colors.set(letter, names[at]));
     ramps.push(names);
   }
+  return { ...pixelPaths(rows, colors), ramps };
+}
+
+/** One grid reader for the guide's sprite and the site's larger illustrations. */
+export function pixelPaths(rows: readonly string[], colors: ReadonlyMap<string, string>): Omit<Drawing, "ramps"> {
+  const width = rows[0].length;
   const runs = new Map<string, string>([...colors.values()].map((color) => [color, ""]));
   rows.forEach((row, y) => {
     if (row.length !== width) throw new Error(`Row ${y + 1} of the drawing is ${row.length} wide, not ${width}.`);
@@ -51,7 +56,7 @@ export function drawingOf(markdown: string): Drawing {
       runs.set(color, `${runs.get(color)}M${x} ${y}h${run.length}v1h-${run.length}z`);
     }
   });
-  return { width, height: rows.length, paths: [...runs].map(([color, d]) => ({ color, d })), ramps };
+  return { width, height: rows.length, paths: [...runs].map(([color, d]) => ({ color, d })) };
 }
 
 /** The drawing as an SVG with hard edges, for decoration: what it shows is said in words beside it. */

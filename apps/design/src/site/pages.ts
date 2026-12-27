@@ -94,7 +94,7 @@ export const pages: readonly PageEntry[] = [
     sections: sections("Expressions and palettes", "Sizes"),
   },
   { path: "/dither", name: "Dither", group: "Brand", kind: "specimen", line: "The dot Bruh, a level meter and a dotted rule", guide: ["dither/*"], renders: ["dither/page-transitions", "dither/rules"], sections: sections("Bruh", "Level meter", "Rule") },
-  { path: "/pixel-art", name: "Pixel art", group: "Brand", kind: "specimen", line: "Small drawings on a grid, in square frames, for games", guide: ["pixel-art/*"], renders: ["pixel-art/the-grid", "pixel-art/a-drawing", "pixel-art/frames", "pixel-art/lettering"], sections: sections("Up close") },
+  { path: "/pixel-art", name: "Pixel art", group: "Brand", kind: "specimen", line: "Choose a grid, compare silhouettes, layer a scene and time a hop", guide: ["pixel-art/*"], renders: ["pixel-art/the-grid", "pixel-art/a-drawing", "pixel-art/silhouette-and-pose", "pixel-art/color-and-light", "pixel-art/depth-and-composition", "pixel-art/layering", "pixel-art/motion-and-loops", "pixel-art/frames", "pixel-art/lettering"], sections: sections("Lantern on the lake", "Up close") },
 
   // The header's links
   { path: "/agents", name: "Agents", group: "Header", kind: "plain", line: "Copy the setup guide for your coding agent", guide: [] },

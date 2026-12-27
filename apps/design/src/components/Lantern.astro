@@ -1,0 +1,95 @@
+---
+import grid from "@/data/lantern.txt?raw";
+import { paints, palettes, reflections } from "@/site/lantern";
+import { pixelPaths } from "@/site/pixel-art";
+
+const letters = new Map(Object.keys(paints).map((key) => [key, key]));
+const scene = pixelPaths(grid.trim().split("\n"), letters);
+const water = new Map([["G", "G"], ["O", "O"]]);
+const frames = reflections.map((rows) => pixelPaths(rows, water));
+const colors = palettes.map((_, index) =>
+  Object.entries(paints).map(([key, tokens]) => `--paint-${key}:var(--color-${tokens[index]})`).join(";")
+);
+---
+
+<figure data-lantern style={colors[0]}>
+  <div class="-mx-2 sm:mx-0">
+    <svg
+      role="img"
+      aria-label="A lantern hanging over a lake. Its reflection breaks into short strokes below the trees."
+      class="mx-auto block max-w-full forced-color-adjust-none"
+      shape-rendering="crispEdges"
+      viewBox={`0 0 ${scene.width} ${scene.height}`}
+      width={scene.width}
+      style={`width:max(${scene.width}px,round(down,100%,${scene.width}px))`}
+    >
+      {scene.paths.map(({ color, d }) => <path d={d} fill={`var(--paint-${color})`} />)}
+      {frames.map(({ paths }, i) => (
+        <g data-reflection transform="translate(33 49)" display={i === 0 ? "inline" : "none"}>
+          {paths.map(({ color, d }) => <path d={d} fill={`var(--paint-${color})`} />)}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div data-needs-script class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="segmented max-w-full flex-wrap" role="group" aria-label="Scene palette">
+      {palettes.map((name, i) => (
+        <button type="button" class="segmented-item" aria-pressed={i === 0 ? "true" : "false"} data-paints={colors[i]}>{name}</button>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn btn-outline min-w-20" data-play>Play</button>
+      <button type="button" class="btn btn-outline" data-step>Next frame</button>
+      <span class="text-label-sm text-fg-secondary tabular-nums" data-count>1 of {frames.length}</span>
+    </div>
+  </div>
+  <figcaption class="mt-4 max-w-[65ch] text-body-sm text-fg-secondary">
+    The lantern holds still. Only its reflection moves. <span data-needs-script>Switch to Values to check the light and dark shapes, then step through the ripples.</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { onPage } from "@/scripts/page";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-lantern]");
+    if (!root) return;
+    const play = root.querySelector<HTMLButtonElement>("[data-play]");
+    const step = root.querySelector<HTMLButtonElement>("[data-step]");
+    const count = root.querySelector("[data-count]");
+    const frames = root.querySelectorAll("[data-reflection]");
+    const choices = root.querySelectorAll<HTMLButtonElement>("[data-paints]");
+    if (!play || !step || !count || !frames.length) return;
+
+    for (const choice of choices) {
+      choice.onclick = () => {
+        for (const other of choices) other.setAttribute("aria-pressed", String(other === choice));
+        root.style.cssText = choice.dataset.paints ?? "";
+      };
+    }
+
+    let frame = 0;
+    let timer: number | undefined;
+    const advance = (): void => {
+      frames[frame].setAttribute("display", "none");
+      frame = (frame + 1) % frames.length;
+      frames[frame].setAttribute("display", "inline");
+      count.textContent = `${frame + 1} of ${frames.length}`;
+    };
+    const pause = (): void => {
+      clearInterval(timer);
+      timer = undefined;
+      play.textContent = "Play";
+    };
+    step.onclick = () => {
+      pause();
+      advance();
+    };
+    play.onclick = () => {
+      if (timer !== undefined) return pause();
+      play.textContent = "Pause";
+      timer = window.setInterval(advance, 200);
+    };
+    document.addEventListener("astro:before-swap", pause, { once: true });
+  });
+</script>
