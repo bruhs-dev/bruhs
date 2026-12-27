@@ -220,6 +220,15 @@ describe("with a mouse and a keyboard", { skip }, () => {
     assert.equal(await desk.run(`${visible("[data-copy-failed] a[data-copy-open]")}.map((link) => link.getAttribute('href')).join()`), "/llms.txt");
   });
 
+  test("copying the short guide includes verification and usable topic links", async () => {
+    await desk.open("/agents");
+    await desk.click('[data-page-main] [data-copy-url="/agents.md"]');
+    const brief = await desk.until("window.__copied[0]");
+    assert.ok(brief.includes("## Verify the interface"));
+    assert.ok(brief.includes("[Pixel art](https://design.bruhs.dev/pixel-art.md)"));
+    assert.doesNotMatch(brief, /```/);
+  });
+
   test("a copy from an address is handed to the clipboard inside the press, before the text has arrived", async () => {
     // Safari refuses a write that waits for a fetch. A clipboard item that holds the promise is written at once.
     await desk.open("/agents");

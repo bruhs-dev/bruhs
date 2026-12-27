@@ -22,7 +22,10 @@ import { type PageEntry, pages, type SectionEntry } from "./pages.ts";
 import { buildIndex } from "./search-index.ts";
 import { allTokens, type TokenFile } from "./tokens.ts";
 
-export const guide = cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "brand-assets": brandAssets }));
+// Use the same source for the rendered pages and for Markdown that travels outside the site.
+export const loadGuide = (to?: (page: string) => string) =>
+  cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "brand-assets": brandAssets }, to));
+export const guide = loadGuide();
 export const tokenFile = tokens as unknown as TokenFile;
 export const componentsCss: string = components;
 export const changelog: string = changelogText;

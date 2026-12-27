@@ -10,20 +10,25 @@ const covered = GROUPS.flatMap((group) => pages.filter((page) => page.group === 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Give your coding agent the full guide or just the page it needs.
+      Give your agent the UI rules, verification steps and links to the topics it needs.
     </Fragment>
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
-      <button type="button" data-copy-url="/llms.txt" data-needs-script class="btn btn-primary copy-button">
+      <button type="button" data-copy-url="/agents.md" data-needs-script class="btn btn-primary copy-button">
+        <span class="copy-idle">Copy UI rules</span>
+        <span class="copy-done"><span class="icon-check"></span>Copied</span>
+      </button>
+      <button type="button" data-copy-url="/llms.txt" data-needs-script class="btn btn-outline copy-button">
         <span class="copy-idle">Copy full guide</span>
         <span class="copy-done"><span class="icon-check"></span>Copied</span>
       </button>
-      <a href="/llms.txt" class="btn btn-outline pr-2.5">Plain text<span class="icon-arrow-up-right"></span></a>
     </div>
 
-    <p class="mt-10 mb-4 max-w-[65ch] text-body text-pretty text-fg-secondary">
-      Each page has a Markdown file. The full guide links to separate references for the script, type details, native apps, brand assets, dither and pixel art.
-    </p>
+    <div class="mt-2 flex flex-wrap gap-x-6 text-body-sm">
+      <a href="/agents.md" class="link flex min-h-11 items-center">agents.md</a>
+      <a href="/llms.txt" class="link flex min-h-11 items-center">llms.txt</a>
+    </div>
+    <h2 class="mt-10 mb-4 text-h2">Topics</h2>
     {/* Below md a row's two links share its first line, a thumb's width apart, and the page's line sits under them.
         From md the three sit in a row. */}
     <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">

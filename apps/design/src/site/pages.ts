@@ -97,7 +97,7 @@ export const pages: readonly PageEntry[] = [
   { path: "/pixel-art", name: "Pixel art", group: "Brand", kind: "specimen", line: "Choose a grid, compare silhouettes, layer a scene and time a hop", guide: ["pixel-art/*"], renders: ["pixel-art/the-grid", "pixel-art/a-drawing", "pixel-art/silhouette-and-pose", "pixel-art/color-and-light", "pixel-art/depth-and-composition", "pixel-art/layering", "pixel-art/motion-and-loops", "pixel-art/frames", "pixel-art/lettering"], sections: sections("Lantern on the lake", "Up close") },
 
   // The header's links
-  { path: "/agents", name: "Agents", group: "Header", kind: "plain", line: "Copy the setup guide for your coding agent", guide: [] },
+  { path: "/agents", name: "Agents", group: "Header", kind: "plain", line: "Use these rules for Bruhs UI work and read only the topics needed for the task", guide: [] },
   { path: "/changelog", name: "Changelog", group: "Header", kind: "plain", line: "What changed in each release", guide: [] },
 ];
 

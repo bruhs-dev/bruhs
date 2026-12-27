@@ -113,7 +113,7 @@ test("a page's plain text carries its blocks word for word", () => {
 });
 
 test("a page with no block takes the text it is given", () => {
-  assert.equal(markdownOf(pageAt("/agents"), guide, "The setup guide."), "# Agents\n\nCopy the setup guide for your coding agent.\n\nThe setup guide.\n");
+  assert.equal(markdownOf(pageAt("/agents"), guide, "The setup guide."), `# Agents\n\n${pageAt("/agents").line}.\n\nThe setup guide.\n`);
 });
 
 test("a page with blocks takes the text it is given after them", () => {

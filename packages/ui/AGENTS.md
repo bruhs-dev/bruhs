@@ -1,8 +1,6 @@
 # Bruhs design system guide
 
-Use Bruhs with Tailwind v4 or plain HTML. For a single topic, add `.md` to its address on [design.bruhs.dev](https://design.bruhs.dev). The overview is `/index.md`.
-
-Start each screen with the task. Show the result or a working example first. Add words only where a person needs to make a choice, avoid a mistake or recover from one. Use the tokens and classes below.
+Bruhs is a personal design system by [bnle.me](https://bnle.me). Use Bruhs with Tailwind v4 or plain HTML. Start with the [short agent guide](https://design.bruhs.dev/agents.md) and follow only the topics you need.
 
 | Section | Holds |
 |---|---|
@@ -233,6 +231,8 @@ What a newer browser adds, such as a tab's line that slides, is missing in an ol
 ## 2. Core philosophy
 
 Give the main task the most space. Start with the working control or example. Keep the next action visible and let people open the details when they need them.
+
+Use the theme's roles and classes. Give one action visual priority. Cut repeated headings, instructions that restate a control and decorative labels. Use bullets for real choices and badges for exceptions. Keep accessible names, useful limits and recovery steps.
 
 Use Monaspace, warm surfaces and flat color. Reserve persimmon for actions, links, focus and selection. The same roles work in dark, light and increased contrast.
 
@@ -2195,6 +2195,10 @@ Read the screen at phone width. Hide each badge, icon, line of help and secondar
 | A spinner that flashes | Put `show-late` around it |
 | Something that jumps as the page loads | Hold its room |
 
----
+### Verify the interface
 
-Bruhs is a personal design system by [bnle.me](https://bnle.me). This guide takes precedence over older documentation.
+Run the project's checks and its installed `bruhs-theme-lint` for web UI. Inspect the rendered screen on desktop and a narrow touch viewport. Try the main task, error recovery and keyboard navigation. Check visible focus, contrast, reduced motion and 200% text.
+
+Scroll with a field focused and the software keyboard open. Keep essential actions reachable. Check that sticky controls clear anchor targets and the last row. Show when tables or code scroll sideways. Keep touch targets at least 44px square.
+
+Report the views and interactions you tested, the results and any gaps. Distinguish emulation from device testing. Leave visual verification open if you could not inspect the result.

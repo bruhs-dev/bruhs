@@ -502,6 +502,23 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(seen >= 20, `only ${seen} rendered blocks checked`);
   });
 
+  test("the short handoff uses the package rules and links every topic for offline copying", () => {
+    const brief = readFileSync(mdOf(pageAt("/agents")), "utf8");
+    for (const block of expand(["core-philosophy", "when-in-doubt/verify-the-interface"], guide.blocks)) {
+      assert.ok(brief.includes(block.markdown), block.title);
+    }
+    assert.doesNotMatch(brief, /```/);
+    for (const page of pages.filter((entry) => entry.guide.length)) {
+      assert.ok(brief.includes(`[${page.name}](https://design.bruhs.dev${page.path}.md)`), page.name);
+      const topic = readFileSync(mdOf(page), "utf8");
+      assert.ok(topic.includes("(https://design.bruhs.dev/agents.md)"), page.name);
+      assert.doesNotMatch(topic, /\]\((?:guide\/|\/)[^)]*\.md\)/);
+    }
+    for (const route of ["/", "/agents"]) {
+      assert.match(region(html(route), "data-page-main"), /data-copy-url="\/agents\.md"[^>]*>\s*<span[^>]*>Copy UI rules/);
+    }
+  });
+
   test("/agents no longer holds the whole guide, and points at every page's plain text", () => {
     const markup = html("/agents");
     // It was 132KB when it printed the guide. What is left is the shell and a list.
@@ -953,7 +970,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.ok(start.includes("pnpm add ./bruhs-theme.tgz"));
       assert.doesNotMatch(start, /pnpm add @bruhs\/theme(?:\s|$)/);
     }
-    for (const file of ["llms.txt", "start.md"]) assert.equal(readFileSync(new URL(file, OUT), "utf8").includes("npm still has"), says, file);
+    for (const file of ["llms.txt", "start.md", "agents.md"]) assert.equal(readFileSync(new URL(file, OUT), "utf8").includes("npm still has"), says, file);
   });
 
   test("a sitemap lists every page, and robots.txt points at it", () => {
@@ -1026,10 +1043,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.deepEqual(inFold.slice(0, 3), ["#accents", "#lychee", "#persimmon"]);
     assert.ok(inFold.includes("/colors.md"));
     assert.match(fold, /\sdata-copy-url="\/colors\.md"/);
-    // A page with no sections has no fold, and still has its plain text there.
+    // Agents has its own copy controls, including at widths with no contents column.
     const main = region(html("/agents"), "data-page-main");
     assert.doesNotMatch(main, /data-contents-inline/);
-    assert.match(main, /<div\b[^>]*class="[^"]*\blg:flex\b[^"]*\bxl:hidden\b[^"]*"[^>]*>\s*<button\b[^>]*\sdata-copy-url="\/agents\.md"/);
+    assert.equal(main.match(/data-copy-url="\/agents\.md"/g)?.length, 1);
   });
 
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {

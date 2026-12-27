@@ -42,7 +42,7 @@ export function relink(markdown: string, to: (page: string) => string): string {
 }
 
 /** AGENTS.md and its files as one text. Each file's headings go one level down, so its title is a section. */
-export function joinGuide(agents: string, files: Readonly<Record<string, string>>): string {
+export function joinGuide(agents: string, files: Readonly<Record<string, string>>, to: (page: string) => string = (page) => page): string {
   const deeper = (markdown: string): string => {
     let fenced = false;
     return markdown
@@ -55,7 +55,7 @@ export function joinGuide(agents: string, files: Readonly<Record<string, string>
   };
   const missing = Object.keys(GUIDE_FILES).filter((name) => !files[name]);
   if (missing.length) throw new Error(`The guide is missing ${missing.join(", ")}.`);
-  return relink([agents, ...Object.keys(GUIDE_FILES).map((name) => deeper(files[name]))].join("\n\n---\n\n"), (page) => page);
+  return relink([agents, ...Object.keys(GUIDE_FILES).map((name) => deeper(files[name]))].join("\n\n---\n\n"), to);
 }
 
 export function cutGuide(markdown: string): Guide {
@@ -144,8 +144,9 @@ export function outlineOf(page: PageEntry, blocks: readonly GuideBlock[], change
 }
 
 /** A page as plain text for an agent: its name, its line, then the guide's own words for every block it covers. */
-export function markdownOf(page: PageEntry, guide: Guide, extra = ""): string {
+export function markdownOf(page: PageEntry, guide: Guide, extra = "", context = ""): string {
   const parts = [`# ${page.name}`, `${page.line}.`];
+  if (context) parts.push(context);
   // Show the version notice before the install commands, as on the site.
   if (page.path === "/start" && extra.trim()) parts.push(extra.trim());
   for (const block of expand(page.guide, guide.blocks)) {

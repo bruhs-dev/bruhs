@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+For design system work, follow [the repository instructions](AGENTS.md).
+
 ## Project Overview
 
 This is a personal design system monorepo called "Bruhs" featuring a unique fruit-themed color palette and customizable emoji-like logo system. The project uses modern web technologies with a focus on performance and developer experience.
