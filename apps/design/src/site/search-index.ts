@@ -68,7 +68,7 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/voxel-art#from-pixels-to-voxels": ["3D pixel art", "cubes", "persimmon"],
   "/voxel-art#the-bruh": ["rotation", "turntable", "voxel mascot"],
   "/voxel-art#light-and-materials": ["voxel shading", "contact shadows"],
-  "/painterly-3d-pixel-art#the-clearing": ["Three.js", "low poly", "forest", "traveler"],
+  "/painterly-3d-pixel-art#the-clearing": ["Three.js", "low poly", "forest", "Bruh", "persimmon"],
   "/painterly-3d-pixel-art#camera-and-grid": ["pixel density", "orthographic camera", "nearest neighbor"],
   "/painterly-3d-pixel-art#dappled-light": ["sunlight", "cool shadows", "palette"],
   "/painterly-3d-pixel-art#wind-and-impact": ["attack arc", "pixel sparks", "sword"],

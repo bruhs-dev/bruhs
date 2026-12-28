@@ -1,7 +1,7 @@
 import { CircleGeometry, Mesh, MeshBasicMaterial, OrthographicCamera, Scene, WebGLRenderer } from "three";
+import { bruhHero } from "./bruh";
 import { landscape, marker } from "./landscape";
 import { paint } from "./paint";
-import { traveler } from "./traveler";
 
 const elevation = 38 * Math.PI / 180;
 const home = { x: -0.94, z: 1.38 };
@@ -32,7 +32,7 @@ export function start(host: HTMLElement, context: WebGL2RenderingContext, signal
   const { material, sun, wind: breeze } = paint();
   const { plane, maps, solid, grass } = landscape();
   const meadow = grass.mesh(material);
-  const hero = traveler(material);
+  const hero = bruhHero(material);
   const shadow = new Mesh(new CircleGeometry(1, 12), new MeshBasicMaterial({ color: 0x0b1834, transparent: true, opacity: 0.64 }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.rotation.z = -0.55;
@@ -96,7 +96,7 @@ export function start(host: HTMLElement, context: WebGL2RenderingContext, signal
     hero.root.scale.x = 1;
     attack = 1;
     time = distance = 0;
-    status.textContent = "On the path, left of the stone marker.";
+    status.textContent = "On the path, left of the persimmon marker.";
     refresh();
   }
 

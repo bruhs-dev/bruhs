@@ -110,7 +110,7 @@ export const pages: readonly PageEntry[] = [
     name: "Painterly 3D pixel art",
     group: "Brand",
     kind: "specimen",
-    line: "Walk a forest path, change the light and swing a sword in a low-poly clearing",
+    line: "Walk a Bruh down a persimmon grove path, change the light and swing a sword",
     guide: ["painterly-3d-pixel-art/*"],
     renders: ["the-clearing", "camera-and-grid", "facets-and-silhouettes", "grass-and-paths", "dappled-light", "wind-and-impact", "in-an-app"].map((id) => `painterly-3d-pixel-art/${id}`),
   },

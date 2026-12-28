@@ -2,8 +2,9 @@ import { DataTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } f
 import { clamp, mix, Strokes, type Ramp, type Point } from "./paint";
 
 const stone: Ramp = [0x253957, 0x536581, 0x8e9eaa, 0xc3cbb5];
-const moss: Ramp = [0x16554c, 0x478440, 0x96bd39, 0xc5de4e];
+const moss: Ramp = [0x16554c, 0x478440, 0x87be52, 0xc2df5c];
 const bark: Ramp = [0x18283b, 0x343247, 0x624553, 0x886453];
+const persimmon: Ramp = [0x75391c, 0xbc5c15, 0xe47422, 0xf3a34a];
 
 function hash(x: number, z: number) {
   let n = Math.imul(x, 374761393) + Math.imul(z, 668265263);
@@ -95,16 +96,27 @@ function milestone(s: Strokes) {
   for (let i = 0; i < 7; i++) {
     s.solid([x - 0.63 + i * 0.14, 2.48 + Math.sin(i) * 0.1, z + 0.31], [0.16, 0.22, 0.18], 0.61, moss);
   }
-  // An inset lozenge on the front plane.
-  function diamond(r: number, color: number, depth: number) {
-    function point(dx: number, dy: number): Point {
-      return [x - 0.02 + dx, 1.59 + dy, z + depth - dx * 0.07 - dy * 0.045];
-    }
-    s.quad(point(0, r), point(r * 0.65, 0), point(0, -r), point(-r * 0.65, 0), color);
+  // A recessed persimmon carved on the front plane of the orchard stone.
+  function front(dx: number, dy: number, depth: number): Point {
+    return [x - 0.02 + dx, 1.56 + dy, z + depth - dx * 0.07 - dy * 0.045];
   }
-  diamond(0.58, 0x203953, 0.49);
-  diamond(0.39, 0x99ffdf, 0.5);
-  diamond(0.2, 0x267575, 0.51);
+  // Dark carved niche.
+  s.quad(front(-0.4, -0.44, 0.49), front(0.4, -0.44, 0.49), front(0.4, 0.48, 0.49), front(-0.4, 0.48, 0.49), 0x1b3048);
+  // Faceted persimmon fruit inside the niche.
+  s.quad(front(-0.27, -0.24, 0.505), front(0.27, -0.24, 0.505), front(0.3, 0.14, 0.505), front(-0.3, 0.14, 0.505), 0xda7825);
+  s.quad(front(-0.2, -0.34, 0.505), front(0.2, -0.34, 0.505), front(0.27, -0.22, 0.505), front(-0.27, -0.22, 0.505), 0xbc5c15);
+  s.quad(front(-0.24, 0.02, 0.51), front(0.06, 0.02, 0.51), front(0.02, 0.2, 0.51), front(-0.22, 0.18, 0.51), 0xeebe81);
+  // Pandan leaf crown on top of the persimmon.
+  s.quad(front(-0.26, 0.17, 0.515), front(0.26, 0.17, 0.515), front(0.18, 0.31, 0.515), front(-0.18, 0.31, 0.515), 0x87be52);
+  s.quad(front(-0.05, 0.28, 0.518), front(0.05, 0.28, 0.518), front(0.04, 0.41, 0.518), front(-0.04, 0.41, 0.518), 0x614328);
+}
+
+/** A small faceted persimmon with crossed pandan leaves on top. */
+function persimmonFruit(s: Strokes, [fx, fy, fz]: Point, r: number) {
+  s.sphere([fx, fy, fz], [r, r * 0.86, r], persimmon, 7, 4);
+  const top = fy + r * 0.82;
+  s.triangle([fx - r * 0.85, top, fz], [fx + r * 0.85, top, fz], [fx, top + r * 0.42, fz + r * 0.35], 0x87be52);
+  s.triangle([fx, top, fz - r * 0.85], [fx, top, fz + r * 0.85], [fx - r * 0.28, top + r * 0.42, fz], 0x5e802f);
 }
 
 export function landscape() {
@@ -115,6 +127,10 @@ export function landscape() {
   for (const [x, z, r] of rocks) {
     solid.solid([x, 0, z], [r, r * 0.93, r * 0.83], 0.57, stone, 6, x, -r * 0.17);
     solid.solid([x - r * 0.18, r * 0.87, z], [r * 0.68, r * 0.17, r * 0.59], 0.71, moss, 6, x);
+  }
+  // Fallen persimmons nestled beside the mossy stones, outside the walkable path.
+  for (const [fx, fy, fz, r] of [[-3.35, 0.24, -1.65, 0.22], [-3.72, 0.2, -1.35, 0.19], [3.1, 0.45, 1.02, 0.2], [4.68, 0.58, 1.02, 0.2], [5.15, 0.26, 5.25, 0.22]]) {
+    persimmonFruit(solid, [fx, fy, fz], r);
   }
   for (const [x, z, r] of trees) {
     solid.solid([x, 0, z], [r * 1.5, 1.7, r * 1.4], 0.58, bark, 8, x);
@@ -154,7 +170,7 @@ export function landscape() {
         mix(dark, bright, shade * exposure), mix(dark, bright, 0.68 * exposure), size * 0.32);
     }
     if (edge > 0 && rand() < 0.062) {
-      const petal = [0xfff4c1, 0xffd53d, 0xff9b74, 0xacdcff][Math.floor(rand() * 4)];
+      const petal = [0xfefad9, 0xf6e296, 0xf0a29b, 0xe992c8, 0xa8cbff][Math.floor(rand() * 5)];
       for (let j = 0; j < 4; j++) {
         const fx = x + rand() * 0.6, fz = z + rand() * 0.54, y = h * 0.7 + rand() * 0.12;
         const r = 0.045 + rand() * 0.032;
@@ -182,6 +198,11 @@ export function landscape() {
         const bx = x + Math.sin(a) * reach, bz = z + Math.cos(a) * reach;
         const color = mix(0x062537, leaf, clamp(t * 0.76 + rand() * 0.58 - Math.sin(a) * 0.3));
         solid.triangle([bx - 0.16, h * t, bz], [bx + 0.16, h * t, bz], [bx + rand() * 0.43 - 0.22, h * t + 0.23, bz + 0.12], color);
+      }
+      // Hang a persimmon on the sunlit front side of selected perimeter bushes.
+      if (i % 5 === 1 && cz < 8.5) {
+        const fr = 0.22 + rand() * 0.08;
+        persimmonFruit(solid, [x + (rand() - 0.5) * r * 0.5, h * (0.62 + rand() * 0.24), z + r * 0.62], fr);
       }
     }
   }

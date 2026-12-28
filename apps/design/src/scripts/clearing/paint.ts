@@ -75,6 +75,31 @@ export class Strokes {
     }
   }
 
+  /** A faceted ellipsoid lit from the upper left. Each band keeps one flat tone. */
+  sphere([cx, cy, cz]: Point, [rx, ry, rz]: Point, colors: Ramp, sides = 12, rings = 7) {
+    const at = (r: number, i: number): Point => {
+      const phi = (r / rings - 0.5) * Math.PI;
+      const theta = (i / sides) * Math.PI * 2;
+      const c = Math.cos(phi);
+      return [cx + Math.sin(theta) * c * rx, cy + Math.sin(phi) * ry, cz + Math.cos(theta) * c * rz];
+    };
+    const tone = (r: number, i: number) => {
+      const phi = ((r + 0.5) / rings - 0.5) * Math.PI;
+      const theta = ((i + 0.5) / sides) * Math.PI * 2;
+      const c = Math.cos(phi);
+      const light = Math.sin(theta) * c * -0.68 + Math.sin(phi) * 0.64 + Math.cos(theta) * c * 0.36;
+      return colors[light > 0.72 ? 3 : light > 0.14 ? 2 : light > -0.24 ? 1 : 0];
+    };
+    for (let r = 0; r < rings; r++) {
+      for (let i = 0; i < sides; i++) {
+        const color = tone(r, i);
+        if (r === 0) this.triangle([cx, cy - ry, cz], at(1, i + 1), at(1, i), color);
+        else if (r === rings - 1) this.triangle(at(r, i), at(r, i + 1), [cx, cy + ry, cz], color);
+        else this.quad(at(r, i), at(r, i + 1), at(r + 1, i + 1), at(r + 1, i), color);
+      }
+    }
+  }
+
   mesh(material: ShaderMaterial) {
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(this.positions, 3));
