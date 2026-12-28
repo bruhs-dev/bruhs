@@ -14,6 +14,10 @@ pnpm check:orchard            # types, theme lint, unit tests, production build
 
 In development, `?day=3` opens any day.
 
+## Deployment
+
+The [bruhs.io hub](../io/README.md#deploying) publishes Orchard at `/orchard`. An Orchard-only push to `main` should start a Git deployment for the `bruhs-longidude` Vercel project, which serves the whole hub. To check the workspace link locally, run `pnpm --filter ...orchard list --depth -1` from the repository root and look for `io`.
+
 ## Where things are
 
 | Folder | What it holds |
