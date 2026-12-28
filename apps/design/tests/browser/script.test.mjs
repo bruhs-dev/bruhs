@@ -685,13 +685,13 @@ describe("toasts", { skip }, () => {
     assert.deepEqual(got, [1, true, ["Before", "After"]]);
   });
 
-  test("the site's own corner holds its toasts clear of the key bar on a desktop and of the mobile header, and the next page has one too", async () => {
+  test("the site's toasts stay inside the window on desktop and mobile, including after navigation", async () => {
     await start({ own: true });
     assert.equal(await desk.run(`document.querySelectorAll(".toaster").length`), 1, "the site writes no corner of its own");
     await desk.run(`toast("Link copied", { duration: 0 })`);
     const CLEAR = (bar) => `JSON.stringify((() => { const made = document.querySelector(".toaster > .toast").getBoundingClientRect(); const bar = document.querySelector(${JSON.stringify(bar)}).getBoundingClientRect(); return { shown: bar.height > 0, gap: Math.round(bar.top > made.top ? bar.top - made.bottom : made.top - bar.bottom), inside: made.bottom <= innerHeight && made.right <= innerWidth && made.left >= 0 }; })())`;
-    const wide = JSON.parse(await desk.run(CLEAR("[data-key-bar]")));
-    assert.ok(wide.shown && wide.inside && wide.gap >= 8, `on a desktop the toast is ${wide.gap}px above the key bar`);
+    const wide = JSON.parse(await desk.run(CLEAR("[data-header]")));
+    assert.ok(wide.shown && wide.inside && wide.gap >= 8, `on a desktop the toast is ${wide.gap}px below the header`);
     // The router brings the next page's corner, and a toast made there goes into it.
     await desk.click('[data-sidebar] a[href="/tables"]');
     await desk.until(`location.pathname === "/tables" && document.querySelector("h1")?.textContent.trim() === "Tables"`);

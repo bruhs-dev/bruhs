@@ -8,7 +8,6 @@ import "@/styles/global.css";
 import Contents from "@/components/shell/Contents.astro";
 import Dock from "@/components/shell/Dock.astro";
 import Header from "@/components/shell/Header.astro";
-import KeyBar from "@/components/shell/KeyBar.astro";
 import KeysDialog from "@/components/shell/KeysDialog.astro";
 import PagesSheet from "@/components/shell/PagesSheet.astro";
 import SearchDialog from "@/components/shell/SearchDialog.astro";
@@ -27,7 +26,7 @@ const description = `${page.line}.`;
 const canonical = new URL(page.path, Astro.site).href.replace(/\/$/, page.path === "/" ? "/" : "");
 const card = new URL(`/og/${page.path === "/" ? "index" : page.path.slice(1)}.png`, Astro.site).href;
 /** A column that stays put under the header while the page scrolls, and scrolls by itself when it is taller. */
-const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto lg:pointer-fine:pb-14";
+const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto";
 ---
 
 <!doctype html>
@@ -87,7 +86,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </script>
     <ClientRouter />
   </head>
-  <body data-shell class="bg-canvas font-neon text-fg lg:pointer-fine:pb-9">
+  <body data-shell class="flex h-dvh flex-col bg-canvas font-neon text-fg print:block print:h-auto">
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
@@ -96,38 +95,40 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </a>
     <Header />
     <Dock hasSections={sections.length >= 2} />
-    {/* The columns are a grid with their widths written out, so the page has its place before the column after it
-        has arrived. On a slow connection a flex row gave the page the contents' room, then took it back. */}
-    <div class="mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)] xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]">
-      {/* The sidebar is a navigation, named in Sidebar.astro. Its column is only a box. */}
-      <div class="hidden border-r border-hairline lg:block">
-        <div data-sidebar-column class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
-          <Sidebar current={page.path} />
+    {/* Keep the page's scroll bar below the header. */}
+    <div data-page-scroll tabindex="-1" class="relative min-h-0 flex-1 overflow-y-auto lg:scrollbar-gutter-stable print:overflow-visible">
+      {/* The columns are a grid with their widths written out, so the page has its place before the column after it
+          has arrived. On a slow connection a flex row gave the page the contents' room, then took it back. */}
+      <div class="mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)] xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]">
+        {/* The sidebar is a navigation, named in Sidebar.astro. Its column is only a box. */}
+        <div class="hidden border-r border-hairline lg:block">
+          <div data-sidebar-column class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
+            <Sidebar current={page.path} />
+          </div>
         </div>
+        <main id="content" data-page-main class="min-w-0">
+          <slot />
+        </main>
+        <aside aria-label="This page" class="hidden border-l border-hairline xl:block">
+          <div class:list={[column, "px-5 pt-9 pb-6"]}>
+            <Contents sections={sections} markdown={markdown} />
+          </div>
+        </aside>
       </div>
-      <main id="content" data-page-main class="min-w-0">
-        <slot />
-      </main>
-      <aside aria-label="This page" class="hidden border-l border-hairline xl:block">
-        <div class:list={[column, "px-5 pt-9 pb-6"]}>
-          <Contents sections={sections} markdown={markdown} />
-        </div>
-      </aside>
+      {/* Where the dock's first part leads when script is off. With script, the sheet does this job. */}
+      <nav id="pages" aria-label="All pages" class="border-t border-hairline px-6 py-6 md:px-10 lg:hidden">
+        <p class="mb-2 text-label-sm text-fg-tertiary">Pages</p>
+        <ul role="list" class="grid grid-cols-2 gap-x-2">
+          {pages.map((entry) => <li><a href={entry.path} class="flex min-h-11 items-center text-body-sm text-fg-secondary hover:text-fg">{entry.name}</a></li>)}
+        </ul>
+      </nav>
     </div>
-    {/* Where the dock's first part leads when script is off. With script, the sheet does this job. */}
-    <nav id="pages" aria-label="All pages" class="border-t border-hairline px-6 py-6 md:px-10 lg:hidden">
-      <p class="mb-2 text-label-sm text-fg-tertiary">Pages</p>
-      <ul role="list" class="grid grid-cols-2 gap-x-2">
-        {pages.map((entry) => <li><a href={entry.path} class="flex min-h-11 items-center text-body-sm text-fg-secondary hover:text-fg">{entry.name}</a></li>)}
-      </ul>
-    </nav>
     <PagesSheet current={page.path} sections={sections} markdown={markdown} />
-    <KeyBar />
     <KeysDialog />
     <SearchDialog />
     <div id="copy-status" class="sr-only" aria-live="polite"></div>
-    {/* What a failed copy shows: why, and the value to select or the text's address. Clear of the desktop key bar. */}
-    <div data-copy-failed hidden role="alert" class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-toast flex justify-center px-3 lg:bottom-14">
+    {/* What a failed copy shows: why, and the value to select or the text's address. */}
+    <div data-copy-failed hidden role="alert" class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-toast flex justify-center px-3">
       <div class="surface-floating pointer-events-auto flex max-w-xl items-start gap-3 rounded-lychee py-3 pr-2 pl-4">
         <div class="min-w-0 flex-1">
           <p data-copy-words class="text-body-sm text-fg"></p>
@@ -137,14 +138,13 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
         <button type="button" data-copy-dismiss class="btn btn-ghost btn-sm btn-icon shrink-0" aria-label="Close"><span class="icon-x"></span></button>
       </div>
     </div>
-    {/* Where the theme's script stacks its toasts: at the bottom on a phone and over the key bar on a desktop, as the
-        failed copy above is. A page that writes no corner gets the script's, at the foot of the window. */}
-    <div class="toaster bottom-[max(1rem,env(safe-area-inset-bottom))] lg:bottom-14" role="region" aria-label="Notifications"></div>
+    <div class="toaster bottom-[max(1rem,env(safe-area-inset-bottom))]" role="region" aria-label="Notifications"></div>
     <script>
       // The theme's own script: tabs, menus, where a popover opens, a partly chosen box. The site is its first user.
       import "@bruhs/theme/script";
       import "@/scripts/ready";
       import "@/scripts/copy";
+      import "@/scripts/page-scroll";
       import "@/scripts/contents";
       import "@/scripts/appearance";
       import "@/scripts/demos";

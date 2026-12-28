@@ -83,13 +83,11 @@ function copiesOf(tile: HTMLElement): string {
   return JSON.stringify(iconCopies(tile.dataset.icon ?? "", size, drawn ? readMask(drawn.style.getPropertyValue("--drawing")) : undefined, tile.dataset.symbol));
 }
 
-/** Gives a tile what it copies, just before anything reads it: the key bar on focus, the copy on a press. */
+/** Prepare the current drawing before the copy handler reads it. */
 function prime(event: Event): void {
   const tile = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-page-main] [data-icon]") : null;
   if (tile?.dataset.icon) tile.dataset.copy = copiesOf(tile);
 }
-// In the capture phase, so each runs before the listener it feeds.
-document.addEventListener("focusin", prime, { capture: true });
 document.addEventListener("click", prime, { capture: true });
 
 /** Says on the control which size the page is drawn at. */

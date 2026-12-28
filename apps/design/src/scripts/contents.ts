@@ -7,12 +7,13 @@ import { onPage } from "@/scripts/page";
 function bind(): void {
   const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-contents] a[href^='#'], [data-sheet-jump]")];
   const headings = [...document.querySelectorAll<HTMLElement>("[data-page-main] [data-heading]")];
-  if (!links.length || !headings.length || !("IntersectionObserver" in window)) return;
+  const page = document.querySelector<HTMLElement>("[data-page-scroll]");
+  if (!page || !links.length || !headings.length || !("IntersectionObserver" in window)) return;
   /** The last heading that has passed the top third of the window is the section being read. */
   const mark = (): void => {
     let current = headings[0];
     for (const heading of headings) if (heading.getBoundingClientRect().top <= window.innerHeight / 3) current = heading;
-    if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1) current = headings[headings.length - 1];
+    if (page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 1) current = headings[headings.length - 1];
     for (const link of links) {
       if (decodeURIComponent(link.hash.slice(1)) === current.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");

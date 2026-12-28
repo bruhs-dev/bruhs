@@ -22,7 +22,7 @@ interface Props {
 const { filter, formats, labels = {}, tight = false } = Astro.props;
 ---
 
-<div data-toolbar data-formats={formats.join(" ")} class="mt-7 flex flex-wrap items-center gap-3 bg-canvas lg:sticky lg:top-13 lg:z-sticky lg:-mx-10 lg:border-b lg:border-hairline lg:px-10 lg:py-3">
+<div data-toolbar data-formats={formats.join(" ")} class="mt-7 flex flex-wrap items-center gap-3 bg-canvas lg:sticky lg:top-0 lg:z-sticky lg:-mx-10 lg:border-b lg:border-hairline lg:px-10 lg:py-3">
   {/* In a tight bar the field takes what room is left, and the count keeps a place of its own, so nothing moves when
       the count appears. */}
   <div data-needs-script class:list={["relative w-full sm:w-64", tight && "lg:w-auto lg:max-w-64 lg:min-w-40 lg:flex-1"]}>

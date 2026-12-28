@@ -9,6 +9,55 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
 const visible = (selector) => `[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => e.checkVisibility({ visibilityProperty: true }))`;
 const filterFor = (text) => `(() => { const field = document.querySelector('[data-filter-input]'); field.focus(); field.value = ${JSON.stringify(text)}; field.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 
+test("the page scrolls from the header to the bottom of the window and keeps its place across navigation", { skip }, async () => {
+  const browser = await launch({ scrollBars: true });
+  try {
+    const page = 'document.querySelector("[data-page-scroll]")';
+    const fits = `(() => {
+      const box = ${page};
+      const header = document.querySelector("[data-header]").getBoundingClientRect();
+      const bounds = box.getBoundingClientRect();
+      return document.scrollingElement.scrollHeight === innerHeight && box.scrollHeight > box.clientHeight
+        && header.top === 0 && header.bottom === bounds.top && bounds.bottom === innerHeight;
+    })()`;
+    await browser.open("/roles", { width: 1440 });
+    assert.ok(await browser.run(fits));
+    await browser.key("End");
+    await browser.until(`${page}.scrollTop + ${page}.clientHeight >= ${page}.scrollHeight - 1`);
+    assert.ok(await browser.run(fits));
+    assert.equal(await browser.run('document.querySelector("[data-toolbar]").getBoundingClientRect().top'), await browser.run(`${page}.getBoundingClientRect().top`));
+    const position = await browser.run(`${page}.scrollTop`);
+    // The driver's click centers the link first, which would change the position we want to restore.
+    await browser.run(`document.querySelector('[data-sidebar] a[href="/colors"]').click()`);
+    await browser.until(`location.pathname === "/colors" && ${page}.scrollTop === 0`);
+    await browser.run("history.back()");
+    await browser.until(`location.pathname === "/roles" && ${page}.scrollTop === ${position}`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("expanded HTML scrolls with just the browser's horizontal bar on desktop", { skip }, async () => {
+  const browser = await launch({ scrollBars: true });
+  try {
+    await browser.open("/buttons", { width: 1440 });
+    const demo = 'document.querySelector("section:has(> #busy) [data-demo]")';
+    const box = `${demo}.querySelector("[data-demo-code]")`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await browser.click("section:has(> #busy) summary");
+      await browser.until(`${box}.hasAttribute("data-scroll-focus")`);
+      await browser.run(`${box}.scrollLeft = 0; ${box}.focus()`);
+      await browser.key("ArrowRight");
+      await browser.until(`${box}.scrollLeft > 0`);
+      assert.equal(await browser.run(`${demo}.querySelectorAll("[data-scroll-track]").length`), 0);
+      await browser.click("section:has(> #busy) summary");
+      assert.equal(await browser.run(`${demo}.querySelector("details").open`), false);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 describe("with a mouse and a keyboard", { skip }, () => {
   /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
   let desk;
@@ -399,21 +448,36 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.run("localStorage.clear(); sessionStorage.clear()");
   });
 
-  test("the bar at the foot names the theme the page opened in", async () => {
-    // The theme is said by an event when the page starts. The bar's script loads after the one that says it.
-    await desk.open("/colors", { storage: { "bruhs-theme": "light" } });
-    assert.equal(await desk.run("document.documentElement.dataset.theme"), "light");
-    assert.equal(await desk.until(`document.querySelector('[data-bar-theme]').textContent.trim()`), "Light");
-    // And still after the router brings another page in.
-    await desk.click('[data-sidebar] a[href="/roles"]');
-    await desk.until("location.pathname === '/roles'");
-    assert.equal(await desk.run(`document.querySelector('[data-bar-theme]').textContent.trim()`), "Light");
+  test("the header opens shortcuts even when single keys are off, including after navigation", async () => {
+    await desk.open("/colors", { storage: { "bruhs-theme": "light", "bruhs-single-keys": "off" } });
+    const help = "[data-header] [data-open-keys]";
+    const dialog = 'document.querySelector("[data-keys-dialog]")';
+    for (const path of ["/colors", "/roles"]) {
+      if (path === "/roles") {
+        await desk.click('[data-sidebar] a[href="/roles"]');
+        await desk.until("location.pathname === '/roles'");
+        // The browser intercepts presses until the view transition finishes.
+        await desk.until(`(() => {
+          const button = document.querySelector("${help}");
+          const r = button.getBoundingClientRect();
+          return button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        })()`);
+      }
+      assert.equal(await desk.run(`document.querySelector('[data-header] [data-set-theme="light"]').ariaPressed`), "true");
+      await desk.key("?");
+      assert.equal(await desk.run(`${dialog}.open`), false);
+      await desk.click(help);
+      await desk.until(`${dialog}.open`);
+      assert.equal(await desk.run('document.querySelector("[data-single-keys]").checked'), false);
+      await desk.key("Escape");
+      await desk.until(`document.activeElement.matches("${help}")`);
+    }
     await desk.run("localStorage.clear(); sessionStorage.clear()");
   });
 
   test("with script off, nothing that needs it is on show", async () => {
     await desk.open("/colors", { script: false });
-    const shown = await desk.run(`${visible("[data-header] [data-open-search], [data-toolbar] [data-filter-input], [data-toolbar] kbd, [data-toolbar] svg")}.length`);
+    const shown = await desk.run(`${visible("[data-header] [data-open-search], [data-open-keys], [data-toolbar] [data-filter-input], [data-toolbar] kbd, [data-toolbar] svg")}.length`);
     assert.equal(shown, 0, "a control that does nothing without script is on show");
     assert.equal(await desk.run("document.documentElement.dataset.theme ?? 'dark'"), "dark");
   });
@@ -494,10 +558,13 @@ describe("on a phone", { skip }, () => {
     const table = `${demo}.querySelector("[data-demo-preview] .overflow-x-auto")`;
     await phone.until(`${demo}.querySelector("[data-scroll-track]")`);
     assert.equal(await phone.run(`${demo}.querySelector("[data-demo-preview] [data-scroll-track]")`), null);
+    assert.equal(await phone.run(`getComputedStyle(${table}).scrollbarWidth`), "none");
     await phone.run(`${table}.scrollLeft = 80`);
     await phone.until(`parseFloat(${demo}.querySelector("[data-scroll-track]").firstElementChild.style.marginLeft) > 0`);
     await phone.run(`${demo}.querySelector("summary").click()`);
     await phone.until(`${demo}.querySelector("details [data-scroll-track]")`);
+    assert.equal(await phone.run(`${demo}.querySelectorAll("details [data-scroll-track]").length`), 1);
+    assert.equal(await phone.run(`getComputedStyle(${demo}.querySelector("[data-demo-code]")).scrollbarWidth`), "none");
     assert.equal(await phone.run(`${demo}.querySelector("[data-demo-copy]").dataset.copyText.includes("data-scroll-track")`), false);
   });
 

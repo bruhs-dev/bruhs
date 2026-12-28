@@ -1,11 +1,7 @@
-/**
- * The keyboard layer: the keys in the bar, arrows between the rows and shades of a group, and the bar itself.
- * One listener on `document`, so it survives the router swapping the page. What a key means and where an arrow
- * goes are decided in `src/site/keys.ts`.
- */
-import { currentFormat, copyOf, offeredFormats, setFormat } from "@/scripts/copy";
+/** Site shortcuts and arrow navigation between rows and shades. */
+import { currentFormat, offeredFormats, setFormat } from "@/scripts/copy";
 import { onPage } from "@/scripts/page";
-import { KEYS_KEY, readTheme, remember, remembered } from "@/site/appearance";
+import { KEYS_KEY, remember, remembered } from "@/site/appearance";
 import { nextFormat } from "@/site/formats";
 import { actionFor, neighbour } from "@/site/keys";
 
@@ -41,6 +37,14 @@ function move(key: string, from: HTMLElement): boolean {
   if (to && to !== from) to.focus();
   return true;
 }
+
+function openKeys(): void {
+  document.querySelector<HTMLDialogElement>("[data-keys-dialog]")?.showModal();
+}
+
+document.addEventListener("click", (event) => {
+  if (event.target instanceof Element && event.target.closest("[data-open-keys]")) openKeys();
+});
 
 const ARROWS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
 
@@ -96,7 +100,7 @@ document.addEventListener("keydown", (event) => {
       document.querySelector<HTMLAnchorElement>(`[data-neighbours] a[rel="${action === "next-page" ? "next" : "prev"}"]`)?.click();
       break;
     case "keys":
-      document.querySelector<HTMLDialogElement>("[data-keys-dialog]")?.showModal();
+      openKeys();
       break;
   }
 });
@@ -119,36 +123,13 @@ function tabStops(): void {
 
 document.addEventListener("bruhs:filtered", tabStops);
 
-const title = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-const bar = (name: string): HTMLElement | null => document.querySelector<HTMLElement>(`[data-bar-${name}]`);
-
-function showFormat(): void {
-  const label = document.querySelector(`[data-set-format="${currentFormat()}"]`)?.textContent?.trim();
-  const slot = bar("format");
-  if (slot) slot.textContent = label || "Class";
-}
-
 document.addEventListener("focusin", (event) => {
   const item = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>("[data-rove] [data-copy]") : null;
-  const slot = bar("copy");
-  if (slot) slot.textContent = item ? (copyOf(item) ?? "") : "";
   if (!item) return;
   for (const other of item.closest("[data-rove]")?.querySelectorAll<HTMLElement>("[data-copy]") ?? []) {
     other.tabIndex = other === item ? 0 : -1;
     other.toggleAttribute("data-tab-stop", other === item);
   }
-});
-
-document.addEventListener("bruhs:format", () => {
-  showFormat();
-  const focused = document.activeElement instanceof HTMLElement ? document.activeElement.closest<HTMLElement>("[data-rove] [data-copy]") : null;
-  const slot = bar("copy");
-  if (slot && focused) slot.textContent = copyOf(focused) ?? "";
-});
-
-document.addEventListener("bruhs:theme", (event) => {
-  const slot = bar("theme");
-  if (slot) slot.textContent = title((event as CustomEvent<{ theme: string }>).detail.theme);
 });
 
 document.addEventListener("change", (event) => {
@@ -158,11 +139,6 @@ document.addEventListener("change", (event) => {
 
 onPage(() => {
   tabStops();
-  showFormat();
-  // The theme is said by an event, and the first one is said before this script is listening: the script that says it
-  // loads first. So the bar reads the page's own theme when it starts, and the event keeps it right from there.
-  const theme = bar("theme");
-  if (theme) theme.textContent = title(readTheme(document.documentElement.dataset.theme));
   const box = document.querySelector<HTMLInputElement>("[data-single-keys]");
   if (box) box.checked = singleKeys();
   // The key beside K is Command on an Apple keyboard and Control elsewhere.

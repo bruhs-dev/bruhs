@@ -9,9 +9,9 @@ import { onPage } from "@/scripts/page";
 const CANDIDATES = "[data-page-main] :is(pre, [data-scroll], .overflow-x-auto:has(> table))";
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
-/** A persistent position cue on devices with overlay scrollbars. Keep it outside copied markup. */
+/** A persistent cue for touch screens with overlay scrollbars. Keep it outside copied markup. */
 function indicator(box: HTMLElement): () => void {
-  const preview = box.closest("[data-demo-preview]");
+  const anchor = box.closest("[data-demo-preview]") ?? box;
   const track = document.createElement("div");
   track.dataset.scrollTrack = "";
   track.setAttribute("aria-hidden", "true");
@@ -25,9 +25,14 @@ function indicator(box: HTMLElement): () => void {
   };
   box.addEventListener("scroll", position, { passive: true });
   return () => {
-    const overflow = box.clientWidth && box.scrollWidth > box.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(box).overflowX);
-    if (!overflow) return track.remove();
-    if (!track.isConnected) (preview ?? box).after(track);
+    const style = getComputedStyle(box);
+    const overflow = box.clientWidth && box.scrollWidth > box.clientWidth + 1 && /auto|scroll/.test(style.overflowX);
+    const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+    if (!overflow || box.offsetHeight - box.clientHeight > borders + 1) return track.remove();
+    if (!track.isConnected) {
+      if (anchor.nextElementSibling?.hasAttribute("data-scroll-track")) return;
+      anchor.after(track);
+    }
     position();
   };
 }
@@ -61,6 +66,7 @@ function bind(): void {
   if (!("ResizeObserver" in window)) return;
   // A block is measured when it is first laid out and whenever its width changes, such as when its fold opens.
   const indicators = new Map<HTMLElement, () => void>();
+  const touch = matchMedia("(pointer: coarse)").matches;
   const observer = new ResizeObserver((entries) => {
     for (const entry of entries) {
       const box = entry.target as HTMLElement;
@@ -70,7 +76,7 @@ function bind(): void {
   });
   for (const box of document.querySelectorAll<HTMLElement>(CANDIDATES)) {
     if (box.matches("pre") && box.closest("[data-scroll]")) continue;
-    indicators.set(box, indicator(box));
+    if (touch) indicators.set(box, indicator(box));
     observer.observe(box);
   }
   document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });

@@ -550,10 +550,11 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
-  test("every page has the bar of keys, the list of keys and marked neighbours", () => {
+  test("every page has shortcut help in the header and marked neighbours", () => {
     for (const page of pages) {
       const markup = html(page.path);
-      assert.equal([...markup.matchAll(/\sdata-key-bar(?=[\s=>])/g)].length, 1, page.path);
+      assert.doesNotMatch(markup, /\sdata-key-bar\b/, page.path);
+      assert.match(region(markup, "data-header"), /<button\b[^>]*\sdata-open-keys\b[^>]*aria-label="Keyboard shortcuts"/, page.path);
       assert.equal([...markup.matchAll(/<dialog\b[^>]*\sdata-keys-dialog(?=[\s=>])/g)].length, 1, page.path);
       const { previous, next } = neighbours(page.path);
       if (previous) assert.match(markup, new RegExp(`<a\\b[^>]*href="${previous.path}"[^>]*rel="prev"`), page.path);
@@ -646,12 +647,11 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("the compact navigation stays in the top header below the desktop breakpoint", () => {
-    // The header, the key bar and the sticky toolbar belong to wide windows: each is switched on from lg.
+    // The header and the sticky toolbar belong to wide windows: each is switched on from lg.
     const markup = html("/colors");
     assert.match(markup, /<header\b[^>]*\sdata-header\b[^>]*class="[^"]*\bhidden\b[^"]*\blg:block\b/);
-    assert.match(markup, /<aside\b[^>]*\sdata-key-bar\b[^>]*class="[^"]*\bhidden\b/);
     const mobile = region(markup, "data-phone-header");
-    assert.match(mobile, /<header\b[^>]*class="[^"]*\bsticky top-0\b/);
+    assert.match(mobile, /<header\b[^>]*class="[^"]*\bshrink-0\b/);
     assert.match(mobile, /<nav\b[^>]*\sdata-dock\b/);
     assert.match(mobile, /data-open-sections/);
     assert.match(mobile, /data-open-search/);
@@ -673,13 +673,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
-  test("a page's complementary regions are told apart by name, and nothing on show sits outside a region", () => {
-    // Two unnamed asides read as the same region twice. The sidebar is a navigation already. The key bar is fixed
-    // to the foot of the window, outside the page's main region, so it is a region of its own.
+  test("the contents column is the page's only complementary region", () => {
     for (const path of ["/", "/colors", "/agents"]) {
       const asides = [...html(path).matchAll(/<aside\b[^>]*>/g)].map(([tag]) => attribute(tag, "aria-label"));
-      assert.deepEqual(asides, ["This page", "Keys for this page"], path);
-      assert.match(html(path), /<aside\b[^>]*\sdata-key-bar\b/, path);
+      assert.deepEqual(asides, ["This page"], path);
     }
   });
 
@@ -863,10 +860,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       const at = main.search(/<div\b[^>]*\sdata-toolbar\b/);
       if (at < 0) continue;
       assert.ok(at > main.indexOf("</header>"), `${page.path}: the toolbar sits inside the page's title block`);
-      assert.match(main.slice(at).match(/<div\b[^>]*>/)[0], /class="[^"]*\blg:sticky\b[^"]*\blg:top-13\b/, page.path);
+      assert.match(main.slice(at).match(/<div\b[^>]*>/)[0], /class="[^"]*\blg:sticky\b[^"]*\blg:top-0\b/, page.path);
     }
     // A heading reached by a link stops under the pinned toolbar, not behind it.
-    assert.match(stylesheets(), /@media[^{]*64rem[^{]*\{body:has\(\[data-toolbar\]\) \[data-heading\]\{scroll-margin-top:calc\(var\(--spacing\) ?\* ?32\)/);
+    assert.match(stylesheets(), /@media[^{]*64rem[^{]*\{body:has\(\[data-toolbar\]\) \[data-heading\]\{scroll-margin-top:calc\(var\(--spacing\) ?\* ?19\)/);
   });
 
   test("a row of tokens says which value is which, where its columns have no headings", () => {

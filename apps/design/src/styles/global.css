@@ -29,12 +29,6 @@ html:not([data-js]) [data-demo-controls] {
   display: none;
 }
 
-/* The bar shows the keys for a page of tokens or for any other page, by whether the page has a toolbar. */
-body:not(:has([data-toolbar])) [data-keys-for="tokens"],
-body:has([data-toolbar]) [data-keys-for="pages"] {
-  display: none;
-}
-
 /*
  * An icon drawn from the theme's table by the Icons page or by search, where no class can be written out for
  * Tailwind to find: the page shows every icon, and search shows whichever one was found. The drawing is handed over
@@ -77,7 +71,7 @@ body:has([data-toolbar]) [data-keys-for="pages"] {
  */
 @media (width >= 64rem) {
   body:has([data-toolbar]) [data-heading] {
-    scroll-margin-top: --spacing(32);
+    scroll-margin-top: --spacing(19);
   }
 }
 
@@ -91,11 +85,19 @@ html[data-switching] *::after {
   transition: none !important;
 }
 
-/* Keep focused controls clear of the sticky header, including while a field has focus. */
+/* The theme locks the window for a modal. Hold the scrolling page inside it, too. */
+body:has(:modal) [data-page-scroll] {
+  overflow: hidden;
+}
+
+/* On touch screens the persistent cue replaces the temporary overlay. A demo's cue sits
+   outside its preview so it stays out of the HTML copied from the example. */
+:is(pre, [data-scroll], .overflow-x-auto):has(+ [data-scroll-track]),
+[data-demo-preview]:has(+ [data-scroll-track]) :is(pre, [data-scroll], .overflow-x-auto) {
+  scrollbar-width: none;
+}
+
 @media (width < 64rem) {
-  html {
-    scroll-padding-top: calc(--spacing(14) + env(safe-area-inset-top));
-  }
   [data-heading] {
     scroll-margin-top: --spacing(4);
   }

@@ -8,7 +8,7 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
 
 /** Markup at the top of the page's main part, in place of whatever a test put there before. */
 const put = (browser, html) =>
-  browser.run(`(() => { document.querySelector("#probe")?.remove(); const box = document.createElement("div"); box.id = "probe"; box.innerHTML = ${JSON.stringify(html)}; document.querySelector("main").prepend(box); scrollTo(0, 0); })()`);
+  browser.run(`(() => { document.querySelector("#probe")?.remove(); const box = document.createElement("div"); box.id = "probe"; box.innerHTML = ${JSON.stringify(html)}; document.querySelector("main").prepend(box); document.querySelector("[data-page-scroll]").scrollTop = 0; })()`);
 /** Moves the pointer to the middle of an element, with a button held down or not. */
 const point = async (browser, selector, type) => {
   const at = await browser.run(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
@@ -67,7 +67,7 @@ describe("states", { skip }, () => {
     // A window with little room either way: the menu takes the room there is.
     await desk.run(`document.querySelector("#long").hidePopover(); document.querySelector("#probe").style.paddingTop = "160px"`);
     await desk.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 460, deviceScaleFactor: 1, mobile: false });
-    await desk.run(`scrollTo(0, 0); document.querySelector("#opener").click()`);
+    await desk.run(`document.querySelector("[data-page-scroll]").scrollTop = 0; document.querySelector("#opener").click()`);
     await desk.sleep(300);
     const low = await desk.run(`(() => { const r = document.querySelector("#long").getBoundingClientRect(); return { top: r.top, bottom: r.bottom, window: innerHeight }; })()`);
     assert.ok(low.top >= 0 && low.bottom <= low.window, JSON.stringify(low));
@@ -80,7 +80,7 @@ describe("states", { skip }, () => {
       const wheel = async () => {
         await desk.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 30, y: 300, deltaX: 0, deltaY: 400 });
         await desk.sleep(500);
-        return desk.run("scrollY");
+        return desk.run('document.querySelector("[data-page-scroll]").scrollTop');
       };
       await desk.run(`document.querySelector("#over").showModal()`);
       assert.equal(await wheel(), 0, `the page moved behind a ${kind}`);
@@ -162,6 +162,8 @@ describe("states", { skip }, () => {
       for (const [page, long] of [["/surfaces", true], ["/surfaces", false]]) {
         await bars.open(page);
         await put(bars, `<dialog id="over" class="dialog" aria-label="Over"><p>Words</p></dialog>`);
+        // Exercise the theme's window scroll lock independently of the site's scrolling layout.
+        await bars.run('document.body.replaceChildren(document.querySelector("main")); document.body.removeAttribute("class")');
         // A short page: only what the test put there.
         if (!long) await bars.run(`document.body.replaceChildren(document.querySelector("#probe"))`);
         const room = () => bars.run(`(() => { const bar = innerWidth - document.documentElement.clientWidth; return { bar, body: document.body.getBoundingClientRect().width }; })()`);

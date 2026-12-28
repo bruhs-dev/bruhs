@@ -9,7 +9,7 @@ const version = tokenFile.version.split(".").slice(0, 2).join(".");
 const links = pages.filter((page) => page.group === "Header");
 ---
 
-<header data-header class="@container sticky top-0 z-sticky hidden h-13 border-b border-hairline bg-canvas lg:block">
+<header data-header class="@container relative z-sticky shrink-0 hidden h-13 border-b border-hairline bg-canvas lg:block">
   <div class="mx-auto flex h-full max-w-384 items-center">
     <div class="flex w-58 shrink-0 items-center gap-2.5 px-6 @max-3xl:w-auto @max-3xl:px-3">
       <a href="/" class="flex items-center gap-2.5 rounded-grape pointer-coarse:min-h-11">
@@ -39,6 +39,9 @@ const links = pages.filter((page) => page.group === "Header");
     <div class="flex shrink-0 items-center gap-1 pr-4">
       {/* The version already links to the changelog. Keep room for Search at large text sizes. */}
       {links.map((page) => <a href={page.path} class:list={["btn btn-ghost btn-sm", page.path === "/changelog" && "@max-3xl:hidden"]} aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
+      <button type="button" data-open-keys data-needs-script aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)" class="btn btn-ghost btn-sm btn-icon pointer-coarse:hidden">
+        <kbd class="kbd" aria-hidden="true">?</kbd>
+      </button>
       <span class="ml-2"><ThemeSwitch /></span>
     </div>
   </div>

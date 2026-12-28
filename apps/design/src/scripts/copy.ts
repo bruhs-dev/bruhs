@@ -87,7 +87,7 @@ export function setFormat(format: FormatId): void {
 }
 
 /** What an element would copy right now, or null if it copies nothing. */
-export function copyOf(element: HTMLElement): string | null {
+function copyOf(element: HTMLElement): string | null {
   if (element.dataset.copyText !== undefined) return element.dataset.copyText;
   const held = element.dataset.copy;
   if (held === undefined) return null;

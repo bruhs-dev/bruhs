@@ -21,9 +21,9 @@ const svgOf = (name, size) => {
 const fetchedTables = `performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith('/icons/'))`;
 const shown = `[...document.querySelectorAll('[data-page-main] [data-icon]')].filter((tile) => tile.offsetParent !== null)`;
 
-/** A picture of the element an expression gives, at 4x. A capture is cut by the page's own coordinates, scrolled or not. */
+/** A picture of the element an expression gives, at 4x. Bring it inside the scrolling page before taking the picture. */
 async function pictureIn(desk, expression) {
-  const box = JSON.parse(await desk.run(`(() => { const r = (${expression}).getBoundingClientRect(); return JSON.stringify({ x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }); })()`));
+  const box = JSON.parse(await desk.run(`(() => { const icon = (${expression}); icon.scrollIntoView({ block: "center", behavior: "instant" }); const r = icon.getBoundingClientRect(); return JSON.stringify({ x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }); })()`));
   const { data } = await desk.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: 4 } });
   return decode(Buffer.from(data, "base64"));
 }
@@ -275,25 +275,17 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.run("document.activeElement.id"), "icon-archive");
     await desk.key("Enter");
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-archive");
-    // The bar at the foot says what the focused tile copies, read from the tile at the moment focus arrives.
-    assert.equal(await desk.run(`document.querySelector('[data-bar-copy]').textContent`), "icon-archive");
     // One tab stop for each group on show: the core list, the faces and the fruits.
     assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-page-main] [data-rove]')].filter((group) => !group.hidden).map((group) => group.querySelectorAll('[data-icon][tabindex="0"]').length)`), [1, 1, 1]);
   });
 
-  test("in the narrowest window that shows the bar, a class is whole, a longer copy is cut short, and the bar ends where the page does", async () => {
-    await desk.open("/icons", { width: 1024, height: 900 });
-    await desk.run("localStorage.clear()");
-    await desk.until("document.documentElement.hasAttribute('data-ready')");
-    const longest = await desk.run(`(() => { const tile = ${shown}.sort((a, b) => b.id.length - a.id.length)[0]; tile.focus(); return tile.id; })()`);
-    // Focus moved by script is not told to a window that has had no key yet: one step away and back tells the bar.
-    await desk.key("ArrowRight");
-    await desk.key("ArrowLeft");
-    const bar = async () => JSON.parse(await desk.run(`JSON.stringify((() => { const bar = document.querySelector("[data-key-bar]"); const name = bar.querySelector("[data-bar-copy]"); const words = document.createRange(); const caps = [...bar.querySelectorAll(".kbd")].filter((cap) => cap.checkVisibility()); return { says: name.textContent, cut: name.scrollWidth > name.clientWidth, squeezed: caps.filter((cap) => { words.selectNodeContents(cap); return cap.getBoundingClientRect().width - words.getBoundingClientRect().width < 11.5; }).map((cap) => cap.textContent), end: Math.round(innerWidth - bar.lastElementChild.getBoundingClientRect().right) }; })())`));
-    assert.deepEqual(await bar(), { says: longest, cut: false, squeezed: [], end: 24 });
-    // F takes the next format, HTML. That is longer than its place: it gives way, and the key caps beside it don't.
+  test("F changes what Enter copies from the focused icon", async () => {
+    await desk.open("/icons", { width: 1024 });
+    await desk.click('[data-toolbar] [data-set-format="class"]');
+    await desk.run('document.querySelector("#icon-archive").focus()');
     await desk.key("f");
-    assert.deepEqual(await bar(), { says: `<span class="${longest}"></span>`, cut: true, squeezed: [], end: 24 });
+    await desk.key("Enter");
+    assert.equal(await desk.until("window.__copied.at(-1)"), '<span class="icon-archive"></span>');
     await desk.run("localStorage.clear()");
   });
 

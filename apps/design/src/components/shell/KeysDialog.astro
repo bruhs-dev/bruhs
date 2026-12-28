@@ -1,5 +1,5 @@
 ---
-/** Every key the site answers to, and the switch that turns the single keys off. Opened with `?`. */
+/** Every key the site answers to, and the switch that turns the single keys off. Opened from the header or with `?`. */
 import Cap from "@/components/Cap.astro";
 
 const rows: [keys: string[][], does: string][] = [
@@ -19,7 +19,7 @@ const rows: [keys: string[][], does: string][] = [
 
 <dialog data-keys-dialog class="dialog w-[min(40rem,100%-2rem)]" aria-labelledby="keys-title">
   <div class="mb-4 flex items-center justify-between gap-4">
-    <h2 id="keys-title" class="text-h3 text-fg">Keys</h2>
+    <h2 id="keys-title" class="text-h3 text-fg">Keyboard shortcuts</h2>
     <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x/20"></span></button></form>
   </div>
   <dl class="divide-y divide-hairline">

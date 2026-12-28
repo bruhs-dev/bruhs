@@ -9,7 +9,7 @@ const page = pageAt(Astro.url.pathname);
 const action = "flex min-h-11 items-center justify-center rounded-grape text-label transition-colors hover:bg-fill-hover";
 ---
 
-<header data-phone-header class="@container sticky top-0 z-sticky border-b border-hairline bg-canvas pt-[env(safe-area-inset-top)] lg:hidden">
+<header data-phone-header class="@container relative z-sticky shrink-0 border-b border-hairline bg-canvas pt-[env(safe-area-inset-top)] lg:hidden">
   <div class="flex min-h-14 items-center px-3.5 md:px-7.5">
     <a href="/" aria-label="Bruhs home" class:list={[action, "w-11 shrink-0"]}>
       <BruhLogo class="size-6 max-h-8 max-w-8 shrink-0" />

@@ -362,10 +362,14 @@ describe("a sidebar, a wait and a line of keys", { skip }, () => {
     assert.deepEqual(got, { shown: ["visible", true], early: ["hidden", true], late: ["visible", true] });
   });
 
-  test("two caps of one key sit closer than a cap and its word, in the line of keys and at the foot of the window", async () => {
+  test("two caps of one shortcut sit 2px apart in the line of keys", async () => {
     await desk.open("/code");
-    const got = await desk.run(`["[data-demo-preview] .key-hints", '[data-key-bar] [data-keys-for="pages"]'].map((line) => { const [first, second] = [...document.querySelector(line).querySelectorAll("span:first-child > kbd")].map((cap) => cap.getBoundingClientRect()); return [getComputedStyle(document.querySelector(line)).display, Math.round(second.left - first.right)]; })`);
-    assert.deepEqual(got, [["flex", 2], ["flex", 2]]);
+    const got = await desk.run(`(() => {
+      const line = document.querySelector("[data-demo-preview] .key-hints");
+      const [first, second] = [...line.querySelectorAll("span:first-child > kbd")].map((cap) => cap.getBoundingClientRect());
+      return [getComputedStyle(line).display, Math.round(second.left - first.right)];
+    })()`);
+    assert.deepEqual(got, ["flex", 2]);
   });
 
   test("no page throws", () => assert.deepEqual(desk.logs, []));

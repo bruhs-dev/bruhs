@@ -1,4 +1,4 @@
-// Where things start, from the window's left edge: the header, the sidebar, the bar of keys and the page between them, and
+// Where things start, from the window's left edge: the header, sidebar and page, and
 // what a demo sets back. Run with: pnpm run build && pnpm run test:browser
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
@@ -36,9 +36,9 @@ describe("one left edge", { skip }, () => {
     assert.equal(typeof got[0][1], "number");
   };
 
-  test("on a wide window the brand and the first key at the foot stand over the sidebar's words, and the search field over the page's", async () => {
+  test("on a wide window the brand stands over the sidebar's words, and the search field over the page's", async () => {
     await desk.open("/buttons", { width: 1440, height: 900 });
-    await lineUp([".sidebar-heading", ".sidebar-item"], ["[data-header] svg", '[data-key-bar] [data-keys-for="pages"] .kbd']);
+    await lineUp([".sidebar-heading", ".sidebar-item"], ["[data-header] svg"]);
     await lineUp(["[data-page-main] h1", "[data-page-main] h2", "[data-page-main] section > p"], ["[data-open-search]", "[data-page-main] [data-demo]"]);
   });
 

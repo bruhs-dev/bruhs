@@ -44,7 +44,7 @@ const fruit = FRUIT[scale.key];
 <section data-band aria-labelledby={scale.key} class="relative -mx-6 forced-color-adjust-none md:-mx-10">
   {/* The name starts on the lightest shades, at a size that reads on every shade it can reach. The size is the type
       role's own, held to the window's width for someone whose text is set large. */}
-  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-20 items-center gap-[0.3em] text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}; font-size: min(clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem), 10vw)`}>
+  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-7 items-center gap-[0.3em] text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}; font-size: min(clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem), 10vw)`}>
     {/* The fruit the color is named for, in that color. A picture with its name beside it needs none of its own. */}
     {fruit && <span class:list={[fruit, "size-[1em]"]} style={`color: ${colorOf(`${scale.key}-700`)}`} />}
     {scale.name}
