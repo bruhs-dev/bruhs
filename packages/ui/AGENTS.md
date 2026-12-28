@@ -214,7 +214,7 @@ Each answers `--help`. A flag it doesn't have ends it with exit code 2, and it w
 
 ### The script
 
-`@bruhs/theme/script` is one optional file, 7 KB compressed, with no dependencies. Nothing in the stylesheet needs it. It gives tabs, menus and a command palette their arrow keys, filters a palette, places a menu where the browser can't, and copies. It has three functions: `toast()`, `copy()` and `leave()`.
+`@bruhs/theme/script` is one optional file, under 8 KB compressed, with no dependencies. Nothing in the stylesheet needs it. It gives tabs, menus and a command palette their arrow keys, filters a palette, places a menu where the browser can't, and copies. It has three functions: `toast()`, `copy()` and `leave()`.
 
 ```js
 import "@bruhs/theme/script";
@@ -908,14 +908,14 @@ Choose a surface class from section 6 to set its background and ring.
 
 ### 10.4 Dialog
 
-Add `dialog` to a native `<dialog>` and open it with `showModal()`. The class sets the modal surface and `rounded-mango` corners. It adds a longan backdrop and a 250ms entrance animation. Reduced motion skips the animation.
+Add `dialog` to a native `<dialog>` and open it with `showModal()`. It has a modal surface, `rounded-mango` corners and a longan backdrop. Reduced motion skips the 250ms entrance.
 
 ```html
 <dialog id="trash" class="dialog" aria-labelledby="trash-title">
   <form method="dialog" class="flex flex-col gap-4">
     <h2 id="trash-title" class="text-h3">Empty the Trash?</h2>
     <p class="text-body-sm text-fg-secondary">This deletes 3 files for good.</p>
-    <div class="flex justify-end gap-3">
+    <div class="flex flex-wrap justify-end gap-3">
       <button type="button" class="btn btn-ghost" onclick="trash.close()">Cancel</button>
       <button type="submit" value="confirm" class="btn btn-danger">Empty Trash</button>
     </div>
@@ -923,7 +923,7 @@ Add `dialog` to a native `<dialog>` and open it with `showModal()`. The class se
 </dialog>
 ```
 
-Only the button that goes ahead submits. Enter in a field presses the first submit button there is, so a Cancel that submits takes every Enter. Cancel is a plain button that closes the dialog.
+Let actions wrap. Cancel closes without submitting. Enter in a field presses the first submit button.
 
 The form closes the dialog without sending anything, and leaves the button's `value` in the dialog's `returnValue`. Cancel and Escape leave there what was there before, so empty it as you open.
 
@@ -945,7 +945,7 @@ In a dialog with a field, put `autofocus` on the field. The form keeps the dialo
       <label for="folder-name">Name</label>
       <input id="folder-name" name="name" value="Caches" class="input" required autofocus />
     </div>
-    <div class="flex justify-end gap-3">
+    <div class="flex flex-wrap justify-end gap-3">
       <button type="button" class="btn btn-ghost" onclick="rename.close()">Cancel</button>
       <button type="submit" value="confirm" class="btn btn-primary">Rename</button>
     </div>
@@ -981,17 +981,28 @@ The row under the pointer takes the plain fill. So does the row the arrow keys a
 </div>
 ```
 
-The row that is the choice made takes the selection tint, and keeps it under the pointer. Mark it with the state its role has: `aria-checked`, `aria-selected`, `aria-pressed` or `aria-current`. Where none fits, `data-selected` does the same. An attribute that says `"false"` marks nothing, so a library that writes one on every row is safe.
+A selected row keeps its selection tint under the pointer. Use the state its role supports, `aria-checked`, `aria-selected`, `aria-pressed` or `aria-current`. Otherwise use `data-selected`. A value of `"false"` marks nothing.
 
 ```html
-<div class="popover w-64" role="menu" aria-label="Copy format">
+<div id="format-menu" class="popover w-64" role="menu" aria-label="Copy format">
   <button type="button" class="menu-item" role="menuitemradio" aria-checked="true">Class<span class="icon-check ml-auto"></span></button>
   <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Variable</button>
   <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Hex</button>
 </div>
 ```
 
-Say the choice with a mark or a word as well, as the check does here. The tint alone is gone in forced colors, where both kinds of row take the same frame.
+Keep a check or word for forced colors. Move it with the choice in your app.
+
+```js
+const menu = document.querySelector("#format-menu");
+for (const row of menu.querySelectorAll('[role="menuitemradio"]')) {
+  row.onclick = () => {
+    menu.querySelector('[aria-checked="true"]').setAttribute("aria-checked", "false");
+    row.setAttribute("aria-checked", "true");
+    row.append(menu.querySelector(".icon-check"));
+  };
+}
+```
 
 In a list whose focus stays in a field, such as a command palette, the row the arrow keys are on is the choice: it carries `aria-selected="true"` and takes the tint. See section 10.27.
 
@@ -1005,13 +1016,13 @@ A menu on a native popover opens from a button with `popovertarget`. The browser
 </div>
 ```
 
-With the theme's script, the menu opens with focus on the row that is checked or selected, or on its first. Up, Down, Home and End move among the rows that can be used, and a letter jumps to the next row that starts with it. The same keys work in any element with `role="menu"` or `role="listbox"`. Without the script, Tab moves through its rows.
+With the theme's script, focus starts on the checked, selected or first enabled row. Up, Down, Home and End navigate menus and listboxes and a letter jumps to the next match. Tab or Shift+Tab closes a popover menu. Without the script, Tab moves through its rows.
 
-Where the browser can place one thing by another, the menu opens under the button that opened it, 4px away, and flips to the side with room near an edge. Elsewhere the theme's script places it the same way. With neither, it opens in the middle of the window.
+The menu opens 4px under the button and flips near an edge. The script handles placement in browsers without anchor positioning. Without either, it opens in the middle of the window.
 
-A popover shown by a script alone, with no button that opened it, has nothing to open under. Where the browser can place one thing by another it then opens at the top left corner of the window, 4px down, and not in the middle. For such a popover, and for one your own script places, write `position-area: none` on it and place it yourself. With `inset: 0` and `margin: auto` beside that, it opens in the middle, as a browser's own popover does.
+A popover shown by a script without an anchor can land in the top left corner of the window. Use `position-area: none` for custom placement. Add `inset: 0` and `margin: auto` to center it.
 
-A long menu scrolls inside itself. It is 24rem tall at most, and never taller than the window.
+A menu scrolls beyond 24rem or the window height, whichever is less.
 
 A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
@@ -1032,20 +1043,30 @@ A bubble that says more than the name is not hidden. Give it an `id` and `role="
 
 With the theme's script, Escape puts away a tooltip that is showing. It sets `data-tooltip-off` on the element around the bubble, and takes it off when the pointer and focus have left.
 
-A finger has no hover. Don't keep in a tooltip anything a person needs.
+Keep the gap at `mb-2` so the pointer can cross it. Show essential information outside the tooltip.
 
 ### 10.7 Segmented control
 
 Use a segmented control to choose one of two to four views. Mark the active item with the ARIA state that matches its role. The class reads `aria-pressed`, `aria-selected` and `aria-checked`.
 
 ```html
-<div class="segmented" role="group" aria-label="View">
+<div class="segmented" role="group" aria-label="View" id="views">
   <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
   <button type="button" class="segmented-item" aria-pressed="false">Code</button>
 </div>
 ```
 
-Where the browser can tie one thing to another, the raised part slides from the item that was pressed to the one that is. Elsewhere, and for reduced motion, it moves at once. Nothing is asked of the markup.
+Your app sets `aria-pressed` on click. The mark slides where supported and moves at once for reduced motion.
+
+```js
+const views = document.querySelector("#views");
+for (const button of views.querySelectorAll("button")) {
+  button.onclick = () => {
+    views.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+  };
+}
+```
 
 ### 10.8 Code and keys
 
@@ -1055,7 +1076,7 @@ Where the browser can tie one thing to another, the raised part slides from the 
 <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd>
 ```
 
-Use `code-block` for horizontal scrolling instead of wrapping. Remove the syntax highlighter's background so the block's background shows.
+For wide code, add `tabindex="0"` and let arrows scroll. Remove it when the line fits. For wrapping, add `whitespace-pre-wrap wrap-anywhere`.
 
 `key-hints` is a line of keys and what each does. It shows only where there is a fine pointer, and so a keyboard. Two caps side by side read as one combination.
 
@@ -1257,7 +1278,7 @@ Use `choice` to set it beside its words. A press on the words reaches the contro
 </label>
 ```
 
-A checkbox that stands for a group shows a bar when only some of the group is chosen. HTML has no attribute for that, so mark the box `data-indeterminate`. The theme's script shows such a box partly chosen for as long as it carries the mark. Without that script, set `input.indeterminate = true` in one of your own.
+The theme's script sets the mixed state on insertion or a change to `data-indeterminate`. A click clears the native state. On change, update the children and call `all.toggleAttribute("data-indeterminate", some && !every)`. Without the script set `input.indeterminate = true` yourself.
 
 ```html
 <input type="checkbox" name="all" aria-label="Every folder" class="checkbox" data-indeterminate />
@@ -1501,7 +1522,9 @@ Put `progress` on a native `progress` and `meter` on a native `meter`. They shar
 A `progress` shows how far work has got. With no `value` it has a part that crosses the track, for work whose length is not known. The part holds still for reduced motion.
 
 ```html
-<meter class="meter" min="0" max="995" low="700" high="900" optimum="0" value="983">983 GB of 995 GB</meter>
+<label for="used">Disk space</label>
+<meter class="meter" id="used" min="0" max="995" low="700" high="900" optimum="0" value="983">983 GB of 995 GB</meter>
+<p class="field-help">983 GB of 995 GB used. Almost full.</p>
 ```
 
 A `meter` shows a measure, such as how full a disk is. Given `low`, `high` or `optimum`, it takes the status colors as the browser judges its value: normal, warning or critical. The words beside it must say the same, since its color is all the bar itself says. A meter with none of the three is a plain share, in the accent or a tone.
@@ -1645,15 +1668,16 @@ The palette opens near the top of the window and is 34rem tall at most. Its list
 Enter runs the main thing a row does. Where a row can do more, such as copy as well as open, name a menu with `data-actions` on the row, inside the palette:
 
 ```html
-<button type="button" class="menu-item" role="option" id="file-report" tabindex="-1" aria-selected="true" data-actions="file-actions"><span class="icon-file-text"></span>Report.pdf</button>
+<button type="button" class="menu-item" role="option" id="file-report" tabindex="-1" aria-selected="true" data-actions="file-actions" aria-haspopup="menu"><span class="icon-file-text"></span>Report.pdf<span class="icon-dots-three ml-auto hidden pointer-coarse:block" aria-hidden="true"></span></button>
 
 <div class="popover w-56" id="file-actions" popover role="menu" aria-label="Actions">
+  <button type="button" class="menu-item hidden pointer-coarse:flex" role="menuitem" data-run>Open file</button>
   <button type="button" class="menu-item" role="menuitem">Copy the path</button>
   <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
 </div>
 ```
 
-With the theme's script, the Right arrow opens that menu under the marked row, once the caret is at the end of what is typed. Left or Escape goes back to the row. A press on an action closes the menu and the palette, unless the action is marked `data-keep-open`. Every row can name the same menu: the script fires `bruhs:actions` on the row first, with the row as `detail.item` and the menu as `detail.menu`, so an app can fill it. Say so in `palette-keys`, with the key and the word "Actions". Safari before 17 has no `popover`, and there the key does nothing.
+The Right arrow at the end of the query opens actions. Left or Escape returns. With `aria-haspopup="menu"`, tapping the option opens its menu too. Include the primary action there with `data-run`. Actions close both unless marked `data-keep-open`. To fill a shared menu listen for `bruhs:actions` on the row with `detail.item` and `detail.menu`. Show Actions in `palette-keys`. Safari before 17 lacks `popover`.
 
 Everything a palette offers must be reachable some other way as well.
 
@@ -1837,9 +1861,9 @@ With no picture, show one or two initials on the neutral fill. Don't pick a colo
 Say which rows are on show and how many there are. Two links move through them.
 
 ```html
-<nav class="flex items-center justify-between gap-4" aria-label="Pages of orders">
+<nav class="flex flex-wrap items-center justify-between gap-4" aria-label="Pages of orders">
   <p class="text-body-sm text-fg-secondary tabular-nums">21 to 40 of 1,284</p>
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     <a href="?page=1" rel="prev" class="btn btn-outline btn-sm">Previous</a>
     <a href="?page=3" rel="next" class="btn btn-outline btn-sm">Next</a>
   </div>

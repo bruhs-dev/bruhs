@@ -54,7 +54,7 @@ const single = `<div>
       <p class={p}>
         Add <code class="code-inline">dialog</code> and open it with <code class="code-inline">showModal()</code>.
         The class provides the surface and backdrop. Its entrance animation respects reduced motion.
-        Escape or a form with <code class="code-inline">method="dialog"</code> closes it.
+        Let the actions wrap so Cancel stays visible with larger text. Escape or a form with <code class="code-inline">method="dialog"</code> closes it.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="trash.showModal()">Empty Trash</button>
@@ -62,7 +62,7 @@ const single = `<div>
   <form method="dialog" class="flex flex-col gap-4">
     <h2 id="trash-title" class="text-h3">Empty the Trash?</h2>
     <p class="text-body-sm text-fg-secondary">This deletes 3 files for good.</p>
-    <div class="flex justify-end gap-3">
+    <div class="flex flex-wrap justify-end gap-3">
       <button type="button" class="btn btn-ghost" onclick="trash.close()">Cancel</button>
       <button type="submit" value="confirm" class="btn btn-danger">Empty Trash</button>
     </div>
@@ -82,7 +82,7 @@ const single = `<div>
       <label for="folder-name">Name</label>
       <input id="folder-name" name="name" value="Caches" class="input" autocomplete="off" required autofocus />
     </div>
-    <div class="flex justify-end gap-3">
+    <div class="flex flex-wrap justify-end gap-3">
       <button type="button" class="btn btn-ghost" onclick="rename.close()">Cancel</button>
       <button type="submit" value="confirm" class="btn btn-primary">Rename</button>
     </div>
@@ -121,7 +121,7 @@ const single = `<div>
 
     <Section id="menu">
       <p class={p}>
-        Apply <code class="code-inline">popover</code> to the native popover and <code class="code-inline">menu-item</code> to each row. Add <code class="code-inline">menu-item-danger</code> for destructive actions. Escape or an outside press closes the menu. The theme script supports arrow keys, Home, End and typing a first letter.
+        Apply <code class="code-inline">popover</code> to the native popover and <code class="code-inline">menu-item</code> to each row. Add <code class="code-inline">menu-item-danger</code> for destructive actions. Tab, Escape or an outside press closes the menu when the theme script runs. The theme script supports arrow keys, Home, End and typing a first letter.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="file-menu" aria-haspopup="menu">File<span class="icon-caret-down"></span></button>
@@ -138,7 +138,7 @@ const single = `<div>
         Mark it with the state its role has: <code class="code-inline">aria-checked</code>, <code class="code-inline">aria-selected</code>,
         <code class="code-inline">aria-pressed</code> or <code class="code-inline">aria-current</code>.
         Where none fits, <code class="code-inline">data-selected</code> does the same.
-        Say the choice with a mark as well, since the tint alone is gone in forced colors. The menu opens with focus on that row.
+        Say the choice with a mark as well, since the tint alone is gone in forced colors. The menu opens with focus on that row. Your app updates the checked state.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="format-menu" aria-haspopup="menu">Copy as<span class="icon-caret-down"></span></button>
@@ -148,12 +148,20 @@ const single = `<div>
   <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" popovertarget="format-menu" popovertargetaction="hide">Hex<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
   <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" disabled>Swift<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
 </div>`}
+        script={`const menu = document.querySelector("#format-menu");
+menu.addEventListener("click", (event) => {
+  const choice = event.target.closest('[role="menuitemradio"]');
+  if (!choice || choice.matches(':disabled, [aria-disabled="true"]')) return;
+  for (const row of menu.querySelectorAll('[role="menuitemradio"]')) {
+    row.setAttribute("aria-checked", String(row === choice));
+  }
+});`}
       />
     </Section>
 
     <Section id="tooltip">
       <p class={p}>
-        Show a <code class="code-inline">tooltip</code> on hover and focus. Name the button with <code class="code-inline">aria-label</code>. Hide duplicate text from screen readers. For extra information, use <code class="code-inline">role="tooltip"</code> and link it with <code class="code-inline">aria-describedby</code>. The theme script handles Escape.
+        Show a <code class="code-inline">tooltip</code> on hover and focus. Keep the <code class="code-inline">mb-2</code> gap so the pointer can reach the bubble. Name the button with <code class="code-inline">aria-label</code>. Hide duplicate text from screen readers. For extra information, use <code class="code-inline">role="tooltip"</code> and link it with <code class="code-inline">aria-describedby</code>. The theme script handles Escape.
       </p>
       <Demo
         previewClass="flex pt-14"
@@ -174,7 +182,7 @@ const single = `<div>
         Use Up and Down to select a command and Enter to run it. With <code class="code-inline">data-filter</code>, each word must match the row or its <code class="code-inline">data-keywords</code>. Try "night" to find Dark. Set <code class="code-inline">data-hotkey="k"</code> for Command K or Control K when available. This site reserves it for search.
       </p>
       <p class={p}>
-        Use <code class="code-inline">data-actions</code> to name a menu of secondary actions. Right opens it for the active row. Left returns to the list. The first two rows share a menu.
+        Use <code class="code-inline">data-actions</code> to name a menu of secondary actions. Right opens it for the active row. Left returns to the list. The first two rows share a menu. Add <code class="code-inline">aria-haspopup="menu"</code> to open it on tap. A <code class="code-inline">data-run</code> item runs the selected command.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>
@@ -188,8 +196,8 @@ const single = `<div>
   </div>
   <div class="palette-list" id="command-list" role="listbox" aria-label="Commands">
     <p class="palette-heading" role="presentation">Scan</p>
-    <button type="button" class="menu-item" role="option" id="command-scan" tabindex="-1" aria-selected="true" data-actions="scan-actions"><span class="icon-play"></span>Scan this Mac</button>
-    <button type="button" class="menu-item" role="option" id="command-folder" tabindex="-1" aria-selected="false" data-actions="scan-actions"><span class="icon-hard-drive"></span>Scan a folder</button>
+    <button type="button" class="menu-item" role="option" id="command-scan" tabindex="-1" aria-selected="true" data-actions="scan-actions" aria-haspopup="menu"><span class="icon-play"></span>Scan this Mac<span class="icon-dots-three ml-auto hidden pointer-coarse:block" aria-hidden="true"></span></button>
+    <button type="button" class="menu-item" role="option" id="command-folder" tabindex="-1" aria-selected="false" data-actions="scan-actions" aria-haspopup="menu"><span class="icon-hard-drive"></span>Scan a folder<span class="icon-dots-three ml-auto hidden pointer-coarse:block" aria-hidden="true"></span></button>
     <button type="button" class="menu-item" role="option" id="command-last" tabindex="-1" aria-selected="false"><span class="icon-clock-counter-clockwise"></span>Show the last scan</button>
     <button type="button" class="menu-item" role="option" id="command-pause" tabindex="-1" aria-selected="false"><span class="icon-pause"></span>Pause scanning</button>
     <p class="palette-heading" role="presentation">Appearance</p>
@@ -206,6 +214,7 @@ const single = `<div>
     <span><kbd class="kbd">Esc</kbd>Close</span>
   </div>
   <div class="popover w-56" id="scan-actions" popover role="menu" aria-label="Actions">
+    <button type="button" class="menu-item hidden pointer-coarse:flex" role="menuitem" data-run>Run now</button>
     <button type="button" class="menu-item" role="menuitem">Repeat every week</button>
     <button type="button" class="menu-item" role="menuitem">Add to the menu bar</button>
   </div>

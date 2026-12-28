@@ -51,7 +51,7 @@ const DOES: readonly { does: string; on: string; href: string; shown: string }[]
   { does: "Waits for something to leave", on: code("leave()"), href: "/motion#enter-and-leave", shown: "Enter and leave" },
   {
     does: "Opens the menu of what else a palette's row can do",
-    on: `${code('[role="option"][data-actions]')} in a ${code("dialog.palette")}. It names the menu's ${code("id")}.`,
+    on: `${code('[role="option"][data-actions]')} in a ${code("dialog.palette")}. It names the menu's ${code("id")}. Add ${code('aria-haspopup="menu"')} to open it on tap and ${code("data-run")} to a menu item that runs the row.`,
     href: "/overlays#command-palette",
     shown: "Command palette",
   },
@@ -71,12 +71,12 @@ const KEYS: readonly { where: string; keys: readonly (readonly string[])[]; also
     where: "A menu or a list",
     keys: [["↓"], ["↑"], ["Home"], ["End"]],
     also: "a letter",
-    does: "Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types.",
+    does: "Move focus among the rows that can be used. A letter goes to the next row that starts with it. Tab or Shift+Tab closes a popover menu. In a field, Down and Up go to the rows.",
   },
   {
     where: "A command palette",
     keys: [["↓"], ["↑"], ["Enter"], ["→"], ["⌘", "K"], ["Ctrl", "K"]],
-    does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}. Right opens the marked row's actions, where it has some, and Left goes back.`,
+    does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}. Right opens the marked row's actions and Left goes back. Tap a row marked with a menu to open its actions.`,
   },
   { where: "Toasts", keys: [["F8"]], does: "Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. F8 again goes back." },
 ];
@@ -178,7 +178,7 @@ const noBuild = `<script type="module">
       <p class={p}>
         It is plain JavaScript with its types beside it, so nothing has to compile it.
         Importing it on a server does nothing, and importing it twice adds its listeners once.
-        The one file is held to 7 KB compressed.
+        The one file is held to 8 KB compressed.
       </p>
     </Section>
 

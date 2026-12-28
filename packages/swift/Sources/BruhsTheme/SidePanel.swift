@@ -10,6 +10,7 @@ public struct BruhsSidePanel<Content: View>: View {
     let widths: ClosedRange<Double>
     let close: () -> Void
     var content: Content
+    @Environment(\.layoutDirection) private var direction
     @State private var dragStart: Double?
     /// Whether this panel pushed the resize cursor, so it pops exactly once: on leaving the edge, when a drag that
     /// left the edge ends, or when the panel goes away mid-hover.
@@ -25,9 +26,16 @@ public struct BruhsSidePanel<Content: View>: View {
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: BruhsRadius.lychee, style: .continuous) }
 
+    private var visibleWidth: Double { min(widths.upperBound, max(widths.lowerBound, width)) }
+
+    // Positive adjustments always widen the panel, regardless of which edge is leading.
+    func adjust(by delta: Double) {
+        width = min(widths.upperBound, max(widths.lowerBound, visibleWidth + delta))
+    }
+
     public var body: some View {
         content
-            .frame(width: min(widths.upperBound, max(widths.lowerBound, width)))
+            .frame(width: visibleWidth)
             .frame(maxHeight: .infinity)
             .background(BruhsColor.surface, in: shape)
             .clipShape(shape)
@@ -44,23 +52,40 @@ public struct BruhsSidePanel<Content: View>: View {
                 Color.clear
                     .frame(width: 9)
                     .contentShape(Rectangle())
-                    .offset(x: -5)
+                    .offset(x: direction == .leftToRight ? -5 : 5)
+                    .focusable()
+                    .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
+                        let wider = (press.key == .leftArrow) == (direction == .leftToRight)
+                        adjust(by: wider ? 10 : -10)
+                        return .handled
+                    }
+                    .help("Resize panel with the left and right arrow keys")
                     .onHover { inside in
                         hoveringEdge = inside
                         if inside { pushCursor() } else if dragStart == nil { popCursor() }
                     }
                     .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                         .onChanged { drag in
-                            let start = dragStart ?? width
+                            let start = dragStart ?? visibleWidth
                             dragStart = start
-                            width = min(widths.upperBound, max(widths.lowerBound, start - drag.translation.width))
+                            let delta = direction == .leftToRight ? -drag.translation.width : drag.translation.width
+                            width = min(widths.upperBound, max(widths.lowerBound, start + delta))
                         }
                         .onEnded { _ in
                             dragStart = nil
                             if !hoveringEdge { popCursor() }
                         })
                     .onDisappear { popCursor() }
-                    .accessibilityHidden(true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Panel width")
+                    .accessibilityValue("\(Int(visibleWidth.rounded())) points")
+                    .accessibilityAdjustableAction { change in
+                        switch change {
+                        case .increment: adjust(by: 10)
+                        case .decrement: adjust(by: -10)
+                        @unknown default: break
+                        }
+                    }
             }
     }
 }

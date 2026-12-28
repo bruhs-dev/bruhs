@@ -654,7 +654,7 @@ test("the script has a file of its own in four parts, and When in doubt closes t
 
 test("the script's section names everything the script reads and offers, both ways to load it, and its size", () => {
   const section = side("script");
-  for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "7 KB", "`copy()`", "[data-copy-text]", "[data-copy-from]", "[data-actions]"]) {
+  for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "8 KB", "`copy()`", "[data-copy-text]", "[data-copy-from]", "[data-actions]"]) {
     assert.ok(section.includes(text), `the section lacks ${text}`);
   }
   // What it does, as the design has it: fourteen rows, each with what it is for.

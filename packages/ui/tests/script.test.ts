@@ -111,9 +111,9 @@ test("it makes a toast from classes every stylesheet has, and names no class of 
     for (const name of ["toaster", "toast", "btn btn-ghost btn-sm"]) assert.ok(source.includes(`"${name}"`), `the script no longer writes ${name}`);
 });
 
-test("as shipped it is 7 KB or less compressed, and depends on nothing", () => {
+test("as shipped it is 8 KB or less compressed, and depends on nothing", () => {
   const size = gzipSync(shipped(), { level: 9 }).length;
-  assert.ok(size <= 7168, `the script is ${size} bytes compressed`);
+  assert.ok(size <= 8192, `the script is ${size} bytes compressed`);
   assert.doesNotMatch(source, /^\s*import\s|\bimport\(|\brequire\(/m, "the script loads something");
 });
 

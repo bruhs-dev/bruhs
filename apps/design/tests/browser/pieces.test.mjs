@@ -252,7 +252,7 @@ describe("a palette row's actions", { skip }, () => {
 
   test("an action marked data-keep-open leaves the palette open, and an app can refuse the menu", async () => {
     await start();
-    await desk.run(`document.querySelector('#scan-actions [role="menuitem"]').setAttribute("data-keep-open", "")`);
+    await desk.run(`document.querySelector('#scan-actions [role="menuitem"]:not([data-run])').setAttribute("data-keep-open", "")`);
     await desk.key("ArrowRight");
     await desk.key("Enter");
     const kept = await desk.run(STATE);

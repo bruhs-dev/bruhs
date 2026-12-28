@@ -98,13 +98,13 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
         </summary>
         <div data-scroll data-demo-code={markup || undefined} class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={highlighted} />
       </details>
-      <div class="relative col-start-2 @2xs:row-start-1 mr-2 flex min-h-11 items-center">
+      <div class="relative col-span-full @2xs:col-span-1 @2xs:col-start-2 @2xs:row-start-1 mr-2 flex min-h-11 min-w-0 flex-wrap items-center justify-end">
         {markup && <button type="button" data-demo-appearance-toggle data-needs-script aria-label="Demo appearance" title="Demo appearance" aria-expanded="false"
           class="flex size-11 items-center justify-center rounded-grape text-fg-secondary hover:bg-fill-hover hover:text-fg aria-expanded:bg-fill">
           <span class="icon-sun" />
         </button>}
       <button type="button" data-demo-copy={markup || undefined} data-copy-text={source} data-needs-script
-        class="btn btn-ghost btn-sm copy-button pl-2">
+        class="btn btn-ghost btn-sm copy-button max-w-full pl-2 whitespace-normal wrap-anywhere">
         <span class="copy-idle"><span class="icon-copy"></span>Copy {label}</span>
         <span class="copy-done"><span class="icon-check"></span>Copied</span>
       </button>

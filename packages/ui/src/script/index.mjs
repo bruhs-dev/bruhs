@@ -235,7 +235,7 @@ function settle(strays) {
 
 /* ---------------------------------------------------------------- copying */
 
-/** The clock of each button that says it has copied, so a second press starts it over. */
+/** The current copy attempt and feedback timer for each button. */
 const said = new WeakMap();
 
 /** Says something to a screen reader alone, inside the open dialog if there is one: what is behind it is not read. */
@@ -256,6 +256,13 @@ function tell(words) {
  * `bruhs:copy`. No text at all is a failure like any other, and what the clipboard holds is left there.
  */
 export async function copy(text, button) {
+  // A slower write can finish after a retry. Only the newest attempt owns the button and its announcements.
+  const attempt = {};
+  if (button) {
+    clearTimeout(said.get(button)?.timer);
+    said.set(button, attempt);
+    button.removeAttribute("data-copied");
+  }
   const clipboard = globalThis.navigator?.clipboard;
   const late = typeof text !== "string" && clipboard?.write && window.ClipboardItem;
   let ok = true;
@@ -267,12 +274,12 @@ export async function copy(text, button) {
     ok = false;
   }
   if (!button) return ok;
-  if (ok) {
-    clearTimeout(said.get(button));
-    button.setAttribute("data-copied", "");
-    said.set(button, setTimeout(() => button.removeAttribute("data-copied"), 1500));
-  }
   const words = await Promise.resolve(text).catch(() => "");
+  if (said.get(button) !== attempt) return ok;
+  if (ok) {
+    button.setAttribute("data-copied", "");
+    attempt.timer = setTimeout(() => button.removeAttribute("data-copied"), 1500);
+  }
   if (!button.dispatchEvent(new CustomEvent("bruhs:copy", { bubbles: true, cancelable: true, detail: { ok, text: words } }))) return ok;
   if (ok) tell(button.querySelector(".copy-done")?.textContent.trim() || "Copied");
   else {
@@ -336,7 +343,7 @@ const write = (element, name, value) => {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 };
 /** The tabs of a list, or the rows of a menu, that are its own and not those of one nested inside it. */
-const own = (box, selector, group) => [...box.querySelectorAll(selector)].filter((item) => item.closest(group) === box);
+const own = (box, selector, group) => [...box.querySelectorAll(selector)].filter((item) => item.closest(group) === box && !item.closest(OFF));
 
 /* ---------------------------------------------------------------- tabs */
 
@@ -380,6 +387,12 @@ const rowsOf = (menu) => own(menu, ROW, MENU).filter(usable);
 
 /** Up, Down, Home and End move focus among a menu's rows, and a letter jumps to the next row that starts with it. */
 function menuKey(event, menu) {
+  // Closing first restores the invoker. The browser can then Tab past it in either direction.
+  if (event.key === "Tab" && menu.matches('[role="menu"]')) {
+    const popover = menu.closest("[popover]");
+    if (popover?.matches(":popover-open")) popover.hidePopover();
+    return;
+  }
   const field = event.target;
   if (field.matches("textarea, select, [contenteditable]")) return;
   const typing = field.matches("input");
@@ -440,7 +453,11 @@ function sift(palette, keep) {
   // By the attribute, since a row in a list that is hidden is not drawn whatever it holds.
   const any = rows.some((row) => !row.hidden);
   const list = palette.querySelector(".palette-list");
-  if (list) list.hidden = !any;
+  if (list) {
+    list.hidden = !any;
+    const field = fieldOf(palette);
+    if (field?.matches('[role="combobox"]')) write(field, "aria-expanded", String(any));
+  }
   const status = palette.querySelector(".palette-status");
   const says = any || !typed ? "" : `Nothing matches ${typed.slice(0, 40)}.`;
   if (status) status.textContent = says;
@@ -486,12 +503,28 @@ const acts = () => acting.menu?.matches(":popover-open");
 /** Opens the menu a palette's row names, under the row. One menu can serve every row: the app fills it when asked. */
 function actions(event, row) {
   const menu = document.getElementById(row.dataset.actions);
-  if (!menu?.showPopover || !row.dispatchEvent(new CustomEvent("bruhs:actions", { bubbles: true, cancelable: true, detail: { item: row, menu } }))) return;
+  if (!menu?.showPopover || menu.closest(OFF) || !row.dispatchEvent(new CustomEvent("bruhs:actions", { bubbles: true, cancelable: true, detail: { item: row, menu } }))) return;
   event.preventDefault();
   acting = { menu, row };
   menu.showPopover();
   place(menu, row);
   rowsOf(menu)[0]?.focus();
+}
+
+// A tap on a row with actions opens its menu before the app can run the row. The menu can offer the
+// primary command as well, via data-run. A keyboard's Enter still presses the original row directly.
+function onTap(event) {
+  if (!event.isTrusted || event.ctrlKey || event.metaKey || event.defaultPrevented || !matchMedia("(pointer: coarse)").matches) return;
+  const row = from(event, `${PALETTE} ${OPTION}[data-actions][aria-haspopup="menu"]`);
+  if (!row || barred(row)) return;
+  const palette = row.closest(PALETTE);
+  const menu = document.getElementById(row.dataset.actions);
+  if (!menu?.showPopover || menu.closest(OFF)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  mark(palette, row, false);
+  fieldOf(palette)?.focus({ preventScroll: true });
+  actions(event, row);
 }
 
 /* ---------------------------------------------------------------- where a popover opens */
@@ -502,7 +535,7 @@ let opener;
 let pressed;
 
 /** Whether the script places a popover: one that carries the class and was opened by a button, in a browser that can't. */
-const places = (popover) => !CSS.supports("position-area: block-end") && popover.matches(".popover[popover]") && opener?.popoverTargetElement === popover;
+const places = (popover) => !CSS.supports("position-area: block-end") && popover.matches(".popover[popover]") && !popover.closest(OFF) && opener?.popoverTargetElement === popover;
 
 /** The popovers the script has placed, whose placing it takes off again when they close. */
 const placed = new WeakSet();
@@ -517,7 +550,8 @@ function place(popover, by) {
   const over = button.top - 4 - box.height;
   const start = getComputedStyle(popover).direction === "rtl" ? button.right - box.width : button.left;
   const left = start < 0 || start + box.width > wide ? (start < 0 ? button.left : button.right - box.width) : start;
-  Object.assign(popover.style, { positionArea: "none", inset: "auto", margin: "0", top: `${under + box.height > innerHeight && over >= 0 ? over : under}px`, left: `${Math.max(0, Math.min(left, wide - box.width))}px` });
+  const top = under + box.height <= innerHeight ? under : over >= 0 ? over : Math.max(0, innerHeight - box.height);
+  Object.assign(popover.style, { positionArea: "none", inset: "auto", margin: "0", top: `${top}px`, left: `${Math.max(0, Math.min(left, wide - box.width))}px` });
 }
 
 function onBeforeToggle(event) {
@@ -531,7 +565,7 @@ function onBeforeToggle(event) {
 
 function onToggle(event) {
   const popover = event.target;
-  if (!(popover instanceof HTMLElement) || !popover.matches("[popover]")) return;
+  if (!(popover instanceof HTMLElement) || !popover.matches("[popover]") || popover.closest(OFF)) return;
   const mine = popover.hasAttribute("data-placing");
   if (mine) {
     popover.removeAttribute("data-placing");
@@ -550,7 +584,7 @@ function onToggle(event) {
   // script showed, such as a list under a field, and one that opened with focus already inside it, keep theirs.
   if (opener?.popoverTargetElement !== popover || popover.contains(document.activeElement)) return;
   const menu = popover.matches(MENU) ? popover : popover.querySelector(MENU);
-  const rows = menu ? rowsOf(menu) : [];
+  const rows = menu && !menu.closest(OFF) ? rowsOf(menu) : [];
   (rows.find((row) => row.matches('[aria-checked="true"], [aria-selected="true"]')) ?? rows[0])?.focus();
 }
 
@@ -572,6 +606,10 @@ function onClick(event) {
   const menu = from(event, `${PALETTE} [popover]`);
   if (row && !barred(row) && (menu || row.matches(OPTION))) {
     menu?.hidePopover();
+    if (menu && menu === acting.menu && row.hasAttribute("data-run")) {
+      acting.row.click();
+      return;
+    }
     if (!row.hasAttribute("data-keep-open")) palette.close();
     else if (!menu) fieldOf(palette)?.focus();
   }
@@ -672,7 +710,7 @@ function onChange(records) {
       // A dialog opened over the toasts, or one that held them closed: they go where they can be reached.
       if (target.matches("dialog")) settle(document.querySelectorAll(".toaster > .toast"));
     } else if (record.type === "attributes") {
-      if (target.matches("input")) target.indeterminate = target.matches(SOME);
+      if (target.matches("input") && !target.closest(OFF)) target.indeterminate = target.matches(SOME);
     } else {
       // The line for when nothing matches holds no row. An app may write there too, such as that it is loading.
       if (!target.matches?.(".palette-status")) redrawn.add(target.closest?.(`${PALETTE}[open]`));
@@ -680,8 +718,8 @@ function onChange(records) {
       for (const node of record.removedNodes) if (node instanceof Element) settle(node.querySelectorAll(".toast"));
       for (const node of record.addedNodes) {
         if (!(node instanceof Element)) continue;
-        if (node.matches(SOME)) node.indeterminate = true;
-        for (const box of node.querySelectorAll(SOME)) box.indeterminate = true;
+        if (node.matches(SOME) && !node.closest(OFF)) node.indeterminate = true;
+        markMixed(node);
       }
     }
   }
@@ -691,7 +729,12 @@ function onChange(records) {
   for (const palette of redrawn) if (palette && !palette.closest(OFF)) (palette.matches("[data-filter]") ? sift : remark)(palette, true);
 }
 
+function markMixed(root) {
+  for (const box of root.querySelectorAll(SOME)) if (!box.closest(OFF)) box.indeterminate = true;
+}
+
 function start() {
+  document.addEventListener("click", onTap, true);
   document.addEventListener("click", onClick);
   document.addEventListener("keydown", onKeydown);
   document.addEventListener("pointerdown", (event) => {
@@ -719,7 +762,7 @@ function start() {
       for (const made of document.querySelectorAll(".toast")) made.dispatchEvent(new Event("bruhs:clock"));
     });
   }
-  for (const box of document.querySelectorAll(SOME)) box.indeterminate = true;
+  markMixed(document);
   const changes = new MutationObserver(onChange);
   changes.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-indeterminate", "open"] });
   // For a copy of the module that did not start: it asks this one to hear what is waiting to be heard.

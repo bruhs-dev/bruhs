@@ -589,7 +589,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.doesNotMatch(open, /\sdata-filter(?=[\s=>])/);
     for (const part of ['<div class="palette-field">', 'id="search-results"', 'class="palette-keys"']) assert.ok(search.includes(part), part);
     const list = search.match(/<div\b[^>]*\sid="search-results"[^>]*>/)[0];
-    assert.deepEqual([attribute(list, "class"), attribute(list, "role")], ["palette-list", "listbox"]);
+    assert.deepEqual([attribute(list, "class"), attribute(list, "role")], ["palette-list @container", "listbox"]);
     const status = search.match(/<div\b[^>]*\sdata-search-status(?=[\s=>])[^>]*>/)[0];
     assert.ok(attribute(status, "class").split(" ").includes("palette-status"));
     // No row class of the site's own is left, with a height for a finger written by hand.
@@ -1716,7 +1716,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     // The sections they sit in.
     assert.match(sectionOf("how-to-load-it"), /data-copy-text="import &quot;@bruhs\/theme\/script&quot;;"/);
     // And the limit it is held to.
-    assert.match(text(sectionOf("how-to-load-it")), /7 KB compressed/);
+    assert.match(text(sectionOf("how-to-load-it")), /8 KB compressed/);
   });
 
   test("lists the keys as keys, by what they work in, in the guide's words", () => {

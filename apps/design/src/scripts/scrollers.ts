@@ -38,8 +38,8 @@ function indicator(box: HTMLElement): () => void {
 }
 
 function settle(box: HTMLElement): void {
-  // Live demos supply their own focus targets. Their source must remain unchanged.
-  if (box.closest("[data-demo-preview]")) return;
+  // Leave demo controls alone. A wide code example needs the same keyboard access as the guide.
+  if (box.closest("[data-demo-preview]") && !box.matches("pre.code-block")) return;
   const overflows = /auto|scroll/.test(getComputedStyle(box).overflowX) && box.scrollWidth > box.clientWidth + 1;
   // Something inside that takes focus already brings the keyboard in.
   const needs = overflows && !box.querySelector(FOCUSABLE);
@@ -61,6 +61,16 @@ function settle(box: HTMLElement): void {
     }
   }
 }
+
+// Some engines focus a scrolling pre but still send arrows to the page.
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const box = event.target;
+  if (!(box instanceof HTMLElement) || !box.matches("pre[data-scroll-focus]")) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  box.scrollBy({ left: (event.key === "ArrowRight" ? 1 : -1) * box.clientWidth / 2 });
+});
 
 function bind(): void {
   if (!("ResizeObserver" in window)) return;

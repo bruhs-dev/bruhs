@@ -18,7 +18,7 @@ It acts on the markup the table below names, wherever that is on the page: any t
 | Shows a checkbox as partly chosen | `input[data-indeterminate]` |
 | Makes a toast, and queues it | `toast()` |
 | Waits for something to leave | `leave()` |
-| Opens the menu of what else a palette's row can do | `[role="option"][data-actions]` in a `dialog.palette`. It names the menu's `id`. |
+| Opens the menu of what else a palette's row can do | `[role="option"][data-actions]` in a `dialog.palette`. It names the menu's `id`. Add `aria-haspopup="menu"` to open it on tap and `data-run` to a menu item that runs the row. |
 | Copies text, says "Copied" on the button, and says when it couldn't | `[data-copy-text]` and `[data-copy-from]` |
 | Copies text the app has, or a promise of it | `copy()` |
 | Puts away a tooltip on Escape | `.tooltip`, inside the element that shows it |
@@ -43,7 +43,7 @@ if (await copy(link)) note.textContent = "Copied";
 
 `toast()` is section 10.26 of the guide. `leave()` sets `data-leaving` on an element and waits for its animations to end, and no longer than they last. With nothing to play, as for someone who asked for reduced motion, it is over at once.
 
-The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`, `data-copied` and `data-tooltip-off`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
+The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-expanded`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`, `data-copied` and `data-tooltip-off`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
 
 It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone. To refuse a press, call `preventDefault()` on it. The script never draws a component, holds an app's data, fetches, or styles anything.
 
@@ -71,15 +71,15 @@ There is no global. A page with no build calls `toast()` from a module of its ow
 </script>
 ```
 
-It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 7 KB compressed.
+It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 8 KB compressed.
 
 ## The keys
 
 | In | Keys | What they do |
 |---|---|---|
 | Tabs | Left, Right, Home, End | Choose the tab before, the tab after, the first or the last, and move focus to it. Left and Right go round at each end, and change places in a list that reads right to left. A tab that can't be chosen is passed over. |
-| A menu or a list | Down, Up, Home, End, a letter | Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types. |
-| A command palette | Down, Up, Enter, Right, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. Right opens the marked row's actions, where it has some, and Left goes back. |
+| A menu or a list | Down, Up, Home, End, a letter | Move focus among the rows that can be used. A letter goes to the next row that starts with it. Tab or Shift+Tab closes a popover menu. In a field, Down and Up go to the rows. |
+| A command palette | Down, Up, Enter, Right, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. Right opens the marked row's actions and Left goes back. Tap a row marked with a menu to open its actions. |
 | Toasts | F8 | Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. F8 again goes back. |
 
 Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are. Escape also puts away a tooltip, which is the script's doing.

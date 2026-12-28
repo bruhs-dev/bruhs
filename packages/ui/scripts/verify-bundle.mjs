@@ -10,9 +10,9 @@ import { shipped } from "./script-file.mjs";
 
 const css = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
 
-// The optional script ships as one file, which is the module without its comments. It is held to 6 KB compressed:
+// The optional script ships as one file, which is the module without its comments. It is held to 8 KB compressed:
 // every page that loads it pays that, whatever it uses.
-const SCRIPT_LIMIT = 7168;
+const SCRIPT_LIMIT = 8192;
 const script = readFileSync(new URL("../dist/bruhs.js", import.meta.url));
 if (script.toString() !== shipped(readFileSync(new URL("../src/script/index.mjs", import.meta.url), "utf8"))) {
   console.error("dist/bruhs.js is not what src/script/index.mjs ships as. Run scripts/build-script.mjs (the build script does).");

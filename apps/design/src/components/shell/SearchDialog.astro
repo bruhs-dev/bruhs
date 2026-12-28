@@ -34,7 +34,7 @@
       </button>
     </form>
   </div>
-  <div id="search-results" data-search-results role="listbox" aria-label="Results" class="palette-list"></div>
+  <div id="search-results" data-search-results role="listbox" aria-label="Results" class="palette-list @container"></div>
   <div data-search-said role="status" class="sr-only"></div>
   {/* Words, and a button to try again when the index could not be fetched. Empty, it takes no room. */}
   <div data-search-status role="status" class="palette-status flex flex-wrap items-center gap-3 empty:hidden"></div>
@@ -44,7 +44,7 @@
     <span data-search-actions-hint hidden><kbd class="kbd">→</kbd>Actions</span>
     <span class="ml-auto">Copies as <span data-search-format class="text-fg">Class</span></span>
   </div>
-  <div id="search-actions" data-search-actions popover role="menu" aria-label="Actions" class="popover w-96 max-w-[calc(100vw-2rem)]"></div>
+  <div id="search-actions" data-search-actions popover role="menu" aria-label="Actions" class="popover @container w-96 max-w-[calc(100vw-2rem)]"></div>
   {/* The marks a row starts with, copied into rows by the script. */}
   <template data-search-marks>
     <span data-mark="class" class="text-fg-tertiary"><span class="icon-code"></span></span>
@@ -52,9 +52,9 @@
     <span data-mark="icon" class="text-fg-secondary"><span data-draw="16"></span></span>
     <span data-mark="section" class="text-fg-tertiary"><span class="icon-hash"></span></span>
     <span data-mark="page" class="text-fg-tertiary"><span class="icon-file-text"></span></span>
-    <span data-mark="open" class="text-fg-secondary"><span class="icon-arrow-right"></span></span>
+    <span data-mark="actions" aria-hidden="true" class="hidden pointer-coarse:block text-fg-secondary"><span class="icon-dots-three"></span></span>
     <span data-mark="copied" class="text-status-normal"><span class="icon-check"></span></span>
     {/* The keys that open a row's page from the field, shown on that action. */}
-    <span data-mark="open-keys" aria-hidden="true" class="ml-auto flex shrink-0 gap-0.5 pl-3"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">Enter</kbd></span>
+    <span data-mark="open-keys" aria-hidden="true" class="ml-auto pointer-coarse:hidden flex shrink-0 gap-0.5 pl-3"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">Enter</kbd></span>
   </template>
 </dialog>

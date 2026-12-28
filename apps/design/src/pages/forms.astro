@@ -200,10 +200,6 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
     <span>When the disk is nearly full<span class="field-help">Under 10% free.</span></span>
   </label>
   <label class="choice">
-    <input type="checkbox" name="folders" class="checkbox" data-indeterminate />
-    <span>For every folder</span>
-  </label>
-  <label class="choice">
     <input type="checkbox" name="weekly" class="checkbox" disabled />
     <span>With a summary each week</span>
   </label>
@@ -212,8 +208,28 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
       <p class={after}>
         A checkbox that stands for a group shows a bar when only some of the group is chosen.
         HTML has no attribute for that, so mark the box <code class="code-inline">data-indeterminate</code>.
-        The theme's script shows such a box partly chosen for as long as it carries the mark.
+        The script sets the mixed state when the box appears or the attribute changes. A click clears the native mixed state. Update the group and its mark together on change.
       </p>
+      <Demo
+        still
+        previewClass={stack}
+        code={`<fieldset class="field" id="folders">
+  <legend>Scan folders</legend>
+  <label class="choice"><input type="checkbox" class="checkbox" name="all" data-indeterminate />Every folder</label>
+  <label class="choice"><input type="checkbox" class="checkbox" name="folder" value="desktop" checked />Desktop</label>
+  <label class="choice"><input type="checkbox" class="checkbox" name="folder" value="downloads" />Downloads</label>
+</fieldset>`}
+        script={`const folders = document.querySelector("#folders");
+const all = folders.querySelector("[name=all]");
+const items = [...folders.querySelectorAll("[name=folder]")];
+folders.addEventListener("change", (event) => {
+  if (event.target === all) {
+    for (const item of items) item.checked = all.checked;
+  }
+  all.checked = items.every(item => item.checked);
+  all.toggleAttribute("data-indeterminate", !all.checked && items.some(item => item.checked));
+});`}
+      />
     </Section>
 
     <Section id="radio">
@@ -285,13 +301,21 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
 
     <Section id="segmented-control">
       <p class={p}>
-        For two to four views, use a segmented control. Match the active state to the role with <code class="code-inline">aria-pressed</code>, <code class="code-inline">aria-selected</code> or <code class="code-inline">aria-checked</code>.
+        For two to four views, use a segmented control. Your app updates the selection. Match the active state to the role with <code class="code-inline">aria-pressed</code>, <code class="code-inline">aria-selected</code> or <code class="code-inline">aria-checked</code>.
       </p>
       <Demo
-        code={`<div class="segmented" role="group" aria-label="View">
+        code={`<div class="segmented" role="group" aria-label="View" id="views">
   <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
   <button type="button" class="segmented-item" aria-pressed="false">Code</button>
 </div>`}
+        script={`const views = document.querySelector("#views");
+views.addEventListener("click", (event) => {
+  const choice = event.target.closest(".segmented-item");
+  if (!choice || choice.matches(':disabled, [aria-disabled="true"]')) return;
+  for (const item of views.querySelectorAll(".segmented-item")) {
+    item.setAttribute("aria-pressed", String(item === choice));
+  }
+});`}
       />
     </Section>
 

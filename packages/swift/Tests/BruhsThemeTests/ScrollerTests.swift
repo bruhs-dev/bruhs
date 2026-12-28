@@ -15,6 +15,12 @@ import Testing
     @MainActor private final class Shown: ObservableObject {
         @Published var id = 0
         @Published var isEmpty = false
+        @Published var inset: CGFloat = 6
+    }
+
+    private struct Resized: View {
+        @ObservedObject var shown: Shown
+        var body: some View { ScrollView { Rows() }.bruhsScrollers(inset: shown.inset) }
     }
 
     private struct Replaced: View {
@@ -77,6 +83,29 @@ import Testing
         #expect(found.count == 1)
         #expect(found.first?.verticalScroller is BruhsScroller)
         #expect(found.first?.scrollerInsets.top == 6)
+    }
+
+    @Test func changingInsetsUpdatesTheSameScrollView() async throws {
+        let shown = Shown()
+        var first: NSScrollView?
+        let views = try await scrollViews(in: Resized(shown: shown), after: [
+            {
+                #expect(first?.scrollerInsets.top == 6)
+                shown.inset = 12
+            },
+            {
+                #expect(first?.scrollerInsets.top == 12)
+                shown.inset = 0
+            }
+        ]) { views in
+            guard let view = views.first, self.isStyled(view) else { return false }
+            if first == nil { first = view }
+            return view.scrollerInsets.top == shown.inset
+        }
+        let view = try #require(views.first)
+        #expect(view === first)
+        #expect(view.scrollerInsets.top == 0)
+        #expect(view.scrollerInsets.right == 0)
     }
 
     @Test func soDoesAFormWhichHasNoContentToPutItOn() async throws {

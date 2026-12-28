@@ -20,7 +20,7 @@ public final class BruhsScroller: NSScroller {
     public static func install(in scrollView: NSScrollView, inset: CGFloat = 0) {
         if !(scrollView.verticalScroller is BruhsScroller) { scrollView.verticalScroller = BruhsScroller() }
         if !(scrollView.horizontalScroller is BruhsScroller) { scrollView.horizontalScroller = BruhsScroller() }
-        if inset > 0 { scrollView.scrollerInsets = NSEdgeInsets(top: inset, left: 0, bottom: inset, right: inset / 2) }
+        scrollView.scrollerInsets = NSEdgeInsets(top: inset, left: 0, bottom: inset, right: inset / 2)
     }
 
     override public func updateTrackingAreas() {
@@ -62,7 +62,11 @@ private struct BruhsScrollerProbe: NSViewRepresentable {
     let inset: CGFloat
 
     final class Probe: NSView {
-        var inset: CGFloat = 0
+        var inset: CGFloat = 0 {
+            didSet {
+                if inset != oldValue, let styled { BruhsScroller.install(in: styled, inset: inset) }
+            }
+        }
         private weak var styled: NSScrollView?
 
         override func viewDidMoveToWindow() {
@@ -126,5 +130,5 @@ private struct BruhsScrollerProbe: NSViewRepresentable {
         return probe
     }
 
-    func updateNSView(_ view: Probe, context: Context) {}
+    func updateNSView(_ view: Probe, context: Context) { view.inset = inset }
 }

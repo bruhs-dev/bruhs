@@ -29,7 +29,7 @@ BruhsType.scale = { TextSize.shared.size($0) }
 | `BruhsBadge` | A kind, a version or a count, in the web theme's soft neutral badge |
 | `.bruhsSoft`, `.bruhsGhost`, `.bruhsSoftDanger` | Button tones for content. Toolbars and menus keep standard buttons |
 | `bruhsWell()` | A recessed surface: one tone step and a hairline |
-| `BruhsSidePanel` | A card of details beside the content, which the user resizes and closes |
+| `BruhsSidePanel` | A card of details beside the content, resized by dragging, with the arrow keys or with VoiceOver |
 | `BruhsScroller`, `bruhsScrollers()` | Scroll bars in the web theme's style |
 | `BruhsSkeleton` | A placeholder shaped like the content, for a wait of unknown length |
 
@@ -65,7 +65,7 @@ Change a role in `semantic.ts`, not in Swift. `scripts/verify-tokens.mjs` checks
 
 Follow the system appearance. The roles already resolve for light, dark and Increase Contrast, so don't force dark mode.
 
-Paint windows and panels with `canvas`, under the toolbar too: set the window's `backgroundColor` to `BruhsNSColor.canvas`, set `titlebarAppearsTransparent` so macOS doesn't paint its gray band behind the toolbar, and keep content views transparent. Show a side panel of details only while something is selected. Make it a card on `surface`, with `lychee` corners and a hairline ring, inset 12 pt from the window's edges and from the toolbar so toolbar items never sit on it. Avoid SwiftUI's `.inspector`: macOS 26 draws it as a glass panel joined to the window's edge, with one rounded corner that shows as a notch against the canvas. `BruhsSidePanel` is a replacement that the user can resize and close. A menu bar popover takes the canvas edge to edge: turn on `hasFullSizeContent` so its arrow is part of the content, and size the popover to the panel plus the safe-area insets it reports.
+Paint windows and panels with `canvas`, under the toolbar too: set the window's `backgroundColor` to `BruhsNSColor.canvas`, set `titlebarAppearsTransparent` so macOS doesn't paint its gray band behind the toolbar, and keep content views transparent. Show a side panel of details only while something is selected. Make it a card on `surface`, with `lychee` corners and a hairline ring, inset 12 pt from the window's edges and from the toolbar so toolbar items never sit on it. Avoid SwiftUI's `.inspector`: macOS 26 draws it as a glass panel joined to the window's edge, with one rounded corner that shows as a notch against the canvas. `BruhsSidePanel` is a replacement that the user can resize and close. Focus the leading edge and use Left or Right to resize by 10 points. With VoiceOver, adjust Panel width. A menu bar popover takes the canvas edge to edge: turn on `hasFullSizeContent` so its arrow is part of the content, and size the popover to the panel plus the safe-area insets it reports.
 
 Tint SwiftUI controls with `.tint(BruhsColor.accent)` at each window's root. The user's accent color still marks focus and menus.
 

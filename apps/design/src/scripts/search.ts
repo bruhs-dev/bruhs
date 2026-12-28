@@ -17,9 +17,8 @@ import { copyMessage, FORMAT_LABELS, type FormatId, FORMATS, pick } from "@/site
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
 
 const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", icon: "Icons", section: "Sections", page: "Pages" };
-// A row is the theme's, with its name set as code. It takes its height from the theme and from what it holds, which
-// under a finger is a 44px link to the row's page, so it pads nothing above or below.
-const row = "menu-item py-0 text-code";
+// The theme supplies a minimum row height for both a mouse and a finger.
+const row = "menu-item py-0 text-code @max-xs:flex-wrap @max-xs:py-1 @max-xs:gap-y-0";
 
 let index: Promise<SearchRecord[]> | undefined;
 let records: SearchRecord[] | undefined;
@@ -147,6 +146,7 @@ function render(groups: SearchGroup[], query: string): void {
       if (record.c) {
         option.setAttribute("data-keep-open", "");
         option.dataset.actions = "search-actions";
+        option.setAttribute("aria-haspopup", "menu");
       }
       const lead = document.createElement("span");
       lead.className = "flex w-4 shrink-0 justify-center";
@@ -160,22 +160,13 @@ function render(groups: SearchGroup[], query: string): void {
       const picture = record.k === "icon" ? lead.querySelector<HTMLElement>("[data-draw]") : null;
       if (picture) picture.dataset.iconDrawing = record.n;
       const name = document.createElement("span");
-      name.className = "min-w-0 truncate";
+      name.className = "min-w-0 flex-1 wrap-anywhere @xs:truncate";
       name.append(highlighted(record.n, query));
       const side = document.createElement("span");
-      side.className = "ml-auto shrink-0 truncate pl-3 text-label-sm text-fg-secondary";
+      side.className = "ml-auto shrink-0 pl-3 text-label-sm text-fg-secondary @xs:max-w-1/2 @xs:truncate @max-xs:order-last @max-xs:w-full @max-xs:pl-0 @max-xs:wrap-anywhere";
       side.dataset.side = "";
       option.append(lead, name, side);
-      if (record.c) {
-        // A token or a class copies on a press. This goes to its page: the only way there by touch.
-        const open = document.createElement("a");
-        open.href = record.u;
-        open.className = "grid size-11 shrink-0 place-items-center rounded-grape pointer-fine:hidden";
-        open.setAttribute("aria-label", `Open ${record.n} on ${record.h}`);
-        open.dataset.searchGo = "";
-        open.append(mark("open"));
-        option.append(open);
-      }
+      if (record.c) option.append(mark("actions"));
       built.push(option);
       at += 1;
     }
@@ -249,10 +240,10 @@ function fill(menu: HTMLElement, record: SearchRecord): void {
   const item = (words: string, side: Node | string): HTMLButtonElement => {
     const made = document.createElement("button");
     made.type = "button";
-    made.className = "menu-item";
+    made.className = "menu-item @max-xs:flex-wrap @max-xs:gap-y-0";
     made.setAttribute("role", "menuitem");
     const says = document.createElement("span");
-    says.className = "shrink-0";
+    says.className = "min-w-0 shrink-0 @xs:max-w-2/3";
     says.textContent = words;
     made.append(says, side);
     return made;
@@ -260,7 +251,7 @@ function fill(menu: HTMLElement, record: SearchRecord): void {
   const formats = [first, ...FORMATS.filter((format) => format !== first && held[format] !== undefined)];
   const rows = formats.map((format) => {
     const text = document.createElement("span");
-    text.className = "ml-auto min-w-0 truncate pl-3 text-code-sm text-fg-secondary";
+    text.className = "ml-auto min-w-0 text-code-sm text-fg-secondary @xs:truncate @xs:pl-3 @max-xs:w-full @max-xs:wrap-anywhere";
     text.textContent = held[format] ?? "";
     const made = item(`Copy ${FORMAT_LABELS[format]}`, text);
     made.dataset.searchCopy = format;
@@ -312,7 +303,6 @@ document.addEventListener("click", (event) => {
   const dialog = part<HTMLDialogElement>("dialog");
   // A press on the backdrop lands on the dialog itself.
   if (target === dialog) return close();
-  if (target.closest("[data-search-go]")) return close();
   // One of the marked row's actions. The theme's script has put the menu away, and for its page the search with it.
   const action = target.closest<HTMLElement>("[data-search-copy], [data-search-visit]");
   if (action) {

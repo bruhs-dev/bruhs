@@ -26,7 +26,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("click", (event) => {
   const row = event.target instanceof Element ? event.target.closest('[data-demo-preview] .palette :is([role="option"], [role="menuitem"])') : null;
   const words = [...(row?.childNodes ?? [])].find((node) => node.nodeType === Node.TEXT_NODE)?.textContent?.trim();
-  if (row && words) toast(`You chose ${words}`, { icon: row.querySelector("span")?.className });
+  if (row && words && !row.hasAttribute("data-run")) toast(`You chose ${words}`, { icon: row.querySelector("span")?.className });
 });
 
 document.addEventListener("click", (event) => {
@@ -74,6 +74,19 @@ document.addEventListener("click", (event) => {
     return way === "ascending" ? order : -order;
   });
   body.append(...rows);
+});
+
+/** Keep the parent in sync when just some folders are chosen. */
+document.addEventListener("change", (event) => {
+  const folders = event.target instanceof HTMLInputElement ? event.target.closest("[data-demo-preview] #folders") : null;
+  const all = folders?.querySelector<HTMLInputElement>("[name=all]");
+  if (!folders || !all) return;
+  const items = [...folders.querySelectorAll<HTMLInputElement>("[name=folder]")];
+  if (event.target === all) {
+    for (const item of items) item.checked = all.checked;
+  }
+  all.checked = items.every((item) => item.checked);
+  all.toggleAttribute("data-indeterminate", !all.checked && items.some((item) => item.checked));
 });
 
 /** A box that chooses its row. */

@@ -27,7 +27,10 @@ private struct SkeletonSurface: NSViewRepresentable {
     let animates: Bool
 
     func makeNSView(context: Context) -> SkeletonView { SkeletonView(radius: radius, animates: animates) }
-    func updateNSView(_ view: SkeletonView, context: Context) { view.setAnimates(animates) }
+    func updateNSView(_ view: SkeletonView, context: Context) {
+        view.layer?.cornerRadius = radius
+        view.setAnimates(animates)
+    }
 }
 
 /// Core Animation fades the highlight without waking SwiftUI for every frame of a long disk scan.

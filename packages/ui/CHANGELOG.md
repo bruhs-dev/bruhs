@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Popover menus close on Tab. A palette option with `data-actions` and `aria-haspopup="menu"` opens its action menu on tap. Include a `data-run` item there to run the main command. Filtering keeps the search field’s expanded state in sync.
+- A copy retry clears stale feedback. Opted-out checkboxes and popovers keep their own state and focus. These changes raise the optional script budget from 7 KB to 8 KB compressed.
+- Tooltips stay open under the pointer. Menus fit small windows and dialog examples wrap their actions.
+
 ## 0.15.0 (2026-12-26)
 
 Controls that line up. A field, a select, a segmented control and a button are now one height, and what the guide has you copy starts on one left edge. Buttons are a little taller than they were, so look at a tight toolbar after you update.

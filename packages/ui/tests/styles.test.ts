@@ -865,7 +865,7 @@ describe("a command palette", () => {
     // Typing makes the list short and long again. With no room held, every row changed width as the bar came and went.
     for (const line of ["min-height: 0;", "flex: 1;", "overflow-y: auto;", "scrollbar-gutter: stable;", "padding: --spacing(2);"]) assert.ok(list.includes(line), line);
     const row = ruleOf(".palette-list .menu-item");
-    for (const line of ["min-height: 2.5rem;", "gap: --spacing(3);", "padding-inline: --spacing(3);", "scroll-margin-block: --spacing(2);"]) assert.ok(row.includes(line), line);
+    for (const line of ["min-height: 2.5rem;", "gap: min(3vw, --spacing(3));", "padding-inline: min(3vw, --spacing(3));", "scroll-margin-block: --spacing(2);"]) assert.ok(row.includes(line), line);
     // More specific than the row's own rule for a finger, so it is said again there.
     assert.ok(coarseRule(".palette-list .menu-item").includes("min-height: 2.75rem;"));
   });

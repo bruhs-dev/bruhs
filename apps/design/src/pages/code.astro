@@ -16,10 +16,23 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
     <Section id="code-block">
       <p class={p}>
         Add <code class="code-inline">code-block</code> to <code class="code-inline">&lt;pre&gt;</code> for a recessed background and horizontal scrolling.
-        Remove the syntax highlighter's background so the block's background shows.
+        Remove the syntax highlighter's background so the block's background shows. Make wide blocks focusable so the arrow keys can scroll to the end.
       </p>
       <Demo
         previewClass=""
+        still
+        script={`const block = document.querySelector("pre.code-block");
+new ResizeObserver(() => {
+  if (block.scrollWidth > block.clientWidth) block.tabIndex = 0;
+  else block.removeAttribute("tabindex");
+}).observe(block);
+
+block.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  block.scrollLeft += (event.key === "ArrowRight" ? 1 : -1) * block.clientWidth / 2;
+});`}
         code={`<pre class="code-block"><code>import "@bruhs/theme/styles/index.css";
 
 const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}

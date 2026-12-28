@@ -117,7 +117,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
           </p>
         )}
 
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <button
             type="button"
             onClick={close}
