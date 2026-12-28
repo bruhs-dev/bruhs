@@ -87,20 +87,105 @@ export function decodeSave(raw: string | null): Save {
   }
 }
 
-export function loadSave(): Save {
-  try {
-    return decodeSave(localStorage.getItem(SAVE_KEY));
-  } catch {
-    return emptySave();
-  }
+export function sameDaySave(a: DaySave | undefined, b: DaySave | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.solved === b.solved &&
+    a.late === b.late &&
+    a.hints === b.hints &&
+    a.elapsedMs === b.elapsedMs &&
+    a.cells.length === b.cells.length &&
+    a.cells.every((v, i) => v === b.cells[i])
+  );
 }
 
-export function writeSave(save: Save): void {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch {
-    // Ignore storage quota or private-mode errors so gameplay never breaks.
+/** One session per tab. Keep gestures responsive while waiting for the shared save lock. */
+export function createSaveSession(storage?: Pick<Storage, "getItem" | "setItem">) {
+  let memoryOnly = false;
+  function read(fallback: Save): Save {
+    if (memoryOnly) return fallback;
+    try {
+      return decodeSave((storage ?? localStorage).getItem(SAVE_KEY));
+    } catch {
+      memoryOnly = true;
+      return fallback;
+    }
   }
+
+  let base = read(emptySave());
+  let snapshot = base;
+  let pending: Promise<void> | undefined;
+  let pendingPrefs: Partial<SavePrefs> = {};
+  const pendingDays = new Set<number>();
+  const listeners = new Set<() => void>();
+
+  function publish(next: Save) {
+    snapshot = next;
+    for (const listener of listeners) listener();
+  }
+
+  function refresh() {
+    // A pending commit reads the latest save itself. Keep its original comparison base.
+    if (pending) return;
+    base = read(base);
+    publish(base);
+  }
+
+  function commit() {
+    const latest = read(base);
+    const next = { ...latest, days: { ...latest.days }, prefs: { ...latest.prefs, ...pendingPrefs } };
+    let changed = Object.keys(pendingPrefs).length > 0;
+    for (const day of pendingDays) {
+      // First writer wins for a day. Never combine two boards or replay a stale undo/clear.
+      if (!sameDaySave(base.days[day], latest.days[day])) continue;
+      next.days[day] = snapshot.days[day]!;
+      changed = true;
+    }
+    if (changed && !memoryOnly) {
+      try {
+        (storage ?? localStorage).setItem(SAVE_KEY, JSON.stringify(next));
+      } catch {
+        // Quota and private-mode failures should still allow play in this tab.
+        memoryOnly = true;
+      }
+    }
+    pendingDays.clear();
+    pendingPrefs = {};
+    pending = undefined;
+    base = next;
+    publish(next);
+  }
+
+  function schedule(next: Save) {
+    // Coalesce edits made before the lock is granted (e.g. multiple cells in one drag).
+    pending ??= Promise.resolve()
+      .then(() => (memoryOnly || !navigator.locks ? commit() : navigator.locks.request(SAVE_KEY, commit)))
+      .catch((error: unknown) => {
+        // A denied lock request can still use the same read/compare/write fallback.
+        if (!pending) throw error;
+        commit();
+      });
+    publish(next);
+    return pending;
+  }
+
+  return {
+    getSnapshot: () => snapshot,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    refresh,
+    updateDay(day: number, record: DaySave) {
+      pendingDays.add(day);
+      return schedule({ ...snapshot, days: { ...snapshot.days, [day]: record } });
+    },
+    updatePref<K extends keyof SavePrefs>(key: K, value: SavePrefs[K]) {
+      pendingPrefs[key] = value;
+      return schedule({ ...snapshot, prefs: { ...snapshot.prefs, [key]: value } });
+    },
+  };
 }
 
 /** Days in a row solved on their own day, ending today (or yesterday if today isn't finished yet). */

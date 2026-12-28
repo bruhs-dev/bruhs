@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BIOMES, type BiomeKey } from "../game/biomes.ts";
 import { clock, dayNumber, isWeekend, months, shortDate, untilTomorrow } from "../game/calendar.ts";
 import type { Puzzle } from "../game/generator.ts";
@@ -14,13 +14,14 @@ import {
 } from "../game/rules.ts";
 import {
   bestStreak,
+  createSaveSession,
+  type DaySave,
   flattenBoard,
   inflateBoard,
-  loadSave,
-  type Save,
+  sameDaySave,
+  SAVE_KEY,
   streak,
   totalSolved,
-  writeSave,
 } from "../game/save.ts";
 import { puzzleForDay } from "../game/seeds.ts";
 import {
@@ -74,17 +75,20 @@ export default function Orchard({ inks }: Props) {
 
   const [today, setToday] = useState<number>(() => Math.max(1, dayNumber(new Date())));
   const [day, setDay] = useState<number>(() => initialDay(Math.max(1, dayNumber(new Date()))));
-  const [save, setSave] = useState<Save>(() => loadSave());
+  const [session] = useState(() => createSaveSession());
+  const { updatePref } = session;
+  const save = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const puzzle: Puzzle = useMemo(() => puzzleForDay(day), [day]);
-
-  const [board, setBoard] = useState<BoardState>(() => {
-    const rec = save.days[String(day)];
-    return (rec ? inflateBoard(rec.cells, puzzle.n) : null) ?? emptyBoard(puzzle.n);
-  });
+  const record = save.days[day];
+  const board = useMemo(
+    () => (record ? inflateBoard(record.cells, puzzle.n) : null) ?? emptyBoard(puzzle.n),
+    [record, puzzle.n],
+  );
+  const displayed = useRef<{ day: number; record: DaySave | undefined } | null>(null);
   const [history, setHistory] = useState<BoardState[]>([]);
-  const [solved, setSolved] = useState<boolean>(() => Boolean(save.days[String(day)]?.solved));
-  const [elapsedMs, setElapsedMs] = useState<number>(() => save.days[String(day)]?.elapsedMs ?? 0);
-  const [hintsUsed, setHintsUsed] = useState<number>(() => save.days[String(day)]?.hints ?? 0);
+  const solved = Boolean(record?.solved);
+  const [elapsedMs, setElapsedMs] = useState<number>(() => record?.elapsedMs ?? 0);
+  const hintsUsed = record?.hints ?? 0;
   const [statusNote, setStatusNote] = useState<{ text: string; tone: "" | "err" | "ok" | "hint" } | null>(null);
   const [highlightPatch, setHighlightPatch] = useState<number>(-1);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
@@ -139,17 +143,26 @@ export default function Orchard({ inks }: Props) {
     terrainRef.current = buildTerrain(puzzle);
   }, [puzzle]);
 
-  // Load saved state whenever `day` changes.
   useEffect(() => {
-    const currentSave = loadSave();
-    setSave(currentSave);
-    const rec = currentSave.days[String(day)];
-    const restored = (rec ? inflateBoard(rec.cells, puzzle.n) : null) ?? emptyBoard(puzzle.n);
-    setBoard(restored);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SAVE_KEY || event.key === null) session.refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", session.refresh);
+    session.refresh();
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", session.refresh);
+    };
+  }, [session]);
+
+  // Only switching days or adopting a remote board invalidates local undo and gestures.
+  useLayoutEffect(() => {
+    if (displayed.current?.day === day && sameDaySave(displayed.current.record, record)) return;
+    displayed.current = { day, record };
+    dragRef.current.active = false;
     setHistory([]);
-    setSolved(Boolean(rec?.solved));
-    setElapsedMs(rec?.elapsedMs ?? 0);
-    setHintsUsed(rec?.hints ?? 0);
+    setElapsedMs(record?.elapsedMs ?? 0);
     setStatusNote(null);
     setCopied(false);
     setHighlightPatch(-1);
@@ -157,10 +170,10 @@ export default function Orchard({ inks }: Props) {
     animsRef.current.clear();
     particlesRef.current = [];
     focusRef.current = [0, 0];
-    baseElapsedRef.current = rec?.elapsedMs ?? 0;
+    baseElapsedRef.current = record?.elapsedMs ?? 0;
     sessionStartRef.current = 0;
-    winTimeRef.current = rec?.solved ? performance.now() - 2000 : 0;
-  }, [day, puzzle.n]);
+    winTimeRef.current = record?.solved ? performance.now() - 2000 : 0;
+  }, [day, record]);
 
   // Midnight rollover check and countdown timer.
   useEffect(() => {
@@ -236,36 +249,19 @@ export default function Orchard({ inks }: Props) {
   }, []);
 
   const persistDay = useCallback(
-    (nextBoard: BoardState, nextSolved: boolean, nextElapsed: number, nextHints: number, nextPrefs?: Save["prefs"]) => {
-      setSave((prev) => {
-        const next: Save = {
-          v: 1,
-          prefs: nextPrefs ?? prev.prefs,
-          days: {
-            ...prev.days,
-            [String(day)]: {
-              cells: flattenBoard(nextBoard),
-              elapsedMs: Math.round(nextElapsed),
-              hints: nextHints,
-              solved: nextSolved,
-              late: day < today,
-            },
-          },
-        };
-        writeSave(next);
-        return next;
-      });
+    (nextBoard: BoardState, nextSolved: boolean, nextElapsed: number, nextHints: number) => {
+      const next = {
+        cells: flattenBoard(nextBoard),
+        elapsedMs: Math.round(nextElapsed),
+        hints: nextHints,
+        solved: nextSolved,
+        late: day < today,
+      };
+      displayed.current = { day, record: next };
+      void session.updateDay(day, next);
     },
-    [day, today],
+    [day, today, session],
   );
-
-  const updatePref = useCallback(<K extends keyof Save["prefs"]>(key: K, value: Save["prefs"][K]) => {
-    setSave((prev) => {
-      const next: Save = { ...prev, prefs: { ...prev.prefs, [key]: value } };
-      writeSave(next);
-      return next;
-    });
-  }, []);
 
   const applyCell = useCallback(
     (r: number, c: number, val: CellValue, { recordUndo = true, playSound = true } = {}) => {
@@ -305,14 +301,12 @@ export default function Orchard({ inks }: Props) {
         sessionStartRef.current > 0 ? baseElapsedRef.current + (now - sessionStartRef.current) : baseElapsedRef.current;
 
       boardRef.current = next;
-      setBoard(next);
 
       if (nextInfo.isWin) {
         solvedRef.current = true;
         winTimeRef.current = now;
         baseElapsedRef.current = currentElapsed;
         sessionStartRef.current = 0;
-        setSolved(true);
         setElapsedMs(currentElapsed);
         setStatusNote({ text: "Every fruit patch has its Bruh.", tone: "ok" });
         if (playSound) sfxWin();
@@ -338,27 +332,21 @@ export default function Orchard({ inks }: Props) {
   );
 
   const undo = useCallback(() => {
-    if (solvedRef.current) return;
-    setHistory((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1]!;
-      boardRef.current = last;
-      setBoard(last);
-      hintCellRef.current = null;
-      setStatusNote(null);
-      sfxErase();
-      persistDay(last, false, elapsedMs, hintsUsed);
-      return prev.slice(0, -1);
-    });
-  }, [elapsedMs, hintsUsed, persistDay]);
+    const last = history.at(-1);
+    if (solvedRef.current || !last) return;
+    setHistory(history.slice(0, -1));
+    boardRef.current = last;
+    hintCellRef.current = null;
+    setStatusNote(null);
+    sfxErase();
+    persistDay(last, false, elapsedMs, hintsUsed);
+  }, [elapsedMs, hintsUsed, history, persistDay]);
 
   const clearBoard = useCallback(() => {
     const clean = emptyBoard(puzzle.n);
     boardRef.current = clean;
     solvedRef.current = false;
-    setBoard(clean);
     setHistory([]);
-    setSolved(false);
     setStatusNote(null);
     setCopied(false);
     hintCellRef.current = null;
@@ -368,7 +356,6 @@ export default function Orchard({ inks }: Props) {
       baseElapsedRef.current = 0;
       sessionStartRef.current = 0;
       setElapsedMs(0);
-      setHintsUsed(0);
       persistDay(clean, false, 0, 0);
     } else {
       persistDay(clean, false, elapsedMs, hintsUsed);
@@ -381,7 +368,6 @@ export default function Orchard({ inks }: Props) {
     const hint = findHint(puzzleRef.current, boardRef.current);
     if (!hint) return;
     const nextHints = hintsUsed + 1;
-    setHintsUsed(nextHints);
     hintCellRef.current = { r: hint.r, c: hint.c, until: performance.now() + 2800 };
     setStatusNote({ text: hint.message, tone: "hint" });
     if (hint.kind === "mistake") sfxConflict();
@@ -432,17 +418,13 @@ export default function Orchard({ inks }: Props) {
       drag.moved = true;
       const [sr, sc] = drag.startCell!;
       if (boardRef.current[sr]![sc] !== 2 && boardRef.current[sr]![sc] !== drag.action) {
-        setHistory((h) => [...h.slice(-79), cloneBoard(boardRef.current)]);
+        applyCell(sr, sc, drag.action);
         drag.pushedUndo = true;
-        applyCell(sr, sc, drag.action, { recordUndo: false, playSound: true });
       }
     }
     if (boardRef.current[r]![c] !== 2 && boardRef.current[r]![c] !== drag.action) {
-      if (!drag.pushedUndo) {
-        setHistory((h) => [...h.slice(-79), cloneBoard(boardRef.current)]);
-        drag.pushedUndo = true;
-      }
-      applyCell(r, c, drag.action, { recordUndo: false, playSound: true });
+      applyCell(r, c, drag.action, { recordUndo: !drag.pushedUndo });
+      drag.pushedUndo = true;
     }
   };
 
