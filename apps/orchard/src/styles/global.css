@@ -23,155 +23,114 @@
   }
 
   .orchard-page {
-    --ink: var(--color-bruh-eye);
-    --soil: var(--color-longan-950);
-    --text-outline:
-      0 2px 0 var(--soil),
-      2px 0 0 var(--soil),
-      -2px 0 0 var(--soil),
-      0 -2px 0 var(--soil),
-      0 3px 0 var(--soil);
-    min-height: 100dvh;
     display: grid;
-    justify-items: center;
-    align-content: start;
-    padding: clamp(16px, 4dvh, 36px) 12px 28px;
-    background: var(--soil);
-    color: var(--color-rambutan-50);
+    grid-template-columns: minmax(0, 432px);
+    justify-content: center;
+    padding: clamp(12px, 10dvh - 66px, 36px) 12px 8px;
   }
 
   .orchard-shell {
-    width: 100%;
-    max-width: 448px;
+    min-width: 0;
     display: grid;
-    gap: 12px;
-  }
-
-  .orchard-top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .orchard-title {
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 2.125rem;
-    line-height: 0.95;
-    color: var(--color-rambutan-50);
-    text-shadow: var(--text-outline);
-  }
-
-  .orchard-sub {
-    margin-top: 4px;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    color: var(--color-rambutan-400);
-  }
-
-  .orchard-stats {
-    display: flex;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-  }
-
-  .orchard-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 9px;
-    background: var(--color-longan-900);
-    border: 2px solid;
-    border-color: var(--color-longan-700) var(--ink) var(--ink) var(--color-longan-700);
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 0.9375rem;
-    line-height: 1;
-    color: var(--color-durian-200);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .orchard-chip[data-kind="count"] {
-    color: var(--color-pandan-300);
-  }
-
-  .orchard-icon-btn {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    background: var(--color-longan-800);
-    color: var(--color-rambutan-100);
-    border: 2px solid;
-    border-color: var(--color-longan-600) var(--ink) var(--ink) var(--color-longan-600);
-    box-shadow: 0 0 0 2px var(--ink);
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 0.9375rem;
-  }
-
-  .orchard-icon-btn:active {
-    border-color: var(--ink) var(--color-longan-600) var(--color-longan-600) var(--ink);
-  }
-
-  .orchard-icon-btn[aria-pressed="false"] {
-    color: var(--color-rambutan-600);
-  }
-
-  .orchard-icon-btn:focus-visible,
-  .orchard-btn:focus-visible,
-  .orchard-mode-btn:focus-visible,
-  .orchard-pill:focus-visible,
-  .orchard-board:focus-visible,
-  .orchard-day-btn:focus-visible {
-    outline: 2px solid var(--color-durian-300);
-    outline-offset: 2px;
-  }
-
-  .orchard-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
     color: var(--color-rambutan-300);
   }
 
-  .orchard-bar-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .orchard-link-btn {
+  .orchard-shell :is(button, a, label) {
+    min-height: 44px;
     cursor: pointer;
-    background: none;
-    border: 0;
-    padding: 2px 4px;
-    font: inherit;
-    color: var(--color-durian-200);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    touch-action: manipulation;
   }
 
-  .orchard-link-btn:focus-visible {
-    outline: 2px solid var(--color-durian-300);
+  .orchard-page :is(button, a, input, canvas):focus-visible {
+    outline: 2px solid var(--color-persimmon-400);
     outline-offset: 2px;
   }
 
-  .orchard-stage {
-    width: 100%;
+  .orchard-top, .orchard-bar, .orchard-foot, .orchard-drawer-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  .orchard-title, .orchard-drawer-head h2 {
+    font: 700 2.25rem/1 var(--font-pixel);
+    color: var(--color-rambutan-50);
+  }
+
+  .orchard-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(1.625rem, 8.5vw, 2.25rem);
+  }
+
+  .orchard-title canvas {
+    width: 36px;
+    height: 42px;
+    image-rendering: pixelated;
+    margin-top: -8px;
+  }
+
+  .orchard-tools {
+    display: flex;
+    margin-right: -8px;
+    margin-left: auto;
+  }
+
+  .orchard-tools button, .orchard-drawer-head button {
+    width: 44px;
     display: grid;
     place-items: center;
+  }
+
+  .orchard-rule {
+    text-wrap: pretty;
+  }
+
+  .orchard-bar, .orchard-sub, .orchard-foot {
+    font-size: 0.75rem;
+    color: var(--color-rambutan-400);
+  }
+
+  .orchard-bar {
+    margin-top: 4px;
+  }
+
+  .orchard-bar-group, .orchard-time, .orchard-foot label, .orchard-foot-links, .orchard-foot a {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .orchard-bar-group:first-child span:first-child, .orchard-time {
+    color: var(--color-rambutan-100);
+  }
+
+  .orchard-time {
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .orchard-bar [data-kind="count"], .orchard-status[data-tone="ok"] {
+    color: var(--color-pandan-300);
+  }
+
+  .orchard-link-btn, .orchard-foot a {
+    color: var(--color-rambutan-300);
+    text-underline-offset: 4px;
   }
 
   .orchard-board {
     display: block;
     width: 100%;
-    max-width: 424px;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 1;
     image-rendering: pixelated;
     touch-action: none;
     cursor: pointer;
@@ -181,71 +140,75 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 5px;
   }
 
-  .orchard-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 8px 4px 6px;
-    cursor: pointer;
-    background: var(--color-longan-900);
-    border: 2px solid var(--color-longan-800);
-    font-size: 0.6875rem;
-    line-height: 1.1;
-    color: var(--color-rambutan-200);
-    transition: border-color var(--duration-blink), background var(--duration-blink), translate var(--duration-blink);
+  .orchard-fruit {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex: 1 0 44px;
+    max-width: 64px;
   }
 
-  .orchard-swatch {
-    width: 8px;
-    height: 8px;
-    flex: none;
-    background: var(--patch-col, var(--color-longan-600));
-    box-shadow: 0 0 0 1px var(--ink);
+  /* Keep the last fruit from wrapping onto a line by itself. */
+  @media (width < 332px) {
+    .orchard-legend {
+      width: min(100%, 216px);
+      justify-self: center;
+    }
   }
 
-  .orchard-pill canvas {
-    width: 14px;
-    height: 14px;
+  @media (width < 376px) {
+    .orchard-legend:has(:nth-child(8)) {
+      width: min(100%, 216px);
+      justify-self: center;
+    }
+  }
+
+  .orchard-fruit canvas {
+    width: 28px;
+    height: 28px;
     image-rendering: pixelated;
-    flex: none;
   }
 
-  .orchard-pill[data-state="done"] {
-    border-color: var(--color-pandan-600);
-    color: var(--color-pandan-200);
-    background: color-mix(in oklab, var(--color-pandan-950) 65%, var(--color-longan-900));
+  .orchard-fruit::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 24px;
+    height: 3px;
+    background: var(--patch-col);
   }
 
-  .orchard-pill[data-state="bad"] {
-    border-color: var(--color-lychee-500);
-    color: var(--color-lychee-200);
-    background: color-mix(in oklab, var(--color-lychee-950) 70%, var(--color-longan-900));
+  .orchard-fruit[data-lit="true"] {
+    background: var(--color-longan-800);
   }
 
-  .orchard-pill[data-lit="true"] {
-    border-color: var(--color-durian-300);
-    translate: 0 -1px;
+  .orchard-fruit[data-lit="true"]::after {
+    width: 100%;
+  }
+
+  .orchard-fruit span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--color-pandan-300);
+  }
+
+  .orchard-fruit[data-state="bad"] span {
+    color: var(--color-lychee-300);
   }
 
   .orchard-status {
-    min-height: 34px;
+    min-height: 2.75em;
     display: grid;
     place-items: center;
     text-align: center;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    color: var(--color-rambutan-300);
+    text-wrap: balance;
   }
 
   .orchard-status[data-tone="err"] {
     color: var(--color-lychee-300);
-  }
-
-  .orchard-status[data-tone="ok"] {
-    color: var(--color-pandan-300);
   }
 
   .orchard-status[data-tone="hint"] {
@@ -253,227 +216,152 @@
   }
 
   .orchard-controls {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 8px;
+    display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .orchard-mode, .orchard-actions {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .orchard-mode {
-    display: grid;
     grid-template-columns: 1fr 1fr;
     background: var(--color-longan-900);
+    border: 1px solid var(--color-longan-700);
     padding: 2px;
-    border: 2px solid var(--ink);
-    box-shadow: inset 0 0 0 1px var(--color-longan-800);
+    font: 700 1.0625rem/1 var(--font-pixel);
   }
 
   .orchard-mode-btn {
-    padding: 8px 10px;
-    min-width: 62px;
-    cursor: pointer;
-    border: 0;
-    background: transparent;
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 0.9375rem;
-    line-height: 1;
-    color: var(--color-rambutan-400);
-    text-align: center;
+    padding-inline: 8px;
   }
 
-  .orchard-mode-btn[aria-pressed="true"] {
-    background: var(--color-durian-500);
-    color: var(--ink);
-    box-shadow: inset 0 2px 0 var(--color-durian-200), inset 0 -2px 0 var(--color-durian-700);
-  }
-
-  .orchard-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+  .orchard-mode-btn[aria-pressed="true"], .orchard-btn[data-tone="primary"] {
+    background: var(--color-persimmon-400);
+    color: var(--color-bruh-eye);
   }
 
   .orchard-btn {
-    --light: var(--color-longan-600);
-    --dark: var(--ink);
-    min-height: 40px;
-    padding: 0 10px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 1rem;
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 12px;
     color: var(--color-rambutan-100);
     background: var(--color-longan-800);
-    border: 2px solid;
-    border-color: var(--light) var(--dark) var(--dark) var(--light);
-    box-shadow: 0 0 0 2px var(--ink);
   }
 
-  .orchard-btn:hover:not(:disabled) {
-    background: var(--color-longan-700);
+  .orchard-actions .orchard-btn {
+    min-width: 44px;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.75rem;
+    padding: 4px;
+    background: transparent;
   }
 
-  .orchard-btn:active:not(:disabled) {
-    border-color: var(--dark) var(--light) var(--light) var(--dark);
-  }
-
-  .orchard-btn:disabled {
-    opacity: 0.4;
+  .orchard-shell button:disabled {
+    color: var(--color-rambutan-600);
     cursor: default;
   }
 
-  .orchard-btn[data-tone="primary"] {
-    --light: var(--color-durian-200);
-    --dark: var(--color-persimmon-700);
-    background: var(--color-persimmon-500);
-    color: var(--ink);
+  .orchard-shell button:active:not(:disabled) {
+    translate: 0 1px;
   }
 
-  .orchard-btn[data-tone="primary"]:hover:not(:disabled) {
-    background: var(--color-persimmon-400);
+  @media (hover: hover) {
+    .orchard-tools button:hover, .orchard-actions button:hover:not(:disabled), .orchard-drawer-head button:hover,
+    .orchard-link-btn:hover, .orchard-foot a:hover, .orchard-mode-btn[aria-pressed="false"]:hover {
+      color: var(--color-persimmon-300);
+    }
+    .orchard-foot a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .orchard-foot {
+    margin-top: 4px;
+    border-top: 1px solid var(--color-longan-800);
+    padding-top: 4px;
+  }
+
+  .orchard-foot label {
+    gap: 8px;
+    color: var(--color-rambutan-300);
+  }
+
+  .orchard-foot :is(a, button) {
+    min-width: 44px;
+  }
+
+  .orchard-foot input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-persimmon-400);
   }
 
   .orchard-win {
-    background: var(--color-longan-900);
-    border: 2px solid;
-    border-color: var(--color-durian-400) var(--ink) var(--ink) var(--color-durian-400);
-    box-shadow: 0 0 0 2px var(--ink);
-    padding: 12px;
     display: grid;
-    gap: 10px;
+    gap: 12px;
+    padding-block: 12px;
   }
 
-  .orchard-win-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .orchard-win-head strong {
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 1.25rem;
-    line-height: 1;
-    color: var(--color-durian-200);
-  }
-
-  .orchard-win-head span {
-    font-size: 0.75rem;
-    color: var(--color-pandan-300);
-  }
-
-  .orchard-share-box {
-    font-size: 0.75rem;
-    line-height: 1.5;
-    white-space: pre;
-    color: var(--color-rambutan-200);
-    background: var(--color-longan-950);
-    padding: 8px 10px;
-    border: 1px solid var(--color-longan-800);
-    overflow-x: auto;
+  .orchard-drawer-head h2 {
+    font-size: 1.5rem;
   }
 
   .orchard-win-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     gap: 8px;
   }
 
-  .orchard-win-actions[data-single="true"] {
-    grid-template-columns: 1fr;
+  .orchard-manual textarea {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    background: var(--color-longan-900);
+    user-select: all;
   }
 
   .orchard-win-next {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     font-size: 0.75rem;
-    text-align: center;
-    color: var(--color-rambutan-400);
     font-variant-numeric: tabular-nums;
   }
 
-  .orchard-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--color-longan-800);
-    font-size: 0.6875rem;
-    color: var(--color-rambutan-500);
+  .orchard-dialog {
+    margin: auto;
+    width: min(420px, 100% - 24px);
+    max-height: 85dvh;
+    background: var(--color-longan-900);
+    border: 1px solid var(--color-longan-700);
+    color: var(--color-rambutan-200);
+    overscroll-behavior: contain;
   }
 
-  .orchard-foot label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    color: var(--color-rambutan-300);
+  .orchard-dialog::backdrop {
+    background: color-mix(in oklab, var(--color-bruh-eye) 80%, transparent);
   }
 
-  .orchard-foot input {
-    accent-color: var(--color-pandan-400);
-  }
-
-  .orchard-foot-links {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .orchard-foot a {
-    color: var(--color-rambutan-300);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .orchard-foot a:focus-visible {
-    outline: 2px solid var(--color-durian-300);
-    outline-offset: 2px;
-  }
-
-  /* Past days panel */
-  .orchard-drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-modal);
+  .orchard-drawer, .orchard-help {
     display: grid;
-    place-items: center;
-    padding: 16px;
-    background: color-mix(in oklab, var(--color-bruh-eye) 75%, transparent);
+    gap: 16px;
   }
 
   .orchard-drawer {
-    width: 100%;
-    max-width: 420px;
-    max-height: 82dvh;
-    overflow-y: auto;
-    background: var(--color-longan-900);
-    border: 2px solid;
-    border-color: var(--color-longan-600) var(--ink) var(--ink) var(--color-longan-600);
-    box-shadow: 0 0 0 2px var(--ink);
-    padding: 16px;
-    display: grid;
-    gap: 14px;
+    padding: 12px 20px 24px;
   }
 
-  .orchard-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .orchard-drawer-head h2 {
-    font-family: var(--font-pixel);
-    font-weight: 700;
-    font-size: 1.5rem;
-    line-height: 1;
-    color: var(--color-rambutan-50);
+  .orchard-help strong {
+    color: var(--color-durian-200);
   }
 
   .orchard-month h3 {
@@ -484,7 +372,7 @@
 
   .orchard-day-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.5rem), 1fr));
     gap: 6px;
   }
 

@@ -43,7 +43,7 @@ Follows [packages/ui/guide/pixel-art.md](../../../packages/ui/guide/pixel-art.md
 - **High contrast on every patch:** Biome midtones sit in `-700`/`-800` ramps (with Durian tuned to golden-olive husk tones) so the bright yellow Bruh (`bruh-base`, `bruhGeometry`) with its `1px` dark ink outline and cast shadow pops cleanly on all 8 patches.
 - **Reactive Bruhs:** Planted Bruhs hop with squash-and-stretch, occasionally blink, subtly turn their eyes toward the hovered/focused tile (`bruhGeometry.faces.left/right`), glare with `strain` face and wobble on conflicts, and celebrate with `joy` face on solve.
 - **Win bloom:** On solve, pegs clear and each patch sprouts its authentic pixel fruit sprite (ported from Longidude's `fruit.ts`) on a clear tile inside its patch—never covering a Bruh's face—while fruit sparks fall.
-- **Colorblind & screen-reader clarity:** Every patch is separated by bold ink walls and listed in an interactive fruit-legend strip showing each fruit's pixel sprite, color bar, name, and completion state; hovering or tapping a legend pill highlights that patch on the board.
+- **Fruit legend.** Each patch has an ink outline on the board and a fruit button below it. Hover or focus a fruit to preview its patch. Select it to keep the patch highlighted. The status line names the fruit and says how many Bruhs it has. Check marks and warning icons distinguish completed patches from duplicates.
 - **Procedural Web Audio:** Zero audio files. Soft wooden tick for pegs, climbing pentatonic pluck for Bruhs 1→8, two-note bonk for conflicts, and a rising arpeggio on solve. Muted cleanly with one button and silent when hidden.
 - **Reduced motion:** Respects `prefers-reduced-motion: reduce` (no hops, wobbles, blinks, or particles).
 
