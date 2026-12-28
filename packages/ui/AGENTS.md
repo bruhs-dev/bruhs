@@ -13,7 +13,7 @@ Bruhs is a personal design system by [bnle.me](https://bnle.me). Use Bruhs with 
 | 17 Writing | The words, numbers and dates |
 | 18 When in doubt | What to check before you ship |
 
-Seven subjects have files of their own beside this one.
+Eight subjects have files of their own beside this one.
 
 | File | Holds |
 |---|---|
@@ -23,6 +23,7 @@ Seven subjects have files of their own beside this one.
 | [Dither](guide/dither.md) | The brand's dots |
 | [Pixel art](guide/pixel-art.md) | Drawing, color, layering and animation on a pixel grid |
 | [Voxel art](guide/voxel-art.md) | Building a character, lighting materials and framing a miniature scene |
+| [Painterly 3D pixel art](guide/painterly-3d-pixel-art.md) | When requested, paint light and motion on a low-poly scene with a fixed pixel grid |
 | [Brand assets](guide/brand-assets.md) | Favicons, the manifest and the logo |
 
 ---

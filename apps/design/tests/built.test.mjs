@@ -939,7 +939,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const fruit = [...region(home, "data-fruit").matchAll(/<a\b[^>]*\shref="\/colors#([a-z]+)"[^>]*>([\s\S]*?)<\/a>/g)];
     assert.deepEqual(fruit.map((match) => match[1]), ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"]);
     for (const [, key, inside] of fruit) assert.ok(inside.includes(`icon-${key}/24`) && text(inside).toLowerCase() === key, key);
-    const rows = [...home.matchAll(/<a\b[^>]*\shref="(\/[a-z-]+)"[^>]*class="[^"]*\blist-row\b/g)].map((match) => match[1]);
+    const rows = [...home.matchAll(/<a\b[^>]*\shref="(\/[a-z0-9-]+)"[^>]*class="[^"]*\blist-row\b/g)].map((match) => match[1]);
     assert.deepEqual(rows, pages.filter((page) => page.group !== "Header" && page.path !== "/").map((page) => page.path));
     // A row for a foundation, a component or the brand has a drawing with something in it.
     for (const group of ["foundations", "components", "brand"]) {

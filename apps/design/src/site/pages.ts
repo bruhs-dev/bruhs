@@ -105,6 +105,16 @@ export const pages: readonly PageEntry[] = [
     renders: ["voxel-art/the-orchard", "voxel-art/a-fruit-tree", "voxel-art/from-pixels-to-voxels", "voxel-art/the-bruh", "voxel-art/light-and-materials", "voxel-art/in-an-app"],
   },
 
+  {
+    path: "/painterly-3d-pixel-art",
+    name: "Painterly 3D pixel art",
+    group: "Brand",
+    kind: "specimen",
+    line: "Walk a forest path, change the light and swing a sword in a low-poly clearing",
+    guide: ["painterly-3d-pixel-art/*"],
+    renders: ["the-clearing", "camera-and-grid", "facets-and-silhouettes", "grass-and-paths", "dappled-light", "wind-and-impact", "in-an-app"].map((id) => `painterly-3d-pixel-art/${id}`),
+  },
+
   // The header's links
   { path: "/agents", name: "Agents", group: "Header", kind: "plain", line: "Use these rules for Bruhs UI work and read only the topics needed for the task", guide: [] },
   { path: "/changelog", name: "Changelog", group: "Header", kind: "plain", line: "What changed in each release", guide: [] },

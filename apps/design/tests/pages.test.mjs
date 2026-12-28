@@ -6,11 +6,11 @@ import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const tokens = JSON.parse(readFileSync(new URL("../../../packages/ui/src/lib/tokens.json", import.meta.url), "utf8"));
 
-test("lists 33 pages with unique paths and names", () => {
-  assert.equal(pages.length, 33);
-  assert.equal(new Set(pages.map((page) => page.path)).size, 33);
-  assert.equal(new Set(pages.map((page) => page.name)).size, 33);
-  for (const page of pages) assert.match(page.path, /^\/[a-z-]*$/, page.path);
+test("lists 34 pages with unique paths and names", () => {
+  assert.equal(pages.length, 34);
+  assert.equal(new Set(pages.map((page) => page.path)).size, 34);
+  assert.equal(new Set(pages.map((page) => page.name)).size, 34);
+  for (const page of pages) assert.match(page.path, /^\/[a-z0-9-]*$/, page.path);
 });
 
 test("keeps every address the site has today", () => {
@@ -44,7 +44,8 @@ test("neighbours walk the sidebar order and stop at its ends", () => {
   assert.equal(neighbours("/").next.path, "/start");
   assert.equal(neighbours("/colors").previous.path, "/principles");
   assert.equal(neighbours("/pixel-art").next.path, "/voxel-art");
-  assert.equal(neighbours("/voxel-art").next, undefined);
+  assert.equal(neighbours("/voxel-art").next.path, "/painterly-3d-pixel-art");
+  assert.equal(neighbours("/painterly-3d-pixel-art").next, undefined);
   assert.deepEqual(neighbours("/agents"), {});
 });
 

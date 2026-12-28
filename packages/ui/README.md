@@ -78,7 +78,7 @@ import { bruhGeometry } from "@bruhs/theme/logo";
 
 ## Documentation
 
-The guide is [`AGENTS.md`](./AGENTS.md). It opens with a Quick start, which is enough to build a page, and the rest is for looking things up. The files in [`guide/`](./guide/) cover the script, type details, native apps, dither, pixel art, [voxel art](./guide/voxel-art.md) and brand assets. All of it ships with the package.
+The guide is [`AGENTS.md`](./AGENTS.md). It opens with a Quick start, which is enough to build a page, and the rest is for looking things up. The files in [`guide/`](./guide/) cover the script, type details, native apps, dither, pixel art, [voxel art](./guide/voxel-art.md), [painterly 3D pixel art](./guide/painterly-3d-pixel-art.md) and brand assets. All of it ships with the package.
 
 For coding agents, start with the [short UI rules and topic links](https://design.bruhs.dev/agents.md). The [documentation site](https://design.bruhs.dev) also hosts the [full guide](https://design.bruhs.dev/llms.txt).
 

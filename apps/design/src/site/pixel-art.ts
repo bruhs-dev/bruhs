@@ -62,7 +62,7 @@ export function pixelPaths(rows: readonly string[], colors: ReadonlyMap<string, 
 }
 
 /** The drawing as an SVG with hard edges, for decoration: what it shows is said in words beside it. */
-export function drawingSvg({ width, height, paths }: Drawing, size: number): string {
+export function drawingSvg({ width, height, paths }: Pick<Drawing, "width" | "height" | "paths">, size: number): string {
   const drawn = paths.map(({ color, d }) => `<path fill="var(--color-${color})" d="${d}"/>`).join("");
   return `<svg viewBox="0 0 ${width} ${height}" width="${size}" height="${(size * height) / width}" shape-rendering="crispEdges" aria-hidden="true">${drawn}</svg>`;
 }

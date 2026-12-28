@@ -11,5 +11,13 @@ export default defineConfig({
   adapter: vercel(),
   vite: {
     plugins: [tailwindcss()],
+    // Keep Three's core separate from the WebGL renderer. Only the clearing imports either.
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: { groups: [{ name: "three-core", test: /\/three\/build\/three\.core\.js$/ }] },
+        },
+      },
+    },
   },
 });

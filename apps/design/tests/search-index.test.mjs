@@ -29,6 +29,8 @@ test("ordinary names for a control or technique lead to the relevant example", (
     modal: "/overlays#dialog",
     drawer: "/overlays#sheet",
     dropdown: "/forms#select",
+    "attack arc": "/painterly-3d-pixel-art#wind-and-impact",
+    "pixel density": "/painterly-3d-pixel-art#camera-and-grid",
     isometric: "/voxel-art#the-orchard",
     parallax: "/pixel-art#layering",
     scrolling: "/start#scroll-bars",
