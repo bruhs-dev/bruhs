@@ -328,6 +328,15 @@ importers:
       astro:
         specifier: 7.5.3
         version: 7.5.3(@types/node@26.6.12)(esbuild@0.27.0)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      bruhs-accounts:
+        specifier: workspace:*
+        version: link:../accounts
+      longidude:
+        specifier: workspace:*
+        version: link:../longidude
+      orchard:
+        specifier: workspace:*
+        version: link:../orchard
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
