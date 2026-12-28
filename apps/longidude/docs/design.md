@@ -184,7 +184,7 @@ They are there to be found, so no screen mentions them. None says anything about
 - **Animals come when they're typed.** "Turtle", "whale", "seagull" and others show up a moment after the typing stops, once each a question, whatever the question is.
 - **A whale** comes up on about one voyage in 50.
 - **The Bruh wears a hat** at Christmas, New Year, Lunar New Year, Valentine's Day and Halloween. The shared picture has it on those days too. The link card never does, since it's one picture for the whole year.
-- **The lands are decorated for the holidays**: Christmas, New Year, Lunar New Year, Valentine's Day and Halloween, on the same days as the hat. Every land has some of each, and one thing that only it has. Pandan Bay also has a spring and an autumn. Each land keeps its own sky and weather. [`festive/design.md`](festive/design.md) has what each one looks like, and `src/game/holidays.ts` the days.
+- **The lands are decorated for the holidays**: Christmas, New Year, Lunar New Year, Valentine's Day and Halloween, on the same days as the hat. Every land has some of each, and one thing that only it has. Pandan Bay follows the four seasons between holidays. The other lands keep their own skies and weather. [`festive/design.md`](festive/design.md) has what each one looks like, and `src/game/holidays.ts` the days.
 
 ## Sound
 

@@ -96,8 +96,9 @@ function lamps({ k, clock, light }: Stage, x0: number, y0: number, x1: number, y
 }
 const glows = (s: Stage, spots: [number, number, number, string][]) => { for (const [i, [x, y, r, c]] of spots.entries()) s.light(s.x + x, s.y + y, r, 0.6 + Math.sin(s.clock * 1.1 + i * 2) * 0.12, col(`${c}-400`)); };
 
+const bayGrass = () => trim()?.bay?.turf ?? GRASS;
 export const home = placed("home", () => make(330, (g, at) => {
-	hill(g, at(116), 106, 54, 3);
+	hill(g, at(116), 106, 54, 3, bayGrass());
 	tree(g, at(66), line - 38, 3, "pandan", 1.55);
 	bush(g, at(118), line - 47, 7, 5);
 	hut(g, at(174), line + 1, 1.35);
@@ -105,7 +106,7 @@ export const home = placed("home", () => make(330, (g, at) => {
 	tree(g, at(280), line + 1, 8, "pandan", 2.05);
 	pandanClump(g, at(244), line + 1, 24, 9, true);
 	pandanClump(g, at(311), line + 1, 18, 4);
-}, { seed: 3, open: true }, (s) => s.spray(s.x + 192, s.y - 90, "smoke", 5)));
+}, { seed: 3, open: true, turf: bayGrass() }, (s) => s.spray(s.x + 192, s.y - 90, "smoke", 5)));
 export const finish = placed("finish", () => make(246, (g, at) => {
 	hill(g, at(134), 98, 40, 9);
 	rock(g, at(160), 58, 112, 9, GRASS);
@@ -140,9 +141,9 @@ const DRAWN: Record<LandName, Omit<Land, "fruit">> = {
 			range({ seed: 12, many: 8, tall: 46, steep: 0.62, floor: 5 }, inks("pandan-300", "pandan-400+blueberry-400", "pandan-600+blueberry-500", "pandan-200+blueberry-200")),
 		],
 		places: [
-			() => make(200, (g, at) => { hill(g, at(112), 74, 15, 4, SAND.concat(col("durian-100")), true); palm(g, at(104), line - 9, 104, -20, 4); pandanTree(g, at(150), line - 6, 62, 6); pandanClump(g, at(48), line + 1, 20, 7, true); fallen(g, "pandan", at(118), line - 8); }, { seed: 4 }),
-			() => make(226, (g, at) => { hill(g, at(126), 90, 40, 5); pandanTree(g, at(66), line - 18, 74, 8); tree(g, at(182), line - 22, 5, "pandan", 1.35); tree(g, at(128), line - 6, 6, "pandan", 1.95); fence(g, at(158), line + 1, 45); pandanClump(g, at(94), line + 1, 22, 2, true); pandanClump(g, at(36), line + 1, 16, 5); }, { seed: 5 }),
-			() => make(220, (g, at) => { rock(g, at(82), 40, 78, 10); rock(g, at(134), 56, 146, 6); pandanTree(g, at(194), line + 1, 72, 6); pandanClump(g, at(46), line + 1, 22, 6, true); }, { seed: 6 }, (s) => falls(s, s.x + 122, s.y - 112, s.y + 8, 19)),
+			() => make(200, (g, at) => { hill(g, at(112), 74, 15, 4, SAND.concat(col("durian-100")), true); palm(g, at(104), line - 9, 104, -20, 4); pandanTree(g, at(150), line - 6, 62, 6); pandanClump(g, at(48), line + 1, 20, 7, true); fallen(g, "pandan", at(118), line - 8); }, { seed: 4, turf: bayGrass() }),
+			() => make(226, (g, at) => { hill(g, at(126), 90, 40, 5, bayGrass()); pandanTree(g, at(66), line - 18, 74, 8); tree(g, at(182), line - 22, 5, "pandan", 1.35); tree(g, at(128), line - 6, 6, "pandan", 1.95); fence(g, at(158), line + 1, 45); pandanClump(g, at(94), line + 1, 22, 2, true); pandanClump(g, at(36), line + 1, 16, 5); }, { seed: 5, turf: bayGrass() }),
+			() => make(220, (g, at) => { rock(g, at(82), 40, 78, 10); rock(g, at(134), 56, 146, 6); pandanTree(g, at(194), line + 1, 72, 6); pandanClump(g, at(46), line + 1, 22, 6, true); }, { seed: 6, turf: bayGrass() }, (s) => falls(s, s.x + 122, s.y - 112, s.y + 8, 19)),
 		],
 	},
 	durian: {

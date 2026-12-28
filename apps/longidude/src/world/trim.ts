@@ -1,8 +1,8 @@
-/** What a holiday or a season puts on things. The things ask as they draw themselves, and on most days there's nothing to put on. */
+/** What a holiday or a season puts on things. The things ask as they draw themselves. */
 import type { Occasion } from "../game/holidays.ts";
 import type { LandName } from "../game/lands.ts";
 import type { Ctx } from "./ink.ts";
-import type { Air, Stage } from "./place.ts";
+import type { Air, Look, Stage } from "./place.ts";
 
 type Ball = readonly [x: number, y: number, r: number];
 /** A place on the way: its land and which of the land's places it is, or one of the two at the ends. */
@@ -12,6 +12,8 @@ export type PlaceId = `${LandName} ${0 | 1 | 2}` | "home" | "finish";
 export interface Trim {
 	/** Over the leaves of a tree and under its fruit. The balls are what its crown is made of. */
 	tree?(g: Ctx, crown: readonly Ball[], seed: number, scale: number): void;
+	/** The water and grass in Pandan Bay, including the shore by the jetty. */
+	bay?: Pick<Look, "sea" | "water"> & { turf: string[] };
 	/** The inks of a sea almond's leaves, from dark to light. It's the tree only Pandan Bay has. */
 	almond?(seed: number): string[];
 	/** A palm. `at` gives the middle of its trunk at each height. */
@@ -62,7 +64,9 @@ const ART: Record<Occasion, () => Promise<{ default: Trim }>> = {
 	valentine: () => import("./holidays/valentine.ts"),
 	halloween: () => import("./holidays/halloween.ts"),
 	spring: () => import("./holidays/spring.ts"),
+	summer: () => import("./holidays/summer.ts"),
 	autumn: () => import("./holidays/autumn.ts"),
+	winter: () => import("./holidays/winter.ts"),
 };
 let now: { occasion: Occasion | null; trim: Trim | null } = { occasion: null, trim: null };
 let asked = 0;

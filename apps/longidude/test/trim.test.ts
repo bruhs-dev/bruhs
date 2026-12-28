@@ -22,6 +22,8 @@ const canvas = () => {
 		fillRect(...at: number[]) { assert.match(this.fillStyle, /^#[0-9a-f]{6}$/i); assert.ok(at.every(Number.isFinite), `${at}`); sum.update(`${this.fillStyle}${at}`); },
 		drawImage(_: unknown, ...at: number[]) { assert.ok(at.every(Number.isFinite), `${at}`); sum.update(`${at}`); },
 		getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+		createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+		putImageData() {},
 		clearRect() {},
 	};
 	return made;
@@ -49,7 +51,7 @@ const LANDS_IN = Object.keys(LANDS) as LandName[];
 
 /** A season is only in the bay. A holiday is everywhere. */
 const BAY = ["home", "pandan 0", "pandan 1", "pandan 2"];
-const OCCASIONS: Record<Occasion, "everywhere" | "the bay"> = { christmas: "everywhere", newyear: "everywhere", lunar: "everywhere", valentine: "everywhere", halloween: "everywhere", spring: "the bay", autumn: "the bay" };
+const OCCASIONS: Record<Occasion, "everywhere" | "the bay"> = { christmas: "everywhere", newyear: "everywhere", lunar: "everywhere", valentine: "everywhere", halloween: "everywhere", spring: "the bay", summer: "the bay", autumn: "the bay", winter: "the bay" };
 for (const [occasion, where] of Object.entries(OCCASIONS) as [Occasion, string][]) test(`${occasion} changes every place in ${where === "everywhere" ? "every land" : where}, and leaves no trace once it's over`, async () => {
 	await celebrate(occasion);
 	assert.equal(celebrated(), occasion);
@@ -76,6 +78,21 @@ for (const [occasion, where] of Object.entries(OCCASIONS) as [Occasion, string][
 	if (hat) wear(k, hat, 100, 100, 1);
 	await celebrate(null);
 	assert.deepEqual(looks(), plain);
+});
+test("the water changes with the season at the jetty, never in the next land", async () => {
+	const { Skies } = await import("../src/world/sky.ts");
+	const skies = new Skies([LANDS.pandan, LANDS.durian]);
+	for (const occasion of ["summer", "autumn", "winter", "newyear", null] as const) {
+		await celebrate(occasion);
+		skies.fit(300, 200);
+		skies.stand(0);
+		const bay = trim()?.bay ?? LANDS.pandan.look;
+		assert.deepEqual(skies.now.sea, bay.sea.map(col));
+		assert.deepEqual(skies.now.water, bay.water.map(col));
+		skies.stand(1);
+		assert.deepEqual(skies.now.sea, LANDS.durian.look.sea.map(col));
+		assert.deepEqual(skies.now.water, LANDS.durian.look.water.map(col));
+	}
 });
 test("no light is hung over a fruit", async () => {
 	for (const occasion of Object.keys(OCCASIONS) as Occasion[]) {

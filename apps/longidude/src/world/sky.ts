@@ -4,6 +4,7 @@ import { FAR, patch } from "./art.ts";
 import { over } from "./dock.ts";
 import { type Cloud, cloudsOf, ROUND, wisp } from "./clouds.ts";
 import type { Land, Look } from "./lands.ts";
+import { trim } from "./trim.ts";
 import { pack } from "./matter.ts";
 
 const STEPS = 5;
@@ -54,6 +55,7 @@ function bands(w: number, h: number, ramp: string[], lean: number) {
 export class Skies {
 	#w = 0;
 	#h = 0;
+	#bay = trim()?.bay;
 	#sets = new Map<number, Set>();
 	#fars: (readonly [HTMLCanvasElement, HTMLCanvasElement])[];
 	readonly lands: Land[];
@@ -69,7 +71,10 @@ export class Skies {
 		this.#fars = lands.map((land) => land.far());
 	}
 	fit(w: number, horizon: number) {
-		if (w === this.#w && horizon === this.#h) return;
+		// The same voyage can be laid out again at midnight, with a different sea.
+		const bay = trim()?.bay;
+		if (w === this.#w && horizon === this.#h && bay === this.#bay) return;
+		this.#bay = bay;
 		[this.#w, this.#h] = [w, horizon];
 		this.#sets.clear();
 	}
@@ -97,7 +102,8 @@ export class Skies {
 	#make(step: number): Set {
 		const [i, t] = [Math.floor(step / STEPS), (step % STEPS) / STEPS];
 		const [one, two] = [this.lands[i]!, this.lands[Math.min(i + 1, this.lands.length - 1)]!];
-		const [a, b] = [one.look, two.look];
+		const look = (land: Land) => land.fruit === "pandan" && this.#bay ? { ...land.look, sea: this.#bay.sea, water: this.#bay.water } : land.look;
+		const [a, b] = [look(one), look(two)];
 		const ramp = (key: { [K in keyof Look]: Look[K] extends string[] ? K : never }[keyof Look]) => a[key].map((name, n) => blend(col(name), col(b[key][n]!), t));
 		const sun = ramp("sun");
 		const sky = ramp("sky");

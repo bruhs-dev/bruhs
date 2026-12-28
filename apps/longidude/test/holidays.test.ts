@@ -20,12 +20,18 @@ test("Lunar New Year moves with the moon, and is kept from its eve to its third 
 	// In 2029 its second day is Valentine's Day, and it's the bigger of the two.
 	assert.deepEqual([on(2, 14, 2027), on(2, 14, 2029), on(2, 15, 2027)], ["valentine", "lunar", null]);
 });
-test("the bay has its seasons, and a holiday comes before them", () => {
-	const dressed = (month: number, day: number) => occasionOn(new Date(2027, month - 1, day, 12));
-	assert.deepEqual([dressed(2, 28), dressed(3, 1), dressed(5, 31), dressed(6, 1)], [null, "spring", "spring", null]);
-	assert.deepEqual([dressed(8, 31), dressed(9, 1), dressed(10, 30), dressed(11, 1), dressed(12, 1)], [null, "autumn", "halloween", "autumn", null]);
+test("the bay changes season on the player's calendar, including leap day", () => {
+	const dressed = (month: number, day: number, year = 2027) => occasionOn(new Date(year, month - 1, day));
+	assert.deepEqual([dressed(2, 28), dressed(2, 29, 2028), dressed(3, 1), dressed(5, 31)], ["winter", "winter", "spring", "spring"]);
+	assert.deepEqual([dressed(6, 1), dressed(8, 31), dressed(9, 1), dressed(11, 30), dressed(12, 1)], ["summer", "summer", "autumn", "autumn", "winter"]);
 	// A season isn't a holiday, so the holidays list can still be asked for.
-	assert.equal(on(4, 1), null);
+	for (const month of [1, 4, 7, 10]) assert.equal(on(month, 15), null);
+});
+test("the bay puts its season back up after each holiday", () => {
+	const days = (month: number, ...dates: number[]) => dates.map((day) => occasionOn(new Date(2027, month - 1, day)));
+	assert.deepEqual(days(12, 19, 20, 26, 27, 30, 31, 32, 33), ["winter", "christmas", "christmas", "winter", "winter", "newyear", "newyear", "winter"]);
+	assert.deepEqual(days(2, 5, 9, 14, 15), ["lunar", "winter", "valentine", "winter"]);
+	assert.deepEqual(days(10, 28, 29, 31, 32), ["autumn", "halloween", "halloween", "autumn"]);
 });
 test("every lunar year to 2100 begins when the moon says", () => {
 	const chinese = new Intl.DateTimeFormat("en-u-ca-chinese", { month: "numeric", day: "numeric", timeZone: "UTC" });

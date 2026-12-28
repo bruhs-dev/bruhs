@@ -35,7 +35,7 @@ From December 20 to 26, the days the Bruh already wears its Santa hat:
 - Everything that answers a finger still does: fruit drops, and a door with a wreath opens.
 - With reduced motion the lights stay on and still.
 - The date is the player's own. A past day opened at Christmas is decorated too, as with the hat today. A page left open changes over at midnight with the new day.
-- Any other day looks exactly as it does now, and downloads nothing extra.
+- Between holidays the game loads only the current season’s art.
 
 ## Approaches
 
@@ -65,7 +65,7 @@ December 31 and January 1, the days the Bruh already wears its party hat.
 - **Everywhere:** gold lights on trees and palms, strings of pennants, blue and gold masts, and paper boats among what drifts past.
 - **In the sky:** fireworks in the colors of each land's own fruit. They go up behind the land and stay clear of the words where there's room. With reduced motion they hang still.
 - **In Pandan Bay:** the year on gold balloons, and a mirror ball on top of the big tree. Dragonfruit Town spells the year in lanterns, the stone Bruhs wear party hats, and the pyramid has a ball of its own.
-- **Questions:** the holidays list isn't asked on any decorated day. Day 3, December 24, does ask it, since it was out before the lands were decorated.
+- **Questions:** the holidays list isn't asked on a holiday. Day 3, December 24, does ask it, since it was out before the lands were decorated.
 
 ## Lunar New Year, Valentine's Day, Halloween and the bay's seasons
 
@@ -95,7 +95,11 @@ October 29 to 31.
 
 ### Pandan Bay's seasons
 
-- **Spring**, March to May: the big trees are in blossom, there are flowers on the hill, and petals fall.
-- **Autumn**, September to November: the same trees turn red and gold, and their leaves fall and are raked up. They're sea almonds, which really do that. Halloween keeps the leaves.
-- Only the bay changes, there's no hat, and a holiday comes before the season. A season isn't a holiday, so the holidays list can still be asked for.
-- They are the northern half of the world's seasons, for everyone.
+The bay follows Northern Hemisphere seasons on each player's local calendar. Only the bay changes. The Bruh wears no seasonal hat and the game can still ask about holidays.
+
+- In **spring** (March through May), the sea almonds blossom. Butterflies circle the flowers on the hill and petals fall on the raft.
+- In **summer** (June through August), the trees turn bright green. Fireflies drift over the grass and sunlight sparkles on the shallows.
+- In **autumn** (September through November), the sea almonds turn red and gold. Their leaves fall and collect in heaps.
+- In **winter** (December through February), light snow falls on the trees and shore. Frost rims the hut's roof and the water turns a cooler blue.
+
+Holidays take priority. Halloween keeps the autumn leaves. Winter returns on December 27 after Christmas and again on January 2 after New Year.

@@ -1,7 +1,7 @@
 /** The days of the year the game dresses up for, on the player's own calendar. Everything that goes by a holiday goes by this. */
 export type Holiday = "christmas" | "newyear" | "lunar" | "valentine" | "halloween";
 /** Only Pandan Bay has seasons. They're the north's. */
-export type Season = "spring" | "autumn";
+export type Season = "spring" | "summer" | "autumn" | "winter";
 export type Occasion = Holiday | Season;
 
 type Days<Of> = readonly (readonly [Of, first: readonly [month: number, day: number], last: readonly [month: number, day: number]])[];
@@ -12,9 +12,10 @@ const HOLIDAYS: Days<Holiday> = [
 	["christmas", [12, 20], [12, 26]],
 	["newyear", [12, 31], [12, 31]],
 ];
-const SEASONS: Days<Season> = [
-	["spring", [3, 1], [5, 31]],
-	["autumn", [9, 1], [11, 30]],
+/** January to December, including the winter that spans New Year. */
+const SEASONS: readonly Season[] = [
+	"winter", "winter", "spring", "spring", "spring", "summer",
+	"summer", "summer", "autumn", "autumn", "autumn", "winter",
 ];
 /** How many days after January 20 each lunar year begins, from 2027 to 2100. It goes by the moon over China, and a browser's own Chinese calendar is a day out in some years, so these are the Hong Kong Observatory's. */
 const LUNAR = [
@@ -37,4 +38,4 @@ function lunar(date: Date): boolean {
 }
 export const holidayOn = (date: Date): Holiday | null => (lunar(date) ? "lunar" : during(HOLIDAYS, date));
 /** What the scene is dressed for: the day's holiday, or the season if there isn't one. */
-export const occasionOn = (date: Date): Occasion | null => holidayOn(date) ?? during(SEASONS, date);
+export const occasionOn = (date: Date): Occasion => holidayOn(date) ?? SEASONS[date.getMonth()]!;
