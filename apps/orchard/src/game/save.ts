@@ -1,0 +1,141 @@
+/** Local browser save under `bruhs:orchard` (shared across `bruhs.io` so the hub can read all streaks). */
+import type { BoardState, CellValue } from "./rules.ts";
+
+export const SAVE_KEY = "bruhs:orchard";
+
+export interface DaySave {
+  /** Flattened `n * n` cell values (`0` empty, `1` peg, `2` bruh). */
+  cells: CellValue[];
+  elapsedMs: number;
+  hints: number;
+  solved: boolean;
+  /** True when solved as a past day (counts as completed, does not extend the daily streak). */
+  late: boolean;
+}
+
+export interface SavePrefs {
+  sound: boolean;
+  autoMark: boolean;
+  tapMode: "cycle" | "plant";
+}
+
+export interface Save {
+  v: 1;
+  days: Record<string, DaySave>;
+  prefs: SavePrefs;
+}
+
+export const defaultPrefs = (): SavePrefs => ({
+  sound: true,
+  autoMark: false,
+  tapMode: "cycle",
+});
+
+export const emptySave = (): Save => ({
+  v: 1,
+  days: {},
+  prefs: defaultPrefs(),
+});
+
+export function flattenBoard(board: readonly (readonly CellValue[])[]): CellValue[] {
+  const out: CellValue[] = [];
+  for (const row of board) for (const cell of row) out.push(cell);
+  return out;
+}
+
+export function inflateBoard(cells: readonly CellValue[], n: number): BoardState | null {
+  if (cells.length !== n * n) return null;
+  const board: BoardState = [];
+  for (let r = 0; r < n; r++) {
+    const row: CellValue[] = [];
+    for (let c = 0; c < n; c++) {
+      const v = cells[r * n + c];
+      if (v !== 0 && v !== 1 && v !== 2) return null;
+      row.push(v);
+    }
+    board.push(row);
+  }
+  return board;
+}
+
+export function decodeSave(raw: string | null): Save {
+  if (!raw) return emptySave();
+  try {
+    const parsed = JSON.parse(raw) as Partial<Save>;
+    if (!parsed || parsed.v !== 1 || typeof parsed.days !== "object" || parsed.days === null) {
+      return emptySave();
+    }
+    const prefs: SavePrefs = {
+      sound: typeof parsed.prefs?.sound === "boolean" ? parsed.prefs.sound : true,
+      autoMark: typeof parsed.prefs?.autoMark === "boolean" ? parsed.prefs.autoMark : false,
+      tapMode: parsed.prefs?.tapMode === "plant" ? "plant" : "cycle",
+    };
+    const days: Record<string, DaySave> = {};
+    for (const [k, d] of Object.entries(parsed.days)) {
+      if (!d || !Array.isArray(d.cells)) continue;
+      days[k] = {
+        cells: d.cells.map((v) => (v === 1 || v === 2 ? v : 0)),
+        elapsedMs: typeof d.elapsedMs === "number" && d.elapsedMs >= 0 ? d.elapsedMs : 0,
+        hints: typeof d.hints === "number" && d.hints >= 0 ? Math.floor(d.hints) : 0,
+        solved: Boolean(d.solved),
+        late: Boolean(d.late),
+      };
+    }
+    return { v: 1, days, prefs };
+  } catch {
+    return emptySave();
+  }
+}
+
+export function loadSave(): Save {
+  try {
+    return decodeSave(localStorage.getItem(SAVE_KEY));
+  } catch {
+    return emptySave();
+  }
+}
+
+export function writeSave(save: Save): void {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  } catch {
+    // Ignore storage quota or private-mode errors so gameplay never breaks.
+  }
+}
+
+/** Days in a row solved on their own day, ending today (or yesterday if today isn't finished yet). */
+export function streak(save: Save, today: number): number {
+  const onTime = (d: number) => {
+    const rec = save.days[String(d)];
+    return Boolean(rec?.solved && !rec.late);
+  };
+  let cur = onTime(today) ? today : today - 1;
+  let count = 0;
+  while (cur >= 1 && onTime(cur)) {
+    count++;
+    cur--;
+  }
+  return count;
+}
+
+export function bestStreak(save: Save): number {
+  const onTimeDays = Object.entries(save.days)
+    .filter(([, rec]) => rec.solved && !rec.late)
+    .map(([k]) => Number(k))
+    .filter((n) => Number.isInteger(n) && n >= 1)
+    .sort((a, b) => a - b);
+
+  let best = 0;
+  let run = 0;
+  let prev = -999;
+  for (const d of onTimeDays) {
+    run = d === prev + 1 ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  }
+  return best;
+}
+
+export function totalSolved(save: Save): number {
+  return Object.values(save.days).filter((d) => d.solved).length;
+}

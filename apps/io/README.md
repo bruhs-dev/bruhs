@@ -1,0 +1,19 @@
+# bruhs.io
+
+The hub for Bruhs daily browser games at `https://bruhs.io`.
+
+- `/` — the hub index showing every game with its live daily status and streak read from shared `localStorage` (`bruhs:longidude`, `bruhs:orchard`).
+- `/longidude` — composed from `apps/longidude/dist/longidude`.
+- `/orchard` — composed from `apps/orchard/dist/orchard`.
+
+## Run it
+
+```bash
+pnpm dev:io                 # Hub page only (io-bruhs.localhost)
+pnpm check:io               # Types, theme lint, unit tests, hub build
+pnpm --filter io build:all  # Build Longidude + Orchard + hub into apps/io/dist/
+```
+
+## Deploying
+
+Point the `bruhs.io` Vercel project's Root Directory to `apps/io` (carrying over `CONVEX_DEPLOY_KEY` and `PUBLIC_ACCOUNTS_URL`). `scripts/vercel-build.sh` checks and deploys `apps/accounts` first in Production, then runs `pnpm run build:all` so every game shares the `https://bruhs.io` origin.

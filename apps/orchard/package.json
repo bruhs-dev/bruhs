@@ -1,0 +1,34 @@
+{
+  "name": "orchard",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "bruhs-theme-fonts && portless run astro dev",
+    "build": "bruhs-theme-fonts && astro build && cp dist/orchard/404.html dist/404.html",
+    "preview": "astro preview",
+    "seeds": "node scripts/seeds.ts",
+    "check": "astro check && bruhs-theme-lint src && pnpm run test && pnpm run build",
+    "test": "node --test 'test/*.test.ts'",
+    "astro": "astro"
+  },
+  "portless": {
+    "name": "orchard-bruhs"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/react": "^7.1.11",
+    "@bruhs/theme": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "7.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

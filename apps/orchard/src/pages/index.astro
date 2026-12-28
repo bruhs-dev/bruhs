@@ -1,0 +1,20 @@
+---
+import tokens from "@bruhs/theme/tokens.json";
+import Orchard from "../components/Orchard.tsx";
+import Page from "../layouts/Page.astro";
+
+/** Every theme color by name so the canvas draws straight from @bruhs/theme. */
+const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex }]) => [name, hex]));
+---
+
+<Page
+  title="Orchard"
+  description="Place one Bruh in every row, column, and fruit patch, with no two touching. One daily board on bruhs.io."
+>
+  <main class="orchard-page">
+    <Orchard client:only="react" inks={inks} />
+    <noscript>
+      <p class="orchard-status">Orchard needs JavaScript. Turn it on to play.</p>
+    </noscript>
+  </main>
+</Page>

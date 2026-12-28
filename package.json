@@ -13,6 +13,8 @@
 		"dev:outside": "turbo run dev --filter=outside",
 		"dev:outside-site": "turbo run dev --filter=outside-site",
 		"dev:longidude": "turbo run dev --filter=longidude",
+		"dev:orchard": "turbo run dev --filter=orchard",
+		"dev:io": "turbo run dev --filter=io",
 		"dev:api": "pnpm --filter bruhs-api dev",
 		"dev:accounts": "pnpm --filter bruhs-accounts dev",
 		"check:design": "turbo run check --filter=design",
@@ -22,6 +24,8 @@
 		"check:outside": "turbo run check --filter=outside",
 		"check:outside-site": "turbo run check --filter=outside-site",
 		"check:longidude": "turbo run check --filter=longidude",
+		"check:orchard": "turbo run check --filter=orchard",
+		"check:io": "turbo run check --filter=io",
 		"check:api": "turbo run check --filter=bruhs-api",
 		"check:accounts": "turbo run check --filter=bruhs-accounts",
 		"check:theme": "turbo run check --filter=@bruhs/theme"

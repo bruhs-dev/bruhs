@@ -1,0 +1,16 @@
+{
+  "name": "Orchard",
+  "short_name": "Orchard",
+  "start_url": "/orchard",
+  "scope": "/orchard",
+  "display": "standalone",
+  "background_color": "#16110c",
+  "theme_color": "#16110c",
+  "icons": [
+    {
+      "src": "/orchard/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

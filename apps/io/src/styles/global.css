@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@import "@bruhs/theme/styles/base.css";
+
+@source not "../../docs";
+
+@font-face {
+  font-family: "Pixelify Sans Hub";
+  src: url("../fonts/pixelify-sans-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+@theme static {
+  --font-pixel: "Pixelify Sans Hub", ui-monospace, monospace;
+}
+
+@layer components {
+  html,
+  body {
+    background: var(--color-longan-950);
+    color: var(--color-rambutan-50);
+    min-height: 100dvh;
+  }
+
+  .hub-page {
+    --ink: var(--color-bruh-eye);
+    --soil: var(--color-longan-950);
+    min-height: 100dvh;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: clamp(28px, 6dvh, 64px) 16px 36px;
+    background: var(--soil);
+    color: var(--color-rambutan-50);
+  }
+
+  .hub-shell {
+    width: 100%;
+    max-width: 720px;
+    display: grid;
+    gap: 24px;
+  }
+
+  .hub-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .hub-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hub-brand canvas {
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+    flex: none;
+  }
+
+  .hub-title {
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 0.95;
+    color: var(--color-rambutan-50);
+  }
+
+  .hub-sub {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-rambutan-400);
+  }
+
+  .hub-today {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 11px;
+    background: var(--color-longan-900);
+    border: 2px solid;
+    border-color: var(--color-longan-700) var(--ink) var(--ink) var(--color-longan-700);
+    font-size: 0.75rem;
+    color: var(--color-rambutan-200);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hub-today[data-all="true"] {
+    border-color: var(--color-pandan-500) var(--ink) var(--ink) var(--color-pandan-500);
+    color: var(--color-pandan-200);
+  }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .game-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--color-longan-900);
+    border: 2px solid;
+    border-color: var(--color-longan-700) var(--ink) var(--ink) var(--color-longan-700);
+    box-shadow: 0 0 0 2px var(--ink);
+    color: var(--color-rambutan-50);
+    text-decoration: none;
+    transition: translate var(--duration-blink), border-color var(--duration-fast);
+  }
+
+  .game-card:hover {
+    translate: 0 -2px;
+    border-color: var(--color-durian-300) var(--ink) var(--ink) var(--color-durian-300);
+  }
+
+  .game-card:focus-visible {
+    outline: 2px solid var(--color-durian-300);
+    outline-offset: 3px;
+  }
+
+  .game-art {
+    width: 100%;
+    aspect-ratio: 120 / 64;
+    border-bottom: 2px solid var(--ink);
+    overflow: hidden;
+    background: var(--color-longan-950);
+  }
+
+  .game-art canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .game-body {
+    padding: 14px 16px 10px;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .game-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .game-name {
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    color: var(--color-rambutan-50);
+  }
+
+  .game-streak {
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1;
+    color: var(--color-durian-200);
+  }
+
+  .game-desc {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-rambutan-300);
+  }
+
+  .game-foot {
+    padding: 10px 16px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .game-status {
+    font-size: 0.75rem;
+    color: var(--color-rambutan-400);
+  }
+
+  .game-status[data-state="done"] {
+    color: var(--color-pandan-300);
+  }
+
+  .game-status[data-state="progress"] {
+    color: var(--color-durian-200);
+  }
+
+  .game-cta {
+    --light: var(--color-durian-200);
+    --dark: var(--color-persimmon-700);
+    padding: 8px 14px;
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--color-persimmon-500);
+    border: 2px solid;
+    border-color: var(--light) var(--dark) var(--dark) var(--light);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .game-card[data-game="orchard"] .game-cta {
+    --light: var(--color-pandan-200);
+    --dark: var(--color-pandan-800);
+    background: var(--color-pandan-500);
+  }
+
+  .game-card[data-state="done"] .game-cta {
+    --light: var(--color-longan-600);
+    --dark: var(--ink);
+    background: var(--color-longan-800);
+    color: var(--color-rambutan-100);
+  }
+
+  .hub-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-longan-800);
+    font-size: 0.75rem;
+    color: var(--color-rambutan-500);
+  }
+
+  .hub-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .hub-foot a {
+    color: var(--color-rambutan-300);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hub-foot a:focus-visible {
+    outline: 2px solid var(--color-durian-300);
+    outline-offset: 2px;
+  }
+
+  .hub-lost {
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .hub-lost h1 {
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1.05;
+  }
+
+  .hub-lost p {
+    font-size: 0.875rem;
+    color: var(--color-rambutan-400);
+  }
+}

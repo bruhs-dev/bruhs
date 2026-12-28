@@ -680,6 +680,7 @@ export default function Game({ inks, asks }: { inks: Record<string, string>; ask
 						/>
 						<p className="by">
 							by <a href="https://bruhs.dev">bruhs</a>{" "}
+							<a href="/">Games</a>{" "}
 							<a href={`${base}/credits`}>Credits</a>
 						</p>
 					</div>

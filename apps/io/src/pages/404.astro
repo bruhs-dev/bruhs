@@ -1,0 +1,23 @@
+---
+import { brandColors } from "@bruhs/theme/brand";
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Page not found | bruhs.io</title>
+    <meta name="theme-color" content={brandColors.ground} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="hub-lost">
+      <img src="/favicon.svg" alt="" width="64" height="64" style="image-rendering: pixelated;" />
+      <h1>Nothing here</h1>
+      <p>This page doesn’t exist. Today’s games are back at the hub.</p>
+      <a class="game-cta" href="/">Back to bruhs.io</a>
+    </main>
+  </body>
+</html>

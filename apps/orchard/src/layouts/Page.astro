@@ -1,0 +1,38 @@
+---
+import { brandColors } from "@bruhs/theme/brand";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  missing?: boolean;
+}
+
+const { title, description, path, missing = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const address = new URL(base, Astro.site).href;
+const here = path ? `${address}/${path}` : address;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={brandColors.ground} />
+    {!missing && <link rel="canonical" href={here} />}
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="manifest" href={`${base}/manifest.webmanifest`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bruhs" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!missing && <meta property="og:url" content={here} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
