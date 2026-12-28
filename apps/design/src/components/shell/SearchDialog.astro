@@ -1,12 +1,20 @@
 ---
 /**
- * Search, over every page, section, token and class by name. The list is filled by `search.ts` from a file fetched
- * the first time someone reaches for search. Enter copies a token or a class, and opens a page or a section. The
+ * Search, over every page, section, token and class by name. Suggested pages travel with the dialog so they can
+ * open before the index arrives. Enter copies a token or a class, and opens a page or a section. The
  * Right arrow lists the other ways to copy it, in one menu that the script fills for the row it is opened on.
  *
  * It is the theme's command palette: the classes draw it, and the theme's script opens it on Command K, moves the
  * mark with the arrows and presses the marked row on Enter. The site keeps its own index, formats and rows.
  */
+import { pageAt } from "@/site/pages";
+import { pageRecord } from "@/site/search-index";
+
+const current = pageAt(Astro.url.pathname).path;
+const suggestions = ["/start", "/colors", "/typography", "/icons", "/buttons", "/forms", "/tables"]
+  .filter((path) => path !== current)
+  .slice(0, 6)
+  .map((path) => pageRecord(pageAt(path)));
 ---
 
 <dialog data-search-dialog data-hotkey="k" class="dialog palette" aria-label="Search">
@@ -34,7 +42,7 @@
       </button>
     </form>
   </div>
-  <div id="search-results" data-search-results role="listbox" aria-label="Results" class="palette-list @container"></div>
+  <div id="search-results" data-search-results data-suggestions={JSON.stringify(suggestions)} role="listbox" aria-label="Results" class="palette-list @container"></div>
   <div data-search-said role="status" class="sr-only"></div>
   {/* Words, and a button to try again when the index could not be fetched. Empty, it takes no room. */}
   <div data-search-status role="status" class="palette-status flex flex-wrap items-center gap-3 empty:hidden"></div>
@@ -42,7 +50,7 @@
     <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>Move</span>
     <span><kbd class="kbd">Enter</kbd><span data-search-enter>Open</span></span>
     <span data-search-actions-hint hidden><kbd class="kbd">→</kbd>Actions</span>
-    <span class="ml-auto">Copies as <span data-search-format class="text-fg">Class</span></span>
+    <span data-search-copy-hint hidden class="ml-auto">Copies as <span data-search-format class="text-fg">Class</span></span>
   </div>
   <div id="search-actions" data-search-actions popover role="menu" aria-label="Actions" class="popover @container w-96 max-w-[calc(100vw-2rem)]"></div>
   {/* The marks a row starts with, copied into rows by the script. */}

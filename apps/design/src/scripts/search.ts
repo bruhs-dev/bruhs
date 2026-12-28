@@ -122,17 +122,20 @@ function render(groups: SearchGroup[], query: string): void {
   const list = part("results");
   if (!list) return;
   shown = groups.flatMap((group) => group.results);
+  const copyHint = part("copy-hint");
+  if (copyHint) copyHint.hidden = !shown.some((record) => record.c);
   const built: Node[] = [];
   let at = 0;
   for (const group of groups) {
     const heading = document.createElement("p");
     heading.className = "palette-heading";
+    if (!query) heading.classList.add("@max-xs:hidden");
     heading.setAttribute("role", "presentation");
     const count = document.createElement("span");
     count.className = "tabular-nums";
     // A group holds its best few. When more matched, the count says so.
     count.textContent = group.total > group.results.length ? `${group.results.length} of ${group.total}` : String(group.total);
-    heading.append(TITLES[group.kind], count);
+    heading.append(query ? TITLES[group.kind] : "Suggested pages", count);
     built.push(heading);
     for (const record of group.results) {
       const option = document.createElement("div");
@@ -165,6 +168,11 @@ function render(groups: SearchGroup[], query: string): void {
       const side = document.createElement("span");
       side.className = "ml-auto shrink-0 pl-3 text-label-sm text-fg-secondary @xs:max-w-1/2 @xs:truncate @max-xs:order-last @max-xs:w-full @max-xs:pl-0 @max-xs:wrap-anywhere";
       side.dataset.side = "";
+      // Suggested pages all open. In a narrow list, give the page name the whole row.
+      if (!query) {
+        lead.classList.add("@max-xs:hidden");
+        side.classList.add("@max-xs:hidden");
+      }
       option.append(lead, name, side);
       if (record.c) option.append(mark("actions"));
       built.push(option);
@@ -172,6 +180,7 @@ function render(groups: SearchGroup[], query: string): void {
     }
   }
   list.replaceChildren(...built);
+  list.scrollTop = 0;
   drawFound(list);
   // The field says whether it has a list open and which row is the chosen one. With no rows it names neither.
   const field = part("input");
@@ -183,22 +192,33 @@ function render(groups: SearchGroup[], query: string): void {
 
 function update(): void {
   const field = part<HTMLInputElement>("input");
-  const query = field?.value ?? "";
+  if (!field) return;
+  const query = field.value.trim();
   const format = part("format");
   if (format) format.textContent = FORMAT_LABELS[chosenFormat()];
-  if (!query.trim()) {
-    render([], "");
-    return status("Type a name: a page, a color, a class.");
+  if (!query) {
+    const results: SearchRecord[] = JSON.parse(part("results")?.dataset.suggestions ?? "[]");
+    render([{ kind: "page", results, total: results.length }], "");
+    return status("");
   }
   if (!records) {
     render([], "");
     status("Loading");
-    load().then(update, () => status("Search could not load. Check your connection and try again.", true));
+    // A late response must not replace the selection after the field was cleared or the page changed.
+    const current = () => field.isConnected && field.value.trim() === query;
+    load().then(
+      () => {
+        if (current()) update();
+      },
+      () => {
+        if (current()) status("Search could not load. Check your connection and try again.", true);
+      },
+    );
     return;
   }
   const groups = search(records, query);
   render(groups, query);
-  status(groups.length ? "" : `Nothing matches ${query.trim().slice(0, 60)}.`);
+  status(groups.length ? "" : `Nothing matches ${query.slice(0, 60)}.`);
 }
 
 function close(): void {

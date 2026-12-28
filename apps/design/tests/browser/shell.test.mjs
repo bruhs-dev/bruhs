@@ -313,20 +313,45 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.key("Escape");
   });
 
-  test("Command K opens search with focus in its field and closes it again, and the search has forgotten the last time", async () => {
+  test("opening search focuses the field and restores the suggested pages after a previous query", async () => {
     await desk.open("/colors");
     await desk.key("k", { meta: true });
+    const field = "document.querySelector('[data-search-input]')";
+    const rows = "[...document.querySelectorAll('[data-search-results] [role=option]')]";
     await desk.until("document.querySelector('[data-search-dialog]').open");
-    assert.equal(await desk.run("document.activeElement === document.querySelector('[data-search-input]')"), true);
+    assert.ok(await desk.run(`document.activeElement === ${field}`));
+    const labels = `${rows}.map(row => row.textContent)`;
+    const suggestions = await desk.run(labels);
+    assert.equal(suggestions.length, 6);
+    assert.ok(suggestions.every((label) => !label.includes("Colors")));
+    assert.ok(await desk.run(`${field}.getAttribute('aria-activedescendant') === ${rows}[0].id`));
     await desk.type("tone");
-    await desk.until("document.querySelectorAll('[data-search-results] [role=option]').length > 0");
+    await desk.until(`${rows}.some(row => row.textContent.includes("tone"))`);
     await desk.key("k", { meta: true });
     await desk.until("!document.querySelector('[data-search-dialog]').open");
     await desk.key("k", { ctrl: true });
     await desk.until("document.querySelector('[data-search-dialog]').open");
-    await desk.until("document.querySelector('[data-search-status]').textContent.length > 0");
-    assert.deepEqual(JSON.parse(await desk.run("JSON.stringify([document.querySelector('[data-search-input]').value, document.querySelectorAll('[data-search-results] [role=option]').length])")), ["", 0]);
+    assert.equal(await desk.run(`${field}.value`), "");
+    assert.deepEqual(await desk.run(labels), suggestions);
     await desk.key("Escape");
+  });
+
+  test("clearing a failed search restores suggestions that open with the keyboard even without the index", async () => {
+    await desk.open("/buttons", { block: ["*/search.json"] });
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    const selected = "document.querySelector('[data-search-results] [aria-selected=true]')";
+    assert.match(await desk.run(`${selected}.textContent`), /Get started/);
+    await desk.type("a");
+    await desk.until("!!document.querySelector('[data-search-retry]')");
+    await desk.key("Backspace");
+    assert.match(await desk.run(`${selected}.textContent`), /Get started/);
+    await desk.type("  ");
+    assert.equal(await desk.run("document.querySelector('[data-search-status]').textContent"), "");
+    await desk.key("ArrowDown");
+    assert.match(await desk.run(`${selected}.textContent`), /Colors/);
+    await desk.key("Enter");
+    await desk.until("location.pathname === '/colors' && !document.querySelector('[data-search-dialog]').open");
   });
 
   test("Down and Up move the mark through the results, the field names the marked row, and that row says what Enter does", async () => {
@@ -520,6 +545,19 @@ describe("on a phone", { skip }, () => {
     for (const [name, lands] of got) assert.deepEqual(lands, [true, true, true], `${name}: a press beside its words misses it`);
     // And the page is no wider for it.
     assert.deepEqual(JSON.parse(await phone.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])")), [390, 390]);
+  });
+
+  test("at double text size suggested page names fit and the last one opens by touch", async () => {
+    await phone.open("/buttons", { ...size, height: 480 });
+    await phone.click("[data-dock] [data-open-search]", { touch: true });
+    await phone.until('document.querySelector("[data-search-dialog]").open');
+    await phone.run('document.documentElement.style.fontSize = "200%"; document.fonts.ready.then(() => true)');
+    const rows = "[data-search-results] [role=option]";
+    const clipped = await phone.run(`[...document.querySelectorAll('${rows} > span')]
+      .filter(span => span.scrollWidth > span.clientWidth).map(span => span.textContent)`);
+    assert.deepEqual(clipped, []);
+    await phone.click(`${rows}:last-child`, { touch: true });
+    await phone.until("location.pathname === '/tables' && !document.querySelector('[data-search-dialog]').open");
   });
 
   test("search stays reachable while reading or editing, and a section jump clears the header", async () => {

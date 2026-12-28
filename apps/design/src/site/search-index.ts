@@ -82,6 +82,10 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/pixel-art#motion-and-loops": ["animation", "timing", "squash and stretch"],
 };
 
+export function pageRecord(page: PageEntry): SearchRecord {
+  return { k: "page", n: page.name, h: page.group === "Header" ? "" : page.group, u: page.path };
+}
+
 export function buildIndex(input: {
   readonly pages: readonly PageEntry[];
   readonly blocks: readonly GuideBlock[];
@@ -135,7 +139,7 @@ export function buildIndex(input: {
       }
     }
   }
-  for (const page of input.pages) records.push({ k: "page", n: page.name, h: page.group === "Header" ? "" : page.group, u: page.path });
+  for (const page of input.pages) records.push(pageRecord(page));
   return records;
 }
 
