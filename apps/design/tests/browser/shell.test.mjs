@@ -2,6 +2,7 @@
 // Needs Chrome. Without one every test here is skipped, and says so.
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
+import { pages } from "../../src/site/pages.ts";
 import { findChrome, launch } from "./drive.mjs";
 
 const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH to run the browser tests";
@@ -602,7 +603,8 @@ describe("on a phone", { skip }, () => {
     await phone.open("/colors", { ...size, block: ["*/_astro/*.js"] });
     assert.equal(await phone.run("document.documentElement.hasAttribute('data-ready')"), false, "the script loaded, so this proves nothing");
     assert.notEqual(await phone.run("getComputedStyle(document.getElementById('pages')).display"), "none", "the list the dock leads to is hidden");
-    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 32);
+    const links = await phone.run("Array.from(document.querySelectorAll('#pages a'), link => link.pathname)");
+    assert.deepEqual(links.sort(), pages.map((page) => page.path).sort());
     await phone.click("[data-open-pages]", { touch: true });
     assert.equal(await phone.run("location.hash"), "#pages");
   });

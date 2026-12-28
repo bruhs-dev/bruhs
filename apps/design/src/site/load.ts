@@ -7,6 +7,7 @@ import brandAssets from "@bruhs/theme/guide/brand-assets.md?raw";
 import dither from "@bruhs/theme/guide/dither.md?raw";
 import nativeApps from "@bruhs/theme/guide/native-apps.md?raw";
 import pixelArt from "@bruhs/theme/guide/pixel-art.md?raw";
+import voxelArt from "@bruhs/theme/guide/voxel-art.md?raw";
 import script from "@bruhs/theme/guide/script.md?raw";
 import typeDetails from "@bruhs/theme/guide/type-details.md?raw";
 import changelogText from "@bruhs/theme/CHANGELOG.md?raw";
@@ -24,7 +25,7 @@ import { allTokens, type TokenFile } from "./tokens.ts";
 
 // Use the same source for the rendered pages and for Markdown that travels outside the site.
 export const loadGuide = (to?: (page: string) => string) =>
-  cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "brand-assets": brandAssets }, to));
+  cutGuide(joinGuide(agents, { script, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "voxel-art": voxelArt, "brand-assets": brandAssets }, to));
 export const guide = loadGuide();
 export const tokenFile = tokens as unknown as TokenFile;
 export const componentsCss: string = components;

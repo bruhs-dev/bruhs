@@ -13,7 +13,7 @@ Bruhs is a personal design system by [bnle.me](https://bnle.me). Use Bruhs with 
 | 17 Writing | The words, numbers and dates |
 | 18 When in doubt | What to check before you ship |
 
-Six subjects have files of their own beside this one.
+Seven subjects have files of their own beside this one.
 
 | File | Holds |
 |---|---|
@@ -22,6 +22,7 @@ Six subjects have files of their own beside this one.
 | [Native apps](guide/native-apps.md) | The Swift package for the Mac, and React Native |
 | [Dither](guide/dither.md) | The brand's dots |
 | [Pixel art](guide/pixel-art.md) | Drawing, color, layering and animation on a pixel grid |
+| [Voxel art](guide/voxel-art.md) | Building a character, lighting materials and framing a miniature scene |
 | [Brand assets](guide/brand-assets.md) | Favicons, the manifest and the logo |
 
 ---

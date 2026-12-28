@@ -29,6 +29,7 @@ test("ordinary names for a control or technique lead to the relevant example", (
     modal: "/overlays#dialog",
     drawer: "/overlays#sheet",
     dropdown: "/forms#select",
+    isometric: "/voxel-art#the-orchard",
     parallax: "/pixel-art#layering",
     scrolling: "/start#scroll-bars",
     "drop down": "/forms#select",

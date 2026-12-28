@@ -1,0 +1,135 @@
+---
+import Page from "@/components/Page.astro";
+import Prose from "@/components/Prose.astro";
+import Section from "@/components/Section.astro";
+import StudyControls from "@/components/StudyControls.astro";
+import Shell from "@/layouts/Shell.astro";
+import { expand } from "@/site/guide";
+import { guide } from "@/site/load";
+import { pageAt } from "@/site/pages";
+import { startAngle, step, turn } from "@/site/turntable";
+import { drawingOf, drawingSvg } from "@/site/pixel-art";
+
+const initial = turn(startAngle);
+const words = (address: string) => expand([address], guide.blocks)[0].markdown;
+const sprite = drawingOf(words("pixel-art/a-drawing"));
+const views = [
+  ["orchard", "Raised", "From 30 degrees up, both eyes clear the flowers."],
+  ["low", "Low view", "From 10 degrees up, the near bank hides most of the water."],
+  ["isometric", "Isometric", "The three edges of a cube now look equally long."],
+] as const;
+const treeStages = [["branches", "Branches"], ["leaves", "Leaves"], ["tree", "Fruit"]];
+const fruit = [["sprite", "Pixel art"], ["cutout", "Cutout"], ["fruit", "Voxels"]];
+const lighting = [["lit", "Upper left"], ["flat", "Flat light"]] as const;
+const materials = [["wood", "Wood"], ["iron", "Iron"], ["gold", "Gold"]];
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">{words("voxel-art")}</Fragment>
+    {expand(pageAt("/voxel-art").renders ?? [], guide.blocks).map(({ address, markdown }) => (
+      <Section id={address.split("/")[1]}>
+        {address === "voxel-art/the-orchard" && (
+          <figure data-study="orchard" class="mb-6">
+            <div class="surface-panel forced-color-adjust-none">
+              {views.map(([name], i) => (
+                <img data-example={name} hidden={i > 0} src={`/voxels/${name}.png`} width="1120" height="960"
+                  class="mx-auto h-auto w-full max-w-[560px]" alt="A yellow Bruh beside a persimmon tree. A plank bridge crosses the stream in front." />
+              ))}
+            </div>
+            <StudyControls label="Camera view" choices={views.map(([key, label]) => [key, label])} />
+            <figcaption class="mt-3 text-body-sm text-fg-secondary" aria-live="polite">
+              {views.map(([name, , note], i) => <span data-example={name} hidden={i > 0}>{note}</span>)}
+            </figcaption>
+          </figure>
+        )}
+
+        {address === "voxel-art/a-fruit-tree" && (
+          <figure data-tree class="@container mb-6">
+            <div data-theme="light" class="grid gap-y-4 rounded-grape @[16rem]:grid-cols-3 bg-surface py-5 text-fg forced-color-adjust-none">
+              {treeStages.map(([name, label]) => (
+                <div class="min-w-0 text-center">
+                  <img class="mx-auto" src={`/voxels/${name}.png`} width="192" height="192" alt="" />
+                  <span class="mt-2 block text-label-sm wrap-anywhere">{label}</span>
+                </div>
+              ))}
+            </div>
+            <figcaption class="mt-3">
+              <label class="choice"><input type="checkbox" class="checkbox" data-silhouettes />Show silhouettes</label>
+            </figcaption>
+          </figure>
+        )}
+
+        {(address === "voxel-art/from-pixels-to-voxels" || address === "voxel-art/light-and-materials") && (
+          <div class="@container mb-6" data-study={address === "voxel-art/light-and-materials" ? "lighting" : undefined}>
+            <div class="surface-panel grid gap-y-4 py-5 @[16rem]:grid-cols-3">
+              {(address === "voxel-art/light-and-materials" ? materials : fruit).map(([name, label]) => (
+                <figure class="min-w-0 text-center">
+                  <div class="mx-auto grid aspect-square w-full max-w-[160px] place-items-center forced-color-adjust-none">
+                    {name === "sprite" ?
+                      <div class="w-[round(down,80%,16px)] [&>svg]:h-auto [&>svg]:w-full" set:html={drawingSvg(sprite, 128)} /> :
+                      address === "voxel-art/light-and-materials" ?
+                        lighting.map(([mode]) => (
+                          <img data-example={mode} hidden={mode === "flat"} src={`/voxels/${name}${mode === "flat" ? "-flat" : ""}.png`} width="160" height="160" alt="" />
+                        )) :
+                        <img src={`/voxels/${name}.png`} width="160" height="160" alt="" />}
+                  </div>
+                  <figcaption class="mt-2 text-label-sm wrap-anywhere text-fg-secondary">{label}</figcaption>
+                </figure>
+              ))}
+            </div>
+            {address === "voxel-art/light-and-materials" && (
+              <>
+                <StudyControls label="Lighting" choices={lighting} />
+                <p data-demo-controls data-needs-script class="mt-3 text-body-sm text-fg-secondary">Switch to flat light. Can you still tell the three materials apart?</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {address === "voxel-art/the-bruh" && (
+          <figure class="surface-panel mb-6 flex flex-wrap items-center justify-evenly gap-5 p-[min(1.25rem,5vw)]">
+            <img data-turntable src="/voxels/bruh.png" width="240" height="240" alt="A round yellow Bruh with two dark eyes and a straight red mouth."
+              class="aspect-square h-auto w-full max-w-[240px] object-cover forced-color-adjust-none" style={{ objectPosition: initial.position }} />
+            <div data-demo-controls data-needs-script class="w-full max-w-64">
+              <label for="turn" class="block text-label text-fg">
+                Turn the Bruh
+                <span data-degrees class="mt-1 block text-fg-secondary tabular-nums" aria-hidden="true">{initial.label}</span>
+              </label>
+              <input type="range" class="range min-h-11 min-w-0" id="turn" min="-180" max="180" step={step} value={startAngle} aria-valuetext={initial.label} />
+              <button type="button" class="btn btn-outline mt-2 min-h-11 max-w-full whitespace-normal" data-front>Face forward</button>
+            </div>
+          </figure>
+        )}
+        <Prose markdown={markdown} />
+      </Section>
+    ))}
+  </Page>
+</Shell>
+
+<script>
+  import { turn } from "@/site/turntable";
+  import { onPage } from "@/scripts/page";
+  onPage(() => {
+    const range = document.querySelector<HTMLInputElement>("#turn");
+    if (!range) return;
+    const picture = document.querySelector<HTMLImageElement>("[data-turntable]")!;
+    const degrees = document.querySelector<HTMLElement>("[data-degrees]")!;
+    const show = () => {
+      const { position, label } = turn(range.valueAsNumber);
+      range.setAttribute("aria-valuetext", label);
+      degrees.textContent = label;
+      picture.style.objectPosition = position;
+    };
+    range.oninput = show;
+    document.querySelector<HTMLButtonElement>("[data-front]")!.onclick = () => {
+      range.value = "0";
+      show();
+    };
+    show();
+  });
+</script>
+
+<style>
+  [data-tree]:has([data-silhouettes]:checked) img { filter: brightness(0); }
+</style>

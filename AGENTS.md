@@ -4,7 +4,7 @@ Follow the instructions for the app or package you change. For UI work, check th
 
 ## Design system
 
-For a screen using `@bruhs/theme`, start with the [short agent guide](https://design.bruhs.dev/agents.md). Read only the linked topics needed for the task. For pixel art, use the [pixel art guide](packages/ui/guide/pixel-art.md). For native UI, use the [native guide](packages/ui/guide/native-apps.md).
+For a screen using `@bruhs/theme`, start with the [short agent guide](https://design.bruhs.dev/agents.md). Read only the linked topics needed for the task. For pixel art, use the [pixel art guide](packages/ui/guide/pixel-art.md). For voxel art, use the [voxel art guide](packages/ui/guide/voxel-art.md). For native UI, use the [native guide](packages/ui/guide/native-apps.md).
 
 The [package guide](packages/ui/AGENTS.md) is the source for the website. When working in this checkout, use the local sections “Core philosophy” and “Verify the interface” if the site differs or is unavailable. Look up specific patterns by heading. Edit the source guide and examples together. Keep design website navigation choices specific to the website.
 
