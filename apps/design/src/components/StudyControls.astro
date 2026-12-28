@@ -1,0 +1,33 @@
+---
+interface Props {
+  label: string;
+  choices: readonly (readonly [string, string])[];
+  actualSize?: boolean;
+}
+const { label, choices, actualSize } = Astro.props;
+---
+<div data-demo-controls data-needs-script class="mt-4 flex flex-wrap items-center gap-3">
+  <div class="segmented max-w-full flex-wrap gap-y-2" role="group" aria-label={label}>
+    {choices.map(([view, choice], i) => <button data-mode={view} class="segmented-item min-h-11 px-2 text-button-sm" type="button" aria-pressed={i === 0 ? "true" : "false"}>{choice}</button>)}
+  </div>
+  {actualSize && <label class="choice"><input type="checkbox" class="checkbox" /><span>Actual size</span></label>}
+</div>
+
+<script>
+  import { onPage } from "@/scripts/page";
+  onPage(() => {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-study]")) {
+      const options = root.querySelectorAll("button");
+      const examples = root.querySelectorAll<HTMLElement>("[data-example]");
+      for (const option of options) {
+        option.onclick = () => {
+          root.dataset.view = option.dataset.mode;
+          for (const example of examples) example.hidden = example.dataset.example !== option.dataset.mode;
+          for (const other of options) other.setAttribute("aria-pressed", String(other === option));
+        };
+      }
+      const native = root.querySelector("input");
+      if (native) native.onchange = () => root.toggleAttribute("data-native", native.checked);
+    }
+  });
+</script>

@@ -7,6 +7,7 @@ import { cutGuide, expand } from "../src/site/guide.ts";
 import { paints, palettes, reflections } from "../src/site/lantern.ts";
 import { pageAt } from "../src/site/pages.ts";
 import { materials } from "../src/site/materials.ts";
+import { shading, sketches } from "../src/site/persimmon.ts";
 import { changes, frameCount, strong, windColors, windFrame } from "../src/site/wind.ts";
 import { hop, landscape, plumage } from "../src/site/robin.ts";
 import { drawingOf, drawingSvg, fenced, pixelPaths } from "../src/site/pixel-art.ts";
@@ -26,11 +27,46 @@ test("the guide's drawing is on a 16 by 16 grid, in eight colors the palette has
   }
 });
 
-test("a drawing is one path for each color, of runs a pixel tall", () => {
+test("a drawing keeps one path per letter even when two letters share a color", () => {
   const drawing = drawingOf(sample("kk.\nabb"));
   assert.deepEqual(drawing.paths, [{ color: "bruh-eye", d: "M0 0h2v1h-2z" }, { color: "lychee-300", d: "M0 1h1v1h-1z" }, { color: "lychee-500", d: "M1 1h2v1h-2z" }]);
   assert.deepEqual(drawing.ramps, [["bruh-eye"], ["lychee-300", "lychee-500"]]);
+  const paths = pixelPaths(["ab"], new Map([["a", "durian-300"], ["b", "durian-300"]])).paths;
+  assert.deepEqual(paths.map(p => p.d), ["M0 0h1v1h-1z", "M1 0h1v1h-1z"]);
   assert.match(drawingSvg(drawing, 48), /^<svg viewBox="0 0 3 2" width="48" height="32" shape-rendering="crispEdges" aria-hidden="true"><path fill="var\(--color-bruh-eye\)"/);
+});
+
+test("the sketches isolate a scattered highlight, a dent and stripes on the same fruit", () => {
+  const { rows, colors } = drawingOf(words("pixel-art/a-drawing"));
+  const [clusters, curves, bands] = sketches(rows).map(s => s.rows);
+  const outline = grid => grid.map(row => row.replace(/[a-z]/g, "#"));
+  const highlights = grid => grid.join("").match(/c/g).length;
+  for (const draft of [clusters, curves, bands]) {
+    assert.equal(pixelPaths(draft, colors).width, 16);
+    assert.deepEqual(draft.slice(0, 6), rows.slice(0, 6));
+    assert.notDeepEqual(draft, rows);
+  }
+  assert.equal(highlights(clusters), highlights(rows));
+  assert.deepEqual(clusters.map(row => row.replaceAll("c", "a")), rows.map(row => row.replaceAll("c", "a")));
+  assert.notDeepEqual(outline(curves), outline(rows));
+  assert.deepEqual(outline(bands), outline(rows));
+  assert.ok(bands.some(row => row.includes("eeeeeeee")));
+});
+
+test("the leaves cast six pixels of shadow without changing the shape or the form shadow", () => {
+  const { rows } = drawingOf(words("pixel-art/a-drawing"));
+  const [flat, form, finished] = shading(rows).map(stage => stage.rows);
+  assert.deepEqual(new Set(flat.join("")), new Set(".kag"));
+  assert.deepEqual(finished, rows);
+  const edits = changes(form, finished);
+  assert.equal(edits.join("").match(/x/g).length, 6);
+  edits.forEach((line, y) => [...line].forEach((mark, x) => {
+    if (mark === "x") {
+      assert.equal(form[y][x], "a");
+      assert.equal(finished[y][x], "e");
+      assert.equal(finished[y - 1][x], "k");
+    }
+  }));
 });
 
 test("a drawing with a fault stops the build", () => {
@@ -109,7 +145,10 @@ test("the robin clears the branch in flight and lands on the same two feet", () 
   const perch = grid("perch");
   assert.equal(new Set(poses.map(p => p.rows.join(""))).size, 7);
   const contacts = [];
+  const area = pose => pose.rows.join("").replaceAll(".", "").length;
   for (const pose of poses) {
+    // Keep the silhouette within half a body row of its resting area, even in a crouch.
+    assert.ok(Math.abs(area(pose) - area(poses[0])) <= 10, pose.name);
     assert.equal(pixelPaths(pose.rows, new Map(Object.entries(plumage))).width, 24);
     const touching = [];
     pose.rows.forEach((row, dy) => [...row].forEach((c, dx) => {

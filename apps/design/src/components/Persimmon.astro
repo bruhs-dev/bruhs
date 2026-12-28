@@ -1,0 +1,41 @@
+---
+import { pixelPaths, type Drawing } from "@/site/pixel-art";
+import { shading, sketches } from "@/site/persimmon";
+import StudyControls from "./StudyControls.astro";
+
+interface Props { drawing: Drawing; lighting?: boolean }
+const { drawing, lighting } = Astro.props;
+const drafts = sketches(drawing.rows);
+const examples = lighting ? shading(drawing.rows) : [...drafts, { name: "Finished", rows: drawing.rows }];
+---
+<figure data-study={lighting ? "shading" : "cleanup"} class="mb-6">
+  <div data-theme="light" class:list={["-mx-4 grid gap-y-5 rounded-grape bg-surface py-6 text-fg forced-color-adjust-none sm:mx-0", lighting ? "grid-cols-3" : "grid-cols-2"]}>
+    {examples.map(({ name, rows }, i) => {
+      const draft = !lighting && i < drafts.length;
+      const { paths, width } = pixelPaths(rows, drawing.colors);
+      return (
+        <div data-example={draft ? name : undefined} hidden={draft && i > 0} class="min-w-0 text-center">
+          <div class="mx-auto flex aspect-square w-[calc(100%-16px)] max-w-[160px] items-center justify-center">
+            <svg aria-hidden="true" viewBox={`0 0 ${width} ${width}`} width={width} shape-rendering="crispEdges">
+              {paths.map(({ color, d }) => <path d={d} fill={`var(--color-${color})`} />)}
+            </svg>
+          </div>
+          <span class="mt-3 block text-label-sm wrap-anywhere">{draft ? "Sketch" : name}</span>
+        </div>
+      );
+    })}
+  </div>
+  {!lighting && <StudyControls label="Pixel cleanup" choices={drafts.map(({ name }) => [name, name])} actualSize />}
+  <figcaption aria-live="polite" class="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
+    {lighting ? "Six dark pixels under the leaves show where they block the light." :
+      drafts.map(({ name, note }, i) => <span data-example={name} hidden={i > 0}>{note}</span>)}
+  </figcaption>
+</figure>
+<style>
+  .grid { container-type: inline-size; }
+  figure:not([data-native]) svg { width: round(down, 100%, 16px); }
+  [data-study="shading"] .aspect-square { max-width: 112px; }
+  @container (width < 18rem) {
+    [data-study="shading"] .grid > div { grid-column: 1 / -1; }
+  }
+</style>

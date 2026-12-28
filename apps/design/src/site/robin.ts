@@ -16,7 +16,19 @@ export const landscape = {
 export function hop(rest: string[]) {
   const rows = (...lines: string[]) => lines.map((line) => line.padEnd(24, "."));
   const tucked = rows(".........kk....kk", "...........kk....k");
-  const crouch = [...rest.slice(0, 12), ...rest.slice(14, 21), rest[23]];
+  // The wing and breast spread as the legs fold. Keep the face and planted toes in register.
+  const crouch = [...rest.slice(0, 10), ...rows(
+    ".....kbbbbbbdeooooorkkk",
+    "...kbbbbbbddddeoooorrk",
+    "..kbbdbbbdddddeooooorok",
+    ".kddbddddddddkwooorrrok",
+    "kddbdddddddekwwooorrrrk",
+    "kdddddddeekwwwwooorrrrk",
+    "kdddddekkwwwwwwwwrrrrk",
+    "kkeekkkeewwwwwwwwrrrk",
+    ".....kkkeewwwwwweekk",
+    "........kkkkkkkkkk",
+  ), rest[23]];
   const raised = rows(
     ".........kkk",
     "........kbbbk",
@@ -30,7 +42,18 @@ export function hop(rest: string[]) {
     "..kddeedk"
   );
   const airborne = [...rest.slice(0, 21), ...tucked];
-  const landing = [...rest.slice(0, 11), ...rest.slice(12, 21), rest[21], rest[23]];
+  const landing = [...rest.slice(0, 10), ...rows(
+    ".....kbbbbbbdeooooorkkk",
+    "....kbbbbbddddeoooorrk",
+    "...kbbdbbdddddeooooork",
+    "..kddbdddddddkwoooorrrok",
+    ".kddbddddddekwwoooorrrrk",
+    "kdddddddeekwwwwooorrrrk",
+    "kdddddekkwwwwwwwwrrrrk",
+    "kdeekkkeewwwwwwwwrrrk",
+    ".kk..kkkeewwwwwweekk",
+    "........kkkkkkkkkk",
+  ), rest[21], rest[23]];
   const settle = [...rest];
   settle.splice(14, 6, ...rows(
     "kk.kddbddddddkwooorrrok",
@@ -48,7 +71,7 @@ export function hop(rest: string[]) {
   });
   return [
     { name: "Rest", rows: rest, y: 15, ms: 820 },
-    { name: "Crouch", rows: crouch, y: 19, ms: 240 },
+    { name: "Crouch", rows: crouch, y: 18, ms: 240 },
     { name: "Lift", rows: lift, y: 10, ms: 100 },
     { name: "Peak", rows: peak, y: 4, ms: 180 },
     { name: "Fall", rows: airborne, y: 9, ms: 100 },

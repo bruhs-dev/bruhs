@@ -2,6 +2,7 @@
 // The game's own font files. Pixelify Sans has its figures redrawn there, so both come from the game and not from a package.
 import pixelify from "../../../outside/assets/fonts/PixelifySans-Bold.ttf?url";
 import silkscreen from "../../../outside/assets/fonts/Silkscreen-Regular.ttf?url";
+import Persimmon from "@/components/Persimmon.astro";
 import PixelStudies from "@/components/PixelStudies.astro";
 import Prose from "@/components/Prose.astro";
 import Robin from "@/components/Robin.astro";
@@ -81,6 +82,8 @@ const caption = "text-label-sm text-fg-tertiary";
     {expand(pageAt("/pixel-art").renders ?? [], guide.blocks).map(({ address, markdown }) => (
       <Section id={address.split("/")[1]}>
         {address === "pixel-art/the-grid" && <PixelStudies />}
+        {address === "pixel-art/pixel-cleanup" && <Persimmon drawing={drawing} />}
+        {address === "pixel-art/color-and-light" && <Persimmon drawing={drawing} lighting />}
         {address === "pixel-art/silhouette-and-pose" && <PixelStudies persimmon={drawing} />}
         {address === "pixel-art/materials" && <Materials />}
         {address === "pixel-art/wind" && <Wind />}

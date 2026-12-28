@@ -6,7 +6,9 @@
 export interface Drawing {
   readonly width: number;
   readonly height: number;
-  /** One path for each color, of runs a pixel tall. */
+  readonly rows: readonly string[];
+  readonly colors: ReadonlyMap<string, string>;
+  /** One path per letter so two parts with the same color can change independently. */
   readonly paths: readonly { readonly color: string; readonly d: string }[];
   /** The colors a row of the table names together, light to dark. */
   readonly ramps: readonly (readonly string[])[];
@@ -41,22 +43,22 @@ export function drawingOf(markdown: string): Drawing {
     letters.forEach((letter, at) => colors.set(letter, names[at]));
     ramps.push(names);
   }
-  return { ...pixelPaths(rows, colors), ramps };
+  return { ...pixelPaths(rows, colors), ramps, rows, colors };
 }
 
 /** One grid reader for the guide's sprite and the site's larger illustrations. */
-export function pixelPaths(rows: readonly string[], colors: ReadonlyMap<string, string>): Omit<Drawing, "ramps"> {
+export function pixelPaths(rows: readonly string[], colors: ReadonlyMap<string, string>): Pick<Drawing, "width" | "height" | "paths"> {
   const width = rows[0].length;
-  const runs = new Map<string, string>([...colors.values()].map((color) => [color, ""]));
+  const paths = new Map([...colors].map(([letter, color]) => [letter, { color, d: "" }]));
   rows.forEach((row, y) => {
     if (row.length !== width) throw new Error(`Row ${y + 1} of the drawing is ${row.length} wide, not ${width}.`);
     for (const { 0: run, index: x } of row.matchAll(/([^.])\1*/g)) {
-      const color = colors.get(run[0]);
-      if (!color) throw new Error(`Row ${y + 1} of the drawing has a letter the table doesn't: ${run[0]}`);
-      runs.set(color, `${runs.get(color)}M${x} ${y}h${run.length}v1h-${run.length}z`);
+      const path = paths.get(run[0]);
+      if (!path) throw new Error(`Row ${y + 1} of the drawing has a letter the table doesn't: ${run[0]}`);
+      path.d += `M${x} ${y}h${run.length}v1h-${run.length}z`;
     }
   });
-  return { width, height: rows.length, paths: [...runs].map(([color, d]) => ({ color, d })) };
+  return { width, height: rows.length, paths: [...paths.values()] };
 }
 
 /** The drawing as an SVG with hard edges, for decoration: what it shows is said in words beside it. */

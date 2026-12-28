@@ -1,4 +1,5 @@
 ---
+import StudyControls from "./StudyControls.astro";
 import fruit from "@/data/fruit.txt?raw";
 import small from "@/data/robin-16.txt?raw";
 import medium from "@/data/robin-24.txt?raw";
@@ -13,8 +14,7 @@ const produce = fruit.trim().split("\n");
 const letters = [..."kcabelgn"];
 const item = (rows: string[], tones: string[]) => {
   const palette = ["bruh-eye", ...tones, "pandan-300", "pandan-500", "pandan-700"];
-  const drawing = pixelPaths(rows, new Map(letters.map((key) => [key, key])));
-  return { ...drawing, paths: drawing.paths.map(({ d }, i) => ({ d, color: palette[i] })) };
+  return pixelPaths(rows, new Map(letters.map((key, i) => [key, palette[i]])));
 };
 const drawings = persimmon ? [
   item(produce.slice(0, 16), ["pandan-300", "pandan-400", "pandan-500", "pandan-700"]),
@@ -22,15 +22,15 @@ const drawings = persimmon ? [
   item(produce.slice(16), ["lychee-300", "lychee-500", "lychee-600", "lychee-800"]),
 ] : [small, medium, large].map((grid) => pixelPaths(grid.trim().split("\n"), colors));
 const captions = persimmon ? ["Pear", "Persimmon", "Strawberry"] : ["16 × 16", "24 × 24", "32 × 32"];
-const choices = persimmon ? [["color", "Color"], ["ink", "Silhouette"], ["focus", "Featured"]] : [["equal", "Same size"], ["native", "Actual size"]];
+const choices: [string, string][] = persimmon ? [["color", "Color"], ["ink", "Silhouette"], ["focus", "Featured"]] : [["equal", "Same size"], ["native", "Actual size"]];
 const quiet = ["longan-900", "longan-200", "longan-300", "longan-500", "longan-700", "longan-200", "longan-400", "longan-600"];
 ---
 <figure data-study={persimmon ? "fruit" : "grid"} data-view={choices[0][0]} class="mb-6">
-  <div data-theme="light" class="-mx-4 grid grid-cols-3 items-end gap-y-5 rounded-grape bg-surface py-6 text-fg sm:mx-0">
+  <div data-theme="light" class="-mx-4 grid grid-cols-3 items-end gap-y-5 rounded-grape bg-surface py-6 text-fg forced-color-adjust-none sm:mx-0">
     {drawings.map(({ width, paths }, i) => (
       <div class="flex min-w-0 flex-col items-center gap-3">
         <div class="flex h-[96px] w-full items-end justify-center">
-          <svg data-neighbor={persimmon && i !== 1 ? "" : undefined} aria-hidden="true" class="forced-color-adjust-none" viewBox={`0 0 ${width} ${width}`} width={width} shape-rendering="crispEdges"
+          <svg data-neighbor={persimmon && i !== 1 ? "" : undefined} aria-hidden="true" viewBox={`0 0 ${width} ${width}`} width={width} shape-rendering="crispEdges"
             style={`--grid:${width}px`}>
             {paths.map(({color,d}, index) => (
               <path d={d} fill={`var(--color-${color})`} style={persimmon && i !== 1 ? `--quiet:var(--color-${quiet[index]})` : undefined} />
@@ -41,12 +41,7 @@ const quiet = ["longan-900", "longan-200", "longan-300", "longan-500", "longan-7
       </div>
     ))}
   </div>
-  <div data-needs-script class="mt-4 flex flex-wrap items-center gap-3">
-    <div class="segmented max-w-full flex-wrap" role="group" aria-label={persimmon ? "Fruit palette" : "Drawing size"}>
-      {choices.map(([view, choice], i) => <button data-mode={view} class="segmented-item px-2 text-button-sm" type="button" aria-pressed={i === 0 ? "true" : "false"}>{choice}</button>)}
-    </div>
-    {persimmon && <label class="choice"><input type="checkbox" class="checkbox" /><span>Actual size</span></label>}
-  </div>
+  <StudyControls choices={choices} label={persimmon ? "Fruit palette" : "Drawing size"} actualSize={!!persimmon} />
   <figcaption class="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
     {persimmon ?
       <>The three fruits share a baseline. <span data-needs-script>Choose Featured. Only the colors around the persimmon change.</span></> :
@@ -65,19 +60,3 @@ const quiet = ["longan-900", "longan-200", "longan-300", "longan-500", "longan-7
   [data-view="ink"] path { fill: var(--color-bruh-eye); }
   [data-view="focus"] [data-neighbor] path { fill: var(--quiet); }
 </style>
-<script>
-  import { onPage } from "@/scripts/page";
-  onPage(() => {
-    for (const root of document.querySelectorAll<HTMLElement>("[data-study]")) {
-      const options = root.querySelectorAll("button");
-      for (const option of options) {
-        option.onclick = () => {
-          root.dataset.view = option.dataset.mode;
-          for (const other of options) other.setAttribute("aria-pressed", String(other === option));
-        };
-      }
-      const native = root.querySelector("input");
-      if (native) native.onchange = () => root.toggleAttribute("data-native", native.checked);
-    }
-  });
-</script>

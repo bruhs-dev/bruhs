@@ -12,7 +12,7 @@ Set `shape-rendering="crispEdges"` on SVGs and `image-rendering: pixelated` on i
 
 ## A drawing
 
-Each letter paints one pixel. A dot leaves it empty. Group runs of the same color into one SVG path.
+Each letter paints one pixel. A dot leaves it empty. Group runs of the same letter into one SVG path so each letter can change color independently.
 
 ```text
 ................
@@ -41,9 +41,25 @@ kbaaaaaaaabbbeek
 
 Give small items a continuous one-pixel ink outline. Show the top when it helps identify the object. Light it from the upper left.
 
-Use about nine colors including ink. Shade with three or four tones in connected patches. For another color of the same material, swap the palette. For another material, redraw the patches.
+Start with the orange fruit and green leaves. Each connected patch of one color is a cluster. Check that the big clusters describe the fruit before adding the stem, shadows and highlights.
+
+About nine colors including ink are enough for most items. This fruit uses eight. Shade each material with three or four tones. To change its color, swap the palette. To change the material, redraw the patches.
 
 Use `bruhGeometry` for the Bruh. At 16 pixels, place the eyes and mouth by hand to match the logo.
+
+## Pixel cleanup
+
+Review the drawing at actual size. Zoom in to make one change, then shrink it again to judge the result.
+
+- **Clusters.** Cover a lone pixel, sometimes called an orphan pixel. If nothing goes missing, merge it into the nearest patch. Keep a seed, an eye or a glint that helps identify the subject.
+- **Curves.** Check a smooth edge for accidental corners, or jaggies. As it flattens, the runs get longer. If runs of 1, 3 and 2 pixels leave a bump, try 1, 2 and 3.
+- **Banding.** Look for stripes that copy each step of the outline. Widen the shadow where the fruit turns away from the light. Let it taper out on the lit side.
+- **Ink.** Check where lines meet. Trim a doubled corner. If the line inside a leaf competes with its edge, draw the vein in dark green.
+- **Size.** Set the item beside its neighbors on light and dark backgrounds. Can you still tell what it is and where it ends?
+
+Keep small sprites crisp. On a long curve inside a larger drawing, try a few pixels of an intermediate tone to soften a step by hand. Undo the anti-aliasing if the edge looks fuzzy at actual size.
+
+For more practice, see Saint11's [cluster sketches](https://saint11.art/pixel_art_articles/article2/) and [examples of banding](https://saint11.art/pixel_art_articles/article5/).
 
 ## Silhouette and pose
 
@@ -70,6 +86,10 @@ Try one palette for all five. At actual size, look for the grain, the rim and th
 ## Color and light
 
 Start with shadow, midtone and light. A broad patch rounds a fruit. Save a single bright glint for glass, metal, gems or wet surfaces.
+
+The fruit darkens as it curves away from the light. This is its form shadow. The leaves cast a second shadow with a sharper edge. Lift the leaves and only that shadow moves. On a pale table, a little light bounces back onto the underside of the fruit. Keep it dimmer than the lit side.
+
+Shift the hue as the light changes. On the gold bead, start with `durian-500`, catch the light with `durian-300` and turn toward `persimmon-700` in shadow. Compare the beads on a single gray ramp. The glint should still stand out.
 
 Share ink and light direction across a set. To draw attention to one item, quiet the colors around it. Keep a shape or label that conveys the same meaning without color.
 
@@ -105,6 +125,8 @@ Keep texture with its layer. Draw the weave on the cloth before bending it. When
 ## Motion and loops
 
 Block the action in solid shapes. Crouch before a hop, stretch on lift and bend the legs on landing. Let the tail settle last. Adjust the holds before drawing more poses.
+
+Keep the same sense of volume through the squash and stretch. Spread the robin's breast and wing as it crouches. Draw them narrower as it rises. Compare the two silhouettes with the bird at rest. If it seems to shrink, give the body back some width.
 
 Move in whole pixels. For a ripple, split a reflection into short horizontal strokes. Let one grow and shrink while the next holds. For traveling light, cycle colors along a fixed path.
 

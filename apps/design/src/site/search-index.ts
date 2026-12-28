@@ -64,11 +64,13 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/feedback#skeleton": ["loading placeholder"],
   "/feedback#spinner": ["loading indicator"],
   "/pixel-art#the-grid": ["resolution", "sprite size"],
+  "/pixel-art#pixel-cleanup": ["clusters", "orphan pixels", "jaggies", "curves", "banding", "anti-aliasing", "outlines"],
+  "/pixel-art#color-and-light": ["shading", "hue shift", "form shadow", "bounce light"],
   "/pixel-art#materials": ["texture", "wood grain", "glass", "cloth", "metal"],
   "/pixel-art#lantern-on-the-lake": ["lighting", "cast shadow", "reflection"],
   "/pixel-art#wind": ["gust", "motion", "compare frames", "changed pixels"],
   "/pixel-art#layering": ["layers", "parallax", "foreground", "background", "robin"],
-  "/pixel-art#motion-and-loops": ["animation", "timing"],
+  "/pixel-art#motion-and-loops": ["animation", "timing", "squash and stretch"],
 };
 
 export function buildIndex(input: {

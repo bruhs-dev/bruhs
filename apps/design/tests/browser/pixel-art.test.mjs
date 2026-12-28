@@ -76,6 +76,26 @@ describe("pixel art exercises", { skip }, () => {
     }
   });
 
+  test("keyboard changes the cleanup sketch and its caption while the finished fruit stays fixed", async () => {
+    await desk.open("/pixel-art");
+    const root = 'document.querySelector("[data-study=cleanup]")';
+    await desk.run(`${root}.querySelector("button").focus()`);
+    const sketches = new Set();
+    const finished = new Set();
+    for (const mode of ["Clusters", "Curves", "Banding"]) {
+      if (mode !== "Clusters") await desk.key("Tab");
+      await desk.key("Enter");
+      assert.equal(await desk.run(`${root}.querySelector("[aria-pressed=true]").textContent`), mode);
+      assert.deepEqual(await desk.run(`Array.from(${root}.querySelectorAll("[data-example]:not([hidden])"), e => e.dataset.example)`), [mode, mode]);
+      const pair = await desk.run(`Array.from(${root}.querySelectorAll("svg")).filter(s => s.getBoundingClientRect().width).map(s => s.innerHTML)`);
+      assert.equal(pair.length, 2);
+      sketches.add(pair[0]);
+      finished.add(pair[1]);
+    }
+    assert.equal(sketches.size, 3);
+    assert.equal(finished.size, 1);
+  });
+
   test("larger labels never overlap a neighboring fruit", async () => {
     for (const [width, size] of [[320, 150], [390, 200], [1280, 200]]) {
       await desk.open("/pixel-art", { width });
@@ -192,6 +212,35 @@ describe("material, light and wind studies on a touch screen", { skip }, () => {
   after(() => phone?.close());
   const tap = selector => phone.click(selector, { touch: true });
 
+  test("cleanup keeps both drawings at actual size when changing sketches by touch", async () => {
+    await phone.open("/pixel-art", { width: 320, touch: true });
+    const widths = study => phone.run(`Array.from(document.querySelectorAll('[data-study=${study}] svg'),
+      svg => svg.getBoundingClientRect().width).filter(Boolean)`);
+    const large = await widths("cleanup");
+    assert.equal(large.length, 2);
+    assert.ok(large.every(w => w > 16 && w % 16 === 0));
+    await tap("[data-study=cleanup] input");
+    await tap('[data-mode="Banding"]');
+    assert.deepEqual(await widths("cleanup"), [16, 16]);
+    assert.equal(await phone.run('document.querySelector("[data-study=cleanup] [aria-pressed=true]").textContent'), "Banding");
+    await tap("[data-study=cleanup] input");
+    assert.deepEqual(await widths("cleanup"), large);
+    const stages = await widths("shading");
+    assert.equal(stages.length, 3);
+    assert.ok(stages.every(w => w > 16 && w % 16 === 0));
+  });
+
+  test("the two fruit outlines stay apart at 200% text on a narrow phone", async () => {
+    await phone.open("/pixel-art", { width: 320, touch: true });
+    const gap = await phone.run(`(() => {
+      document.documentElement.style.fontSize = "200%";
+      const [left, right] = Array.from(document.querySelectorAll("[data-study=cleanup] svg"),
+        svg => svg.getBoundingClientRect()).filter(rect => rect.width);
+      return right.left - left.right;
+    })()`);
+    assert.ok(gap > 0, "the fruits touch");
+  });
+
   test("the same five drawings can share one palette at native size", async () => {
     await phone.open("/pixel-art", { width: 390, touch: true });
     const fills = () => phone.run(`Array.from(document.querySelectorAll('[data-materials] svg'),
@@ -261,4 +310,17 @@ describe("material, light and wind studies on a touch screen", { skip }, () => {
     assert.ok(await phone.run('document.documentElement.style.fontSize="200%"; document.documentElement.scrollWidth <= 320'));
     assert.deepEqual(phone.logs, []);
   });
+});
+
+test("forced colors keep a light ground behind the ink while the controls use system colors", { skip }, async () => {
+  const contrast = await launch({ args: ["--force-high-contrast"] });
+  try {
+    await contrast.open("/pixel-art", { width: 390, touch: true });
+    const art = await contrast.run(`Array.from(document.querySelectorAll('[data-study] [data-theme=light], [data-materials] [data-theme=light]'),
+      panel => getComputedStyle(panel).forcedColorAdjust)`);
+    assert.deepEqual(art, Array(5).fill("none"));
+    assert.equal(await contrast.run('getComputedStyle(document.querySelector("[data-study=cleanup] button")).forcedColorAdjust'), "auto");
+  } finally {
+    await contrast.close();
+  }
 });
