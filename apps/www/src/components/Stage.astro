@@ -134,6 +134,17 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
   }
   .pixelated { image-rendering: pixelated; }
 
+  /* Fit the three games into the shorter stage above the links. */
+  @media (width < 40rem), (aspect-ratio < 1/1) {
+    [data-world="io"] .scene {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 62%;
+    }
+  }
+
   .dots, .flat {
     position: absolute;
     right: calc(var(--right) - var(--size) / 2);

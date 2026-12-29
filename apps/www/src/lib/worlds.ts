@@ -1,7 +1,7 @@
 import type { ImageMetadata } from "astro";
 import aiDay from "@/assets/worlds/ai-day.webp";
 import aiNight from "@/assets/worlds/ai-night.webp";
-import longidude from "@/assets/worlds/longidude.png";
+import games from "@/assets/worlds/io.png";
 import outside from "@/assets/worlds/outside.png";
 
 /** A product's own scene, and where the Bruh's face is in it, in the picture's pixels. */
@@ -16,7 +16,7 @@ export interface Scene {
 }
 
 export interface Product {
-	readonly id: "ai" | "longidude" | "outside" | "design" | "skills";
+	readonly id: "ai" | "io" | "outside" | "design" | "skills";
 	readonly name: string;
 	readonly href: string;
 	readonly about: string;
@@ -34,11 +34,11 @@ export const products: readonly Product[] = [
 		scene: { picture: aiDay, night: aiNight, face: { x: 1160, y: 756, d: 360 }, pixelated: false },
 	},
 	{
-		id: "longidude",
-		name: "Longidude",
-		href: "https://bruhs.io/longidude",
-		about: "A word game with a new voyage every day.",
-		scene: { picture: longidude, face: { x: 83.7, y: 66.7, d: 19.3 }, pixelated: true },
+		id: "io",
+		name: "bruhs.io",
+		href: "https://bruhs.io",
+		about: "Three games with new puzzles every day.",
+		scene: { picture: games, face: { x: 72, y: 59, d: 25 }, pixelated: true },
 	},
 	{
 		id: "outside",

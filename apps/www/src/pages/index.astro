@@ -7,7 +7,7 @@ import { products } from "@/lib/worlds";
 <BaseLayout>
   <main class="isolate flex min-h-dvh flex-col">
     <Stage />
-    <div class="words flex grow flex-col justify-between gap-8 px-5 pt-6 pb-8 sm:px-10">
+    <div class="words flex grow flex-col justify-between gap-8 px-[20px] pt-6 pb-8 sm:px-10">
       <header data-to="home" class="flex flex-col gap-2">
         <h1 class="text-h3 text-fg">Bruhs</h1>
         <p class="max-w-sm text-body text-balance text-fg-secondary">Apps, games and tools with one face.</p>
@@ -22,7 +22,7 @@ import { products } from "@/lib/worlds";
       </ul>
       <footer class="flex max-w-sm flex-col gap-1 text-body-sm text-fg-secondary">
         <p class="text-balance">A Bruhs account keeps your progress in Bruhs games.</p>
-        <ul role="list" class="flex gap-5">
+        <ul role="list" class="flex flex-wrap gap-x-5">
           <li><a class="link link-quiet inline-block py-2" href="/privacy">Privacy</a></li>
           <li><a class="link link-quiet inline-block py-2" href="https://github.com/bruhs-dev/bruhs">GitHub</a></li>
           <li><a class="link link-quiet inline-block py-2" href="https://bnle.me">bnle.me</a></li>
@@ -34,7 +34,7 @@ import { products } from "@/lib/worlds";
 
 <style>
   /* The whole row is the link, so pointing anywhere in it shows its world and a thumb can't miss it. */
-  .product > a::after { content: ""; position: absolute; inset: 0 -0.75rem; border-radius: var(--radius-grape); }
+  .product > a::after { content: ""; position: absolute; inset: 0 -12px; border-radius: var(--radius-grape); }
   .product > a:focus-visible { outline: none; }
   .product > a:focus-visible::after { outline: 2px solid var(--role-accent); }
   .product > a { transition: color var(--duration-fast) var(--ease-standard); }

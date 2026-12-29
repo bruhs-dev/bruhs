@@ -1,10 +1,10 @@
 /**
  * Draws src/assets/worlds: the pictures the home page puts behind the Bruh. They're the products' own scenes, so
- * this takes them from the products: Longidude's and Outside's from this repo, and bruhs.ai's from its own on GitHub.
+ * this takes them from the products: bruhs.io's and Outside's from this repo, and bruhs.ai's from its own on GitHub.
  * Look at them before committing them. The face's place in each one is written down in src/lib/worlds.ts.
  *
  *   node scripts/worlds.mjs
- *   node scripts/worlds.mjs longidude outside
+ *   node scripts/worlds.mjs io outside
  *   CHROME=/path/to/chrome node scripts/worlds.mjs
  */
 import { execFile } from "node:child_process";
@@ -44,32 +44,26 @@ async function picture(name, html, { width, height }) {
 const script = (code) => `<script type="module">${code.replaceAll("</script", "<\\/script")}</script>`;
 
 const worlds = {
-	/** The Bruh on his raft in Pandan Bay, before a word is typed. One pixel here is one of the scene's. */
-	async longidude() {
-		const src = path.join(apps, "longidude/src/world");
-		// It runs on a clock and a roll of the dice of its own, so the same scene always gives the same picture.
-		const code = await bundle("longidude", `
-			let [now, seed] = [0, 1];
-			let next: FrameRequestCallback | null = null;
-			performance.now = () => now;
-			Math.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
-			window.requestAnimationFrame = (draw) => { next = draw; return 1; };
-			const run = (long: number) => { for (const end = now + long; now < end; ) { now += 1000 / 60; next?.(now); } };
-			import { dress } from ${JSON.stringify(path.join(src, "ink.ts"))};
-			dress(${JSON.stringify(inks)});
-			const { launch } = await import(${JSON.stringify(path.join(src, "voyage.ts"))});
-			const canvas = document.querySelector("canvas")!;
-			const scene = launch(canvas, { at() {}, entered() {}, arrived() {} });
-			scene.fit({ width: 480, height: 366, head: 8 });
-			canvas.style.cssText = "display:block;transform-origin:0 0;image-rendering:pixelated";
-			canvas.style.scale = String(480 / canvas.getBoundingClientRect().width);
-			scene.lay("east", 0, 700);
-			scene.ask(0);
-			run(2600);
+	/** A strip from each daily game, with the middle hotel window lined up with the stage's face. */
+	async io() {
+		const code = await bundle("io", `
+			import { drawLongidudeCard, drawOrchardCard } from ${JSON.stringify(path.join(apps, "io/src/lib/art.ts"))};
+			import { paint } from ${JSON.stringify(path.join(apps, "rollcall/src/world/hotel.ts"))};
+			const inks = ${JSON.stringify(inks)};
+			const g = document.querySelector("canvas")!.getContext("2d")!;
+			const card = document.createElement("canvas");
+			drawLongidudeCard(card, inks);
+			g.drawImage(card, 0, 14, 120, 39, 0, 0, 120, 39);
+			const hotel = document.createElement("canvas");
+			hotel.width = 192;
+			hotel.height = 136;
+			paint(hotel, inks, 1, 0, 0b0110);
+			g.drawImage(hotel, 40, 28, 120, 34, 0, 39, 120, 34);
+			drawOrchardCard(card, inks);
+			g.drawImage(card, 0, 4, 120, 36, 0, 73, 120, 36);
 		`);
-		const shot = await picture("longidude", `<canvas></canvas>${script(code)}`, { width: 480, height: 366 });
-		const whole = await shot.resize(240, 183, { kernel: "nearest" }).png().toBuffer();
-		await sharp(whole).png({ palette: true, compressionLevel: 9 }).toFile(path.join(out, "longidude.png"));
+		const shot = await picture("io", `<canvas width="120" height="109"></canvas>${script(code)}`, { width: 120, height: 109 });
+		await shot.png({ palette: true, compressionLevel: 9 }).toFile(path.join(out, "io.png"));
 	},
 
 	/** Outside's town at night, with more of its grass below. One pixel here is one of the scene's. */
