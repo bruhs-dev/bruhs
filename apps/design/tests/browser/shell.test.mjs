@@ -419,6 +419,19 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.run("localStorage.clear(); sessionStorage.clear()");
   });
 
+  test("clicking the backdrop closes keyboard shortcuts, but clicking inside keeps them open", async () => {
+    await desk.open("/colors");
+    const dialog = 'document.querySelector("[data-keys-dialog]")';
+    await desk.click("[data-header] [data-open-keys]");
+    await desk.until(`${dialog}.open && ${dialog}.getAnimations().length === 0`);
+    await desk.click("#keys-title");
+    assert.equal(await desk.run(`${dialog}.open`), true);
+    for (const type of ["mousePressed", "mouseReleased"]) {
+      await desk.send("Input.dispatchMouseEvent", { type, x: 8, y: 8, button: "left", clickCount: 1 });
+    }
+    await desk.until(`!${dialog}.open && document.activeElement.matches("[data-open-keys]")`);
+  });
+
   test("a key does nothing behind an open dialog", async () => {
     await desk.open("/colors");
     await desk.key("?");

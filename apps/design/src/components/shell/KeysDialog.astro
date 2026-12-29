@@ -17,10 +17,10 @@ const rows: [keys: string[][], does: string][] = [
 ];
 ---
 
-<dialog data-keys-dialog class="dialog w-[min(40rem,100%-2rem)]" aria-labelledby="keys-title">
-  <div class="mb-4 flex items-center justify-between gap-4">
-    <h2 id="keys-title" class="text-h3 text-fg">Keyboard shortcuts</h2>
-    <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x/20"></span></button></form>
+<dialog data-keys-dialog class="dialog w-[min(40rem,100%-2rem)]" aria-labelledby="keys-title" closedby="any">
+  <div class="mb-4 flex flex-wrap-reverse items-center gap-x-4">
+    <h2 id="keys-title" class="max-w-full flex-1 text-h3 wrap-break-word text-fg">Keyboard shortcuts</h2>
+    <form method="dialog" class="ml-auto"><button class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x/20"></span></button></form>
   </div>
   <dl class="divide-y divide-hairline">
     {

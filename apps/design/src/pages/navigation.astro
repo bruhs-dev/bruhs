@@ -21,7 +21,7 @@ const ROWS = [
 
     <Section id="link" note="Use link outside prose, link-quiet to inherit color, or any tone-* class.">
       <Demo
-        previewClass="flex flex-col gap-4"
+        previewClass="flex flex-col gap-4 @max-xs/page:px-3"
         code={`<p class="text-body-sm text-fg-secondary">
   Bruhs draws 63 icons itself. The rest are <a href="/icons" class="link">Phosphor's<span class="icon-arrow-up-right ml-1 size-3.5"></span></a>.
 </p>
@@ -33,7 +33,7 @@ const ROWS = [
   <a href="/colors#blueberry" class="link tone-blueberry">Blueberry</a>
   <a href="/colors#pandan" class="link tone-pandan">Pandan</a>
 </p>
-<nav aria-label="Example" class="flex gap-5 text-label">
+<nav aria-label="Example" class="flex flex-wrap gap-x-5 gap-y-1 text-label">
   <a href="/buttons" class="link no-underline">Buttons</a>
   <a href="/forms" class="link no-underline">Forms</a>
 </nav>`}
@@ -72,9 +72,9 @@ const ROWS = [
 
     <Section id="sidebar" note="Group sidebar-item links under sidebar-heading; mark the current page with aria-current.">
       <Demo
-        previewClass="block"
+        previewClass="block @max-xs/page:px-3"
         note="Press a place to move the mark. On mobile, place the same list inside a sheet."
-        code={`<nav class="sidebar w-56" aria-label="Shop">
+        code={`<nav class="sidebar w-56 max-w-full wrap-anywhere" aria-label="Shop">
   <ul role="list">
     <li><a href="#sidebar" class="sidebar-item">Activity</a></li>
     <li><a href="#sidebar" class="sidebar-item" aria-current="page">Orders<span class="ml-auto text-label-sm text-fg-secondary tabular-nums">12</span></a></li>

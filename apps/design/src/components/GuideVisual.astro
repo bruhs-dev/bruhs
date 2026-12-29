@@ -45,15 +45,15 @@ const breakpoints = [
 ---
 
 {path === "/start" && (
-  <div class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere @2xl/page:grid-cols-3">
+  <div class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere @max-xs/page:*:p-3 @2xl/page:grid-cols-3">
     <div class="surface-panel flex flex-col justify-between gap-4 p-5">
       <div>
         <span class="badge tone-accent">Step 1</span>
         <p class="mt-3 text-label text-fg">Install the package</p>
         <p class="mt-1 text-body-sm text-fg-secondary">Link from the workspace or install a packed tarball.</p>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg">
-        <code class="flex-[1_1_10ch]">@bruhs/theme</code>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg @max-xs/page:px-2">
+        <code class="flex-[1_1_10ch]">@bruhs/<wbr />theme</code>
         <button type="button" data-copy-text="pnpm add '@bruhs/theme@workspace:*'" data-needs-script class="btn btn-ghost btn-sm btn-icon copy-button ml-auto shrink-0" aria-label="Copy install command">
           <span class="copy-idle"><span class="icon-copy"></span></span>
           <span class="copy-done"><span class="icon-check text-status-normal"></span></span>
@@ -66,8 +66,8 @@ const breakpoints = [
         <p class="mt-3 text-label text-fg">Import styles</p>
         <p class="mt-1 text-body-sm text-fg-secondary">Load tokens, roles, fonts and component classes after Tailwind.</p>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg">
-        <code class="flex-[1_1_10ch]">styles/index.css</code>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg @max-xs/page:px-2">
+        <code class="flex-[1_1_10ch]">styles/<wbr />index.css</code>
         <button type="button" data-copy-text={'@import "tailwindcss";\n@import "@bruhs/theme/styles/index.css";'} data-needs-script class="btn btn-ghost btn-sm btn-icon copy-button ml-auto shrink-0" aria-label="Copy stylesheet import">
           <span class="copy-idle"><span class="icon-copy"></span></span>
           <span class="copy-done"><span class="icon-check text-status-normal"></span></span>
@@ -80,7 +80,7 @@ const breakpoints = [
         <p class="mt-3 text-label text-fg">Sync fonts and lint</p>
         <p class="mt-1 text-body-sm text-fg-secondary">Copy Monaspace to public/fonts and check every edit.</p>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg @max-xs/page:px-2">
         <code class="flex-[1_1_10ch]">bruhs-theme-lint src</code>
         <button type="button" data-copy-text="bruhs-theme-fonts && bruhs-theme-lint src" data-needs-script class="btn btn-ghost btn-sm btn-icon copy-button ml-auto shrink-0" aria-label="Copy setup command">
           <span class="copy-idle"><span class="icon-copy"></span></span>
@@ -92,7 +92,7 @@ const breakpoints = [
 )}
 
 {path === "/principles" && (
-  <div class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere @2xl/page:grid-cols-3">
+  <div class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere @max-xs/page:*:p-3 @2xl/page:grid-cols-3">
     <div class="surface-panel flex flex-col justify-between gap-4 p-5">
       <div class="surface-card flex flex-wrap items-center justify-between gap-2 p-3">
         <span class="text-label-sm text-fg">Orders</span>
@@ -128,7 +128,7 @@ const breakpoints = [
 )}
 
 {path === "/accessibility" && (
-  <div class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere @md/page:grid-cols-2 @4xl/page:grid-cols-4">
+  <div class="mt-8 grid grid-cols-1 gap-4 wrap-anywhere @max-xs/page:*:p-3 @md/page:grid-cols-2 @4xl/page:grid-cols-4">
     <div class="surface-panel flex flex-col justify-between gap-3 p-5">
       <p class="text-display-sm tabular-nums text-fg">4.5:1</p>
       <p class="text-body-sm text-fg-secondary">Minimum text contrast across dark, light and increased contrast.</p>

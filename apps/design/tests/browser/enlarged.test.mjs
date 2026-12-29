@@ -51,6 +51,26 @@ describe("with larger text", { skip }, () => {
     }
   });
 
+  test("navigation examples keep the links and order count inside their panels at double text size", async () => {
+    await desk.open("/navigation", { width: 320, height: 844, touch: true });
+    await desk.run('document.documentElement.style.fontSize = "200%"');
+    for (const name of ["Example", "Shop"]) {
+      const panel = `document.querySelector('[data-demo-preview] nav[aria-label="${name}"]').closest("[data-demo]")`;
+      assert.ok(await desk.run(`${panel}.scrollWidth <= ${panel}.clientWidth`), name);
+    }
+  });
+
+  test("the shortcuts close button fits a phone at double text size", async () => {
+    await desk.open("/colors", { width: 390, height: 844, touch: true });
+    await desk.run('document.documentElement.style.fontSize = "200%"');
+    await desk.key("?");
+    const dialog = 'document.querySelector("[data-keys-dialog]")';
+    await desk.until(`${dialog}.open && ${dialog}.getAnimations().length === 0`);
+    assert.ok(await desk.run(`${dialog}.scrollWidth <= ${dialog}.clientWidth`));
+    await desk.click("[data-keys-dialog] button", { touch: true });
+    await desk.until(`!${dialog}.open`);
+  });
+
   test("the header and icon sizes fit a touch screen at double text size", async () => {
     for (const width of [390, 1024, 1280]) {
       await desk.open("/icons", { width, height: 900, touch: true });
