@@ -8,6 +8,7 @@ const out = path.join(import.meta.dirname, "../dist");
 const GAMES = [
   { name: "longidude", from: path.join(root, "apps/longidude/dist/longidude") },
   { name: "orchard", from: path.join(root, "apps/orchard/dist/orchard") },
+  { name: "rollcall", from: path.join(root, "apps/rollcall/dist/rollcall") },
 ];
 
 for (const { name, from } of GAMES) {

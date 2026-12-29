@@ -1,6 +1,8 @@
+import { ALL, covered, dayNumber as rollDay, puzzle, read, streak as rollStreak } from "rollcall/game";
+
 /**
- * Reads shared same-origin localStorage saves (`bruhs:longidude`, `bruhs:orchard`) so the bruhs.io hub
- * shows every game's live daily progress and streak without loading either game's bundle.
+ * Reads shared same-origin localStorage saves so the bruhs.io hub
+ * shows every game's live daily progress and streak without loading the playable screens.
  */
 
 const DAY_MS = 86_400_000;
@@ -154,4 +156,22 @@ export function readOrchard(raw: string | null, now = new Date()): GameSummary {
   }
 
   return { state: "ready", status: defaultStatus, streak: streakCount, cta: "Play" };
+}
+
+export function readRollCall(raw: string | null, now = new Date()): GameSummary {
+  const days = read(raw);
+  const today = rollDay(now);
+  const roll = days[today];
+  const streak = rollStreak(days, today);
+  if (roll?.first != null) {
+    const solved = covered(puzzle(today), roll.shots) === ALL;
+    return {
+      state: "done",
+      status: solved ? "Portrait saved" : "First score " + roll.first + "/12",
+      cta: solved ? "View portrait" : "Retake",
+      streak,
+    };
+  }
+  if (roll?.shots.length) return { state: "progress", status: roll.shots.length + " of 3 photos", cta: "Continue", streak };
+  return { state: "ready", status: "Daily photo", cta: "Play", streak };
 }

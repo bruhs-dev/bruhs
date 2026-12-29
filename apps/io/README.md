@@ -2,16 +2,17 @@
 
 The hub for Bruhs daily browser games at `https://bruhs.io`.
 
-- `/` — the hub index showing every game with its live daily status and streak read from shared `localStorage` (`bruhs:longidude`, `bruhs:orchard`).
+- `/` — the hub index showing every game with its live daily status and streak read from shared `localStorage` (`bruhs:longidude`, `bruhs:orchard`, `bruhs:rollcall`).
 - `/longidude` — composed from `apps/longidude/dist/longidude`.
 - `/orchard` — composed from `apps/orchard/dist/orchard`.
+- `/rollcall` — composed from `apps/rollcall/dist/rollcall`.
 
 ## Run it
 
 ```bash
 pnpm dev:io                 # Hub page only (io-bruhs.localhost)
 pnpm check:io               # Types, theme lint, unit tests, hub build
-pnpm --filter io build:all  # Build Longidude + Orchard + hub into apps/io/dist/
+pnpm --filter io build:all  # Build Longidude + Orchard + Roll Call + hub into apps/io/dist/
 ```
 
 ## Deploying

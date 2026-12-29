@@ -1,0 +1,36 @@
+---
+import { brandColors } from "@bruhs/theme/brand";
+import tokens from "@bruhs/theme/tokens.json";
+import RollCall from "../components/RollCall.tsx";
+import "../styles/global.css";
+const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name,{hex}]) => [name,hex]));
+const description = "Get all 12 Bruhs in three photos. Rewind the day and piece together a perfect group portrait.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Roll Call by Bruhs</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={brandColors.ground} />
+    <link rel="canonical" href="https://bruhs.io/rollcall" />
+    <link rel="icon" href="/rollcall/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Roll Call by Bruhs" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://bruhs.io/rollcall" />
+  </head>
+  <body>
+    <main>
+      <RollCall client:only="react" inks={inks}>
+        <div slot="fallback" class="loading" role="status">
+          <h1>Roll Call</h1>
+          <p class="rule">Get all 12 Bruhs in three photos.</p>
+          <div class="finder">Loading the camera</div>
+        </div>
+      </RollCall>
+      <noscript>Turn on JavaScript to play Roll Call.</noscript>
+    </main>
+  </body>
+</html>

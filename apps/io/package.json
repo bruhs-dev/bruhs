@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "bruhs-theme-fonts && portless run astro dev",
     "build": "bruhs-theme-fonts && astro build",
-    "build:all": "pnpm --filter longidude build && pnpm --filter orchard build && pnpm run build && node scripts/compose.mjs",
+    "build:all": "pnpm --filter longidude build && pnpm --filter orchard build && pnpm --filter rollcall build && pnpm run build && node scripts/compose.mjs",
     "preview": "astro preview",
     "check": "astro check && bruhs-theme-lint src && pnpm run test && pnpm run build",
     "test": "node --test 'test/*.test.ts'",
@@ -26,6 +26,7 @@
     "bruhs-accounts": "workspace:*",
     "longidude": "workspace:*",
     "orchard": "workspace:*",
+    "rollcall": "workspace:*",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   }
