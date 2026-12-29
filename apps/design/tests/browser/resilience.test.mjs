@@ -90,6 +90,17 @@ describe("using the examples with large text, touch and a keyboard", { skip }, (
     }
   });
 
+  test("doubled text keeps the type filter and sample controls inside their columns", async () => {
+    // The sidebar appears at 1024px and the contents column takes more space at 1280px.
+    for (const width of [1024, 1280]) {
+      await browser.open("/typography", { width });
+      await browser.run('document.documentElement.style.fontSize = "200%"; document.fonts.ready.then(() => true)');
+      const overflow = await browser.run(`[...document.querySelectorAll("main, [data-toolbar], [data-specimen-of=joined-symbols] li")]
+        .filter(e => e.scrollWidth > e.clientWidth).map(e => e.tagName)`);
+      assert.deepEqual(overflow, [], `Typography at ${width}px`);
+    }
+  });
+
   test("the guide's standalone pagination wraps and the meter has a visible name and value", async () => {
     const example = (start) => guide.slice(guide.indexOf(start)).split("\n```")[0];
     const examples = example('<nav class="flex flex-wrap items-center justify-between gap-4" aria-label="Pages of orders">') + example('<label for="used">');
