@@ -216,53 +216,21 @@ describe("a dependency's notice", () => {
 
 /**
  * The work by others that no build step installs is named by hand, in native/ThirdPartyNotices.txt, which heads the
- * notices every build writes. The disk map's glyphs are Phosphor's, and they reach Pith through the theme.
+ * notices every build writes. Monaspace reaches Pith through the theme's font files; all icons are Bruhs' own.
  */
 describe("the notices kept by hand", () => {
   const kept = readFileSync(
     new URL("../native/ThirdPartyNotices.txt", import.meta.url),
     "utf8",
   );
-  const theme = new URL("../../../packages/ui/", import.meta.url);
 
-  test("name Phosphor at the version the theme takes its drawings from, under the licence the theme carries", () => {
-    const { devDependencies } = JSON.parse(
-      readFileSync(new URL("package.json", theme), "utf8"),
-    );
-    const version = devDependencies["@phosphor-icons/core"];
-    assert.match(version, /^\d+\.\d+\.\d+$/, "the theme pins no one version");
-    assert.ok(
-      kept.includes("\n\n\nPhosphor Icons\nhttps://phosphoricons.com\n\n"),
-      "no notice headed Phosphor Icons",
-    );
-    assert.ok(
-      kept.includes(`from Phosphor's icons, version ${version}`),
-      `the notice doesn't give version ${version}`,
-    );
-    // The theme keeps the file as Phosphor ships it, with Windows line endings. The notices end their lines as Unix does.
-    const licence = readFileSync(
-      new URL("src/lib/icons/LICENSE-phosphor.txt", theme),
-      "utf8",
-    )
-      .replaceAll("\r\n", "\n")
-      .trimEnd();
-    assert.match(
-      licence,
-      /^MIT License\n\nCopyright \(c\) 2023 Phosphor Icons\n/,
-    );
-    assert.ok(kept.includes(licence), "Phosphor's licence text isn't there");
+  test("no longer name Phosphor or Heroicons, since all icons are Bruhs' own", () => {
+    assert.doesNotMatch(kept, /phosphor|heroicons|Tailwind Labs/i);
     assert.doesNotMatch(kept, /\r/);
   });
 
-  test("no longer name Heroicons, whose glyphs the disk map has stopped drawing", () => {
-    assert.doesNotMatch(kept, /heroicons|Tailwind Labs/i);
-  });
-
-  test("still name Monaspace, after Phosphor", () => {
-    assert.ok(
-      kept.indexOf("\nMonaspace\n") > kept.indexOf("\nPhosphor Icons\n"),
-      "Monaspace doesn't follow Phosphor",
-    );
+  test("name Monaspace under the SIL Open Font License", () => {
+    assert.ok(kept.includes("\nMonaspace\n"), "no notice headed Monaspace");
     assert.match(kept, /SIL OPEN FONT LICENSE Version 1\.1/);
   });
 
@@ -272,9 +240,9 @@ describe("the notices kept by hand", () => {
       "utf8",
     );
     assert.ok(
-      smoke.includes('notices?.contains("Copyright (c) 2023 Phosphor Icons")'),
-      "the smoke test doesn't look for Phosphor's copyright line",
+      smoke.includes('notices?.contains("SIL Open Font License, Version 1.1")'),
+      "the smoke test doesn't look for Monaspace's licence line",
     );
-    assert.doesNotMatch(smoke, /Heroicons|Tailwind Labs/);
+    assert.doesNotMatch(smoke, /Phosphor|Heroicons|Tailwind Labs/);
   });
 });
