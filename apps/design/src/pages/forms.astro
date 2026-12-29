@@ -5,9 +5,6 @@ import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const after = "mt-3 max-w-[65ch] text-body-sm text-pretty text-fg-secondary";
-const rule = "text-body text-pretty text-fg-secondary";
 const pair = "grid gap-6 sm:grid-cols-2";
 const stack = "flex flex-col items-start gap-3";
 /** A small form, with help under everything or only where it helps. */
@@ -47,11 +44,7 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
       Use native controls for keyboard support.
     </Fragment>
 
-    <Section id="field">
-      <p class={p}>
-        Group the label and input in <code class="code-inline">field</code>.
-        Link help and errors with <code class="code-inline">aria-describedby</code>.
-      </p>
+    <Section id="field" note="Group label, control, field-help and field-error inside field; link with aria-describedby.">
       <Demo
         previewClass={pair}
         code={`<div class="field">
@@ -67,26 +60,19 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
       />
     </Section>
 
-    <Section id="help-text">
-      <p class={p}>
-        Add help only for a format, a limit or a consequence the label leaves out.
-      </p>
+    <Section id="help-text" note="Add help only for a format, limit or consequence the label leaves out.">
       <Pair
         avoid={{ markup: wordy, says: "Every line repeats the label beside it." }}
         prefer={{ markup: terse, says: "The one line left says something new." }}
       />
     </Section>
 
-    <Section id="text-input">
-      <p class={p}>
-        Add <code class="code-inline">input</code> to a text field or a textarea.
-        Set <code class="code-inline">aria-invalid="true"</code> to show an error.
-        The focus ring stays inside the field.
-      </p>
-      <Demo
-        previewClass={pair}
-        controls={[{ label: "Size", on: ".input", classes: ["", "input-sm"], names: ["Default", "Small"] }, { label: "Disabled", on: ".input", attribute: "disabled" }, { label: "Invalid", on: ".input", attribute: "aria-invalid", value: "true" }]}
-        code={`<div class="field">
+    <Section id="text-input" note="Add input to text fields and textareas. Toggle size, disabled and invalid states below.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          previewClass={pair}
+          controls={[{ label: "Size", on: ".input", classes: ["", "input-sm"], names: ["Default", "Small"] }, { label: "Disabled", on: ".input", attribute: "disabled" }, { label: "Invalid", on: ".input", attribute: "aria-invalid", value: "true" }]}
+          code={`<div class="field">
   <label for="email">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
 </div>
@@ -94,14 +80,11 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
   <label for="bio">Bio</label>
   <textarea id="bio" name="bio" rows="3" placeholder="A short bio" class="input"></textarea>
 </div>`}
-      />
-      <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
-        Add <code class="code-inline">input-sm</code> for a small field, and <code class="code-inline">select-sm</code> for a small select.
-        Both are as tall as a small button.
-      </p>
-      <Demo
-        previewClass="flex flex-wrap items-center gap-2"
-        code={`<input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm w-48" />
+        />
+        <Demo
+          note="Compact 32px row: input-sm, select-sm and btn-sm align at the same height."
+          previewClass="flex flex-wrap items-center gap-2"
+          code={`<input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm w-48" />
 <span class="select select-sm">
   <select name="sort" aria-label="Sort">
     <option>By size</option>
@@ -109,13 +92,11 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
   </select>
 </span>
 <button type="button" class="btn btn-soft btn-sm">Apply</button>`}
-      />
+        />
+      </div>
     </Section>
 
-    <Section id="file">
-      <p class={p}>
-        Use <code class="code-inline">input</code> on the file picker. List accepted formats and size limits in <code class="code-inline">field-help</code>.
-      </p>
+    <Section id="file" note="Style file pickers with input and list accepted formats in field-help.">
       <Demo
         previewClass="grid max-w-sm"
         controls={[{ label: "Disabled", on: ".input", attribute: "disabled" }]}
@@ -127,10 +108,7 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
       />
     </Section>
 
-    <Section id="select">
-      <p class={p}>
-        Wrap a native select in <code class="code-inline">select</code>. The wrapper reflects focus, errors and disabled states. The browser handles the menu and keyboard.
-      </p>
+    <Section id="select" note="Wrap a native <select> in select. Fills width inside field or with w-full.">
       <Demo
         previewClass={pair}
         controls={[{ label: "Size", on: ".select", classes: ["", "select-sm"], names: ["Default", "Small"] }]}
@@ -176,20 +154,14 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
   </span>
 </div>`}
       />
-      <p class={after}>
-        Alone, a select is as wide as its longest option.
-        In a field it fills the width, and <code class="code-inline">w-full</code> does the same anywhere else.
-      </p>
     </Section>
 
-    <Section id="checkbox">
-      <p class={p}>
-        Use <code class="code-inline">checkbox</code> on the input. Wrap it and its label in <code class="code-inline">choice</code> so either one toggles the box. Put extra instructions in <code class="code-inline">field-help</code>.
-      </p>
-      <Demo
-        previewClass={stack}
-        controls={[{ label: "Disabled", on: ".checkbox", attribute: "disabled" }]}
-        code={`<fieldset class="field">
+    <Section id="checkbox" note="Wrap checkbox and label in choice. Use data-indeterminate for mixed group states.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          previewClass={stack}
+          controls={[{ label: "Disabled", on: ".checkbox", attribute: "disabled" }]}
+          code={`<fieldset class="field">
   <legend>Tell me</legend>
   <label class="choice">
     <input type="checkbox" name="finished" class="checkbox" />
@@ -204,22 +176,18 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
     <span>With a summary each week</span>
   </label>
 </fieldset>`}
-      />
-      <p class={after}>
-        A checkbox that stands for a group shows a bar when only some of the group is chosen.
-        HTML has no attribute for that, so mark the box <code class="code-inline">data-indeterminate</code>.
-        The script sets the mixed state when the box appears or the attribute changes. A click clears the native mixed state. Update the group and its mark together on change.
-      </p>
-      <Demo
-        still
-        previewClass={stack}
-        code={`<fieldset class="field" id="folders">
+        />
+        <Demo
+          still
+          note="Indeterminate parent checkbox synced via data-indeterminate."
+          previewClass={stack}
+          code={`<fieldset class="field" id="folders">
   <legend>Scan folders</legend>
   <label class="choice"><input type="checkbox" class="checkbox" name="all" data-indeterminate />Every folder</label>
   <label class="choice"><input type="checkbox" class="checkbox" name="folder" value="desktop" checked />Desktop</label>
   <label class="choice"><input type="checkbox" class="checkbox" name="folder" value="downloads" />Downloads</label>
 </fieldset>`}
-        script={`const folders = document.querySelector("#folders");
+          script={`const folders = document.querySelector("#folders");
 const all = folders.querySelector("[name=all]");
 const items = [...folders.querySelectorAll("[name=folder]")];
 folders.addEventListener("change", (event) => {
@@ -229,13 +197,11 @@ folders.addEventListener("change", (event) => {
   all.checked = items.every(item => item.checked);
   all.toggleAttribute("data-indeterminate", !all.checked && items.some(item => item.checked));
 });`}
-      />
+        />
+      </div>
     </Section>
 
-    <Section id="radio">
-      <p class={p}>
-        Give related <code class="code-inline">radio</code> inputs the same name. Group them in a <code class="code-inline">fieldset</code> with a <code class="code-inline">legend</code>.
-      </p>
+    <Section id="radio" note="Group related radios in a fieldset with a shared name and legend.">
       <Demo
         previewClass={stack}
         controls={[{ label: "Disabled", on: ".radio", attribute: "disabled" }]}
@@ -257,10 +223,7 @@ folders.addEventListener("change", (event) => {
       />
     </Section>
 
-    <Section id="toggle">
-      <p class={p}>
-        For a setting that takes effect immediately, add <code class="code-inline">toggle</code> and <code class="code-inline">role="switch"</code> to a checkbox.
-      </p>
+    <Section id="toggle" note="Use toggle with role='switch' for settings that apply immediately.">
       <Demo
         previewClass={stack}
         controls={[{ label: "Disabled", on: ".toggle", attribute: "disabled" }]}
@@ -279,10 +242,7 @@ folders.addEventListener("change", (event) => {
       />
     </Section>
 
-    <Section id="slider">
-      <p class={p}>
-        Use <code class="code-inline">range</code> for approximate values. Show the current value beside the label.
-      </p>
+    <Section id="slider" note="Use range for approximate values and display the live output beside its label.">
       <Demo
         previewClass="grid max-w-sm"
         controls={[{ label: "Disabled", on: ".range", attribute: "disabled" }]}
@@ -299,10 +259,7 @@ folders.addEventListener("change", (event) => {
       />
     </Section>
 
-    <Section id="segmented-control">
-      <p class={p}>
-        For two to four views, use a segmented control. Your app updates the selection. Match the active state to the role with <code class="code-inline">aria-pressed</code>, <code class="code-inline">aria-selected</code> or <code class="code-inline">aria-checked</code>.
-      </p>
+    <Section id="segmented-control" note="For 2 to 4 visible options; update aria-pressed on selection.">
       <Demo
         code={`<div class="segmented" role="group" aria-label="View" id="views">
   <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
@@ -319,20 +276,14 @@ views.addEventListener("click", (event) => {
       />
     </Section>
 
-    <Section id="one-job-one-control">
-      <p class={p}>
-        Use toggles for immediate changes and checkboxes for changes that wait for Save. Keep that choice consistent across screens.
-      </p>
+    <Section id="one-job-one-control" note="Keep one control type per job across every screen.">
       <Pair
         avoid={{ markup: mixed, says: "Four settings of one kind have four controls, and each has to be learned." }}
         prefer={{ markup: alike, says: "Four toggles. What is on and what is off can be read at a glance." }}
       />
     </Section>
 
-    <Section id="a-whole-form">
-      <p class={p}>
-        Mark optional fields. On submit, show each error under its field and focus the first invalid control. Clear each error as soon as the value is valid.
-      </p>
+    <Section id="a-whole-form" note="Validate on submit, focus the first error, and clear errors as soon as input becomes valid.">
       <Demo
         previewClass="grid max-w-sm"
         code={`<form class="flex flex-col gap-6" id="account" novalidate>
@@ -382,13 +333,12 @@ form.addEventListener("input", (event) => {
     </Section>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Give every control a <code class="code-inline">name</code> and an accessible label.</p>
-        <p class={rule}>Say what is wrong in a <code class="code-inline">field-error</code>, in words. A color alone says nothing in forced colors.</p>
-        <p class={rule}>Use radios for two to five choices that should all be seen. Use a select for more.</p>
-        <p class={rule}>Use <code class="code-inline">input</code> for text fields. Use <code class="code-inline">inset-ring</code> for custom control outlines.</p>
-        <p class={rule}>Leave a gap between a field and its button, or place the button inside the field.</p>
-      </div>
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
+        <li class="px-5 py-3">Give every control a <code class="code-inline">name</code> and an accessible label.</li>
+        <li class="px-5 py-3">Write validation errors in words inside <code class="code-inline">field-error</code>; never rely on color alone.</li>
+        <li class="px-5 py-3">Use radios for 2 to 5 visible choices, or a <code class="code-inline">select</code> for longer lists.</li>
+        <li class="px-5 py-3">Use <code class="code-inline">input</code> for text fields and <code class="code-inline">inset-ring</code> for custom control edges.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

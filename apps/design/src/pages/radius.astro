@@ -1,5 +1,6 @@
 ---
 import Page from "@/components/Page.astro";
+import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import TokenRows, { type Row } from "@/components/TokenRows.astro";
 import Toolbar from "@/components/Toolbar.astro";
@@ -7,8 +8,8 @@ import Shell from "@/layouts/Shell.astro";
 import { tokenFile } from "@/site/load";
 import { radiusRows } from "@/site/tokens";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const rule = "text-body text-pretty text-fg-secondary";
+const nestedGood = `<div class="rounded-mango bg-surface-card p-4 inset-ring inset-ring-hairline [--padding:--spacing(4)] [--radius:var(--radius-mango)]"><div class="rounded-[calc(var(--radius)-var(--padding))] bg-accent-soft p-4 inset-ring inset-ring-accent/30"><p class="text-body-sm text-fg">Parallel inner curve</p></div></div>`;
+const nestedBad = `<div class="rounded-mango bg-surface-card p-4 inset-ring inset-ring-hairline"><div class="rounded-mango bg-danger-soft p-4 inset-ring inset-ring-status-critical/30"><p class="text-body-sm text-fg">Same radius pinches the corner</p></div></div>`;
 
 /** What each radius is for, and its class written out so the stylesheet holds it. Sizes come from the token file. */
 const radii: Record<string, { shape: string; use: string }> = {
@@ -57,32 +58,20 @@ const rows: Row[] = tokens.map((token) => ({
       </div>
     </Section>
 
-    <Section id="concentric-nesting">
-      <p class={p}>
-        Subtract the padding from the outer radius to get the inner radius.
-        This keeps nested corners parallel.
-      </p>
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div class="surface-panel rounded-mango p-4 [--padding:--spacing(4)] [--radius:var(--radius-mango)]">
-          <div class="rounded-[calc(var(--radius)-var(--padding))] bg-accent-soft p-4 inset-ring inset-ring-accent/30">
-            <p class="text-body-sm text-fg">Inner radius follows the outer curve</p>
-          </div>
-        </div>
-        <div class="surface-panel rounded-mango p-4">
-          <div class="rounded-mango bg-danger-soft p-4 inset-ring inset-ring-status-critical/30">
-            <p class="text-body-sm text-fg">Inner radius is too large</p>
-          </div>
-        </div>
-      </div>
+    <Section id="concentric-nesting" note="Subtract padding from the outer radius so nested curves stay parallel.">
+      <Pair
+        prefer={{ markup: nestedGood, says: "Inner radius follows calc(var(--radius) - var(--padding))." }}
+        avoid={{ markup: nestedBad, says: "Repeating the outer radius leaves an uneven gap at the corner." }}
+      />
     </Section>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
         {/* bruhs-theme-ignore: this rule names the banned radius classes */}
-        <p class={rule}>Use the fruit radius classes. Tailwind defaults such as <code class="code-inline">rounded-md</code> and <code class="code-inline">rounded-xl</code> aren't part of Bruhs.</p>
-        <p class={rule}>Use CSS variables to calculate nested corners, as shown above.</p>
-        <p class={rule}>Use <code class="code-inline">rounded-orb</code> for circular shapes and pills.</p>
-      </div>
+        <li class="px-5 py-3">Use fruit radii only. Tailwind defaults like <code class="code-inline">rounded-md</code> and <code class="code-inline">rounded-xl</code> are not part of Bruhs.</li>
+        <li class="px-5 py-3">Calculate nested corners with CSS variables so outer and inner arcs stay concentric.</li>
+        <li class="px-5 py-3">Use <code class="code-inline">rounded-orb</code> for pills, dots and circles.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

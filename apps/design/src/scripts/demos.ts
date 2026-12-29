@@ -17,8 +17,10 @@ const TOASTS: Record<string, () => unknown> = {
   stays: () => toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", duration: 0 }),
 };
 
+const LIVE = ":is([data-demo-preview],[data-home-showcase])";
+
 document.addEventListener("click", (event) => {
-  const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-demo-preview] [data-toast]") : null;
+  const button = event.target instanceof Element ? event.target.closest<HTMLElement>(`${LIVE} [data-toast]`) : null;
   if (button) TOASTS[button.dataset.toast ?? ""]?.();
 });
 
@@ -30,10 +32,13 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("click", (event) => {
-  const item = event.target instanceof Element ? event.target.closest("[data-demo-preview] .segmented-item") : null;
+  const item = event.target instanceof Element ? event.target.closest<HTMLElement>(`${LIVE} .segmented-item`) : null;
   const group = item?.closest(".segmented");
   if (!item || !group) return;
   for (const other of group.querySelectorAll(".segmented-item")) other.setAttribute("aria-pressed", String(other === item));
+  const island = item.closest<HTMLElement>("[data-home-island]");
+  const theme = item.dataset.homeTheme;
+  if (island && theme) theme === "auto" ? delete island.dataset.theme : (island.dataset.theme = theme);
 });
 
 /** A menu of choices: the pressed row is checked and the others are not. The row closes the menu itself. */
@@ -97,7 +102,7 @@ document.addEventListener("change", (event) => {
 
 /** A slider's number, beside its label. */
 document.addEventListener("input", (event) => {
-  const slider = event.target instanceof HTMLInputElement && event.target.matches("[data-demo-preview] .range") ? event.target : null;
+  const slider = event.target instanceof HTMLInputElement && event.target.matches(`${LIVE} .range`) ? event.target : null;
   const number = slider && document.querySelector<HTMLOutputElement>(`output[for="${slider.id}"]`);
   if (number) number.value = `${slider.value}%`;
 });

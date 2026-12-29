@@ -1,0 +1,228 @@
+---
+/**
+ * Visual-first hero strips for the seven guide pages rendered by `[guide].astro`.
+ * Lets humans scan the core visual takeaway immediately while the full written spec stays below and in `/<page>.md`.
+ */
+import Pair from "@/components/Pair.astro";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+
+const writingGood = `<div class="flex flex-col gap-3">
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-label text-fg">Invite a member</span>
+    <button type="button" class="btn btn-primary btn-sm">Send invite</button>
+  </div>
+  <div class="alert tone-normal">
+    <span class="icon-check"></span>
+    <p>3 files moved to Trash.</p>
+  </div>
+</div>`;
+
+// bruhs-theme-ignore: "Submit" is the vague label this Don't example illustrates
+const vagueButton = `<button type="button" class="btn btn-soft btn-sm">Submit</button>`;
+const writingBad = `<div class="flex flex-col gap-3">
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-label text-fg">Invite a member</span>
+    ${vagueButton}
+  </div>
+  <div class="alert">
+    <span class="icon-info"></span>
+    <p>Success! Your files have been deleted from the workspace.</p>
+  </div>
+</div>`;
+
+const breakpoints = [
+  { name: "sm", width: "640px", cols: "1 col", bar: "w-1/5" },
+  { name: "md", width: "768px", cols: "2 cols", bar: "w-2/5" },
+  { name: "lg", width: "1024px", cols: "3 cols, sidebar", bar: "w-3/5" },
+  { name: "xl", width: "1280px", cols: "4 cols", bar: "w-4/5" },
+  { name: "2xl", width: "1536px", cols: "Wide", bar: "w-full" },
+] as const;
+---
+
+{path === "/start" && (
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div>
+        <span class="badge tone-accent">Step 1</span>
+        <p class="mt-3 text-label text-fg">Install the package</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Link from the workspace or install a packed tarball.</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg">
+        <code class="truncate">@bruhs/theme</code>
+        <button type="button" data-copy-text="pnpm add '@bruhs/theme@workspace:*'" data-needs-script class="btn btn-ghost btn-sm btn-icon copy-button shrink-0" aria-label="Copy install command">
+          <span class="copy-idle"><span class="icon-copy"></span></span>
+          <span class="copy-done"><span class="icon-check text-status-normal"></span></span>
+        </button>
+      </div>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div>
+        <span class="badge">Step 2</span>
+        <p class="mt-3 text-label text-fg">Import styles</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Load tokens, roles, fonts and component classes after Tailwind.</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg">
+        <code class="truncate">styles/index.css</code>
+        <button type="button" data-copy-text={'@import "tailwindcss";\n@import "@bruhs/theme/styles/index.css";'} data-needs-script class="btn btn-ghost btn-sm btn-icon copy-button shrink-0" aria-label="Copy stylesheet import">
+          <span class="copy-idle"><span class="icon-copy"></span></span>
+          <span class="copy-done"><span class="icon-check text-status-normal"></span></span>
+        </button>
+      </div>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div>
+        <span class="badge">Step 3</span>
+        <p class="mt-3 text-label text-fg">Sync fonts and lint</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Copy Monaspace to public/fonts and check every edit.</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-grape bg-well px-3 py-2 text-code-sm text-fg">
+        <code class="truncate">bruhs-theme-lint src</code>
+        <button type="button" data-copy-text="bruhs-theme-fonts && bruhs-theme-lint src" data-needs-script class="btn btn-ghost btn-sm btn-icon copy-button shrink-0" aria-label="Copy setup command">
+          <span class="copy-idle"><span class="icon-copy"></span></span>
+          <span class="copy-done"><span class="icon-check text-status-normal"></span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+{path === "/principles" && (
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div class="surface-card flex items-center justify-between gap-2 p-3">
+        <span class="text-label-sm text-fg">Orders</span>
+        <span class="btn btn-primary btn-sm">Create order</span>
+      </div>
+      <div>
+        <p class="text-label text-fg">One primary action</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Reserve persimmon fill for the single action a screen wants done.</p>
+      </div>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div class="flex items-center gap-2">
+        <span class="surface-panel h-10 flex-1 rounded-grape"></span>
+        <span class="surface-card h-10 flex-1 rounded-grape"></span>
+        <span class="surface-floating h-10 flex-1 rounded-grape"></span>
+      </div>
+      <div>
+        <p class="text-label text-fg">Flat warm surfaces</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Show depth with surface tone and inset rings instead of drop shadows.</p>
+      </div>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge tone-critical">Delayed</span>
+        <span class="text-body-sm text-fg-secondary">On time</span>
+      </div>
+      <div>
+        <p class="text-label text-fg">Signal exceptions</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Keep everyday rows quiet so warnings and failures stand out.</p>
+      </div>
+    </div>
+  </div>
+)}
+
+{path === "/accessibility" && (
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="surface-panel flex flex-col justify-between gap-3 p-5">
+      <p class="text-display-sm tabular-nums text-fg">4.5:1</p>
+      <p class="text-body-sm text-fg-secondary">Minimum text contrast across dark, light and increased contrast.</p>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-3 p-5">
+      <p class="text-display-sm tabular-nums text-fg">3:1</p>
+      <p class="text-body-sm text-fg-secondary">Minimum contrast for icons, focus rings and chart lines.</p>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-3 p-5">
+      <p class="text-display-sm tabular-nums text-fg">44px</p>
+      <p class="text-body-sm text-fg-secondary">Minimum touch target under a coarse pointer (48px for icon buttons).</p>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-3 p-5">
+      <button type="button" class="btn btn-outline btn-sm self-start">Tab to test focus</button>
+      <p class="text-body-sm text-fg-secondary">2px persimmon focus-visible ring kept intact on every control.</p>
+    </div>
+  </div>
+)}
+
+{path === "/behavior" && (
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div class="flex items-center justify-between">
+        <span class="badge">Under 200ms</span>
+        <span class="icon-check text-status-normal"></span>
+      </div>
+      <div>
+        <p class="text-label text-fg">Show nothing</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Avoid flashing spinners on fast responses; wrap waits in <code class="code-inline">show-late</code>.</p>
+      </div>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div class="flex items-center justify-between">
+        <span class="badge tone-accent">200ms to 1s</span>
+        <span class="spinner size-4 text-fg-secondary" aria-hidden="true"></span>
+      </div>
+      <div>
+        <p class="text-label text-fg">Hold the layout</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Use a busy button or <code class="code-inline">skeleton</code> matching the incoming shape.</p>
+      </div>
+    </div>
+    <div class="surface-panel flex flex-col justify-between gap-4 p-5">
+      <div class="flex items-center justify-between">
+        <span class="badge tone-warning">Over 1s</span>
+        <span class="text-label-sm tabular-nums text-fg-secondary">40%</span>
+      </div>
+      <div>
+        <p class="text-label text-fg">Show progress</p>
+        <p class="mt-1 text-body-sm text-fg-secondary">Report real progress with <code class="code-inline">progress</code> and offer Undo on reversible deletes.</p>
+      </div>
+    </div>
+  </div>
+)}
+
+{path === "/responsive" && (
+  <div class="surface-panel mt-8 divide-y divide-hairline overflow-hidden">
+    {breakpoints.map((bp) => (
+      <div class="grid items-center gap-x-6 gap-y-2 px-5 py-3.5 sm:grid-cols-[7rem_6rem_minmax(0,1fr)_9rem]">
+        <code class="text-code text-fg">{bp.name}:</code>
+        <span class="text-code-sm tabular-nums text-fg-secondary">{bp.width}</span>
+        <span class="block h-2.5 rounded-orb bg-fill">
+          <span class:list={["block h-full rounded-orb bg-accent-fill forced-colors:bg-[CanvasText]", bp.bar]} />
+        </span>
+        <span class="text-body-sm text-fg-secondary sm:text-right">{bp.cols}</span>
+      </div>
+    ))}
+  </div>
+)}
+
+{path === "/writing" && (
+  <div class="mt-8">
+    <Pair
+      prefer={{ markup: writingGood, says: "Specific verb and object, plain sentence case, zero filler." }}
+      avoid={{ markup: writingBad, says: "Vague button label and a cheerful banner that adds no detail." }}
+    />
+  </div>
+)}
+
+{path === "/mac" && (
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
+    <div class="surface-panel flex flex-col gap-2 p-5">
+      <span class="badge tone-accent self-start">Source</span>
+      <p class="text-label text-fg">semantic.ts</p>
+      <p class="text-body-sm text-fg-secondary">Single token table feeding CSS roles, JSON, Swift and React Native.</p>
+    </div>
+    <div class="surface-panel flex flex-col gap-2 p-5">
+      <span class="badge self-start">macOS SwiftUI</span>
+      <p class="text-label text-fg">BruhsTheme</p>
+      <p class="text-body-sm text-fg-secondary">Native chrome with Bruhs content surfaces, type roles and <code class="code-inline">bruhs-theme-lint-native</code>.</p>
+    </div>
+    <div class="surface-panel flex flex-col gap-2 p-5">
+      <span class="badge self-start">React Native</span>
+      <p class="text-label text-fg">bruhs-theme-tokens</p>
+      <p class="text-body-sm text-fg-secondary">Emits typed palette and semantic tokens for mobile builds.</p>
+    </div>
+  </div>
+)}

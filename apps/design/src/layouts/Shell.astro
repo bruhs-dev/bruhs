@@ -19,6 +19,7 @@ const page = pageAt(Astro.url.pathname);
 /** The 404 page stands in for every missing address, so it has no address of its own to share, index or read as text. */
 const missing = page === notFound;
 const sections = outline(page);
+const showAside = page.kind !== "home";
 const title = page.kind === "home" ? "Bruhs design system" : `${page.name} | Bruhs`;
 /** This page as plain text for an agent. */
 const markdown = missing ? undefined : plainTextOf(page);
@@ -40,7 +41,7 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -86,7 +87,7 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
     </script>
     <ClientRouter />
   </head>
-  <body data-shell class="flex h-dvh flex-col bg-canvas font-neon text-fg print:block print:h-auto">
+  <body data-shell class="min-h-dvh bg-canvas font-neon text-fg lg:flex lg:h-dvh lg:flex-col print:block print:h-auto">
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
@@ -95,11 +96,11 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
     </a>
     <Header />
     <Dock hasSections={sections.length >= 2} />
-    {/* Keep the page's scroll bar below the header. */}
-    <div data-page-scroll tabindex="-1" class="relative min-h-0 flex-1 overflow-y-auto lg:scrollbar-gutter-stable print:overflow-visible">
+    {/* On desktop keep the page's scroll bar below the header; on mobile let the window scroll natively so Safari's floating bar and edge-to-edge viewport work properly. */}
+    <div data-page-scroll tabindex="-1" class="relative lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:scrollbar-gutter-stable print:overflow-visible">
       {/* The columns are a grid with their widths written out, so the page has its place before the column after it
           has arrived. On a slow connection a flex row gave the page the contents' room, then took it back. */}
-      <div class="mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)] xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]">
+      <div class:list={["mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)]", showAside && "xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]"]}>
         {/* The sidebar is a navigation, named in Sidebar.astro. Its column is only a box. */}
         <div class="hidden border-r border-hairline lg:block">
           <div data-sidebar-column class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
@@ -109,11 +110,13 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
         <main id="content" data-page-main class="min-w-0">
           <slot />
         </main>
-        <aside aria-label="This page" class="hidden border-l border-hairline xl:block">
-          <div class:list={[column, "px-5 pt-9 pb-6"]}>
-            <Contents sections={sections} markdown={markdown} />
-          </div>
-        </aside>
+        {showAside && (
+          <aside aria-label="This page" class="hidden xl:block">
+            <div class:list={[column, "px-5 pt-10 pb-6"]}>
+              <Contents sections={sections} />
+            </div>
+          </aside>
+        )}
       </div>
       {/* Where the dock's first part leads when script is off. With script, the sheet does this job. */}
       <nav id="pages" aria-label="All pages" class="border-t border-hairline px-6 py-6 md:px-10 lg:hidden">

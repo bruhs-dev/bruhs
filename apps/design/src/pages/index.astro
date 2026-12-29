@@ -10,7 +10,8 @@ import { drawingOf, drawingSvg, pixelPaths } from "@/site/pixel-art";
 
 const inGroup = (group: Group) => pages.filter((page) => page.group === group && page.kind !== "home");
 /**
- * The nine fruits in the order of the Colors page, each with its icon's class written whole for Tailwind to find. The palette is the subject, so a color is the raw shade and stays as it is in light.
+ * The nine fruits in the order of the Colors page, each with its icon's class written whole for Tailwind to find.
+ * The palette is the subject, so a color is the raw shade and stays as it is in light.
  */
 const fruit = [
   { key: "lychee", icon: "icon-lychee/24", ground: "lychee-600", ink: "lychee-50" },
@@ -24,6 +25,26 @@ const fruit = [
   { key: "longan", icon: "icon-longan/24", ground: "longan-700", ink: "longan-50" },
 ];
 const nameOf = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
+
+const painterlyIcon = drawingSvg(pixelPaths([
+  "......g..g......",
+  "....ggggggg.....",
+  "...gggggggggg...",
+  "..gggmmmgmmmb...",
+  "..lmmsmmmsbbb...",
+  "..lgbbbbbsbbb...",
+  "..lsbgggbsbbb...",
+  "..lsbhppbsbbb...",
+  "..lsbpppbsbbb...",
+  "..lsbpppbsbbb...",
+  "..lsbbbbbsbbb...",
+  "..lsssssssbbb...",
+  "..lsssssssbbb...",
+  ".llssssssssbbb..",
+  ".bbbbbbbbbbbbb..",
+  "gggmm.....mmggg.",
+], new Map([["g", "pandan-300"], ["m", "pandan-700"], ["l", "blueberry-200"], ["s", "blueberry-500"], ["b", "blueberry-800"], ["p", "persimmon-500"], ["h", "persimmon-300"]])), 32);
+const pixelIcon = drawingSvg(drawingOf(expand(["pixel-art/a-drawing"], guide.blocks)[0].markdown), 32);
 
 const line = (width: string, tone = "bg-fill-hover") => `<span class="h-1 ${width} rounded-orb ${tone}"></span>`;
 /** A small drawing for each row, 32px tall and at most 112px wide. Each is built from roles, so it follows the theme. */
@@ -47,26 +68,9 @@ const drawings: Record<string, string> = {
   "/feedback": `<span class="flex w-full items-center gap-3"><span class="icon-check text-status-normal"></span><span class="relative h-1.5 flex-1 rounded-orb bg-fill"><span class="absolute inset-y-0 left-0 w-2/3 rounded-orb bg-accent-fill"></span></span></span>`,
   "/code": `<span class="flex gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>`,
   "/dither": `<span class="dither-rule w-full"></span>`,
-  "/painterly-3d-pixel-art": drawingSvg(pixelPaths([
-    "......g..g......",
-    "....ggggggg.....",
-    "...gggggggggg...",
-    "..gggmmmgmmmb...",
-    "..lmmsmmmsbbb...",
-    "..lgbbbbbsbbb...",
-    "..lsbgggbsbbb...",
-    "..lsbhppbsbbb...",
-    "..lsbpppbsbbb...",
-    "..lsbpppbsbbb...",
-    "..lsbbbbbsbbb...",
-    "..lsssssssbbb...",
-    "..lsssssssbbb...",
-    ".llssssssssbbb..",
-    ".bbbbbbbbbbbbb..",
-    "gggmm.....mmggg.",
-  ], new Map([["g", "pandan-300"], ["m", "pandan-700"], ["l", "blueberry-200"], ["s", "blueberry-500"], ["b", "blueberry-800"], ["p", "persimmon-500"], ["h", "persimmon-300"]])), 32),
+  "/painterly-3d-pixel-art": painterlyIcon,
   "/voxel-art": `<img src="/voxels/fruit.png" width="32" height="32" alt="" />`,
-  "/pixel-art": drawingSvg(drawingOf(expand(["pixel-art/a-drawing"], guide.blocks)[0].markdown), 32),
+  "/pixel-art": pixelIcon,
 };
 ---
 
@@ -75,15 +79,24 @@ const drawings: Record<string, string> = {
     <Fragment slot="lead">
       A <a href="https://bnle.me" class="link">personal</a>
       design system with colors named after fruit and type set in Monaspace.
-      <div class="mt-6 flex flex-wrap gap-3">
+      <div class="mt-6 flex flex-wrap items-center gap-3">
         <a href="/start" class="btn btn-primary">Get started</a>
         <button type="button" data-copy-url="/agents.md" data-needs-script class="btn btn-outline copy-button">
           <span class="copy-idle">Copy UI rules</span>
-          <span class="copy-done"><span class="icon-check"></span>Copied</span>
+          <span class="copy-done"><span class="icon-check text-status-normal"></span>Copied</span>
+        </button>
+        <button
+          type="button"
+          data-copy-text="pnpm add '@bruhs/theme@workspace:*'"
+          data-needs-script
+          class="btn btn-ghost copy-button pl-2.5 text-code text-fg-secondary hover:text-fg"
+        >
+          <span class="copy-idle"><span class="icon-terminal"></span>pnpm add @bruhs/theme</span>
+          <span class="copy-done"><span class="icon-check text-status-normal"></span>Copied install</span>
         </button>
       </div>
     </Fragment>
-    <canvas slot="art" class="aspect-square w-36 shrink-0 max-md:-ml-3 md:w-64 xl:w-72" data-dither-bruh aria-hidden="true"></canvas>
+    <canvas slot="art" class="aspect-square w-36 shrink-0 max-md:-ml-3 md:w-56 xl:w-64" data-dither-bruh aria-hidden="true"></canvas>
 
     {/* From edge to edge, as the bands of the Colors page are. Three rows of three on a phone. */}
     <nav aria-label="Colors" data-fruit class="-mx-6 mt-10 md:-mx-10">
@@ -91,8 +104,8 @@ const drawings: Record<string, string> = {
         {
           fruit.map(({ key, icon, ground, ink }) => (
             <li class="min-w-0">
-              <a href={`/colors#${key}`} class="flex h-24 flex-col items-center justify-center gap-2 text-label-sm outline-offset-[-3px] forced-color-adjust-none focus-visible:outline-current md:h-28" style={`background: var(--color-${ground}); color: var(--color-${ink})`}>
-                <span class:list={[icon, "size-8"]} />
+              <a href={`/colors#${key}`} class="flex h-22 flex-col items-center justify-center gap-2 text-label-sm outline-offset-[-3px] transition-opacity hover:opacity-90 forced-color-adjust-none focus-visible:outline-current md:h-26" style={`background: var(--color-${ground}); color: var(--color-${ink})`}>
+                <span class:list={[icon, "size-7"]} />
                 <span class="max-w-full truncate tracking-normal">{nameOf(key)}</span>
               </a>
             </li>
@@ -101,16 +114,116 @@ const drawings: Record<string, string> = {
       </ul>
     </nav>
 
+    {/* Live interactive studio bento: real working controls, tabs, toasts, type and art. */}
+    <div data-home-showcase class="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
+      {/* Card 1: Interactive controls with its own Dark / Light island switch */}
+      <div data-home-island class="surface-panel flex flex-col justify-between gap-6 p-6 data-theme:bg-canvas lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-label text-fg">Controls</span>
+            <span class="badge tone-accent">Live</span>
+          </div>
+          <div data-needs-script class="segmented min-h-8 gap-0.5 p-0.5 pointer-coarse:min-h-11" role="group" aria-label="Card appearance">
+            <button type="button" data-home-theme="auto" aria-pressed="true" class="segmented-item px-2 py-1 text-label-sm">Page</button>
+            <button type="button" data-home-theme="dark" aria-pressed="false" class="segmented-item px-2 py-1 text-label-sm">Dark</button>
+            <button type="button" data-home-theme="light" aria-pressed="false" class="segmented-item px-2 py-1 text-label-sm">Light</button>
+          </div>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-toast="stays" class="btn btn-soft btn-sm pl-2"><span class="icon-check"></span>Save settings</button>
+              <a href="/buttons" class="btn btn-outline btn-sm">Buttons</a>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="badge tone-normal">Running</span>
+              <span class="badge tone-warning">Check</span>
+              <span class="badge tone-critical">Failed</span>
+              <span class="badge badge-outline">Draft</span>
+            </div>
+            <div class="field">
+              <div class="flex items-center justify-between text-label-sm">
+                <label for="home-volume" class="text-fg-secondary">Density</label>
+                <output for="home-volume" class="tabular-nums text-fg">72%</output>
+              </div>
+              <input id="home-volume" type="range" min="0" max="100" value="72" class="range" />
+            </div>
+          </div>
+          <div class="surface-card flex flex-col justify-between gap-3 p-4">
+            <label class="choice">
+              <input type="checkbox" role="switch" class="toggle" checked />
+              <span class="text-body-sm">Warm surfaces</span>
+            </label>
+            <label class="choice">
+              <input type="checkbox" role="switch" class="toggle" checked />
+              <span class="text-body-sm">Flat elevation</span>
+            </label>
+            <label class="choice">
+              <input type="checkbox" role="switch" class="toggle" />
+              <span class="text-body-sm">Drop shadows</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Card 2: Live Tabs + Typography & Custom Icons */}
+      <div class="surface-panel flex flex-col justify-between gap-5 p-6 lg:col-span-5">
+        <div class="tabs" role="tablist" aria-label="Bruhs highlights">
+          <button type="button" class="tab" role="tab" id="home-tab-type" aria-controls="home-panel-type" aria-selected="true">Type</button>
+          <button type="button" class="tab" role="tab" id="home-tab-icons" aria-controls="home-panel-icons" aria-selected="false" tabindex="-1">Icons</button>
+          <button type="button" class="tab" role="tab" id="home-tab-art" aria-controls="home-panel-art" aria-selected="false" tabindex="-1">Craft</button>
+        </div>
+
+        <div role="tabpanel" id="home-panel-type" aria-labelledby="home-tab-type" class="flex flex-1 flex-col justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <p class="font-krypton text-h1 text-fg">Krypton display</p>
+            <p class="font-xenon text-h3 text-fg-secondary">Xenon headings</p>
+            <p class="font-neon text-body-sm text-fg-secondary">Neon body and code</p>
+            <p class="font-radon text-callout text-accent">Radon callouts</p>
+          </div>
+          <a href="/typography" class="link self-start text-label">Explore typography</a>
+        </div>
+
+        <div role="tabpanel" id="home-panel-icons" aria-labelledby="home-tab-icons" hidden class="flex flex-1 flex-col justify-between gap-4">
+          <div class="grid grid-cols-6 gap-2 text-fg">
+            {["icon-bruh-happy/24", "icon-bruh-wink/24", "icon-bruh-asleep/24", "icon-persimmon/24", "icon-lychee/24", "icon-pandan/24", "icon-durian/24", "icon-blueberry/24", "icon-mangosteen/24", "icon-dragonfruit/24", "icon-rambutan/24", "icon-longan/24"].map((icon) => (
+              <span class="surface-card flex aspect-square items-center justify-center rounded-grape"><span class={icon}></span></span>
+            ))}
+          </div>
+          <a href="/icons" class="link self-start text-label">Browse all icons</a>
+        </div>
+
+        <div role="tabpanel" id="home-panel-art" aria-labelledby="home-tab-art" hidden class="flex flex-1 flex-col justify-between gap-4">
+          <div class="grid grid-cols-3 gap-2">
+            <a href="/pixel-art" class="surface-card surface-interactive flex flex-col items-center gap-2 p-3 text-center">
+              <span class="forced-color-adjust-none" aria-hidden="true" set:html={pixelIcon} />
+              <span class="text-label-sm text-fg">Pixel</span>
+            </a>
+            <a href="/voxel-art" class="surface-card surface-interactive flex flex-col items-center gap-2 p-3 text-center">
+              <img src="/voxels/fruit.png" width="32" height="32" alt="" />
+              <span class="text-label-sm text-fg">Voxel</span>
+            </a>
+            <a href="/painterly-3d-pixel-art" class="surface-card surface-interactive flex flex-col items-center gap-2 p-3 text-center">
+              <span class="forced-color-adjust-none" aria-hidden="true" set:html={painterlyIcon} />
+              <span class="text-label-sm text-fg">3D Pixel</span>
+            </a>
+          </div>
+          <hr class="dither-rule" />
+          <a href="/dither" class="link self-start text-label">Explore brand craft</a>
+        </div>
+      </div>
+    </div>
+
     {
       (["Start", "Foundations", "Components", "Guidelines", "Brand"] as const).map((group) => (
         <Section id={group.toLowerCase()}>
-          <ul role="list" class="-mx-3 grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
+          <ul role="list" class="-mx-3 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 xl:grid-cols-3">
             {inGroup(group).map((page) => (
               <li class="min-w-0">
-                <a href={page.path} class="group list-row h-full gap-5">
+                <a href={page.path} class="group list-row h-full gap-4">
                   {/* A drawing is cut at its own edge when the text is large enough to outgrow it. */}
                   {(page.path === "/bruhs" || drawings[page.path]) && (
-                    <span data-drawing class="flex h-8 w-28 shrink-0 items-center overflow-x-clip forced-color-adjust-none" aria-hidden="true">
+                    <span data-drawing class="flex h-8 w-24 shrink-0 items-center overflow-x-clip forced-color-adjust-none" aria-hidden="true">
                       {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : <Fragment set:html={drawings[page.path]} />}
                     </span>
                   )}

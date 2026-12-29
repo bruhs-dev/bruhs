@@ -6,7 +6,6 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 import { pageAt } from "@/site/pages";
 
-const after = "mt-4 max-w-[65ch] text-body-sm text-fg-secondary";
 // A meter states its value. One cell shows two levels, so the number is the louder one and the words give both.
 const meterCode = `<span class="braille-meter" role="meter" aria-label="Microphone and system audio" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2" aria-valuetext="Microphone 2 of 4, system audio 1 of 4">
   <i></i><i></i><i data-lit></i><i data-lit></i>
@@ -21,29 +20,21 @@ const ruleCode = `<hr class="dither-rule" />`;
       Use dots for the Bruh, a level meter or a divider. Keep everyday controls plain.
     </Fragment>
 
-    <Section id="bruh">
-      <div class="surface-panel grid place-items-center p-6">
+    <Section id="bruh" note="Rendered with bruhDots() from @bruhs/theme/dither. Move the pointer to turn the head.">
+      <div class="surface-panel grid place-items-center p-8">
         <canvas class="aspect-square w-full max-w-88" data-dither-bruh aria-hidden="true"></canvas>
       </div>
-      <p class={after}>
-        <code class="code-inline">bruhDots()</code> from <code class="code-inline">@bruhs/theme/dither</code> reads the
-        logo's geometry, so the dots always match it. Move the pointer: <code class="code-inline">lookX</code> and <code class="code-inline">lookY</code> turn the whole head, the features riding the sphere.
-      </p>
     </Section>
 
-    <Section id="level-meter">
+    <Section id="level-meter" note="meterDots(level) maps 0 to 1 into lit dots on a square-root scale.">
       <Demo code={meterCode} still previewClass="flex items-center gap-4" note="A sample that rises and falls. Microphone on the left, system audio on the right." />
-      <p class={after}>
-        <code class="code-inline">meterDots(level)</code> turns a level in 0 to 1 into lit dots, square-rooted so quiet speech
-        still shows.
-      </p>
     </Section>
 
     <Section id="rule">
       <Demo code={ruleCode} previewClass="block" />
     </Section>
 
-    <GuideBlocks addresses={pageAt("/dither").renders ?? []} />
+    <GuideBlocks addresses={pageAt("/dither").renders ?? []} folded />
   </Page>
 </Shell>
 

@@ -4,7 +4,6 @@ import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const rule = "text-body text-pretty text-fg-secondary";
 const cell = "p-6 border-t border-hairline sm:border-t-0 sm:[&:not(:nth-child(3n+1))]:border-l";
 
 const ORDERS = [
@@ -28,37 +27,31 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
       Use a card when content stands alone or has its own interaction.
     </Fragment>
 
-    <Section id="hierarchy">
-      <p class="mb-4 text-body text-fg-secondary">From lightest to heaviest separation.</p>
-      <div class="flex flex-col gap-6">
-        <div class="p-6">
-          <p class="mb-1 text-label text-fg">Whitespace only</p>
-          <p class="text-body-sm text-fg-secondary">Use space for closely related content. A heading can separate it from supporting text.</p>
+    <Section id="hierarchy" note="From lightest to heaviest separation.">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-lychee p-5 inset-ring inset-ring-hairline/0">
+          <p class="mb-1 text-label text-fg">1. Whitespace only</p>
+          <p class="text-body-sm text-fg-secondary">Related content separated by spacing and headings.</p>
         </div>
 
-        <div class="border-t border-hairline py-6">
-          <p class="mb-1 text-label text-fg">Divider</p>
-          <p class="text-body-sm text-fg-secondary">Use a divider between items that share context, such as rows in a list.</p>
+        <div class="border-t border-hairline py-5">
+          <p class="mb-1 text-label text-fg">2. Divider</p>
+          <p class="text-body-sm text-fg-secondary">Items sharing context, like rows in a list.</p>
         </div>
 
-        <div class="surface-well p-6">
-          <p class="mb-1 text-label text-fg">Well</p>
-          <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">surface-well</code> for recessed or secondary content.</p>
+        <div class="surface-well p-5">
+          <p class="mb-1 text-label text-fg">3. Well</p>
+          <p class="text-body-sm text-fg-secondary"><code class="code-inline">surface-well</code> for recessed or supporting areas.</p>
         </div>
 
-        <div class="surface-card p-6">
-          <p class="mb-1 text-label text-fg">Card</p>
-          <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">surface-card</code> for separate or interactive content. Its lighter tone and stronger ring show depth.</p>
+        <div class="surface-card p-5">
+          <p class="mb-1 text-label text-fg">4. Card</p>
+          <p class="text-body-sm text-fg-secondary"><code class="code-inline">surface-card</code> for standalone or interactive blocks.</p>
         </div>
       </div>
     </Section>
 
-    <Section id="colored-bars">
-      <p class="mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
-        Leave colored bars off the side of a card, a row or an alert.
-        A bar says something by color alone, and on every row it says nothing.
-        The linter's <code class="code-inline">edge</code> rule finds them. A neutral divider between columns is fine.
-      </p>
+    <Section id="colored-bars" note="Skip colored side stripes; use a badge on the exception. Flagged by the edge rule.">
       <Pair
         avoid={{ markup: barred, says: "Every order has a colored bar, and only its color says which one is late." }}
         prefer={{ markup: plain, says: "The late order says so in a badge. The others need nothing." }}
@@ -85,12 +78,10 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
     </Section>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Use the lightest separation that makes the content clear. Add a surface only when space or a divider isn't enough.</p>
-        <p class={rule}>Keep dividers subtle, as in <code class="code-inline">border-hairline</code>.</p>
-        <p class={rule}>Use <code class="code-inline">surface-card</code> to keep the card tone and ring consistent.</p>
-        <p class={rule}>Keep wells recessed with a darker or muted tone.</p>
-      </div>
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
+        <li class="px-5 py-3">Reach for the lightest separation first: space, then <code class="code-inline">border-hairline</code>, then a surface.</li>
+        <li class="px-5 py-3">Use <code class="code-inline">surface-card</code> for raised containers and <code class="code-inline">surface-well</code> for recessed ones.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

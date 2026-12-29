@@ -220,7 +220,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
         const figures = pair.match(/<figure[\s\S]*?<\/figure>/g).slice(0, 2);
         assert.deepEqual(figures.map((figure) => figure.match(/<strong[^>]*>([^<]+)<\/strong>/)[1]), ["Do.", "Don&#39;t."]);
         for (const figure of figures) {
-          assert.match(figure, /<figcaption[\s\S]*?<div inert/, path);
+          assert.match(figure, /<div inert[\s\S]*?<figcaption/, path);
           // A second copy of an id would take a label from the demo beside it.
           assert.doesNotMatch(figure, /\sid="/, path);
         }
@@ -674,10 +674,11 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("the contents column is the page's only complementary region", () => {
-    for (const path of ["/", "/colors", "/agents"]) {
+    for (const path of ["/colors", "/agents"]) {
       const asides = [...html(path).matchAll(/<aside\b[^>]*>/g)].map(([tag]) => attribute(tag, "aria-label"));
       assert.deepEqual(asides, ["This page"], path);
     }
+    assert.deepEqual([...html("/").matchAll(/<aside\b[^>]*>/g)], [], "/");
   });
 
   test("the dock's pickers are named by what they hold", () => {
@@ -1275,7 +1276,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
     test(`${path} lists its sections when it has two or more`, () => {
       const markup = html(path);
-      if (sections.length < 2) return assert.doesNotMatch(markup, /\sdata-contents(?=[\s=>])/);
+      if (page.kind === "home" || sections.length < 2) return assert.doesNotMatch(markup, /\sdata-contents(?=[\s=>])/);
       const listed = links(region(markup, "data-contents")).map((link) => link.href).filter((href) => href?.startsWith("#"));
       assert.deepEqual(listed, ids.map((id) => `#${id}`));
     });

@@ -6,8 +6,6 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 import { pageAt } from "@/site/pages";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-
 const ROWS = [
   ["Macintosh HD", "Scanned yesterday"],
   ["Backup", "Scanned last week"],
@@ -21,10 +19,7 @@ const ROWS = [
       Links take people to a destination. Tabs switch panels. Disclosures reveal details in place.
     </Fragment>
 
-    <Section id="link">
-      <p class={p}>
-        Use <code class="code-inline">link</code> outside <code class="code-inline">prose</code>. Choose <code class="code-inline">link-quiet</code> to inherit text color or a tone for emphasis. Space a leading icon with <code class="code-inline">mr-1</code> and a trailing icon with <code class="code-inline">ml-1</code>.
-      </p>
+    <Section id="link" note="Use link outside prose, link-quiet to inherit color, or any tone-* class.">
       <Demo
         previewClass="flex flex-col gap-4"
         code={`<p class="text-body-sm text-fg-secondary">
@@ -45,13 +40,11 @@ const ROWS = [
       />
     </Section>
 
-    <Section id="tabs">
-      <p class={p}>
-        Mark the active <code class="code-inline">tab</code> button with <code class="code-inline">aria-selected="true"</code>. The theme script handles clicks, Left, Right, Home and End. Without it, leave every panel visible.
-      </p>
-      <Demo
-        previewClass="block"
-        code={`<div class="tabs" role="tablist" aria-label="Scan">
+    <Section id="tabs" note="Use aria-selected with the theme script for panels, or plain links with aria-current for pages.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          previewClass="block"
+          code={`<div class="tabs" role="tablist" aria-label="Scan">
   <button type="button" class="tab" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="true">By size</button>
   <button type="button" class="tab" role="tab" id="tab-kind" aria-controls="panel-kind" aria-selected="false" tabindex="-1">By kind<span class="text-fg-tertiary">12</span></button>
   <button type="button" class="tab" role="tab" id="tab-age" aria-controls="panel-age" aria-selected="false" tabindex="-1">By age</button>
@@ -61,15 +54,11 @@ const ROWS = [
 <div role="tabpanel" id="panel-kind" aria-labelledby="tab-kind" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary" hidden>Twelve kinds of file, from apps to archives.</div>
 <div role="tabpanel" id="panel-age" aria-labelledby="tab-age" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary" hidden>What you have not opened for a year comes first.</div>
 <div role="tabpanel" id="panel-owner" aria-labelledby="tab-owner" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary" hidden>Whose files they are.</div>`}
-      />
-      <p class={`${p} mt-10`}>
-        Tabs that are pages are links in a <code class="code-inline">nav</code>, and need no script.
-        Mark the page with <code class="code-inline">aria-current="page"</code>.
-        A list that does not fit scrolls sideways.
-      </p>
-      <Demo
-        previewClass="block"
-        code={`<nav class="tabs" aria-label="Component pages">
+        />
+        <Demo
+          previewClass="block"
+          note="Link tabs need no script and scroll sideways when overflowing."
+          code={`<nav class="tabs" aria-label="Component pages">
   <a href="/navigation#tabs" class="tab" aria-current="page">Navigation</a>
   <a href="/buttons" class="tab">Buttons</a>
   <a href="/forms" class="tab">Forms</a>
@@ -77,16 +66,14 @@ const ROWS = [
   <a href="/overlays" class="tab">Overlays</a>
   <a href="/feedback" class="tab">Feedback</a>
 </nav>`}
-      />
+        />
+      </div>
     </Section>
 
-    <Section id="sidebar">
-      <p class={p}>
-        Group <code class="code-inline">sidebar-item</code> links under a <code class="code-inline">sidebar-heading</code> in the <code class="code-inline">sidebar</code> navigation. Mark the current link with <code class="code-inline">aria-current="page"</code>.
-      </p>
+    <Section id="sidebar" note="Group sidebar-item links under sidebar-heading; mark the current page with aria-current.">
       <Demo
         previewClass="block"
-        note="Press a place to move the mark. In an app, the page that opens carries it."
+        note="Press a place to move the mark. On mobile, place the same list inside a sheet."
         code={`<nav class="sidebar w-56" aria-label="Shop">
   <ul role="list">
     <li><a href="#sidebar" class="sidebar-item">Activity</a></li>
@@ -101,16 +88,9 @@ const ROWS = [
   </div>
 </nav>`}
       />
-      <p class={`${p} mt-10`}>
-        Give every item an icon or none. Put a count at the end only where a person acts on it, such as orders to pack.
-        Below <code class="code-inline">lg:</code> the sidebar goes away, and the same links go in a <a href="/overlays#sheet" class="link">sheet</a>. This site does both.
-      </p>
     </Section>
 
-    <Section id="breadcrumb">
-      <p class={p}>
-        Name the navigation "Breadcrumb" and apply <code class="code-inline">breadcrumb</code> to its list. The class draws separators. End with plain text marked <code class="code-inline">aria-current="page"</code>.
-      </p>
+    <Section id="breadcrumb" note="Apply breadcrumb to the list and end with aria-current='page'. Pull left with -ml-1.5.">
       <Demo
         previewClass="flex flex-col gap-4"
         code={`<nav aria-label="Breadcrumb" class="-ml-1.5">
@@ -131,10 +111,7 @@ const ROWS = [
       />
     </Section>
 
-    <Section id="list-row">
-      <p class={p}>
-        Apply <code class="code-inline">list-row</code> to the link or button so the entire row responds. Mark the open row with <code class="code-inline">aria-current="true"</code>. Use <code class="code-inline whitespace-nowrap">-mx-3</code> to align the text with its heading.
-      </p>
+    <Section id="list-row" note="Make the entire row the link or button target; align with -mx-3.">
       <Demo
         previewClass="block"
         code={`<ul role="list" class="-mx-3 flex max-w-md flex-col">
@@ -153,24 +130,19 @@ ${ROWS.map(
       />
     </Section>
 
-    <Section id="disclosure">
-      <p class={p}>
-        Add <code class="code-inline">disclosure</code> to a native <code class="code-inline">details</code> element. The browser handles the keyboard and open state.
-      </p>
-      <Demo
-        previewClass="block"
-        code={`<details class="disclosure">
+    <Section id="disclosure" note="Native <details class='disclosure'>; group multiple with disclosure-group and a shared name.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          previewClass="block"
+          code={`<details class="disclosure">
   <summary>What counts as a cache?</summary>
   <p>Files an app can make again. Clearing them is safe.</p>
 </details>`}
-      />
-      <p class={`${p} mt-10`}>
-        Several in a <code class="code-inline">disclosure-group</code> sit on hairlines.
-        Give them one <code class="code-inline">name</code> and the browser keeps one open at a time, where it knows the attribute.
-      </p>
-      <Demo
-        previewClass="block"
-        code={`<div class="disclosure-group">
+        />
+        <Demo
+          previewClass="block"
+          note="Shared name attribute keeps one panel open at a time."
+          code={`<div class="disclosure-group">
   <details class="disclosure" name="about" open>
     <summary>What counts as a cache?</summary>
     <p>Files an app can make again. Clearing them is safe.</p>
@@ -184,9 +156,10 @@ ${ROWS.map(
     <p>When you start one. Nothing runs in the background unless you turn that on.</p>
   </details>
 </div>`}
-      />
+        />
+      </div>
     </Section>
 
-    <GuideBlocks addresses={pageAt("/navigation").renders ?? []} />
+    <GuideBlocks addresses={pageAt("/navigation").renders ?? []} folded />
   </Page>
 </Shell>

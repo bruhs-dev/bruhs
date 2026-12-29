@@ -4,9 +4,6 @@ import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const rule = "text-body text-pretty text-fg-secondary";
-
 const steps = [
   { name: "Canvas", cls: "rounded-lychee bg-canvas inset-ring inset-ring-hairline", label: "body", note: "The page background, set by the theme." },
   { name: "Panel", cls: "surface-panel", label: "surface-panel", note: "Containers for navigation and supporting content." },
@@ -34,30 +31,23 @@ const flat = order("surface-card [&>p+p]:text-fg-secondary", "btn-primary");
       Choose a <code class="code-inline">surface-*</code> class to set both together.
     </Fragment>
 
-    <Section id="surface-levels">
-      <p class={p}>
-        Add <code class="code-inline">surface-interactive</code> to a clickable surface.
-        Its ring becomes more visible on hover.
-      </p>
-      <ul role="list" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <Section id="surface-levels" note="Add surface-interactive to clickable cards so their ring strengthens on hover.">
+      <ul role="list" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {
           steps.map((step) => (
-            <li class:list={["p-6", step.cls]}>
-              <p class="flex items-baseline justify-between gap-3">
+            <li class:list={["flex flex-col justify-between gap-4 p-5", step.cls]}>
+              <div class="flex items-baseline justify-between gap-2">
                 <span class="text-label text-fg">{step.name}</span>
                 <code class="text-code-sm text-fg-secondary">{step.label}</code>
-              </p>
-              <p class="mt-1 text-body-sm text-fg-secondary">{step.note}</p>
+              </div>
+              <p class="text-body-sm text-fg-secondary">{step.note}</p>
             </li>
           ))
         }
       </ul>
     </Section>
 
-    <Section id="flat-color">
-      <p class={p}>
-        Use flat fills. Reserve neutral fades for text over an image or content that continues past an edge. The <code class="code-inline">glow</code> rule flags decorative gradients and glows.
-      </p>
+    <Section id="flat-color" note="Flat fills only. Flagged by the glow lint rule.">
       <Pair
         avoid={{ markup: glowing, says: "The card, the button and the light around them all ask to be seen first." }}
         prefer={{ markup: flat, says: "One button is filled, so that is where the eye goes." }}
@@ -65,13 +55,12 @@ const flat = order("surface-card [&>p+p]:text-fg-secondary", "btn-primary");
     </Section>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
         {/* bruhs-theme-ignore: this rule names the banned shadow classes */}
-        <p class={rule}>Use tone and ring for depth. Bruhs omits <code class="code-inline">shadow-xs</code> through <code class="code-inline">shadow-2xl</code>.</p>
-        <p class={rule}>As a surface rises, lighten its background and strengthen its inset ring.</p>
-        <p class={rule}>Leave focus to the theme's ring, and mark the choice made with <code class="code-inline">bg-selection</code>.</p>
-        <p class={rule}>Use <code class="code-inline">bg-scrim</code> for modal backdrops.</p>
-      </div>
+        <li class="px-5 py-3">Show depth with tone and inset rings. Bruhs omits <code class="code-inline">shadow-xs</code> through <code class="code-inline">shadow-2xl</code>.</li>
+        <li class="px-5 py-3">Lighten the tone and strengthen the ring as a surface rises.</li>
+        <li class="px-5 py-3">Use the theme focus ring and <code class="code-inline">bg-selection</code> for active states; use <code class="code-inline">bg-scrim</code> behind modals.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

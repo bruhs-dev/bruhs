@@ -10,8 +10,6 @@ import Shell from "@/layouts/Shell.astro";
 import { own, symbols, table } from "@/site/icon-data";
 import { coreWords, FACE_ICONS, FRUIT_ICONS, ICON_SIZES, phosphorNote } from "@/site/icons";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const rule = "text-body text-pretty text-fg-secondary";
 const count = (value: number): string => value.toLocaleString("en-US");
 
 /** The ways to write one. Each class is written out here, so the site's stylesheet holds it and the row draws it. */
@@ -103,13 +101,13 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
 
     <Section id="writing-one">
       <div class="surface-panel mb-6 p-6">
-        <ul role="list" class="flex flex-col gap-5">
+        <ul role="list" class="grid gap-4 sm:grid-cols-2">
           {
             forms.map((form) => (
-              <li class="flex items-center gap-4">
-                <span class="grid size-6 shrink-0 place-items-center text-accent"><span class={form.written}></span></span>
+              <li class="flex items-center gap-3.5">
+                <span class="grid size-7 shrink-0 place-items-center text-accent"><span class={form.written}></span></span>
                 <div class="min-w-0">
-                  <p class="flex flex-wrap items-baseline gap-x-3 text-label text-fg"><code class="code-inline">{form.written}</code>{form.what}</p>
+                  <p class="flex flex-wrap items-baseline gap-x-2.5 text-label text-fg"><code class="code-inline">{form.written}</code><span class="text-fg-secondary">{form.what}</span></p>
                   <p class="text-body-sm text-fg-secondary">{form.use}</p>
                 </div>
               </li>
@@ -117,56 +115,30 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
           }
         </ul>
       </div>
-      <p class={p}>
-        An icon is an empty element in the color of its text.
-        Set that color as you would for words, and put the icon beside its label in a row.
-      </p>
       <div class="mb-6"><Demo code={inText} previewClass="flex flex-col gap-3" /></div>
-      <p class={p}>
-        A screen reader passes over an icon, so the control around it carries the name.
-        A button with only an icon takes an <code class="code-inline">aria-label</code>.
-      </p>
       <Demo code={inControls} />
     </Section>
 
-    <Section id="core">
-      <p class={p}>
-        The {core.length} icons the Bruhs apps use.
-        {coreWords(core.length, ours)}
-        Each has an SF Symbol to match it on the Mac, and the compiled stylesheet holds them all.
-        Select one to copy it.
-      </p>
+    <Section id="core" note={`${core.length} core icons. ${coreWords(core.length, ours)} Select any tile to copy.`}>
       <div data-rove class={grid}>
         {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} note={icon.note} />)}
       </div>
     </Section>
 
-    <Section id="faces-and-fruits">
-      <p class={p}>
-        Sixteen icons no other set has: the Bruh's seven faces, and the nine fruits the colors are named for.
-        None has a fill cut or an SF Symbol, and the compiled stylesheet holds them all.
-      </p>
+    <Section id="faces-and-fruits" note="The Bruh's seven faces and nine fruits, bundled in the stylesheet.">
       <div data-rove class:list={[small, "mb-1"]}>
         {faces.map((icon) => <IconTile name={icon.name} drawing={icon.drawing} />)}
       </div>
       <div data-rove class:list={[small, "mb-6"]}>
         {fruits.map((icon) => <IconTile name={icon.name} drawing={icon.drawing} />)}
       </div>
-      <p class={p}>
-        A face is a solid with the face cut out of it, so it holds at any size.
-        For an empty state, write its largest drawing and give it a size.
-      </p>
       <Demo code={emptyState} previewClass="flex justify-center" />
     </Section>
 
-    <Section id="all-of-phosphor">
-      <p class={p}>
-        Phosphor has {count(total)} icons, and every one works as a class.
-        These are the {count(total - core.length)} the core list leaves out, each in Phosphor's bold cut at 16 and its regular cut above.
-      </p>
+    <Section id="all-of-phosphor" note={`${count(total - core.length)} more of Phosphor's ${count(total)} icons (bold at 16px, regular above).`}>
       {/* Only a script can fetch them, so the whole panel waits for one. */}
       <div data-icons-prompt data-needs-script class="surface-panel flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
-        <p class="min-w-0 flex-1 basis-64 text-body-sm text-pretty text-fg-secondary">They load when you filter, or when you ask for them.</p>
+        <p class="min-w-0 flex-1 basis-64 text-body-sm text-pretty text-fg-secondary">Load on demand by filtering above or clicking show.</p>
         <button type="button" data-icons-load class="btn btn-outline btn-sm">Show all {count(total - core.length)}</button>
       </div>
       <p data-icons-failed hidden role="alert" class="mt-3 text-body-sm text-status-critical">The icons did not load. Check the connection and try again.</p>
@@ -176,20 +148,11 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
       {/* The tile the script copies for each icon it fetches. */}
       <template data-icon-tile><IconTile /></template>
       <p class="mt-6 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">
-        The drawings are from
-        <a href="https://phosphoricons.com" target="_blank" rel="noopener noreferrer" class="link">Phosphor Icons</a>,
-        under the
-        <a href="/icons/LICENSE-phosphor.txt" class="link">MIT license</a>.
-        Its site lists every name.
+        Drawings from <a href="https://phosphoricons.com" target="_blank" rel="noopener noreferrer" class="link">Phosphor Icons</a> under the <a href="/icons/LICENSE-phosphor.txt" class="link">MIT license</a>.
       </p>
     </Section>
 
-    <Section id="emoji">
-      <p class={p}>
-        An emoji is not an icon. Each system draws its own, in colors no theme can change.
-        The linter's <code class="code-inline">emoji</code> rule finds one and names the icon to use.
-        What a person typed is theirs, and stays as it is.
-      </p>
+    <Section id="emoji" note="Use icons instead of emoji. Flagged by the emoji lint rule.">
       <Pair
         avoid={{ markup: settings(([emoji]) => `<span class="w-6 text-center text-h4">${emoji}</span>`), says: "Emoji bring their own colors, and look different on every system." }}
         prefer={{ markup: settings(([, icon]) => `<span class="${icon} text-fg-secondary"></span>`), says: "Icons take the color of the words, and are the same everywhere." }}
@@ -197,15 +160,13 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
     </Section>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Write the class out whole. Tailwind reads your source as text, so a class put together in code from a name draws nothing.</p>
-        <p class={rule}>Put an icon and its label in a flex row with <code class="code-inline">items-center</code>. An icon never shrinks there.</p>
-        <p class={rule}>Place icons directly in the layout. Skip decorative boxes and circles behind them.</p>
-        <p class={rule}>Use <code class="code-inline">btn-icon</code> for a button that shows only an icon. It adds a 48px touch target.</p>
-        <p class={rule}>Use no other icon set. <code class="code-inline">bruhs-theme-lint</code> reports an import of one, and an icon class that names no icon.</p>
-        <p class={rule}>For a canvas, import a core icon's drawing from <code class="code-inline">@bruhs/theme/icons</code>.</p>
-        <p class={rule}>The compiled stylesheet holds the core icons, the faces and the fruits at the three sizes. For any other icon, use the Tailwind setup.</p>
-      </div>
+      <ul role="list" class="surface-panel grid divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
+        <li class="px-5 py-3">Write each class whole so Tailwind finds it.</li>
+        <li class="px-5 py-3">Pair icons with labels in a flex row using <code class="code-inline">items-center</code>.</li>
+        <li class="px-5 py-3">Place icons directly in the layout without tinted boxes or circles.</li>
+        <li class="px-5 py-3">Use <code class="code-inline">btn-icon</code> with <code class="code-inline">aria-label</code> for icon-only buttons.</li>
+        <li class="px-5 py-3">Skip other icon libraries; import core drawings from <code class="code-inline">@bruhs/theme/icons</code> for canvas.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

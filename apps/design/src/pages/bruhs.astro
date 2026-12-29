@@ -6,7 +6,6 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 import { pageAt } from "@/site/pages";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 /** The small cut at each size it is for, then the large cut. Each is the file bruhs-theme-brand writes for this site. */
 const smalls = [16, 20, 32, 64];
 const files = ["left", "original", "right"].flatMap((variant) => [`${variant}.svg`, `${variant}-small.svg`]);
@@ -21,11 +20,7 @@ const files = ["left", "original", "right"].flatMap((variant) => [`${variant}.sv
       <LogoPicker />
     </Section>
 
-    <Section id="sizes">
-      <p class={p}>
-        At 64px and under, the logo's eyes and mouth are under a pixel tall.
-        The small cut draws them twice as tall, so the face still shows in a browser tab.
-      </p>
+    <Section id="sizes" note="Small cut doubles feature height at 64px and under so the face stays clear in tabs and favicons.">
       <div data-sizes class="surface-panel flex flex-wrap items-end gap-x-10 gap-y-6 p-6">
         {
           smalls.map((size) => (
@@ -50,6 +45,6 @@ const files = ["left", "original", "right"].flatMap((variant) => [`${variant}.sv
       </p>
     </Section>
 
-    <GuideBlocks addresses={pageAt("/bruhs").renders ?? []} />
+    <GuideBlocks addresses={pageAt("/bruhs").renders ?? []} folded />
   </Page>
 </Shell>

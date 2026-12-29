@@ -1,0 +1,23 @@
+---
+/**
+ * Progressive disclosure for longer reference prose on visual-first pages.
+ * The full text always lives in `/<page>.md` for agents; on the web page it stays out of the way until opened.
+ */
+import Prose from "@/components/Prose.astro";
+
+interface Props {
+  label?: string;
+  markdown?: string;
+  foldCode?: boolean;
+  class?: string;
+}
+
+const { label = "Reference notes", markdown, foldCode = false, class: className } = Astro.props;
+---
+
+<details class:list={["disclosure mt-4", className]}>
+  <summary class="text-label text-fg-secondary hover:text-fg">{label}</summary>
+  <div class="pt-3">
+    {markdown ? <Prose markdown={markdown} foldCode={foldCode} /> : <slot />}
+  </div>
+</details>

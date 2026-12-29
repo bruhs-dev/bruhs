@@ -722,6 +722,7 @@ describe("on a phone", { skip }, () => {
 
   test("a wide table takes focus and a name, and gives them back when it fits", async () => {
     await phone.open("/colors", size);
+    await phone.click('section[aria-labelledby="canvas-panel-card-tones-name"] summary');
     const box = await phone.until(`(() => { const b = document.querySelector('[data-page-main] [data-scroll-focus]'); return b && { tab: b.tabIndex, role: b.getAttribute('role'), name: b.getAttribute('aria-label') }; })()`);
     assert.deepEqual(box, { tab: 0, role: "group", name: "Table" });
     await phone.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });

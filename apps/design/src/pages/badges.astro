@@ -7,7 +7,6 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 import { pageAt } from "@/site/pages";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const row = "flex flex-wrap gap-2";
 
 const CRATES = [
@@ -42,20 +41,14 @@ const people = (marked: (index: number) => boolean) =>
       Use a <code class="code-inline">badge</code> to flag the row that needs attention.
     </Fragment>
 
-    <Section id="when-to-use-one">
-      <p class={p}>
-        If most rows need a status, use plain text in a column or offer a filter.
-      </p>
+    <Section id="when-to-use-one" note="Badge only the exception. Use a column or filter when most rows have a status.">
       <Pair
         avoid={{ markup: crates(() => true), says: "Marking every shipment hides the delay." }}
         prefer={{ markup: crates((index) => index === 1), says: "Flag only the delayed shipment." }}
       />
     </Section>
 
-    <Section id="soft">
-      <p class={p}>
-        Add a tone class such as <code class="code-inline">tone-pandan</code> to change the default neutral fill.
-      </p>
+    <Section id="soft" note="Pair badge with any tone-* class. Toggle Outline below.">
       <Demo
         previewClass={row}
         controls={[{ label: "Outline", on: ".badge", class: "badge-outline" }]}
@@ -70,21 +63,14 @@ const people = (marked: (index: number) => boolean) =>
       />
     </Section>
 
-    <Section id="outline">
-      <p class={p}>
-        Add <code class="code-inline">badge-outline</code> for a quieter badge, with an edge and no fill.
-      </p>
+    <Section id="outline" note="Add badge-outline for an edge with no fill.">
       <Demo
         previewClass={row}
         code={`<span class="badge badge-outline tone-warning">Delayed</span>`}
       />
     </Section>
 
-    <Section id="with-icons">
-      <p class={p}>
-        Name the state in words. For a <code class="code-inline">size-3.5</code> icon, use
-        <code class="code-inline">pl-1</code> on the left or <code class="code-inline">pr-1</code> on the right.
-      </p>
+    <Section id="with-icons" note="State status in words; pair size-3.5 icons with pl-1 or pr-1.">
       <Demo
         previewClass={row}
         controls={[{ label: "Outline", on: ".badge", class: "badge-outline" }]}
@@ -109,16 +95,13 @@ const people = (marked: (index: number) => boolean) =>
       />
     </Section>
 
-    <Section id="live">
-      <p class={p}>
-        Pair a steady dot with a live status. Remove it when the activity ends.
-      </p>
+    <Section id="live" note="Use a steady dot only while an activity is happening now.">
       <Pair
         avoid={{ markup: people(() => true), says: "Every person has a dot, so it doesn't say who is on a call." }}
         prefer={{ markup: people((index) => index === 0), says: "Only Ada is on a call." }}
       />
     </Section>
 
-    <GuideBlocks addresses={pageAt("/badges").renders ?? []} />
+    <GuideBlocks addresses={pageAt("/badges").renders ?? []} folded />
   </Page>
 </Shell>

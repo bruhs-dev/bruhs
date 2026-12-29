@@ -4,8 +4,8 @@ import pixelify from "../../../outside/assets/fonts/PixelifySans-Bold.ttf?url";
 import silkscreen from "../../../outside/assets/fonts/Silkscreen-Regular.ttf?url";
 import Persimmon from "@/components/Persimmon.astro";
 import PixelStudies from "@/components/PixelStudies.astro";
-import Prose from "@/components/Prose.astro";
 import Robin from "@/components/Robin.astro";
+import SpecDisclosure from "@/components/SpecDisclosure.astro";
 import Wind from "@/components/Wind.astro";
 import Materials from "@/components/Materials.astro";
 import Lantern from "@/components/Lantern.astro";
@@ -88,7 +88,7 @@ const caption = "text-label-sm text-fg-tertiary";
         {address === "pixel-art/materials" && <Materials />}
         {address === "pixel-art/wind" && <Wind />}
         {address === "pixel-art/layering" && <Robin />}
-        <Prose markdown={markdown} foldCode />
+        <SpecDisclosure label="Read craft notes" markdown={markdown} foldCode />
       </Section>
     ))}
   </Page>

@@ -23,8 +23,7 @@ const labels = { value: "OKLCH" };
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Seven accents and two warm neutrals. Each OKLCH scale has 11 shades.
-      Select a shade to copy it.
+      Seven accents and two warm neutrals in OKLCH. Select any shade to copy.
     </Fragment>
     <Toolbar slot="toolbar" filter="Filter colors" formats={["class", "variable", "value", "hex", "swift"]} labels={labels} />
 
@@ -38,7 +37,7 @@ const labels = { value: "OKLCH" };
     </div>
     <ShadeTemplate labels={labels} />
 
-    <GuideBlocks addresses={page.renders ?? []} />
+    <GuideBlocks addresses={page.renders ?? []} folded />
   </Page>
 </Shell>
 

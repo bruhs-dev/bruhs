@@ -7,9 +7,6 @@ import { curvePath, parseCurve } from "@/site/curve";
 import { tokenFile } from "@/site/load";
 import { durationRows, easeRows } from "@/site/tokens";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const rule = "text-body text-pretty text-fg-secondary";
-
 /** What each token is for. The values come from the token file. */
 const uses: Record<string, string> = {
   "duration-blink": "Brief selection feedback",
@@ -71,8 +68,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         </ul>
       </Section>
 
-      <Section id="easings">
-        <p class={p}>Each curve plays over one second, so its shape is easy to see. Drag the slider to move through it by hand.</p>
+      <Section id="easings" note="Played over 1s so the curve shape is clear. Drag any slider to scrub.">
         <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
           {
             easings.map((token) => (
@@ -101,12 +97,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         </ul>
       </Section>
 
-      <Section id="enter-and-leave">
-        <p class={p}>
-          Four named pairs. Each is one class to enter and one to leave, and leaving is entering in reverse, sooner:
-          {tokenFile.duration.standard} in on <code class="code-inline">ease-entrance</code> and {tokenFile.duration.fast} out on <code class="code-inline">ease-exit</code>.
-          A duration beside one is taken as a transition takes it: <code class="code-inline">animate-fade-in duration-bloom</code> fades in over {tokenFile.duration.bloom}.
-        </p>
+      <Section id="enter-and-leave" note={`${tokenFile.duration.standard} in on ease-entrance, ${tokenFile.duration.fast} out on ease-exit. Override with any duration-* token.`}>
         <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
           {
             pairs.map((pair) => (
@@ -143,16 +134,15 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
     </div>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
         {/* bruhs-theme-ignore: names the classes this rule bans */}
-        <p class={rule}>Name the property with <code class="code-inline">transition-colors</code> or <code class="code-inline">transition-[translate]</code>. Avoid <code class="code-inline">transition-all</code>.</p>
-        <p class={rule}>Use <code class="code-inline">ease-entrance</code> when opening and <code class="code-inline">ease-exit</code> when closing. Both start fast and settle, so motion answers at once.</p>
-        <p class={rule}>A named animation already stands still for reduced motion. Wrap a transition of your own that travels in <code class="code-inline">motion-safe:</code>. A spinner may keep moving at a slower speed.</p>
-        <p class={rule}>Keep frequent and keyboard actions immediate. Keep routine transitions under 300ms.</p>
-        <p class={rule}>Three things loop, each to say work is under way: a spinner, a skeleton, and a progress with no value. With reduced motion a skeleton and a progress hold still. Loop nothing else.</p>
+        <li class="px-5 py-3">Name the changing property (<code class="code-inline">transition-colors</code>, <code class="code-inline">transition-[translate]</code>) instead of <code class="code-inline">transition-all</code>.</li>
+        <li class="px-5 py-3">Use <code class="code-inline">ease-entrance</code> when opening and <code class="code-inline">ease-exit</code> when closing.</li>
+        <li class="px-5 py-3">Wrap custom moving transitions in <code class="code-inline">motion-safe:</code>; named animations already respect reduced motion.</li>
         {/* bruhs-theme-ignore: names the classes this rule bans */}
-        <p class={rule}>Use named motion tokens. The theme checker rejects raw values such as <code class="code-inline">duration-300</code> and <code class="code-inline">ease-in-out</code>.</p>
-      </div>
+        <li class="px-5 py-3">Keep routine motion under 300ms using named tokens (not <code class="code-inline">duration-300</code> or <code class="code-inline">ease-in-out</code>).</li>
+        <li class="px-5 py-3">Loop only active work indicators: <code class="code-inline">spinner</code>, <code class="code-inline">skeleton</code>, and indeterminate <code class="code-inline">progress</code>.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

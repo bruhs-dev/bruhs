@@ -6,6 +6,8 @@
 @source not "../../tests";
 /* The Typography page's words name this class, and the browser tests try it on that page, but no sample there is set in it. */
 @source inline("font-ligatures");
+/* The browser class tests verify leading-icon spacing inside links with mr-1. */
+@source inline("mr-1");
 
 /*
  * This site draws every shade by its variable: the bands, a shade's sample, a search result's swatch. Tailwind leaves
@@ -99,7 +101,7 @@ body:has(:modal) [data-page-scroll] {
 
 @media (width < 64rem) {
   [data-heading] {
-    scroll-margin-top: --spacing(4);
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + --spacing(18));
   }
   [data-phone-header] :is(a, button) {
     min-height: 44px;

@@ -8,9 +8,11 @@ import { pageAt } from "@/site/pages";
 
 interface Props {
   id: string;
+  /** Optional short 1-line summary under the heading. */
+  note?: string;
 }
 
-const { id } = Astro.props;
+const { id, note } = Astro.props;
 const page = pageAt(Astro.url.pathname);
 const sections = outline(page);
 const top = sections.find((section) => section.id === id);
@@ -20,8 +22,8 @@ const Heading = top ? "h2" : "h3";
 ---
 
 {/* Named by the heading's words alone, in a span of their own: the heading's link would add "Link to" to the name. */}
-<section aria-labelledby={`${id}-name`} class={top ? "mt-12 first:mt-10 md:mt-16" : "mt-8"}>
-  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-7 flex-wrap items-center gap-x-2 wrap-anywhere text-fg", top ? "mb-5 text-h2" : "mb-3 text-h3"]}>
+<section aria-labelledby={`${id}-name`} class={top ? "mt-12 first:mt-8 md:mt-14" : "mt-8"}>
+  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-7 flex-wrap items-center gap-x-2 wrap-anywhere text-fg", top ? (note ? "mb-2 text-h2" : "mb-5 text-h2") : (note ? "mb-1.5 text-h3" : "mb-3 text-h3")]}>
     <span id={`${id}-name`}>{entry.title}</span>
     <a
       href={`#${id}`}
@@ -31,5 +33,6 @@ const Heading = top ? "h2" : "h3";
       <span class="icon-link-simple"></span>
     </a>
   </Heading>
+  {note && <p class="mb-5 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">{note}</p>}
   <slot />
 </section>

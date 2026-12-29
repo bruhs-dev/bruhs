@@ -5,14 +5,18 @@
  */
 import Prose from "@/components/Prose.astro";
 import Section from "@/components/Section.astro";
+import SpecDisclosure from "@/components/SpecDisclosure.astro";
 import { expand } from "@/site/guide";
 import { guide } from "@/site/load";
 
 interface Props {
   addresses: readonly string[];
+  /** Fold prose behind a disclosure on visual-first pages while keeping headings and search anchors intact. */
+  folded?: boolean;
 }
 
-const blocks = expand(Astro.props.addresses, guide.blocks);
+const { addresses, folded = false } = Astro.props;
+const blocks = expand(addresses, guide.blocks);
 // Older bookmarks point to headings now covered by the parent section.
 const oldIds: Record<string, string> = {
   "quick-start": "set-it-up",
@@ -25,7 +29,11 @@ const last = (address: string) => address.slice(address.lastIndexOf("/") + 1);
   blocks.map((block) => (
     <Section id={last(block.address)}>
       {oldIds[block.address] && <span id={oldIds[block.address]} class="block scroll-mt-7" />}
-      <Prose markdown={block.markdown} foldCode={block.address === "quick-start/a-whole-page"} />
+      {folded ? (
+        <SpecDisclosure label={`Read ${block.title.toLowerCase()} notes`} markdown={block.markdown} foldCode={block.address === "quick-start/a-whole-page"} class="mt-0" />
+      ) : (
+        <Prose markdown={block.markdown} foldCode={block.address === "quick-start/a-whole-page"} />
+      )}
     </Section>
   ))
 }

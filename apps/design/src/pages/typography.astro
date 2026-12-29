@@ -2,8 +2,8 @@
 import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
-import Prose from "@/components/Prose.astro";
 import Section from "@/components/Section.astro";
+import SpecDisclosure from "@/components/SpecDisclosure.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
 import { expand } from "@/site/guide";
@@ -174,20 +174,20 @@ const STAND_INS = [
       </Section>
     </div>
 
-    <Section id="three-sizes">
+    <Section id="three-sizes" note="Use at most three sizes on a card or panel. Let weight and color carry hierarchy.">
       <Pair
         avoid={{ markup: lesson.five, says: "Five sizes on one card, and the price is louder than what it buys." }}
         prefer={{ markup: lesson.three, says: "Two sizes. Weight and color say what to read first." }}
       />
-      <div class="mt-6"><Prose markdown={words("typography/three-sizes")} /></div>
+      <SpecDisclosure label="Details" markdown={words("typography/three-sizes")} />
     </Section>
 
-    <Section id="above-a-heading">
+    <Section id="above-a-heading" note="Start with the heading. Skip small uppercase labels above it.">
       <Pair
         avoid={{ markup: labelled, says: "The label is read first, and the heading says it again." }}
         prefer={{ markup: course, says: "The heading comes first. What it leaves out is in the line under it." }}
       />
-      <div class="mt-6"><Prose markdown={words("typography/above-a-heading")} /></div>
+      <SpecDisclosure label="Details" markdown={words("typography/above-a-heading")} />
     </Section>
 
     <Section id="characters">
@@ -205,7 +205,7 @@ const STAND_INS = [
           <pre class="overflow-x-auto text-code text-fg">{TREE}</pre>
         </div>
       </div>
-      <div class="mt-6"><Prose markdown={words("type-details/characters")} /></div>
+      <SpecDisclosure label="Details" markdown={words("type-details/characters")} />
     </Section>
 
     <Section id="italics">
@@ -232,12 +232,12 @@ const STAND_INS = [
           </p>
         </div>
       </div>
-      <div class="mt-6"><Prose markdown={words("type-details/italics")} /></div>
+      <SpecDisclosure label="Details" markdown={words("type-details/italics")} />
     </Section>
 
     <Section id="joined-symbols">
       <div data-specimen-of="joined-symbols">
-        <p data-needs-script class="mb-4 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">Show a set in the families and the scale above. Type some code there to see it.</p>
+        <p data-needs-script class="mb-4 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">Toggle any set to preview it in the scale above.</p>
         <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
           {
             SETS.map(({ set, cls, name, sample }) => (
@@ -266,7 +266,7 @@ const STAND_INS = [
           }
         </ul>
       </div>
-      <div class="mt-6"><Prose markdown={wordsWithoutTables("type-details/joined-symbols")} /></div>
+      <SpecDisclosure label="Details" markdown={wordsWithoutTables("type-details/joined-symbols")} />
     </Section>
 
     <Section id="long-text">
@@ -311,7 +311,7 @@ const STAND_INS = [
           </div>
         </figure>
       </div>
-      <div class="mt-6"><Prose markdown={words("typography/long-text")} /></div>
+      <SpecDisclosure label="Details" markdown={words("typography/long-text")} />
     </Section>
 
     <Section id="before-the-font-loads">
@@ -327,10 +327,10 @@ const STAND_INS = [
           ))
         }
       </div>
-      <div class="mt-6"><Prose markdown={words("type-details/before-the-font-loads")} /></div>
+      <SpecDisclosure label="Details" markdown={words("type-details/before-the-font-loads")} />
     </Section>
 
-    <GuideBlocks addresses={pageAt("/typography").renders ?? []} />
+    <GuideBlocks addresses={pageAt("/typography").renders ?? []} folded />
   </Page>
 </Shell>
 

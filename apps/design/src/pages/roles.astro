@@ -64,11 +64,8 @@ const rowsOf = (group: string): Row[] =>
           <Section id={section.id}>
             {section.id === "tones" ? (
               <>
-                <p class="mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
-                  A tone is a fruit as four colors: a soft fill, the text on it, an ink for marks and links, and a ring.
-                  Put its class beside a component that takes one, or read its variables yourself, as in
-                  <code class="code-inline">bg-(--tone-soft) text-(--tone-soft-text)</code>. Four are named for what they mean.
-                  Everything inside a toned element takes its tone, in the appearance of the island it is drawn in.
+                <p class="mb-5 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">
+                  Four adaptive colors per fruit (<code class="code-inline">--tone-soft</code>, <code class="code-inline">--tone-soft-text</code>, <code class="code-inline">--tone-ink</code>, <code class="code-inline">--tone-ring</code>). Select a row to copy.
                 </p>
                 {/* A grid, as every group arrows move through: a row per tone, its one cell the button that copies it. */}
                 <div class="-mx-3" role="grid" aria-labelledby="tones-name">
@@ -145,6 +142,6 @@ const rowsOf = (group: string): Row[] =>
       }
     </div>
 
-    <GuideBlocks addresses={pageAt("/roles").renders ?? []} />
+    <GuideBlocks addresses={pageAt("/roles").renders ?? []} folded />
   </Page>
 </Shell>

@@ -13,7 +13,8 @@ function bind(): void {
   const mark = (): void => {
     let current = headings[0];
     for (const heading of headings) if (heading.getBoundingClientRect().top <= window.innerHeight / 3) current = heading;
-    if (page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 1) current = headings[headings.length - 1];
+    const scroller = getComputedStyle(page).overflowY === "auto" ? page : document.scrollingElement;
+    if (scroller && scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) current = headings[headings.length - 1];
     for (const link of links) {
       if (decodeURIComponent(link.hash.slice(1)) === current.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");

@@ -1,42 +1,39 @@
-/** Astro restores the window's position. Here the page scrolls inside the window, between the two bars. */
+/** On desktop the page scrolls inside `[data-page-scroll]` below the header; on mobile the window scrolls natively. */
 import { onPage } from "@/scripts/page";
 
-const page = () => document.querySelector<HTMLElement>("[data-page-scroll]");
+const box = () => {
+  const el = document.querySelector<HTMLElement>("[data-page-scroll]");
+  return el && getComputedStyle(el).overflowY === "auto" ? el : null;
+};
 const positions = new Map<number, number>();
 let path = location.pathname;
 let restore: number | undefined;
 
 onPage(() => {
   path = location.pathname;
-  const box = page();
-  if (!box) return;
+  const el = box();
+  if (!el) return void (restore = undefined);
   if (restore !== undefined) {
     const top = restore;
     restore = undefined;
-    box.scrollTop = top;
-    // Wide examples can add a scroll indicator on first layout. Retry if the page was still too short.
-    if (box.scrollTop < top) requestAnimationFrame(() => requestAnimationFrame(() => (box.scrollTop = top)));
+    el.scrollTop = top;
+    if (el.scrollTop < top) requestAnimationFrame(() => requestAnimationFrame(() => (el.scrollTop = top)));
   }
-  box.addEventListener("scroll", () => {
-    if (history.state && path === location.pathname) positions.set(history.state.index, box.scrollTop);
+  el.addEventListener("scroll", () => {
+    if (history.state && path === location.pathname && box()) positions.set(history.state.index, el.scrollTop);
   });
 });
 
-// Back and Forward between sections leave the same page in place. Across pages, wait for the new body.
 window.addEventListener("popstate", (event) => {
-  if (!event.state) return;
+  const el = event.state && box();
+  if (!el) return;
   const top = positions.get(event.state.index) ?? 0;
-  if (location.pathname !== path) {
-    restore = top;
-    return;
-  }
-  const box = page();
-  if (box) box.scrollTop = top;
+  if (location.pathname !== path) restore = top;
+  else el.scrollTop = top;
 });
 
-// Before a link or control takes focus, let the browser scroll the page with its usual keys.
 document.addEventListener("keydown", (event) => {
   if (event.target === document.body && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
-    page()?.focus({ preventScroll: true });
+    box()?.focus({ preventScroll: true });
   }
 });

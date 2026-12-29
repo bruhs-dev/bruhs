@@ -3,8 +3,6 @@ import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
-
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 ---
 
 <Shell>
@@ -13,11 +11,7 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
       Use Monaspace Neon for code, keyboard shortcuts and key hints.
     </Fragment>
 
-    <Section id="code-block">
-      <p class={p}>
-        Add <code class="code-inline">code-block</code> to <code class="code-inline">&lt;pre&gt;</code> for a recessed background and horizontal scrolling.
-        Remove the syntax highlighter's background so the block's background shows. Make wide blocks focusable so the arrow keys can scroll to the end.
-      </p>
+    <Section id="code-block" note="Add code-block to <pre> for recessed framing and horizontal scrolling.">
       <Demo
         previewClass=""
         still
@@ -39,10 +33,7 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
       />
     </Section>
 
-    <Section id="inline-code">
-      <p class={p}>
-        Use <code class="code-inline">code-inline</code> within a paragraph. It inherits the surrounding text size.
-      </p>
+    <Section id="inline-code" note="Inherits the surrounding text size inside paragraphs.">
       <Demo
         previewClass=""
         code={`<p class="text-body text-fg-secondary">
@@ -51,10 +42,7 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
       />
     </Section>
 
-    <Section id="keys">
-      <p class={p}>
-        Add <code class="code-inline">kbd</code> to each <code class="code-inline">&lt;kbd&gt;</code> element. Use one element per key.
-      </p>
+    <Section id="keys" note="One <kbd class='kbd'> element per key cap.">
       <Demo
         code={`<span class="flex items-center gap-1 text-body-sm text-fg-secondary">
   <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> to search
@@ -62,10 +50,7 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
       />
     </Section>
 
-    <Section id="key-hints">
-      <p class={p}>
-        Use <code class="code-inline">key-hints</code> for shortcuts. Group keys pressed together. The example appears only with a fine pointer.
-      </p>
+    <Section id="key-hints" note="Shown only with a fine pointer; list at most five active shortcuts.">
       <Demo
         code={`<div class="key-hints" aria-hidden="true">
   <span><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd>Search</span>
@@ -73,11 +58,6 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
   <span><kbd class="kbd">?</kbd>Keys</span>
 </div>`}
       />
-      <p class={`${p} mt-10`}>
-        Name the keys that work here and now, five at most, and put the whole list behind <kbd class="kbd">?</kbd>.
-        A hint repeats what can be done some other way, so it is hidden from a screen reader.
-        At the foot of a <a href="/overlays#command-palette" class="link">command palette</a> the same line is <code class="code-inline">palette-keys</code>.
-      </p>
     </Section>
   </Page>
 </Shell>

@@ -4,8 +4,6 @@ import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-
 /**
  * The four files every table on the page lists: an icon, a name, the kind, when, how large.
  */
@@ -159,43 +157,29 @@ ${FILES.map(
       Use a native <code class="code-inline">table</code> so screen readers can associate each cell with its heading.
     </Fragment>
 
-    <Section id="table">
-      <p class={p}>
-        Align numbers with <code class="code-inline">text-right tabular-nums</code>. Keep units attached with <code class="code-inline">whitespace-nowrap</code>. Give a wide table a named, focusable scroll container. Use <code class="code-inline whitespace-nowrap">-mx-3</code> to align the first column with the heading unless the panel has no padding.
-      </p>
-      <Demo
-        previewClass="block"
-        controls={[
-          { label: "Hover", on: "table", class: "table-hover" },
-          { label: "Compact", on: "table", class: "table-compact" },
-        ]}
-        code={files}
-      />
-      <p class={`${p} mt-10`}>
-        <code class="code-inline">table-compact</code> is the dense one. A <code class="code-inline">caption</code> names the table.
-        A row's own heading is a <code class="code-inline">th</code> with <code class="code-inline">scope="row"</code>, and reads as its first cell.
-      </p>
-      <Demo previewClass="block" code={kinds} />
+    <Section id="table" note="Right-align numbers with tabular-nums, pull wrappers back with -mx-3, and toggle hover or compact density below.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          previewClass="block"
+          controls={[
+            { label: "Hover", on: "table", class: "table-hover" },
+            { label: "Compact", on: "table", class: "table-compact" },
+          ]}
+          code={files}
+        />
+        <Demo previewClass="block" note="Dense table-compact with a caption and row headings (scope='row')." code={kinds} />
+      </div>
     </Section>
 
-    <Section id="rows-that-open">
-      <p class={p}>
-        Add <code class="code-inline">table-hover</code> to the table and <code class="code-inline">row-link</code> to the first link. The whole row opens, so skip the View column. Buttons and checkboxes stay clickable. Use a native <code class="code-inline">popover</code> for menus to avoid clipping.
-      </p>
+    <Section id="rows-that-open" note="Pair table-hover with row-link on the first link so the whole row is clickable.">
       <Demo previewClass="block" code={opening} />
     </Section>
 
-    <Section id="sorting">
-      <p class={p}>
-        Put a button in the column heading and <code class="code-inline">aria-sort</code> on the heading itself. The class draws the arrow. Your app sorts the rows. The buttons already give keyboard access to the scroll container.
-      </p>
+    <Section id="sorting" note="Put a button in the heading and set aria-sort on <th>; the class draws the arrow.">
       <Demo previewClass="block" code={sorting} />
     </Section>
 
-    <Section id="choosing-rows">
-      <p class={p}>
-        Pair <code class="code-inline">aria-selected="true"</code> with a checked box so selection stays visible in forced colors. Wrap the box in <code class="code-inline">choice</code> for a 44px touch target.
-      </p>
+    <Section id="choosing-rows" note="Pair aria-selected with a checkbox wrapped in choice for 44px touch targets.">
       <Demo previewClass="block" code={choosing} />
     </Section>
   </Page>

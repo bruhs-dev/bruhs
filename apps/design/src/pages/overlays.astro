@@ -8,8 +8,6 @@ import Shell from "@/layouts/Shell.astro";
 import { tokenFile } from "@/site/load";
 import { layerRows } from "@/site/tokens";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-
 /** What each layer is for. The values come from the token file. */
 const uses: Record<string, string> = {
   raised: "Focused cards and sticky table cells",
@@ -50,14 +48,10 @@ const single = `<div>
       Native <code class="code-inline">&lt;dialog&gt;</code> and <code class="code-inline">popover</code> elements sit above the page.
     </Fragment>
 
-    <Section id="dialog">
-      <p class={p}>
-        Add <code class="code-inline">dialog</code> and open it with <code class="code-inline">showModal()</code>.
-        The class provides the surface and backdrop. Its entrance animation respects reduced motion.
-        Let the actions wrap so Cancel stays visible with larger text. Escape or a form with <code class="code-inline">method="dialog"</code> closes it.
-      </p>
-      <Demo
-        code={`<button type="button" class="btn btn-outline" onclick="trash.showModal()">Empty Trash</button>
+    <Section id="dialog" note="Open native <dialog class='dialog'> with showModal(). Keep Cancel type='button' so Enter submits.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          code={`<button type="button" class="btn btn-outline" onclick="trash.showModal()">Empty Trash</button>
 <dialog id="trash" class="dialog" aria-labelledby="trash-title">
   <form method="dialog" class="flex flex-col gap-4">
     <h2 id="trash-title" class="text-h3">Empty the Trash?</h2>
@@ -68,13 +62,10 @@ const single = `<div>
     </div>
   </form>
 </dialog>`}
-      />
-      <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
-        Enter in a field presses the first button that submits. So Cancel is a plain button, and the one that goes ahead is the only one that submits.
-        The form keeps the dialog open while a required field is empty.
-      </p>
-      <Demo
-        code={`<button type="button" class="btn btn-outline" onclick="rename.showModal()">Rename</button>
+        />
+        <Demo
+          note="Dialog with required form input; Enter submits the primary action."
+          code={`<button type="button" class="btn btn-outline" onclick="rename.showModal()">Rename</button>
 <dialog id="rename" class="dialog" aria-labelledby="rename-title">
   <form method="dialog" class="flex flex-col gap-4">
     <h2 id="rename-title" class="text-h3">Rename the folder</h2>
@@ -88,23 +79,18 @@ const single = `<div>
     </div>
   </form>
 </dialog>`}
-      />
+        />
+      </div>
     </Section>
 
-    <Section id="one-at-a-time">
-      <p class={p}>
-        Keep one dialog open at a time. Use a menu for choices and update the current dialog for another step. For reversible deletes, offer Undo in a toast.
-      </p>
+    <Section id="one-at-a-time" note="Never stack dialogs; pick inline or offer Undo in a toast.">
       <Pair
         avoid={{ markup: stacked, says: "The second dialog hides the first, and each has its own way out." }}
         prefer={{ markup: single, says: "The people are picked in the dialog that is open." }}
       />
     </Section>
 
-    <Section id="sheet">
-      <p class={p}>
-        Use <code class="code-inline">sheet</code> on a dialog for a full-width bottom sheet. Limit its width on larger screens. Set <code class="code-inline">closedby="any"</code> to allow dismissal from outside. The theme script covers older browsers.
-      </p>
+    <Section id="sheet" note="Full-width bottom sheet using sheet and closedby='any'.">
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="share.showModal()">Share file</button>
 <dialog id="share" class="sheet sm:mx-auto sm:max-w-md" aria-labelledby="share-title" closedby="any">
@@ -119,12 +105,10 @@ const single = `<div>
       />
     </Section>
 
-    <Section id="menu">
-      <p class={p}>
-        Apply <code class="code-inline">popover</code> to the native popover and <code class="code-inline">menu-item</code> to each row. Add <code class="code-inline">menu-item-danger</code> for destructive actions. Tab, Escape or an outside press closes the menu when the theme script runs. The theme script supports arrow keys, Home, End and typing a first letter.
-      </p>
-      <Demo
-        code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="file-menu" aria-haspopup="menu">File<span class="icon-caret-down"></span></button>
+    <Section id="menu" note="Native popover with menu-item rows; theme script adds arrows, first-letter jump and outside dismiss.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="file-menu" aria-haspopup="menu">File<span class="icon-caret-down"></span></button>
 <div id="file-menu" popover class="popover w-64" role="menu" aria-label="File">
   <button type="button" class="menu-item" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Rename</button>
   <button type="button" class="menu-item" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Duplicate</button>
@@ -132,23 +116,17 @@ const single = `<div>
   <div class="my-1 border-t border-hairline" role="separator"></div>
   <button type="button" class="menu-item menu-item-danger" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Move to Trash</button>
 </div>`}
-      />
-      <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
-        The row that is the choice made takes the selection tint, and keeps it under the pointer.
-        Mark it with the state its role has: <code class="code-inline">aria-checked</code>, <code class="code-inline">aria-selected</code>,
-        <code class="code-inline">aria-pressed</code> or <code class="code-inline">aria-current</code>.
-        Where none fits, <code class="code-inline">data-selected</code> does the same.
-        Say the choice with a mark as well, since the tint alone is gone in forced colors. The menu opens with focus on that row. Your app updates the checked state.
-      </p>
-      <Demo
-        code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="format-menu" aria-haspopup="menu">Copy as<span class="icon-caret-down"></span></button>
+        />
+        <Demo
+          note="Selection menu: pair aria-checked with a visible checkmark so selection holds in forced colors."
+          code={`<button type="button" class="btn btn-soft pr-2.5" popovertarget="format-menu" aria-haspopup="menu">Copy as<span class="icon-caret-down"></span></button>
 <div id="format-menu" popover class="popover w-64" role="menu" aria-label="Copy format">
   <button type="button" class="group menu-item" role="menuitemradio" aria-checked="true" popovertarget="format-menu" popovertargetaction="hide">Class<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
   <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" popovertarget="format-menu" popovertargetaction="hide">Variable<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
   <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" popovertarget="format-menu" popovertargetaction="hide">Hex<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
   <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" disabled>Swift<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
 </div>`}
-        script={`const menu = document.querySelector("#format-menu");
+          script={`const menu = document.querySelector("#format-menu");
 menu.addEventListener("click", (event) => {
   const choice = event.target.closest('[role="menuitemradio"]');
   if (!choice || choice.matches(':disabled, [aria-disabled="true"]')) return;
@@ -156,13 +134,11 @@ menu.addEventListener("click", (event) => {
     row.setAttribute("aria-checked", String(row === choice));
   }
 });`}
-      />
+        />
+      </div>
     </Section>
 
-    <Section id="tooltip">
-      <p class={p}>
-        Show a <code class="code-inline">tooltip</code> on hover and focus. Keep the <code class="code-inline">mb-2</code> gap so the pointer can reach the bubble. Name the button with <code class="code-inline">aria-label</code>. Hide duplicate text from screen readers. For extra information, use <code class="code-inline">role="tooltip"</code> and link it with <code class="code-inline">aria-describedby</code>. The theme script handles Escape.
-      </p>
+    <Section id="tooltip" note="Reveal tooltip on hover and focus; theme script dismisses on Escape.">
       <Demo
         previewClass="flex pt-14"
         code={`<button type="button" class="group relative btn btn-ghost btn-icon" aria-label="Copy link">
@@ -174,16 +150,7 @@ menu.addEventListener("click", (event) => {
       />
     </Section>
 
-    <Section id="command-palette">
-      <p class={p}>
-        Add <code class="code-inline">palette</code> to a <code class="code-inline">dialog</code> and group <code class="code-inline">menu-item</code> rows under a <code class="code-inline">palette-heading</code>. Keep focus in the search field and mark the active row <code class="code-inline">aria-selected="true"</code>.
-      </p>
-      <p class={p}>
-        Use Up and Down to select a command and Enter to run it. With <code class="code-inline">data-filter</code>, each word must match the row or its <code class="code-inline">data-keywords</code>. Try "night" to find Dark. Set <code class="code-inline">data-hotkey="k"</code> for Command K or Control K when available. This site reserves it for search.
-      </p>
-      <p class={p}>
-        Use <code class="code-inline">data-actions</code> to name a menu of secondary actions. Right opens it for the active row. Left returns to the list. The first two rows share a menu. Add <code class="code-inline">aria-haspopup="menu"</code> to open it on tap. A <code class="code-inline">data-run</code> item runs the selected command.
-      </p>
+    <Section id="command-palette" note='Filterable palette on <dialog> with data-filter, data-actions, data-keywords and optional data-hotkey="k".'>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>
 <dialog id="commands" class="dialog palette" aria-label="Commands" data-filter>
@@ -222,11 +189,7 @@ menu.addEventListener("click", (event) => {
       />
     </Section>
 
-    <Section id="layers">
-      <p class={p}>
-        Use a named layer when the browser's top layer isn't available.
-        The values set the stacking order. Use variables such as <code class="code-inline">--z-popover</code> in plain CSS.
-      </p>
+    <Section id="layers" note="Named z-index tokens when the browser top layer is unavailable. Select a row to copy.">
       {/* Rows, like every other token: a press copies the layer's class, and search lands on its row. */}
       <div data-rove>
         <TokenRows labelledby="layers-name" columns={["Class", "Value", "Use for"]} rows={layers} template="md:grid-cols-[minmax(0,11rem)_minmax(0,6rem)_minmax(8rem,1fr)]" />

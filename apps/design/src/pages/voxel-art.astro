@@ -1,7 +1,7 @@
 ---
 import Page from "@/components/Page.astro";
-import Prose from "@/components/Prose.astro";
 import Section from "@/components/Section.astro";
+import SpecDisclosure from "@/components/SpecDisclosure.astro";
 import StudyControls from "@/components/StudyControls.astro";
 import Shell from "@/layouts/Shell.astro";
 import { expand } from "@/site/guide";
@@ -101,7 +101,7 @@ const materials = [["wood", "Wood"], ["iron", "Iron"], ["gold", "Gold"]];
             </div>
           </figure>
         )}
-        <Prose markdown={markdown} />
+        <SpecDisclosure label="Read build notes" markdown={markdown} />
       </Section>
     ))}
   </Page>

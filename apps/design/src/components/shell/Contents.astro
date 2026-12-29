@@ -1,15 +1,12 @@
 ---
 /** The page's sections, in the column at its right. `contents.ts` marks the one in view. */
-import PageText from "@/components/shell/PageText.astro";
 import type { SectionEntry } from "@/site/pages";
 
 interface Props {
   sections: readonly SectionEntry[];
-  /** The address of this page's plain text. */
-  markdown?: string;
 }
 
-const { sections, markdown } = Astro.props;
+const { sections } = Astro.props;
 const link =
   "-ml-px block border-l border-transparent py-1 text-fg-secondary transition-colors hover:text-fg aria-[current]:border-fg aria-[current]:text-fg pointer-coarse:py-3";
 ---
@@ -35,5 +32,3 @@ const link =
     </nav>
   )
 }
-
-<PageText markdown={markdown} class:list={["flex flex-col gap-2.5", sections.length >= 2 && "mt-6 border-t border-hairline pt-5"]} />

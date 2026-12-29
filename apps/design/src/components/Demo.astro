@@ -46,14 +46,14 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       A layer of its own at zero holds them. `isolate` would too, but has the browser paint the preview as a group,
       which shifts a tinted fill by a level. */}
   {/* Given an appearance of its own, the preview is an island of it and paints that appearance's canvas. */}
-  <div data-demo-preview data-demo-still={still ? "" : undefined} class:list={["relative z-0 p-6 data-theme:bg-canvas", previewClass]} set:html={code} />
-  {note && <p class="border-t border-hairline px-4 py-2 text-body-sm text-fg-secondary">{note}</p>}
-  {(controls.length > 0 || play) && <div data-demo-controls data-needs-script class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline px-4 py-2">
+  <div data-demo-preview data-demo-still={still ? "" : undefined} class:list={["relative z-0 p-7 md:p-9 data-theme:bg-canvas", previewClass]} set:html={code} />
+  {note && <p class="border-t border-hairline bg-well px-5 py-2.5 text-body-sm text-fg-secondary">{note}</p>}
+  {(controls.length > 0 || play) && <div data-demo-controls data-needs-script class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline bg-well px-5 py-2.5">
     {
       controls.map((control) =>
         isPick(control) ? (
           <div class="flex items-center gap-2">
-            <span aria-hidden="true" class="text-label-sm text-fg-secondary">{control.label}</span>
+            <span aria-hidden="true" class="text-label-sm text-fg-tertiary">{control.label}</span>
             <div data-demo-pick data-on={control.on} data-classes={JSON.stringify(control.classes)} class="segmented min-h-8 pointer-coarse:min-h-11 flex-wrap gap-0.5 p-0.5 pointer-coarse:gap-y-2" role="group" aria-label={control.label}>
               {namesOf(control).map((name, at) => (
                 <button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="false" data-value={control.classes[at]}>{name}</button>
@@ -79,28 +79,32 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
     }
     {play && <button type="button" data-demo-play={play} class="btn btn-outline btn-sm pl-2"><span class="icon-play"></span>Play</button>}
   </div>}
-  <div data-demo-appearance hidden class="flex flex-wrap items-center justify-end gap-2 border-t border-hairline px-4 py-2">
-      <div data-demo-theme class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-label="Appearance of this demo">
-        <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="dark" aria-label="Dark" title="Dark"><span class="icon-moon"></span></button>
-        <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="light" aria-label="Light" title="Light"><span class="icon-sun"></span></button>
+  <div data-demo-appearance hidden class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-well px-5 py-2">
+      <span class="text-label-sm text-fg-tertiary">Preview appearance</span>
+      <div class="flex items-center gap-2">
+        <div data-demo-theme class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-label="Appearance of this demo">
+          <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="dark" aria-label="Dark" title="Dark"><span class="icon-moon"></span></button>
+          <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="light" aria-label="Light" title="Light"><span class="icon-sun"></span></button>
+        </div>
+        <button type="button" data-demo-contrast aria-pressed="false" aria-label="Increase contrast" title="Increase contrast" class="btn btn-ghost btn-sm btn-icon aria-pressed:bg-fill-hover"><span class="icon-circle-half"></span></button>
       </div>
-      <button type="button" data-demo-contrast aria-pressed="false" aria-label="Increase contrast" title="Increase contrast" class="btn btn-ghost btn-sm btn-icon aria-pressed:bg-fill-hover"><span class="icon-circle-half"></span></button>
   </div>
   {[
     { label: "HTML", source: code, highlighted: html, markup: true },
     ...(script ? [{ label: "script", source: script, highlighted: scriptHtml, markup: false }] : []),
   ].map(({label, source, highlighted, markup}) => (
-    <div data-demo-script={!markup || undefined} class="@container grid grid-cols-[minmax(0,1fr)_auto] items-start border-t border-hairline">
+    <div data-demo-script={!markup || undefined} class="@container grid grid-cols-[minmax(0,1fr)_auto] items-start border-t border-hairline bg-well">
       <details class="group/code col-span-full row-start-1 min-w-0">
-        <summary class="@2xs:mr-44 min-h-11 cursor-pointer content-center pl-4 text-label-sm text-fg-secondary hover:text-fg">
+        <summary class="@2xs:mr-48 flex min-h-11 cursor-pointer items-center gap-2 pl-5 text-label-sm text-fg-secondary transition-colors hover:text-fg">
+          <span class="icon-code text-fg-tertiary" aria-hidden="true"></span>
           <span class="group-open/code:hidden">Show {label}</span>
           <span class="hidden group-open/code:inline">Hide {label}</span>
         </summary>
-        <div data-scroll data-demo-code={markup || undefined} class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={highlighted} />
+        <div data-scroll data-demo-code={markup || undefined} class="overflow-x-auto border-t border-hairline bg-surface px-5 py-4 text-code-sm" set:html={highlighted} />
       </details>
-      <div class="relative col-span-full @2xs:col-span-1 @2xs:col-start-2 @2xs:row-start-1 mr-2 flex min-h-11 min-w-0 flex-wrap items-center justify-end">
+      <div class="relative col-span-full @2xs:col-span-1 @2xs:col-start-2 @2xs:row-start-1 mr-2 flex min-h-11 min-w-0 flex-wrap items-center justify-end gap-0.5">
         {markup && <button type="button" data-demo-appearance-toggle data-needs-script aria-label="Demo appearance" title="Demo appearance" aria-expanded="false"
-          class="flex size-11 items-center justify-center rounded-grape text-fg-secondary hover:bg-fill-hover hover:text-fg aria-expanded:bg-fill">
+          class="flex size-11 items-center justify-center rounded-grape text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg aria-expanded:bg-fill aria-expanded:text-fg">
           <span class="icon-sun" />
         </button>}
       <button type="button" data-demo-copy={markup || undefined} data-copy-text={source} data-needs-script

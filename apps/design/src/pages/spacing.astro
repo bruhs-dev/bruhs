@@ -4,9 +4,6 @@ import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const rule = "text-body text-pretty text-fg-secondary";
-
 // Patterns of Tailwind's own steps: the theme adds no spacing tokens.
 const patterns = [
   { context: "Icon to text", cls: "gap-1.5", px: 6 },
@@ -53,10 +50,7 @@ const patterns = [
       </div>
     </Section>
 
-    <Section id="control-heights">
-      <p class={p}>
-        Match control heights within a row. The minimum is 40px by default and 32px for small controls. On touch screens, fields and segmented controls grow to 44px. Buttons expand their hit area.
-      </p>
+    <Section id="control-heights" note="40px default, 32px small, 44px under a finger. Keep one size in a row.">
       <Demo
         previewClass="flex flex-col gap-6"
         code={`<div class="flex flex-wrap items-center gap-3">
@@ -88,10 +82,7 @@ const patterns = [
       />
     </Section>
 
-    <Section id="left-edge">
-      <p class={p}>
-        Align padded rows with their heading. Use <code class="code-inline whitespace-nowrap">-mx-3</code> for a list or table wrapper and <code class="code-inline whitespace-nowrap">-ml-1.5</code> for a breadcrumb. Skip negative margins in unpadded panels.
-      </p>
+    <Section id="left-edge" note="Pull padded rows back so text starts on one vertical line (-mx-3 for lists and tables, -ml-1.5 for breadcrumbs).">
       <Demo
         previewClass="flex flex-col gap-4"
         code={`<nav aria-label="Breadcrumb, orders" class="-ml-1.5">
@@ -129,12 +120,12 @@ const patterns = [
     </Section>
 
     <Section id="rules">
-      <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Set <code class="code-inline">gap-*</code> on the parent to space flex or grid children.</p>
-        <p class={rule}>Use shorthand such as <code class="code-inline">p-4</code>. Split the axes when a breakpoint changes only one.</p>
-        <p class={rule}>Use <code class="code-inline">--spacing(3)</code> for custom spacing values to stay on the scale.</p>
-        <p class={rule}>If more space doesn't clarify the grouping, use a divider or a surface.</p>
-      </div>
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
+        <li class="px-5 py-3">Use <code class="code-inline">gap-*</code> on the parent instead of child margins.</li>
+        <li class="px-5 py-3">Prefer shorthand (<code class="code-inline">p-4</code>) and split axes only at breakpoints.</li>
+        <li class="px-5 py-3">Use <code class="code-inline">--spacing(3)</code> for custom values to stay on the 4px scale.</li>
+        <li class="px-5 py-3">Add a divider or surface only when whitespace is not enough.</li>
+      </ul>
     </Section>
   </Page>
 </Shell>

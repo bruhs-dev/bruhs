@@ -1,8 +1,10 @@
 ---
 /** The pages made of the guide's own words: one for each page of kind `guide` in the page list. */
 import GuideBlocks from "@/components/GuideBlocks.astro";
+import GuideVisual from "@/components/GuideVisual.astro";
 import Page from "@/components/Page.astro";
 import Prose from "@/components/Prose.astro";
+import SpecDisclosure from "@/components/SpecDisclosure.astro";
 import Shell from "@/layouts/Shell.astro";
 import { expand } from "@/site/guide";
 import { guide, tokenFile } from "@/site/load";
@@ -20,6 +22,8 @@ const sections = blocks.filter((block) => block.depth === 2);
 const alone = sections.length === 1 && blocks.every((block) => block === sections[0] || block.address.startsWith(`${sections[0].address}/`));
 const behind = page.path === "/start" ? unpublished(tokenFile.version) : undefined;
 const rest = alone ? blocks.filter((block) => block !== sections[0]) : blocks;
+// Keep setup/snippet guide pages expanded; fold dense prose rules on guideline pages behind disclosures below their visual summary.
+const foldDetails = !["/start", "/mac"].includes(page.path);
 ---
 
 <Shell>
@@ -33,7 +37,14 @@ const rest = alone ? blocks.filter((block) => block !== sections[0]) : blocks;
         </div>
       )
     }
-    {alone && sections[0].markdown && <div class="mt-10"><Prose markdown={sections[0].markdown} /></div>}
-    <GuideBlocks addresses={rest.map((block) => block.address)} />
+    <GuideVisual path={page.path} />
+    {alone && sections[0].markdown && (
+      foldDetails ? (
+        <SpecDisclosure label="Read overview" markdown={sections[0].markdown} class="mt-8" />
+      ) : (
+        <div class="mt-10"><Prose markdown={sections[0].markdown} /></div>
+      )
+    )}
+    <GuideBlocks addresses={rest.map((block) => block.address)} folded={foldDetails} />
   </Page>
 </Shell>
