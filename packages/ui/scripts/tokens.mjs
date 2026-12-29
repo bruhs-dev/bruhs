@@ -7,8 +7,6 @@
  *   bruhs-theme-tokens json [file]        every token as JSON (default: src/lib/tokens.json in the package)
  *   bruhs-theme-tokens fonts-css [file]   every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css)
  *   bruhs-theme-tokens fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css)
- *   bruhs-theme-tokens icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json). In a
- *                                         checkout only: it reads the @phosphor-icons/core development dependency
  *   bruhs-theme-tokens icons-own [file]   Bruhs' own drawings, run at each size (default: src/lib/icons/bruhs.json)
  *   bruhs-theme-tokens icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts)
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
@@ -34,7 +32,6 @@ const { words, flags, refuse } = readArguments({
   json [file]              every token as JSON (default: src/lib/tokens.json in the package)
   fonts-css [file]         every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css in the package)
   fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css in the package)
-  icons [file]             every Phosphor icon's drawing (default: src/lib/icons/phosphor.json in the package), in a checkout only
   icons-own [file]         Bruhs' own drawings (default: src/lib/icons/bruhs.json in the package)
   icons-module [file]      the core icons as a module, for a canvas (default: src/lib/icons/index.ts in the package)
   swift <file>             colours, roles, radii and motion for native Mac apps
@@ -48,7 +45,6 @@ const [target, named] = words;
 const { check = false } = flags;
 
 const { emitFontFaces } = await load("scripts/lib/emit-font-faces");
-const { emitIcons, phosphorDir } = await load("scripts/lib/emit-icons");
 const { emitOwnIcons } = await load("scripts/lib/emit-own-icons");
 const { emitPaletteTs } = await load("scripts/lib/emit-palette-ts");
 const { emitReactNative } = await load("scripts/lib/emit-react-native");
@@ -72,7 +68,6 @@ const TARGETS = {
   json: { emit: (theme) => emitTokensJson(theme, version()), file: inPackage("src/lib/tokens.json") },
   "fonts-css": { emit: () => emitFontFaces("/fonts/", fontsFolder()), file: inPackage("src/styles/fonts.css") },
   "fonts-bundle-css": { emit: () => emitFontFaces("./fonts/", fontsFolder()), file: inPackage("src/styles/fonts-bundle.css") },
-  icons: { emit: () => emitIcons(phosphorDir()), file: inPackage("src/lib/icons/phosphor.json") },
   "icons-own": { emit: () => emitOwnIcons(), file: inPackage("src/lib/icons/bruhs.json") },
   "icons-module": { emit: () => emitIconsModule(loadTables()), file: inPackage("src/lib/icons/index.ts") },
   swift: { emit: (theme) => emitSwift(theme) },

@@ -18,4 +18,34 @@ import Testing
         #expect(BruhsRadius.grape == 8)
         #expect(BruhsMotion.standard == 0.25)
     }
+
+    @Test func avatarSizesMatchTheWebTheme() {
+        #expect(BruhsAvatar.Size.small.diameter == 24)
+        #expect(BruhsAvatar.Size.regular.diameter == 32)
+        #expect(BruhsAvatar.Size.large.diameter == 40)
+    }
+
+    @Test func coreSymbolsResolveInAppKit() {
+        let symbols = [
+            BruhsSymbol.plus,
+            BruhsSymbol.pencil,
+            BruhsSymbol.floppyDisk,
+            BruhsSymbol.house,
+            BruhsSymbol.sidebarSimple,
+            BruhsSymbol.folder,
+            BruhsSymbol.database,
+            BruhsSymbol.user,
+            BruhsSymbol.envelope,
+            BruhsSymbol.eye,
+            BruhsSymbol.shieldCheck,
+            BruhsSymbol.wifiHigh,
+            BruhsSymbol.microphone,
+            BruhsSymbol.clock,
+            BruhsSymbol.sparkle,
+            BruhsSymbol.wrench,
+        ]
+        for symbol in symbols {
+            #expect(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, "Missing SF Symbol: \(symbol)")
+        }
+    }
 }

@@ -1,6 +1,6 @@
 /**
  * What the site knows of icons: the class that writes one, what one copies as, and how a drawn icon is read back.
- * Pure, and shared by the Icons page, search and the script that draws the icons the page fetches.
+ * Pure, and shared by the Icons page, search and the script that draws icons at any size or cut.
  */
 import { drawingOf } from "@bruhs/theme/icons/table.mjs";
 import type { Copies } from "./formats.ts";
@@ -13,9 +13,6 @@ export interface Drawing {
   readonly box: number;
   readonly paths: readonly string[];
 }
-
-/** Each icon's bold, regular and fill cuts, as the theme's table of Phosphor's drawings holds them. */
-export type IconTable = Readonly<Record<string, readonly [readonly string[], readonly string[], readonly string[]]>>;
 
 /** Bruhs' own drawings: for each name, the sizes it was drawn at, each on a grid of its own size. */
 export type OwnTable = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
@@ -33,26 +30,9 @@ export const FACE_ICONS = ["bruh", "bruh-happy", "bruh-sad", "bruh-surprised", "
 /** The fruits the palette is named for, in the palette's order. They are Bruhs' alone too. */
 export const FRUIT_ICONS = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"] as const;
 
-/**
- * What to say of an icon that is not Bruhs' own drawing at every size: that it is Phosphor's, or at which sizes it is.
- * Undefined for one Bruhs drew at all three, which is the rule for the core list and needs no saying on each.
- */
-export function phosphorNote(own: OwnTable, name: string): string | undefined {
-  // A table is an object, and every object answers to "constructor". Only a name of its own is a drawing.
-  const drawn = Object.hasOwn(own, name) ? own[name] : {};
-  const left = ICON_SIZES.filter((size) => !drawn[String(size)]);
-  if (left.length === 0) return undefined;
-  return left.length === ICON_SIZES.length ? "Phosphor's drawing" : `Phosphor's at ${left.join(" and ")}`;
-}
-
-/**
- * What the Core section says of whose drawings it shows: all of them Bruhs' own, or how many, and where the others
- * say they are Phosphor's.
- */
-export function coreWords(total: number, ours: number): string {
-  const drawn = "Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.";
-  if (ours === total) return `All ${total} are ${drawn}`;
-  return `${ours} of the ${total} are ${drawn} ${total - ours === 1 ? "The other says on its tile that it is Phosphor's." : "The others say on their tiles that they are Phosphor's."}`;
+/** What the Icons guide says of whose drawings the set holds. */
+export function coreWords(total: number): string {
+  return `All ${total} are Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.`;
 }
 
 /** The class that writes an icon at a size. 16 is the class alone. */
@@ -101,11 +81,10 @@ export function readMask(mask: string): Drawing | undefined {
 }
 
 /**
- * The icons named, each as the theme draws it at each size: a drawing of Bruhs' own where there is one, on a grid of
- * that size, and Phosphor's otherwise. It is what the page needs to draw them at any size without fetching the table.
+ * Every named Bruhs icon at 16, 20 and 24px, plus its matched fill cuts when drawn.
  */
-export function drawnIcons(tables: { readonly phosphor: IconTable; readonly bruhs: OwnTable }, names: readonly string[]): Record<string, Drawn> {
-  const all = tables as unknown as Parameters<typeof drawingOf>[0];
+export function drawnIcons(bruhs: OwnTable, names: readonly string[]): Record<string, Drawn> {
+  const all = { bruhs } as unknown as Parameters<typeof drawingOf>[0];
   return Object.fromEntries(
     names.map((name) => {
       const at = (size: IconSize, fill = false): Drawing => {
@@ -113,7 +92,7 @@ export function drawnIcons(tables: { readonly phosphor: IconTable; readonly bruh
         if (!drawing) throw new Error(`The icon ${name} has no drawing at ${size}.`);
         return drawing;
       };
-      const own = Object.hasOwn(tables.bruhs, name) ? tables.bruhs[name] : undefined;
+      const own = Object.hasOwn(bruhs, name) ? bruhs[name] : undefined;
       const hasOwnFill = Boolean(own && ICON_SIZES.every((size) => own[`fill-${size}`]));
       return [
         name,

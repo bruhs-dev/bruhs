@@ -1,5 +1,5 @@
 ---
-import { dataUrl, drawingOf, svgOf } from "@bruhs/theme/icons/table.mjs";
+import { dataUrl, drawingOf, fillNamesOf, svgOf } from "@bruhs/theme/icons/table.mjs";
 import Demo from "@/components/Demo.astro";
 import IconTile from "@/components/IconTile.astro";
 import Page from "@/components/Page.astro";
@@ -7,8 +7,8 @@ import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
-import { own, symbols, table } from "@/site/icon-data";
-import { coreWords, FACE_ICONS, FRUIT_ICONS, ICON_SIZES, phosphorNote } from "@/site/icons";
+import { own, symbols } from "@/site/icon-data";
+import { coreWords, FACE_ICONS, FRUIT_ICONS, ICON_SIZES } from "@/site/icons";
 
 const count = (value: number): string => value.toLocaleString("en-US");
 
@@ -41,6 +41,14 @@ const inControls = `<button type="button" class="btn btn-ghost btn-icon" aria-la
   <span class="icon-arrow-right"></span>
 </button>`;
 
+const fillPairs = `<div class="flex flex-wrap items-center gap-6 text-fg">
+  <span class="inline-flex items-center gap-2"><span class="icon-heart/20 text-fg-secondary"></span><span class="icon-heart-fill/20 text-accent"></span></span>
+  <span class="inline-flex items-center gap-2"><span class="icon-bookmark/20 text-fg-secondary"></span><span class="icon-bookmark-fill/20 text-accent"></span></span>
+  <span class="inline-flex items-center gap-2"><span class="icon-folder/20 text-fg-secondary"></span><span class="icon-folder-fill/20 text-accent"></span></span>
+  <span class="inline-flex items-center gap-2"><span class="icon-bell/20 text-fg-secondary"></span><span class="icon-bell-fill/20 text-accent"></span></span>
+  <span class="inline-flex items-center gap-2"><span class="icon-lock/20 text-fg-secondary"></span><span class="icon-lock-fill/20 text-accent"></span></span>
+</div>`;
+
 const emptyState = `<div class="empty-state py-4">
   <span class="icon-bruh-asleep/24 size-10 text-fg-tertiary"></span>
   <p class="text-label text-fg">Nothing has run yet</p>
@@ -55,25 +63,22 @@ const SETTINGS = [
 const settings = (sign: (row: (typeof SETTINGS)[number]) => string) =>
   `<ul role="list" class="flex flex-col gap-5">${SETTINGS.map((row) => `<li class="flex items-center gap-3">${sign(row)}<span><span class="block text-label text-fg">${row[2]}</span><span class="block text-body-sm text-fg-secondary">${row[3]}</span></span></li>`).join("")}</ul>`;
 
-/** An icon the page draws itself, at 24 from the table. A smaller size is drawn by the page's script. */
-const tables = { phosphor: table as never, bruhs: own as never };
+/** An icon the page draws itself, at 24 from the table. Smaller sizes and fill cuts are drawn by the page's script. */
+const tables = { bruhs: own as never };
+const fillSet = new Set(fillNamesOf(tables));
 const drawn = (name: string): string => {
   const drawing = drawingOf(tables, name, 24);
   if (!drawing) throw new Error(`The icon ${name} has no drawing in the theme's table.`);
   return dataUrl(svgOf(drawing));
 };
-/** The core icons. One that Phosphor draws, at every size or at some, says so on its tile: it is the exception. */
-const core = Object.entries(symbols).map(([name, symbol]) => ({ name, symbol, drawing: drawn(name), note: phosphorNote(own, name) }));
-const ours = core.filter((icon) => !icon.note).length;
-/** The icons no other set has. */
+const core = Object.entries(symbols).map(([name, symbol]) => ({ name, symbol, drawing: drawn(name), noFill: !fillSet.has(name) }));
 const faces = FACE_ICONS.map((name) => ({ name, drawing: drawn(name) }));
 const fruits = FRUIT_ICONS.map((name) => ({ name, drawing: drawn(name) }));
-const total = Object.keys(table).length;
+const total = core.length + faces.length + fruits.length;
 const collections = [
-  ["all", "All", total + faces.length + fruits.length],
-  ["bruhs", "Bruhs", core.length + faces.length + fruits.length],
+  ["all", "All", total],
+  ["core", "Core", core.length],
   ["brand", "Brand", faces.length + fruits.length],
-  ["phosphor", "Phosphor", total - core.length],
 ] as const;
 const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr))] gap-1";
 ---
@@ -83,7 +88,7 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
     <Fragment slot="lead">
       <span data-library-intro class="inline-flex flex-wrap items-center gap-x-4 text-body-sm text-fg-secondary">Select an icon to copy. <a class="link inline-flex items-center gap-1 pointer-coarse:min-h-11" href="#usage">How to use <span class="icon-arrow-right"></span></a></span>
     </Fragment>
-    <Toolbar slot="toolbar" filter={`Search ${count(total + faces.length + fruits.length)} icons`} formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }} search>
+    <Toolbar slot="toolbar" filter={`Search ${count(total)} icons`} formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }} search>
       <div class="tabs min-w-0 max-w-full gap-2 sm:gap-5" role="group" aria-label="Collection" data-needs-script>
         {collections.map(([id, label, size]) => (
           <button type="button" class="tab min-w-11 justify-center pointer-coarse:min-h-11" data-filter-scope={id} aria-current={id === "all" ? "true" : "false"}>
@@ -94,7 +99,7 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
       <div data-icon-sizes data-needs-script class="flex flex-wrap items-center gap-3 min-[23rem]:ml-auto">
         <div class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-label="Style">
           <button type="button" data-set-icon-style="outline" aria-pressed="true" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Outline</button>
-          <button type="button" data-set-icon-style="fill" aria-pressed="false" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Fill</button>
+          <button type="button" data-set-icon-style="fill" aria-pressed="false" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Fill<span class="hidden text-label-sm tabular-nums text-fg-tertiary sm:inline" aria-hidden="true">{fillSet.size}</span></button>
         </div>
         <span id="icon-size" class="text-label text-fg-secondary min-[23rem]:max-sm:sr-only">Size</span>
         <div class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-labelledby="icon-size">
@@ -106,27 +111,18 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
             ))
           }
         </div>
-        {/* Another size needs a file. When that does not come, the control goes back to the size on the screen. */}
         <span data-icon-size-failed hidden role="alert" class="text-label-sm text-status-critical">That size did not load</span>
       </div>
     </Toolbar>
 
     <div id="library" data-icon-library class="mt-5 scroll-mt-40">
       <div data-rove class={grid}>
-        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} note={icon.note} group="core" />)}
+        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} group="core" noFill={icon.noFill} />)}
         {[...faces, ...fruits].map((icon) => <IconTile name={icon.name} drawing={icon.drawing} group="brand" noFill />)}
-        {/* Keep one grid and one keyboard stop as the remaining drawings arrive. */}
-        <div data-icons-all hidden class="contents *:[contain-intrinsic-size:auto_4.25rem] *:[content-visibility:auto]"></div>
-      </div>
-      <template data-icon-tile><IconTile /></template>
-      <div data-icons-prompt data-needs-script class="group flex flex-wrap items-center justify-center gap-3 py-4">
-        <span role="status" class="hidden text-body-sm text-fg-secondary group-aria-busy:inline">Loading Phosphor icons</span>
-        <span data-icons-failed hidden role="alert" class="text-body-sm text-status-critical">Phosphor icons could not load. Check your connection and try again.</span>
-        <button type="button" data-icons-load class="btn btn-outline btn-sm max-w-full whitespace-normal">Load Phosphor icons</button>
       </div>
       <p data-icons-empty role="status" class="py-8 text-center text-body-sm text-fg-secondary">No matching icons. Try another name or collection.</p>
       <p class="mt-8 text-body-sm text-pretty text-fg-secondary">
-        {ours + faces.length + fruits.length} Bruhs icons and {count(total - ours)} from <a href="https://phosphoricons.com" target="_blank" rel="noopener noreferrer" class="link">Phosphor Icons</a> under the <a href="/icons/LICENSE-phosphor.txt" class="link">MIT license</a>.
+        {total} Bruhs icons ({core.length} core UI icons with {fillSet.size} matched fill cuts, {faces.length} Bruh faces and {fruits.length} palette fruits), drawn in-house on a 1.5px pixel grid.
       </p>
     </div>
 
@@ -150,8 +146,9 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
         </div>
         <div class="mb-6"><Demo code={inText} previewClass="flex flex-col gap-3" /></div>
         <div class="mb-6"><Demo code={inControls} /></div>
+        <div class="mb-6"><Demo code={fillPairs} note="Outline and matched fill cuts share identical outer bounds so toggling never shifts a pixel." /></div>
         <Demo code={emptyState} previewClass="flex justify-center" />
-        <p class="mt-6 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">The theme includes {core.length} core icons. {coreWords(core.length, ours)} It also includes seven faces and nine fruits. Phosphor icons use the bold cut at 16px and regular at 20px and 24px.</p>
+        <p class="mt-6 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">The theme includes {core.length} core icons. {coreWords(core.length)} {fillSet.size} core icons also have matched fill cuts, alongside seven faces and nine fruits.</p>
       </Section>
 
       <Section id="emoji" note="Use icons instead of emoji. Flagged by the emoji lint rule.">

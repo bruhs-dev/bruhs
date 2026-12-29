@@ -144,7 +144,7 @@ const carried = (name: string): boolean => name in core || alone.includes(name) 
 
 test("the guide's icons section describes the classes, and no other set", () => {
   const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
-  for (const text of ['<span class="icon-copy"></span>', "`icon-<name>`", "`icon-<name>/20`", "`icon-<name>/24`", "`icon-lock-fill`", "Phosphor Icons", "2.1.1", "1,512", "`btn btn-icon`", "`aria-label`", "`@bruhs/theme/icons`", "icon(lock, { fill: true })", "`dist/bruhs.css`", "`bruhs-theme-lint`"]) {
+  for (const text of ['<span class="icon-copy"></span>', "`icon-<name>`", "`icon-<name>/20`", "`icon-<name>/24`", "`icon-lock-fill`", "147", "`btn btn-icon`", "`aria-label`", "`@bruhs/theme/icons`", "icon(lock, { fill: true })", "`dist/bruhs.css`", "`bruhs-theme-lint`"]) {
     assert.ok(section.includes(text), `section 11 doesn't have ${text}`);
   }
   // The set it described before, and the markup that went with it.
@@ -171,10 +171,10 @@ test("the guide gives a Mac app the Swift package and the native lint, and a Rea
   const swift = readFileSync(new URL("../../swift/Package.swift", import.meta.url), "utf8");
   const product = swift.match(/\.library\(name: "(\w+)"/)?.[1];
   assert.equal(product, "BruhsTheme");
-  for (const text of ["`packages/swift`", '.product(name: "BruhsTheme", package: "swift")', "@_exported import BruhsTheme", "BruhsFonts.register(folder:", "BruhsType.scale", "`BruhsSidePanel`", "`BruhsScroller`", "`BruhsSkeleton`", "`BruhsBadge`", "bruhs-theme-lint-native", "@bruhs/theme/lint-native"]) assert.ok(section.includes(text), `native-apps.md lacks ${text}`);
+  for (const text of ["`packages/swift`", '.product(name: "BruhsTheme", package: "swift")', "@_exported import BruhsTheme", "BruhsFonts.register(folder:", "BruhsType.scale", "`BruhsSidePanel`", "`BruhsScroller`", "`BruhsSkeleton`", "`BruhsBadge`", "`BruhsAvatar`", "bruhs-theme-lint-native", "@bruhs/theme/lint-native"]) assert.ok(section.includes(text), `native-apps.md lacks ${text}`);
   // Every public piece the guide names is one the package declares.
   const sources = readdirSync(new URL("../../swift/Sources/BruhsTheme/", import.meta.url)).map((file) => readFileSync(new URL(`../../swift/Sources/BruhsTheme/${file}`, import.meta.url), "utf8")).join("\n");
-  for (const name of ["BruhsFonts", "BruhsType", "BruhsBadge", "BruhsSidePanel", "BruhsScroller", "BruhsSkeleton", "bruhsWell", "bruhsScrollers", "bruhsSoft"]) assert.match(sources, new RegExp(`public (?:enum|struct|final class|func|static var) ${name}\\b`), name);
+  for (const name of ["BruhsFonts", "BruhsType", "BruhsBadge", "BruhsAvatar", "BruhsSidePanel", "BruhsScroller", "BruhsSkeleton", "bruhsWell", "bruhsScrollers", "bruhsSoft"]) assert.match(sources, new RegExp(`public (?:enum|struct|final class|func|static var) ${name}\\b`), name);
   const native = sections(section).find((part) => part.title === "React Native")?.body ?? "";
   for (const text of ["bruhs-theme-tokens react-native", "--check", "`palette`", "`roles`", "`radius`", "`motion`", "`fonts`", "`darkContrast`", "palette-ts"]) assert.ok(native.includes(text), `the React Native part lacks ${text}`);
   // The package ships web fonts, which a native app can't load: the part says where the files come from instead.
@@ -196,9 +196,7 @@ test("the 0.10.0 entry tells an app on 0.9.0 to write its brand files once more,
 test("the readme and the changelog say what icons the package brings", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   assert.match(readme, /- \*\*Icons:\*\* /);
-  assert.ok(readme.includes("`icon-copy`") && readme.includes("Phosphor"));
-  // Phosphor is MIT, and its notice travels with the table.
-  assert.ok(readme.slice(readme.indexOf("## License")).includes("`src/lib/icons/LICENSE-phosphor.txt`"));
+  assert.ok(readme.includes("`icon-copy`") && readme.includes("147 icons"));
   const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
   const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
   for (const text of ["`icon-<name>`", "`@bruhs/theme/icons`", "`BruhsSymbol`", "`icon-unknown`", "`icon-set`", "Phosphor"]) assert.ok(entry.includes(text), `the 0.7.0 entry doesn't have ${text}`);
@@ -221,7 +219,7 @@ test("every example in the guide writes an icon as a class, and names a core ico
   // A page on the compiled bundle has the core icons, the faces and the fruits, and no others.
   // A file name such as icon-192.png, which the brand assets write, is not a class.
   const shown = [...guide.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-]|\.png)/g)].map((match) => match[1]).filter((name) => !["only", "set", "unknown"].includes(name));
-  assert.ok(shown.length >= 60, `the guide shows only ${shown.length} icon classes`);
+  assert.ok(shown.length >= 55, `the guide shows only ${shown.length} icon classes`);
   for (const name of shown) assert.ok(carried(name), `the guide shows icon-${name}, which the compiled bundle does not hold`);
   // The patterns that show an icon show one that is there.
   const patterns = guide.slice(guide.indexOf("## 10. Component patterns"), guide.indexOf("## 11. Icons"));
@@ -245,8 +243,8 @@ test("the guide says of icons only what the classes do", () => {
 
 test("the readme says what the compiled stylesheet holds of icons, and what the linter checks of them", () => {
   const readme = read("README.md");
-  assert.match(readme, /`bruhs\.css` holds the 131 core icons, the seven faces and the nine fruits/);
-  assert.match(readme, /Bruhs' own drawings/);
+  assert.match(readme, /131 core icons with 43 matched fill cuts, 7 faces and 9 fruits/);
+  assert.match(readme, /Bruhs draws all 147 icons itself/);
   const lint = readme.slice(readme.indexOf("### Lint"), readme.indexOf("### Mascot geometry"));
   assert.ok(lint.includes("Lucide") && lint.includes("Heroicons") && /names no icon/.test(lint), "the lint paragraph leaves the icon rules out");
 });
@@ -265,20 +263,15 @@ test("the 0.7.0 entry warns that a class named for an icon now draws one", () =>
 test("the guide says whose drawing an icon is, and by what rules Bruhs draws its own", () => {
   const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
   const whose = section.slice(section.indexOf("### Whose drawing"), section.indexOf("### Sizes"));
-  // As the tables stand: every core icon is Bruhs' own at 16, 20 and 24. If one goes back to Phosphor, the guide says which.
   const ours = Object.keys(core).filter((name) => ["16", "20", "24"].every((size) => own[name]?.[size]));
-  assert.equal(ours.length, Object.keys(core).length, "a core icon is Phosphor's at some size, and the guide must name it");
-  assert.match(whose, /The 131 core icons are Bruhs' own drawings/);
+  assert.equal(ours.length, Object.keys(core).length, "every core icon must be Bruhs' own at 16, 20 and 24");
+  assert.match(whose, /All 147 icons \(131 core UI icons, 7 Bruh faces and 9 palette fruits\) are Bruhs' own drawings/);
   // The rules a reader can see in them: one weight at every size, edges on the pixel grid, flat ends.
   for (const text of ["1.5px", "16, 20 and 24", "pixel grid", "flat"]) assert.ok(whose.includes(text), `Whose drawing doesn't have ${text}`);
-  // Phosphor draws every other icon, and its size picks its cut.
-  assert.match(whose, /Phosphor draws every other icon/);
   const sizes = section.slice(section.indexOf("### Sizes"), section.indexOf("### Fill"));
-  assert.ok(sizes.includes("Bold") && sizes.includes("Regular"), "Sizes doesn't say which cut of Phosphor's each size draws");
-  assert.match(sizes, /A drawing of Bruhs' own/);
-  // A fill cut is Phosphor's, apart from the ones Bruhs drew.
+  assert.match(sizes, /Every drawing keeps its 1\.5px stroke/);
   const fill = section.slice(section.indexOf("### Fill"), section.indexOf("### Faces and fruits"));
-  assert.match(fill, /43 core icons .* have Bruhs' own fill cuts/);
+  assert.match(fill, /43 core icons .* have matched fill cuts/);
 });
 
 test("the guide names the faces and the fruits, and says what they lack", () => {

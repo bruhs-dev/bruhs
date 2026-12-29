@@ -504,13 +504,13 @@ const RULES = [
   },
   {
     id: "icon-set",
-    // Another icon set: its package by name, or its Iconify classes. Iconify itself stays, for pictures Phosphor has
+    // Another icon set: its package by name, or its Iconify classes. Iconify itself stays, for pictures Bruhs has
     // none of, such as file type logos.
     // A package of either set for any framework, with or without a path inside it; the bare package where it is
     // imported; an Iconify name such as "lucide:copy"; and the classes Iconify and UnoCSS write for either.
     pattern: /["'](?:lucide-[a-z-]+(?:\/[\w./-]+)?|@lucide\/[\w./-]+|@heroicons\/[\w./-]+|@iconify(?:-json|-icons)\/(?:lucide|heroicons[\w-]*)(?:\/[\w-]+)?|(?:lucide|heroicons(?:-outline|-solid)?):[a-z0-9-]+)["']|(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)["'](?:lucide|heroicons)["']|(?<![\w-])(?:lucide|heroicons(?:-outline|-solid)?)--[a-z0-9-]+|(?<![\w-])i-(?:lucide|heroicons)[-:][a-z0-9-]+/g,
     // A package is matched with its quotes, so that a word in a sentence is not. The message names it without them.
-    check: ([whole]) => `"${whole.match(/["']([^"']+)["']/)?.[1] ?? whole}": Bruhs draws its icons from Phosphor: write a class such as icon-copy, and see design.bruhs.dev/icons`,
+    check: ([whole]) => `"${whole.match(/["']([^"']+)["']/)?.[1] ?? whole}": Bruhs draws its own icons: write a class such as icon-copy, and see design.bruhs.dev/icons`,
   },
   {
     id: "list",

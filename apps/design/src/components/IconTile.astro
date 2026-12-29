@@ -1,49 +1,42 @@
 ---
 /**
- * One icon on the Icons page: a button that copies it in the chosen format. The picture is drawn from the table, as a
- * mask given in `--drawing`, since a page of every icon can't write each class out for Tailwind to find.
- *
- * With no `name` it is the blank the page's script copies for each icon it fetches, so a fetched tile and one the page
- * was built with are the same markup.
+ * One icon on the Icons page: a button that copies it in the chosen format.
  */
 import { iconCopies } from "@/site/icons";
 
 interface Props {
-  name?: string;
+  name: string;
   /** The icon's SF Symbol, which only a core icon has. */
   symbol?: string;
   /** The icon's drawing at 24, as a CSS `url()`. */
-  drawing?: string;
-  /** A line under the name for the exception: a core icon that Phosphor draws, at every size or at some. */
-  note?: string;
-  /** Sub-group within Bruhs ("brand" for faces and fruits). */
-  group?: "core" | "brand";
-  /** True for icons with no fill cut (faces and fruits). */
+  drawing: string;
+  /** Collection group ("core" for UI icons, "brand" for faces and fruits). */
+  group: "core" | "brand";
+  /** True for icons without a matched fill cut. */
   noFill?: boolean;
 }
 
-const { name = "", symbol, drawing, note, group, noFill = false } = Astro.props;
+const { name, symbol, drawing, group, noFill = false } = Astro.props;
 ---
 
 <button
   type="button"
-  id={name ? `icon-${name}` : undefined}
+  id={`icon-${name}`}
   data-icon={name}
-  data-scope={name ? "bruhs" : "phosphor"}
+  data-scope={group}
   data-group={group}
   data-no-fill={noFill ? "" : undefined}
   data-symbol={symbol}
-  data-copy={JSON.stringify(name ? iconCopies(name, 24, undefined, symbol) : {})}
+  data-copy={JSON.stringify(iconCopies(name, 24, undefined, symbol))}
   data-filter={`${name} ${symbol ?? ""}`.trim().toLowerCase()}
   class="group/copy relative flex min-h-23 scroll-mt-40 flex-col items-center gap-2 rounded-grape px-1 py-3 text-center transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection"
 >
   {/* A box as large as the largest size, so a tile keeps its shape when the size changes. */}
   <span class="grid size-6 shrink-0 place-items-center text-fg">
-    <span data-draw="24" style={drawing ? `--drawing:${drawing}` : undefined}></span>
+    <span data-draw="24" style={`--drawing:${drawing}`}></span>
   </span>
   <span data-icon-name class="max-w-full text-label-sm wrap-break-word text-fg-secondary group-hover/copy:text-fg group-focus-visible/copy:text-fg">{name}</span>
   {/* A symbol's name breaks at its dots, as an icon's does at its hyphens, and inside a word only if it must. */}
   {symbol && <span data-icon-symbol class="max-w-full text-label-sm wrap-break-word text-fg-secondary" set:html={symbol.replace(/[^a-z0-9.]/g, "").replaceAll(".", ".<wbr>")} />}
-  {note && <span class="max-w-full text-label-sm text-fg-tertiary">{note}</span>}
   <span class="icon-check absolute top-1.5 right-1.5 hidden text-status-normal group-data-copied/copy:block"></span>
 </button>

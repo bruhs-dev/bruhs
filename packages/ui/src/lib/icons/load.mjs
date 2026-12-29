@@ -5,10 +5,10 @@
 import { readFileSync } from "node:fs";
 
 /**
- * Phosphor's table, Bruhs' own drawings and the core list.
+ * Bruhs' own drawings and the core list.
  * @returns {import("./table.mjs").Tables}
  */
 export function loadTables() {
   const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
-  return { phosphor: read("./phosphor.json"), bruhs: read("./bruhs.json"), core: read("./core.json") };
+  return { bruhs: read("./bruhs.json"), core: read("./core.json") };
 }

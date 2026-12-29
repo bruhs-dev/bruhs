@@ -27,6 +27,7 @@ BruhsType.scale = { TextSize.shared.size($0) }
 | `BruhsFonts` | Registering Monaspace. Without the files, data falls back to the system's monospaced font |
 | `BruhsType` | The type roles: Monaspace for data, the system font for words |
 | `BruhsBadge` | A kind, a version or a count, in the web theme's soft neutral badge |
+| `BruhsAvatar` | A circular avatar of initials in three sizes (`24`, `32` and `40 pt`), on the neutral fill with a hairline |
 | `.bruhsSoft`, `.bruhsGhost`, `.bruhsSoftDanger` | Button tones for content. Toolbars and menus keep standard buttons |
 | `bruhsWell()` | A recessed surface: one tone step and a hairline |
 | `BruhsSidePanel` | A card of details beside the content, resized by dragging, with the arrow keys or with VoiceOver |

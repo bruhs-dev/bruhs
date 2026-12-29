@@ -197,6 +197,3 @@ const FIRST: Record<string, Draw> = {
 export const CORE: Record<string, Draw> = { ...FIRST, ...KINDS, ...CONTROLS, ...STATES, ...EDITING, ...NAVIGATION, ...FILES, ...COMMS, ...MEDIA };
 
 export { FILL };
-
-/** The sizes of an icon that Phosphor still draws, because the drawing would not hold there. */
-export const LEFT_TO_PHOSPHOR: Record<string, readonly (20 | 24)[]> = {};

@@ -1,10 +1,10 @@
 /**
  * Writes Bruhs' own drawings to the table the icon readers take: src/lib/icons/bruhs.json. Each drawing is run at 16,
- * 20 and 24, and a reader puts it ahead of Phosphor's of the same name at each size it has.
+ * 20 and 24.
  *
  *   { "<name>": { "16": ["<path data>"], "20": [...], "24": [...], "fill-16": [...] } }
  */
-import { CORE, FILL, LEFT_TO_PHOSPHOR } from "../icons/core.ts";
+import { CORE, FILL } from "../icons/core.ts";
 import { FACES } from "../icons/faces.ts";
 import { FRUITS } from "../icons/fruits.ts";
 import { type Draw, pathOf, type Size } from "../icons/pen.ts";
@@ -17,10 +17,7 @@ export function ownIcons(): Record<string, Record<string, string[]>> {
   const add = (set: Record<string, Draw>, prefix: string): void => {
     for (const [name, draw] of Object.entries(set)) {
       out[name] ??= {};
-      for (const size of SIZES) {
-        if (size !== 16 && LEFT_TO_PHOSPHOR[name]?.includes(size)) continue;
-        out[name][`${prefix}${size}`] = [pathOf(draw, size)];
-      }
+      for (const size of SIZES) out[name][`${prefix}${size}`] = [pathOf(draw, size)];
     }
   };
   add(CORE, "");

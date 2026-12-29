@@ -18,7 +18,7 @@ const SIZES = { 16: "1rem", 20: "1.25rem", 24: "1.5rem" };
 
 /**
  * The plugin for a set of tables.
- * @param {Pick<import("./table.mjs").Tables, "phosphor" | "bruhs">} tables
+ * @param {Pick<import("./table.mjs").Tables, "bruhs">} tables
  */
 export function iconPlugin(tables) {
   // Every name, and with -fill every name that has a fill cut. No name ends in -fill itself (tests/icons.test.ts holds that).

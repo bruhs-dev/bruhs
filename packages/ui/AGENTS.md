@@ -30,13 +30,20 @@ Eight subjects have files of their own beside this one.
 
 ## Quick start
 
-Install the published theme from npm.
+From an app in the Bruhs workspace, link the local theme.
 
 ```sh
-pnpm add @bruhs/theme
+pnpm add '@bruhs/theme@workspace:*'
 ```
 
-Inside the Bruhs workspace, link the local theme with `pnpm add '@bruhs/theme@workspace:*'`.
+For a separate project, run these commands from the Bruhs repository root.
+
+```sh
+pnpm --filter @bruhs/theme build
+pnpm --dir packages/ui pack --out bruhs-theme.tgz
+```
+
+Copy `packages/ui/bruhs-theme.tgz` into the project and run `pnpm add ./bruhs-theme.tgz`.
 
 ```css
 @import "tailwindcss";
@@ -1880,21 +1887,17 @@ The class comes with the theme. There is nothing to install and nothing to impor
 
 ### Whose drawing
 
-The 131 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and [Native apps](guide/native-apps.md) lists them with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
-
-Phosphor draws every other icon. The names are those of [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. A core icon has the name Phosphor gives the same thing, so a name works whoever drew it.
+All 147 icons (131 core UI icons, 7 Bruh faces and 9 palette fruits) are Bruhs' own drawings. [Native apps](guide/native-apps.md) lists the 131 core icons with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with straight edges on the pixel grid and flat ends, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
 
 ### Sizes
 
-| Class | Size | Phosphor's cut |
-|-------|------|----------------|
-| `icon-<name>` | 16px | Bold |
-| `icon-<name>/20` | 20px | Regular |
-| `icon-<name>/24` | 24px | Regular |
+| Class | Size | Use |
+|-------|------|-----|
+| `icon-<name>` | 16px | App interfaces and beside `text-body-sm` |
+| `icon-<name>/20` | 20px | Navigation and marketing pages |
+| `icon-<name>/24` | 24px | Feature rows and empty states |
 
-A drawing of Bruhs' own keeps its 1.5px stroke at all three sizes: the picture grows and the stroke does not. One of Phosphor's changes its cut with its size, so each size gets the weight drawn for it.
-
-Use 16 in app interfaces and beside `text-body-sm`. Choose 20 for navigation and marketing pages. Reserve 24 for feature rows and empty states.
+Every drawing keeps its 1.5px stroke at all three sizes: the picture grows and the stroke does not.
 
 A size utility on the same element wins. `icon-copy size-3.5` is the 16px drawing at 14px.
 
@@ -1902,7 +1905,7 @@ A size utility on the same element wins. `icon-copy size-3.5` is the 16px drawin
 
 Add `-fill` for the solid cut, at any size: `icon-lock-fill`, `icon-lock-fill/24`. Use it for a selected state, beside the outline for the unselected one.
 
-43 core icons (including `bell`, `bookmark`, `check-circle`, `clock`, `cloud`, `copy`, `envelope`, `eye`, `folder`, `gear`, `heart`, `house`, `info`, `lock`, `shield-check`, `sidebar-simple`, `squares-four`, `star`, `trash`, `user`, `warning` and `x-circle`) have Bruhs' own fill cuts matching their outlines. Every other fill cut is Phosphor's, with round ends.
+43 core icons (including `bell`, `bookmark`, `check-circle`, `clock`, `cloud`, `copy`, `envelope`, `eye`, `folder`, `gear`, `heart`, `house`, `info`, `lock`, `shield-check`, `sidebar-simple`, `squares-four`, `star`, `trash`, `user`, `warning` and `x-circle`) have matched fill cuts on the same grid. Pure stroke icons, faces and fruits have no fill cut.
 
 ### Faces and fruits
 

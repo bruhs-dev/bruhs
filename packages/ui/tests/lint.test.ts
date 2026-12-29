@@ -185,7 +185,7 @@ test("icon-unknown: an unknown name fails wherever classes are written, and gets
     "app.tsx": [
       `export const A = () => <span className="icon-heavy" />;`,
       `export const B = () => <span className={cn("icon-save", open && "icon-serch")} />;`,
-      `export const C = () => <span class:list={["icon-nope"]} />;`,
+      `export const C = () => <span class:list={["icon-copt"]} />;`,
       "",
     ].join("\n"),
     "app.css": `.mark { @apply icon-gap; }\n`,
@@ -195,7 +195,7 @@ test("icon-unknown: an unknown name fails wherever classes are written, and gets
   assert.equal(lines.length, 5, out.stderr);
   // Two edits from "heart" is not near enough to offer for a five-letter word, and "axe" is no hint for "save".
   for (const name of ["heavy", "save", "serch", "gap"]) assert.ok(lines.some((line) => line.includes(`"icon-${name}": no such icon. icon- is the theme's prefix`)), `icon-${name}: ${out.stderr}`);
-  assert.ok(lines.some((line) => line.includes(`"icon-nope": no such icon. Did you mean icon-note?`)), out.stderr);
+  assert.ok(lines.some((line) => line.includes(`"icon-copt": no such icon. Did you mean icon-copy?`)), out.stderr);
 });
 
 test("icon-unknown: a slip in a real icon's name fails anywhere, since nothing else it could be", () => {
@@ -255,13 +255,13 @@ test("icon-set: another icon set fails, by import and by class", () => {
   assert.equal(out.status, 1);
   const lines = of("icon-set", out.stderr);
   assert.equal(lines.length, 6, out.stderr);
-  for (const line of lines) assert.match(line, /Bruhs draws its icons from Phosphor: write a class such as icon-copy/);
+  for (const line of lines) assert.match(line, /Bruhs draws its own icons: write a class such as icon-copy/);
   // A package is named as it is written, without its quotes doubled.
   assert.ok(lines.some((line) => line.includes('  icon-set  "lucide-react": ')), out.stderr);
   assert.ok(lines.some((line) => line.includes('  icon-set  "lucide--copy": ')), out.stderr);
 });
 
-test("icon-set: Iconify stays for the pictures Phosphor has none of", () => {
+test("icon-set: Iconify stays for the pictures Bruhs has none of", () => {
   const out = lint({ "data.ts": `export const js = "iconify vscode-icons--file-type-js";\n`, "root.css": `@plugin "@iconify/tailwind4";\n` });
   assert.equal(out.status, 0, out.stderr);
   assert.match(out.stdout, /icon-set/);
@@ -695,7 +695,7 @@ test("emoji: one drawn where an icon goes fails, and the message names the icon"
   eachFails("emoji", "page.html", [`<span>🚀 Start</span>`, `<a href="/" title="🔒 Locked">x</a>`, `<p>⚠️ Careful</p>`, `<p>👩🏽‍💻</p>`, `<p>🇫🇷 Français</p>`, `<p>🗑 Delete</p>`, `<p>🛡 Safe</p>`]);
   eachFails("emoji", "a.tsx", [`const ROWS = [{ icon: "💰", name: "Budget" }];`, `const A = () => <p>{open ? "🔥" : ""}</p>;`]);
   assert.deepEqual(failing("b.tsx", [`const row = { emoji: "🚀", icon: "🔥" };`, `const emoji = "🚀", icon = "🔥";`]), ["1 emoji", "2 emoji"]);
-  assert.match(lint({ "a.html": `<p>🚀</p>\n` }).stderr, /emoji {2}"🚀": .*icon-rocket/);
+  assert.match(lint({ "a.html": `<p>✨</p>\n` }).stderr, /emoji {2}"✨": .*icon-sparkle/);
   assert.match(lint({ "a.html": `<p>🥐</p>\n` }).stderr, /design\.bruhs\.dev\/icons/);
 });
 

@@ -1460,7 +1460,7 @@ describe("Typography", { skip: built ? false : "there is no build in dist: run `
 
 describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
   const table = (name) => JSON.parse(read(`../../../packages/ui/src/lib/icons/${name}.json`));
-  const tables = { phosphor: table("phosphor"), bruhs: table("bruhs"), core: table("core") };
+  const tables = { bruhs: table("bruhs"), core: table("core") };
   const page = () => html("/icons");
   const main = () => region(page(), "data-page-main");
   /** A section of the page, by the id of its heading, through to its closing tag. */
@@ -1488,7 +1488,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.match(main(), /href="#usage"/);
     assert.equal([...library().matchAll(/\sdata-rove(?=[\s=>])/g)].length, 1);
     assert.deepEqual([...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]), ["writing-one", "emoji", "rules"]);
-    assert.deepEqual([...main().matchAll(/data-filter-scope="([^"]+)"/g)].map((match) => match[1]), ["all", "bruhs", "brand", "phosphor"]);
+    assert.deepEqual([...main().matchAll(/data-filter-scope="([^"]+)"/g)].map((match) => match[1]), ["all", "core", "brand"]);
   });
 
   test("shows the Bruh's seven faces and the nine fruits, each drawn, named and copying its class", () => {
@@ -1518,12 +1518,9 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   test("says whose drawings the core icons are, and how many of every icon Bruhs draws", () => {
     const ours = Object.keys(tables.core).filter((name) => [16, 20, 24].every((size) => tables.bruhs[name]?.[size])).length;
-    assert.equal(ours, 131, "a core icon went back to Phosphor: the page must say which, and this test what it then says");
+    assert.equal(ours, 131);
     assert.ok(text(sectionOf("writing-one")).includes("All 131 are Bruhs' own drawings"), text(sectionOf("writing-one")).slice(0, 300));
-    // None is the exception, so no tile says it is Phosphor's.
-    for (const tile of coreTiles()) assert.doesNotMatch(text(tile), /Phosphor/);
-    // The page's lead: the 131 and the sixteen, and what is left of Phosphor's 1,512.
-    assert.ok(text(page()).includes("147 Bruhs icons and 1,381 from Phosphor"), "the credit doesn't give the counts");
+    assert.ok(text(page()).includes("147 Bruhs icons (131 core UI icons with 43 matched fill cuts, 7 Bruh faces and 9 palette fruits)"), "the credit doesn't give the counts");
   });
 
   test("each fruit sits beside its color on the Colors page, in that color", () => {
@@ -1580,42 +1577,24 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.match(region(toolbar, "data-icon-sizes").match(/^<[a-z]+\b[^>]*>/)[0], /\sdata-needs-script(?=[\s=>])/);
   });
 
-  test("leaves the rest of Phosphor to be fetched, and says how many there are", () => {
+  test("renders all 147 Bruhs icons upfront with no external fallback table", () => {
     const all = library();
-    const more = Object.keys(tables.phosphor).length - Object.keys(tables.core).length;
-    assert.equal(more, 1381);
-    assert.ok(text(all).includes("1,381"), "the credit should give the count");
-    assert.equal(tilesIn(all).length, 147, "the page carries icons it should fetch");
-    assert.match(all, /<button\b[^>]*\sdata-icons-load(?=[\s=>])[^>]*>/);
-    assert.match(all, /<div\b[^>]*\sdata-icons-all(?=[\s=>])/);
-    // The tile the script copies for each fetched icon is the page's own, so the two can't drift.
-    const template = page().match(/<template\b[^>]*\sdata-icon-tile(?=[\s=>])[^>]*>([\s\S]*?)<\/template>/)?.[1];
-    assert.ok(template, "the page has no tile for the script to copy");
-    const classes = (tile) => attribute(openOf(tile), "class");
-    assert.equal(classes(template), classes(coreTiles()[0]));
-  });
-
-  test("is light: the page holds the core drawings once and none of the rest", () => {
+    assert.equal(tilesIn(all).length, 147);
+    assert.doesNotMatch(all, /data-icons-load|data-icons-all|phosphor/i);
     assert.ok(page().length < 360_000, `the page is ${page().length} bytes`);
-    assert.ok(!page().includes(tables.phosphor.acorn[0][0].slice(0, 60)), "the page holds an icon outside the core list");
-    assert.ok(!page().includes(tables.phosphor.copy[1][0].slice(0, 60)), "the page holds a regular cut, which the script fetches when a size asks for it");
   });
 
-  test("serves the table of drawings, and the core icons on their own as they are drawn at each size", () => {
-    assert.equal(readFileSync(new URL("icons/phosphor.json", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/phosphor.json"));
+  test("serves all 147 Bruhs drawings at 16, 20 and 24px (plus fill cuts) at /icons/core.json", () => {
     const core = JSON.parse(readFileSync(new URL("icons/core.json", OUT), "utf8"));
-    // The core list, then the faces and the fruits: every icon the page draws itself, and search with it.
     assert.deepEqual(Object.keys(core), [...Object.keys(tables.core), ...FACE_ICONS, ...FRUIT_ICONS]);
     assert.equal(core.bruh[24].box, 24);
-    // Each is the drawing the class draws: Bruhs' own on a grid of its size where there is one, Phosphor's otherwise.
     for (const name of Object.keys(core)) for (const size of [16, 20, 24]) assert.deepEqual(core[name][size], drawingOf(tables, name, size), `${name} at ${size}`);
     assert.equal(core.check[16].box, 16);
     assert.equal(core.check[24].box, 24);
+    assert.ok(core.lock.fill?.[24], "lock fill cut missing");
   });
 
   test("ships the table once, where the page fetches it, and nothing a bundler picked up beside it", () => {
-    // The page's script takes two pure functions from the theme's table module. While that module also read the tables
-    // from disk, the bundler followed the read and shipped the folder: a second 1.8 MB table that nothing fetched.
     const bundled = readdirSync(new URL("_astro/", OUT));
     assert.deepEqual(bundled.filter((name) => /\.(?:json|ts)$/.test(name)), []);
     for (const name of bundled) {
@@ -1624,24 +1603,9 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     }
   });
 
-  test("credits Phosphor on the page and serves its license beside the table", () => {
-    // The drawings are Phosphor's, under the MIT license, which asks that its notice travel with them.
-    const rest = library();
-    assert.match(rest, /<a\b[^>]*href="https:\/\/phosphoricons\.com"/);
-    assert.match(rest, /<a\b[^>]*href="\/icons\/LICENSE-phosphor\.txt"/);
-    assert.equal(readFileSync(new URL("icons/LICENSE-phosphor.txt", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/LICENSE-phosphor.txt"));
-  });
-
-  test("offers the rest only where a script can fetch them", () => {
-    // With no script nothing loads them, so the panel that says they load when asked for is not shown either.
-    const prompt = library().match(/<div\b[^>]*\sdata-icons-prompt(?=[\s=>])[^>]*>/)?.[0] ?? "";
-    assert.match(prompt, /\sdata-needs-script(?=[\s=>])/);
-  });
-
   test("says what the page says in its list of pages", () => {
-    // Short enough to sit on one line of its card on the overview, as the cards beside it do.
-    assert.equal(pageAt("/icons").line, "Bruhs' own icons, and all of Phosphor");
-    assert.doesNotMatch(page(), /Heroicons/);
+    assert.equal(pageAt("/icons").line, "147 bespoke Bruhs icons drawn on a 1.5px pixel grid");
+    assert.doesNotMatch(page(), /Heroicons|Phosphor/i);
   });
 
   test("puts the core icons, the faces and the fruits in search", () => {

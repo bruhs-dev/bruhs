@@ -28,17 +28,17 @@ export interface Drawing {
   readonly paths: readonly string[];
 }
 
-/** One icon: its drawing at each size, and its fill cut at each. */
+/** One icon: its drawing at each size, and its matched fill cut when drawn. */
 export interface Icon {
   readonly 16: Drawing;
   readonly 20: Drawing;
   readonly 24: Drawing;
-  readonly fill: { readonly 16: Drawing; readonly 20: Drawing; readonly 24: Drawing };
+  readonly fill?: { readonly 16: Drawing; readonly 20: Drawing; readonly 24: Drawing };
 }
 
-/** An icon's drawing at a size: 16 unless told, and the fill cut when asked. */
+/** An icon's drawing at a size: 16 unless told, and its matched fill cut when asked (falling back to outline if none). */
 export function icon(drawing: Icon, { size = 16, fill = false }: { size?: 16 | 20 | 24; fill?: boolean } = {}): Drawing {
-  return fill ? drawing.fill[size] : drawing[size];
+  return fill && drawing.fill ? drawing.fill[size] : drawing[size];
 }
 
 /** The core icons by the name their class takes: \`icon-<name>\`. */
@@ -64,9 +64,11 @@ export function emitIconsModule(tables) {
       if (!drawings.includes(text)) drawings.push(text);
       return `${id}_${drawings.indexOf(text) + 1}`;
     };
-    const [outline, fill] = [false, true].map((cut) => SIZES.map((size) => `${size}: ${refer(size, cut)}`).join(", "));
+    const outline = SIZES.map((size) => `${size}: ${refer(size, false)}`).join(", ");
+    const hasFill = SIZES.every((size) => drawingOf(tables, name, size, true));
+    const fill = hasFill ? `, fill: { ${SIZES.map((size) => `${size}: ${refer(size, true)}`).join(", ")} }` : "";
     const constants = drawings.map((text, index) => `const ${id}_${index + 1}: Drawing = ${text};`);
-    return [...constants, `export const ${id}: Icon = { ${outline}, fill: { ${fill} } };`].join("\n");
+    return [...constants, `export const ${id}: Icon = { ${outline}${fill} };`].join("\n");
   });
   return `${head(names)}\n${blocks.join("\n\n")}\n`;
 }

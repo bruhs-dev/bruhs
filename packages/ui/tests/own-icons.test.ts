@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { CORE, FILL, LEFT_TO_PHOSPHOR } from "../scripts/icons/core.ts";
+import { CORE, FILL } from "../scripts/icons/core.ts";
 import { FACES } from "../scripts/icons/faces.ts";
 import { FRUITS } from "../scripts/icons/fruits.ts";
 import { type Draw, pathOf, pen, type Size } from "../scripts/icons/pen.ts";
@@ -18,7 +18,7 @@ const written: Record<string, Record<string, string[]>> = JSON.parse(readFileSyn
 /** Every drawing there is, at every size it is drawn at: a core icon, and a fill cut under its name with -fill. */
 const all = (): [name: string, size: Size, d: string][] => {
   const each = (set: Record<string, Draw>, suffix: string) =>
-    Object.entries(set).flatMap(([name, draw]) => SIZES.filter((size) => size === 16 || !LEFT_TO_PHOSPHOR[name]?.includes(size)).map((size): [string, Size, string] => [`${name}${suffix}`, size, pathOf(draw, size)]));
+    Object.entries(set).flatMap(([name, draw]) => SIZES.map((size): [string, Size, string] => [`${name}${suffix}`, size, pathOf(draw, size)]));
   return [...each(CORE, ""), ...each(FILL, "-fill"), ...each(FACES, ""), ...each(FRUITS, "")];
 };
 
@@ -228,17 +228,6 @@ describe("Bruhs' own drawings", () => {
       assert.deepEqual(drawingOf(tables, plain, size, fill), { box: size, paths: [d] });
     }
   });
-
-  test("leave a size to Phosphor only by name, and never 16", () => {
-    for (const [name, sizes] of Object.entries(LEFT_TO_PHOSPHOR)) {
-      assert.ok(name in CORE, `${name} is no drawing`);
-      for (const size of sizes) {
-        assert.ok(size === 20 || size === 24);
-        assert.equal(written[name]?.[String(size)], undefined);
-        assert.equal(drawingOf(tables, name, size)?.box, 256, `${name} at ${size} is not Phosphor's`);
-      }
-    }
-  });
 });
 
 describe("the core icons", () => {
@@ -252,13 +241,10 @@ describe("the core icons", () => {
     assert.ok(!("link" in CORE));
   });
 
-  test("every core icon is Bruhs' own at 16, and at 20 and 24 unless that size is left to Phosphor by name", () => {
+  test("every core icon is Bruhs' own at 16, 20 and 24", () => {
     assert.deepEqual(Object.keys(CORE).toSorted(), Object.keys(tables.core).toSorted());
     for (const name of Object.keys(tables.core)) {
-      for (const size of SIZES) {
-        const left = size !== 16 && LEFT_TO_PHOSPHOR[name]?.includes(size);
-        assert.equal(drawingOf(tables, name, size)?.box, left ? 256 : size, `${name} at ${size}`);
-      }
+      for (const size of SIZES) assert.equal(drawingOf(tables, name, size)?.box, size, `${name} at ${size}`);
     }
   });
 
@@ -401,8 +387,6 @@ describe("the icons no library has", () => {
     assert.deepEqual(Object.keys(FRUITS), FRUIT_NAMES);
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) {
       for (const size of SIZES) assert.equal(drawingOf(tables, name, size)?.box, size, `${name} at ${size}`);
-      // A new name: no drawing of Phosphor's stands behind it, and it is no core icon.
-      assert.ok(!(name in tables.phosphor), `${name} is one of Phosphor's names`);
       assert.ok(!(name in tables.core), `${name} is on the core list`);
     }
     // The fruits are the nine the palette is named for.
@@ -451,7 +435,7 @@ describe("the icons no library has", () => {
   test("none has a fill cut, so its name with -fill is no class", () => {
     // A face is a solid already, and a fruit is an outline. Nothing of Phosphor's stands behind either name.
     assert.deepEqual(fillNamesOf(tables).filter((name) => FACE_NAMES.includes(name) || FRUIT_NAMES.includes(name)), []);
-    assert.ok(fillNamesOf(tables).includes("lock") && fillNamesOf(tables).includes("acorn"));
+    assert.ok(fillNamesOf(tables).includes("lock") && !fillNamesOf(tables).includes("check"));
     const css = compile("icon-bruh-fill icon-lychee-fill/24 icon-bruh");
     assert.ok(!css.includes("icon-bruh-fill") && !css.includes("icon-lychee-fill"), "a fill class was written for a name with no fill cut");
     assert.ok(css.includes(".icon-bruh"));

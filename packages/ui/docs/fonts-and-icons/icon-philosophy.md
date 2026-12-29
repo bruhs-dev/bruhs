@@ -91,9 +91,10 @@ pnpm --filter @bruhs/theme benchmark:icons grade /tmp/responses.json --manifest 
 
 ---
 
-## 5. Path to Retiring Phosphor
+## 5. Phosphor Retired — 100% Bespoke Library
 
-All five expansion batches are now shipped, mathematically proven, and cross-model blind-tested (`131` core icons + `43` matched fill cuts + `16` brand faces & fruits = `147` Bruhs icons / `190` drawings total):
+All five expansion batches are shipped, mathematically proven, and cross-model blind-tested (`131` core icons + `43` matched fill cuts + `16` brand faces & fruits = `147` Bruhs icons / `190` drawings total). Phosphor (`@phosphor-icons/core`, `phosphor.json`, and all Phosphor fallbacks) has been completely removed from `@bruhs/theme` and `apps/design`, saving `1.7 MB` of package weight and making the icon catalog 100% native Bruhs.
+
 1. **Batch 1 — Editing & CRUD (shipped, `scripts/icons/editing.ts`):** `plus`, `minus`, `pencil`, `check-circle`, `x-circle`, `plus-circle`, `minus-circle`, `floppy-disk`, `scissors`, `clipboard`, `upload-simple`, `paper-plane`, `arrow-u-up-right`, `sliders-horizontal`, `dots-six-vertical` (+ 5 fills)
 2. **Batch 2 — Navigation & Layout (shipped, `scripts/icons/navigation.ts`):** `house`, `sidebar-simple`, `squares-four`, `rows`, `arrows-out`, `arrows-in`, `arrows-left-right`, `sort-ascending`, `sort-descending`, `dots-three-vertical`, `sign-in`, `sign-out` (+ 3 fills)
 3. **Batch 3 — Files & Data (shipped, `scripts/icons/files.ts`):** `folder`, `folder-open`, `folder-plus`, `file`, `file-plus`, `file-code`, `paperclip`, `cloud`, `cloud-arrow-up`, `database`, `chart-bar`, `chart-line`, `trend-up`, `trend-down` (+ 4 fills)

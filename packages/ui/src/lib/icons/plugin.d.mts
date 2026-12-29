@@ -6,7 +6,7 @@ interface PluginApi {
 }
 
 /** The plugin for a set of tables: for a test, or an app with drawings of its own. */
-export function iconPlugin(tables: Pick<Tables, "phosphor" | "bruhs">): (api: PluginApi) => void;
+export function iconPlugin(tables: Pick<Tables, "bruhs">): (api: PluginApi) => void;
 
 /** The plugin on the package's own tables, which the theme's stylesheet loads. */
 declare const plugin: (api: PluginApi) => void;

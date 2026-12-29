@@ -41,7 +41,7 @@ Use roles like `bg-canvas`, `text-fg-secondary` and `border-hairline` to follow 
 - **Tones:** `tone-pandan` and `tone-critical` each set a fill, text, ink and ring.
 - **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in` have matching exits and respect reduced motion.
 - **Script:** The optional `@bruhs/theme/script` handles keyboard controls, menus, filtering and copying. It exports `toast()`, `copy()` and `leave()`. For plain HTML use `dist/bruhs.js`.
-- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. The compiled `bruhs.css` holds the 131 core icons, the seven faces and the nine fruits in three sizes. These are Bruhs' own drawings. Tailwind projects can also use the full Phosphor set.
+- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. Bruhs draws all 147 icons itself (131 core icons with 43 matched fill cuts, 7 faces and 9 fruits) at 16, 20 and 24px. The compiled `bruhs.css` holds all 147 outlines in three sizes.
 
 ### Tokens in other forms
 
@@ -84,5 +84,3 @@ Publish with `pnpm publish`. npm ignores `publishConfig.exports`, which point at
 MIT © Bryant Le
 
 The fonts in `dist/fonts/` are Monaspace, by GitHub Next, under the SIL Open Font License 1.1. They are the release's own files, unchanged. `dist/fonts/OFL.txt` holds the license, and `bruhs-theme-fonts` copies it beside the fonts.
-
-The icon drawings in `src/lib/icons/phosphor.json` are Phosphor Icons 2.1.1, under the MIT License. `src/lib/icons/LICENSE-phosphor.txt` holds it.

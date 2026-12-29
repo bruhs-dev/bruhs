@@ -123,7 +123,7 @@ describe("the installed package", () => {
       }
       const { existsSync } = await import("node:fs");
       const { fileURLToPath } = await import("node:url");
-      for (const name of ["package.json", "tokens.json", "AGENTS.md", "CHANGELOG.md", "styles/index.css", "styles/base.css", "icons/phosphor.json", "icons/LICENSE-phosphor.txt", "dist/bruhs.css", "fonts/MonaspaceNeonVariable.woff2", "fonts/extended/MonaspaceNeonVariable.woff2", "dist/fonts/MonaspaceNeonVariable.woff2"]) {
+      for (const name of ["package.json", "tokens.json", "AGENTS.md", "CHANGELOG.md", "styles/index.css", "styles/base.css", "icons/bruhs.json", "icons/core.json", "dist/bruhs.css", "fonts/MonaspaceNeonVariable.woff2", "fonts/extended/MonaspaceNeonVariable.woff2", "dist/fonts/MonaspaceNeonVariable.woff2"]) {
         const file = fileURLToPath(import.meta.resolve("@bruhs/theme/" + name));
         if (!existsSync(file)) throw new Error(name + " is not at " + file);
       }

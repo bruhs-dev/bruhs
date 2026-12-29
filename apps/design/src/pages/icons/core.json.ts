@@ -1,15 +1,14 @@
 import type { APIRoute } from "astro";
-import { own, symbols, table } from "@/site/icon-data";
+import { own, symbols } from "@/site/icon-data";
 import { drawnIcons, FACE_ICONS, FRUIT_ICONS } from "@/site/icons";
 
 export const prerender = true;
 
 /**
- * The icons the Icons page draws itself, each as it is drawn at 16, 20 and 24: the core list, then the Bruh's faces and
- * the fruits. The page draws them at 16 with no file. It fetches this when a larger size is chosen, and search fetches
- * it to draw the icons it finds.
+ * All 147 Bruhs icons at 16, 20 and 24px (plus matched fill cuts). The page draws them at 24px in HTML and fetches
+ * this file when switching sizes, switching to Fill, or rendering icons in search results.
  */
 export const GET: APIRoute = () =>
-  new Response(JSON.stringify(drawnIcons({ phosphor: table, bruhs: own }, [...Object.keys(symbols), ...FACE_ICONS, ...FRUIT_ICONS])), {
+  new Response(JSON.stringify(drawnIcons(own, [...Object.keys(symbols), ...FACE_ICONS, ...FRUIT_ICONS])), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" },
   });

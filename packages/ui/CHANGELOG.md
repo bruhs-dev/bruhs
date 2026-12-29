@@ -1,17 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 (2026-12-29)
 
-- Popover menus close on Tab. A palette option with `data-actions` and `aria-haspopup="menu"` opens its action menu on tap. Include a `data-run` item there to run the main command. Filtering keeps the search field’s expanded state in sync.
-- A copy retry clears stale feedback. Opted-out checkboxes and popovers keep their own state and focus. These changes raise the optional script budget from 7 KB to 8 KB compressed.
-- Tooltips stay open under the pointer. Menus fit small windows and dialog examples wrap their actions.
+Every icon is Bruhs' own. The package now ships 147 icons (131 core UI glyphs with 43 matched fill cuts, plus 8 Bruh faces and 8 palette fruits), each drawn on 16, 20 and 24px grids and verified against mathematical proofs and blind open-ended recognition. Phosphor is gone, cutting 1.7 MB from the package. Read Removed before updating if an app used an icon outside the Bruhs set.
 
-## 0.15.0 (2026-12-26)
+### Added
+
+- **67 core UI icons and 28 matched `-fill` cuts** across editing, navigation, files, data, people, communication, visibility, security and media, each with a verified SF Symbol in `BruhsSymbol` and `guide/native-apps.md`.
+- **`.input-group` and `.input-group-sm`** for a field with a leading or trailing icon or button in one shared box, matching the 40px and 32px control heights.
+- **`.avatar`, `.avatar-sm` and `.avatar-lg`** (32px, 24px and 40px circular avatars with initials or photos), and **`BruhsAvatar`** in `packages/swift` at the same sizes.
+- **Icon philosophy and two-gate benchmark** (`docs/fonts-and-icons/icon-philosophy.md` and `pnpm --filter @bruhs/theme benchmark:icons`) for automated math proofs and blind recognition contact sheets.
+
+### Changed
+
+- **The icon set is 100% Bruhs.** `load.mjs`, `table.mjs`, `plugin.mjs` and `@bruhs/theme/icons` read only `bruhs.json` and `core.json`. Every core icon and its `-fill` cut (when present) ships in the compiled CSS bundle.
+- **Fruit and core icons were refined** to pass `0.5px` pixel-grid snapping, strict `1px` safe margins, `16px` pairwise separation and blind `16px` recognition.
+
+### Removed
+
+- **Phosphor (`@phosphor-icons/core`, `src/lib/icons/phosphor.json` and `LICENSE-phosphor.txt`).** Any `icon-<name>` class outside the 147 Bruhs icons or any `-fill` class outside the 43 matched fill cuts is no longer generated; `bruhs-theme-lint` flags unknown names and suggests the nearest Bruhs icon.
+
+## 0.15.0 (2026-12-28)
 
 Controls that line up. A field, a select, a segmented control and a button are now one height, and what the guide has you copy starts on one left edge. Buttons are a little taller than they were, so look at a tight toolbar after you update.
 
 ### Added
 
+- The `repeated-copy` lint rule flags a paragraph that repeats the heading just above it.
+- The guide covers voxel art and painterly 3D pixel art, with more examples of lighting, motion and shading in pixel art.
 - **Two control heights and One left edge,** in section 8 of the guide. They say how tall each control is, and how far to set back a list, a table, a breadcrumb and a bar that starts with a button.
 
 ### Changed
@@ -30,6 +46,9 @@ Controls that line up. A field, a select, a segmented control and a button are n
 
 ### Fixed
 
+- Popover menus close on Tab. A palette option with `data-actions` and `aria-haspopup="menu"` opens its action menu on tap. Include a `data-run` item there to run the main command. Filtering keeps the search field’s expanded state in sync.
+- A copy retry clears stale feedback. Opted-out checkboxes and popovers keep their own state and focus. These changes raise the optional script budget from 7 KB to 8 KB compressed.
+- Tooltips stay open under the pointer. Menus fit small windows and dialog examples wrap their actions.
 - **`input-sm` makes a file field small.** It was as tall as a full one.
 - **A date and a file under a finger stand in the middle of their field.** Safari set a date at the top of its field, up to 6px above the words beside it, and every browser did so with a file's button.
 - **A `textarea` with one row has its words in the middle.** They stood up to 6px too high.

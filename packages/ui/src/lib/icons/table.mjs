@@ -1,5 +1,5 @@
 /**
- * The icon drawings and how to read them: Phosphor's table, Bruhs' own drawings, and the core list.
+ * Bruhs' icon drawings and how to read them: Bruhs' own drawings and the core list.
  *
  * Plain JavaScript, so Tailwind's plugin loader, the linter, a site's build and a page all take it as it is. Everything
  * here is pure and runs anywhere, a browser included. Reading the tables from disk is load.mjs's, which is Node's alone:
@@ -9,34 +9,31 @@
 /** @typedef {{ box: number, paths: string[] }} Drawing A drawing on a square grid `box` units wide. */
 /**
  * @typedef {object} Tables
- * @property {Record<string, [string[], string[], string[]]>} phosphor Each Phosphor icon's bold, regular and fill cuts, on a 256 grid.
  * @property {Record<string, Record<string, string[]>>} bruhs Bruhs' own drawings: for each name, the sizes it was drawn at ("16", "20", "24", and "fill-16" and so on), each on a grid of its own size.
  * @property {Record<string, string>} core The core list: each icon an app uses, with its SF Symbol.
  */
 
 /**
- * Every icon's name, from either table, sorted.
- * @param {Pick<Tables, "phosphor" | "bruhs">} tables
+ * Every icon's name, sorted.
+ * @param {Pick<Tables, "bruhs">} tables
  * @returns {string[]}
  */
 export function namesOf(tables) {
-  return [...new Set([...Object.keys(tables.phosphor), ...Object.keys(tables.bruhs)])].sort();
+  return Object.keys(tables.bruhs).sort();
 }
 
 /**
- * Every icon that has a fill cut: each of Phosphor's, and any of Bruhs' own that was drawn one. A name that is Bruhs'
- * alone has none unless one was drawn for it: a face is a solid already, and a fruit is an outline.
- * @param {Pick<Tables, "phosphor" | "bruhs">} tables
+ * Every icon that has a matched Bruhs fill cut. Faces are solid already and fruits and pure strokes are outline-only.
+ * @param {Pick<Tables, "bruhs">} tables
  * @returns {string[]}
  */
 export function fillNamesOf(tables) {
-  return namesOf(tables).filter((name) => Object.hasOwn(tables.phosphor, name) || Object.keys(tables.bruhs[name]).some((cut) => cut.startsWith("fill-")));
+  return namesOf(tables).filter((name) => Object.keys(tables.bruhs[name]).some((cut) => cut.startsWith("fill-")));
 }
 
 /**
- * An icon's drawing at a size. A Bruhs drawing for that size and cut wins. Otherwise it is Phosphor's: bold at 16,
- * regular at 20 and 24, and fill when asked. Undefined when no table has it at that size.
- * @param {Pick<Tables, "phosphor" | "bruhs">} tables
+ * An icon's drawing at a size and cut. Undefined when no drawing exists at that size or cut.
+ * @param {Pick<Tables, "bruhs">} tables
  * @param {string} name
  * @param {16 | 20 | 24} [size]
  * @param {boolean} [fill]
@@ -45,10 +42,7 @@ export function fillNamesOf(tables) {
 export function drawingOf(tables, name, size = 16, fill = false) {
   // A table is an object, and every object answers to "constructor" and "toString". Only a name of its own is an icon.
   const own = Object.hasOwn(tables.bruhs, name) ? tables.bruhs[name][`${fill ? "fill-" : ""}${size}`] : undefined;
-  if (own) return { box: size, paths: own };
-  const cuts = Object.hasOwn(tables.phosphor, name) ? tables.phosphor[name] : undefined;
-  if (!cuts) return undefined;
-  return { box: 256, paths: cuts[fill ? 2 : size === 16 ? 0 : 1] };
+  return own ? { box: size, paths: own } : undefined;
 }
 
 /**
