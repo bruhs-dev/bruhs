@@ -87,7 +87,7 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
     </script>
     <ClientRouter />
   </head>
-  <body data-shell class="min-h-dvh bg-canvas font-neon text-fg lg:flex lg:h-dvh lg:flex-col print:block print:h-auto">
+  <body data-shell class="@container/shell min-h-dvh bg-canvas font-neon text-fg lg:flex lg:h-dvh lg:flex-col print:block print:h-auto">
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
@@ -100,7 +100,7 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
     <div data-page-scroll tabindex="-1" class="relative lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:scrollbar-gutter-stable print:overflow-visible">
       {/* The columns are a grid with their widths written out, so the page has its place before the column after it
           has arrived. On a slow connection a flex row gave the page the contents' room, then took it back. */}
-      <div class:list={["mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)]", showAside && "xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]"]}>
+      <div class:list={["mx-auto max-w-384 lg:grid lg:grid-cols-[--spacing(58)_minmax(0,1fr)]", showAside && "lg:@min-[80rem]/shell:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]"]}>
         {/* The sidebar is a navigation, named in Sidebar.astro. Its column is only a box. */}
         <div class="hidden border-r border-hairline lg:block">
           <div data-sidebar-column class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
@@ -111,7 +111,7 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
           <slot />
         </main>
         {showAside && (
-          <aside aria-label="This page" class="hidden xl:block">
+          <aside aria-label="This page" class="hidden lg:@min-[80rem]/shell:block">
             <div class:list={[column, "px-5 pt-10 pb-6"]}>
               <Contents sections={sections} />
             </div>

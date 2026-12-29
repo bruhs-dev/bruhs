@@ -4,7 +4,7 @@ import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const cell = "p-6 border-t border-hairline sm:border-t-0 sm:[&:not(:nth-child(3n+1))]:border-l";
+const cell = "p-6 border-t border-hairline @xl/page:border-t-0 @xl/page:[&:not(:nth-child(3n+1))]:border-l";
 
 const ORDERS = [
   ["Mangosteens, 2 kg", "Ready at 2:30 PM", "tone-pandan"],
@@ -12,7 +12,7 @@ const ORDERS = [
   ["Rambutans, 1 kg", "Ready at 4:00 PM", "tone-pandan"],
 ] as const;
 const order = (look: string, name: string, line: string, mark = "") =>
-  `<li class="surface-card flex items-center justify-between gap-3 px-4 py-3 ${look}"><span class="min-w-0"><span class="block text-label text-fg">${name}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${mark}</li>`;
+  `<li class="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${look}"><span class="min-w-0"><span class="block text-label text-fg">${name}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${mark}</li>`;
 const list = (rows: readonly string[]) => `<ul role="list" class="flex flex-col gap-2">${rows.join("")}</ul>`;
 // bruhs-theme-ignore: the bar is what this picture says not to draw
 const bar = "border-l-4 border-(--tone-ink)";
@@ -28,7 +28,7 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
     </Fragment>
 
     <Section id="hierarchy" note="From lightest to heaviest separation.">
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-4 wrap-anywhere @xl/page:grid-cols-2">
         <div class="rounded-lychee p-5 inset-ring inset-ring-hairline/0">
           <p class="mb-1 text-label text-fg">1. Whitespace only</p>
           <p class="text-body-sm text-fg-secondary">Related content separated by spacing and headings.</p>
@@ -60,7 +60,7 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
 
     <Section id="divided-grid">
       <div class="surface-panel overflow-hidden">
-        <ul role="list" class="grid grid-cols-1 sm:grid-cols-3">
+        <ul role="list" class="grid grid-cols-1 wrap-anywhere @xl/page:grid-cols-3">
           <li class={cell}>
             <p class="text-body-sm text-fg-secondary">Files</p>
             <p class="text-h2 font-semibold tabular-nums text-fg">1,284</p>
@@ -78,7 +78,7 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
     </Section>
 
     <Section id="rules">
-      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden wrap-anywhere text-body-sm text-fg-secondary">
         <li class="px-5 py-3">Reach for the lightest separation first: space, then <code class="code-inline">border-hairline</code>, then a surface.</li>
         <li class="px-5 py-3">Use <code class="code-inline">surface-card</code> for raised containers and <code class="code-inline">surface-well</code> for recessed ones.</li>
       </ul>

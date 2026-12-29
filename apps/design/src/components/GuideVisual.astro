@@ -12,11 +12,11 @@ interface Props {
 const { path } = Astro.props;
 
 const writingGood = `<div class="flex flex-col gap-3">
-  <div class="flex items-center justify-between gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <span class="text-label text-fg">Invite a member</span>
-    <button type="button" class="btn btn-primary btn-sm">Send invite</button>
+    <button type="button" class="btn btn-primary btn-sm max-w-full whitespace-normal">Send invite</button>
   </div>
-  <div class="alert tone-normal">
+  <div class="alert tone-normal @max-xs/page:flex @max-xs/page:flex-col">
     <span class="icon-check"></span>
     <p>3 files moved to Trash.</p>
   </div>
@@ -25,11 +25,11 @@ const writingGood = `<div class="flex flex-col gap-3">
 // bruhs-theme-ignore: "Submit" is the vague label this Don't example illustrates
 const vagueButton = `<button type="button" class="btn btn-soft btn-sm">Submit</button>`;
 const writingBad = `<div class="flex flex-col gap-3">
-  <div class="flex items-center justify-between gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <span class="text-label text-fg">Invite a member</span>
     ${vagueButton}
   </div>
-  <div class="alert">
+  <div class="alert @max-xs/page:flex @max-xs/page:flex-col">
     <span class="icon-info"></span>
     <p>Success! Your files have been deleted from the workspace.</p>
   </div>

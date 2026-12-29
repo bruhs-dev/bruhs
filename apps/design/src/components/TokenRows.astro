@@ -1,7 +1,7 @@
 ---
 /**
  * A table of tokens as rows. Each row is a button that copies its token in the chosen format, and one type size
- * keeps the columns in line. Below `md` a row stacks its cells, each value under its column's name.
+ * keeps the columns in line. In a narrow page column a row stacks its cells, each value under its column's name.
  *
  * Arrows move between the rows, so the table is a grid to a screen reader: a row for each token, and in it one cell,
  * the button. A screen reader that meets a grid lets the arrows through to it. The headings above are drawn, not
@@ -33,7 +33,7 @@ interface Props {
   /** A heading per column, the name's first. */
   columns: readonly string[];
   rows: readonly Row[];
-  /** The grid's columns from `md`, as a whole class the page writes out. */
+  /** The grid's columns in a wide page column, as a whole class the page writes out. */
   template: string;
 }
 
@@ -41,7 +41,7 @@ const { labelledby, columns, rows, template } = Astro.props;
 ---
 
 <div class="-mx-3" role="grid" aria-labelledby={labelledby}>
-  <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", template]} aria-hidden="true">
+  <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary @2xl/page:grid", template]} aria-hidden="true">
     {columns.map((column) => <span>{column}</span>)}
   </div>
   {
@@ -62,9 +62,9 @@ const { labelledby, columns, rows, template } = Astro.props;
         </span>
         {row.cells.map((cell, at) => (
           <span class="flex min-w-0 items-center gap-2.5">
-            {/* Which value this is. Below md the headings are gone, so the word shows beside the value. From md it
+            {/* Which value this is. In narrow columns the label appears beside its value. In wide columns it
                 is kept for a screen reader, since the headings above are not part of the row. */}
-            {!cell.prose && <span class="w-10 shrink-0 text-label-sm text-fg-tertiary md:sr-only">{columns[at + 1]}</span>}
+            {!cell.prose && <span class="w-10 shrink-0 text-label-sm text-fg-tertiary @2xl/page:sr-only">{columns[at + 1]}</span>}
             {cell.swatch && (
               <span data-theme={cell.theme} class="block size-5 shrink-0 rounded-seed bg-canvas p-0.5 inset-ring inset-ring-hairline forced-color-adjust-none" aria-hidden="true">
                 <span class="block size-full rounded-seed" style={`background: ${cell.swatch}`} />

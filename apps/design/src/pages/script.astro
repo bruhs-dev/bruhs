@@ -9,20 +9,20 @@ import Shell from "@/layouts/Shell.astro";
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 
 /**
- * The page's three lists are rows of a term and what is said of it. On a wide window they line up in columns under
- * a line of labels, as a table would. On a phone each row stacks, and every part says what it is: a table of
+ * The page's three lists are rows of a term and what is said of it. In a wide column they line up in columns under
+ * a line of labels, as a table would. In a narrow column each row stacks, and every part says what it is: a table of
  * sentences has to be scrolled sideways there to read one.
  */
 const list = "mb-6 divide-y divide-hairline border-y border-hairline";
-const labels = "hidden gap-x-6 pb-2 text-label-sm text-fg-tertiary md:grid";
-const row = "grid gap-x-6 gap-y-1.5 py-3.5 md:items-baseline";
+const labels = "hidden gap-x-6 pb-2 text-label-sm text-fg-tertiary @xl/page:grid";
+const row = "grid gap-x-6 gap-y-1.5 py-3.5 @xl/page:items-baseline";
 const term = "text-body-sm min-w-0 wrap-anywhere text-pretty text-fg";
 const said = "text-body-sm min-w-0 wrap-anywhere text-pretty text-fg-secondary";
 /** A part's own label: shown on a phone, and read out on a wide window, where the line of labels is for the eye. */
-const label = "mr-2 text-label-sm text-fg-tertiary md:sr-only";
-const DOES_COLUMNS = "md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_9rem]";
-const KEYS_COLUMNS = "md:grid-cols-[minmax(0,10rem)_minmax(0,9rem)_minmax(8rem,1fr)]";
-const WITHOUT_COLUMNS = "md:grid-cols-[minmax(0,13rem)_minmax(8rem,1fr)]";
+const label = "mr-2 text-label-sm text-fg-tertiary @xl/page:sr-only";
+const DOES_COLUMNS = "@xl/page:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_9rem]";
+const KEYS_COLUMNS = "@xl/page:grid-cols-[minmax(0,10rem)_minmax(0,9rem)_minmax(8rem,1fr)]";
+const WITHOUT_COLUMNS = "@xl/page:grid-cols-[minmax(0,13rem)_minmax(8rem,1fr)]";
 const code = (text: string) => `<code class="code-inline">${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</code>`;
 
 /**
@@ -182,7 +182,7 @@ const noBuild = `<script type="module">
           KEYS.map((entry) => (
             <div data-script-row class:list={[row, KEYS_COLUMNS]}>
               <dt class={term}>{entry.where}</dt>
-              <dd class="flex flex-wrap items-center gap-x-2 gap-y-1.5 md:self-center">
+              <dd class="flex flex-wrap items-center gap-x-2 gap-y-1.5 @xl/page:self-center">
                 <span data-label class="sr-only">Keys</span>
                 {entry.keys.map((combo) => (
                   <span class="flex gap-0.5">

@@ -23,12 +23,12 @@ const Heading = top ? "h2" : "h3";
 
 {/* Named by the heading's words alone, in a span of their own: the heading's link would add "Link to" to the name. */}
 <section aria-labelledby={`${id}-name`} class={top ? "mt-12 first:mt-8 md:mt-14" : "mt-8"}>
-  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-7 flex-wrap items-center gap-x-2 wrap-anywhere text-fg", top ? (note ? "mb-2 text-h2" : "mb-5 text-h2") : (note ? "mb-1.5 text-h3" : "mb-3 text-h3")]}>
+  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-7 items-center gap-x-2 wrap-anywhere text-fg", top ? (note ? "mb-2 text-h2" : "mb-5 text-h2") : (note ? "mb-1.5 text-h3" : "mb-3 text-h3")]}>
     <span id={`${id}-name`}>{entry.title}</span>
     <a
       href={`#${id}`}
       aria-label={`Link to ${entry.title}`}
-      class="relative flex rounded-seed text-fg-tertiary opacity-0 transition-opacity group-hover/heading:opacity-100 hover:text-fg focus-visible:opacity-100 pointer-coarse:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5"
+      class="relative flex shrink-0 rounded-seed text-fg-tertiary opacity-0 transition-opacity group-hover/heading:opacity-100 hover:text-fg focus-visible:opacity-100 pointer-coarse:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5"
     >
       <span class="icon-link-simple"></span>
     </a>

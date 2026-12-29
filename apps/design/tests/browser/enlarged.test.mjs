@@ -87,6 +87,60 @@ describe("with larger text", { skip }, () => {
     }
   });
 
+  test("reference rows stack when enlarged sidebars leave too little room for columns", async () => {
+    for (const [path, selector] of [["/roles", "#canvas"], ["/script", "[data-script-row]"], ["/surfaces", '[aria-labelledby="divided-grid-name"] ul']]) {
+      await desk.open(path, { width: 1280 });
+      const layout = () => desk.run(`(() => {
+        const cells = [...document.querySelector('${selector}').children].map(cell => cell.getBoundingClientRect());
+        return {
+          stacked: cells.slice(1).every((cell, i) => cell.top >= cells[i].bottom),
+          across: cells.slice(1).every((cell, i) => cell.left >= cells[i].right),
+          rail: document.querySelector("aside").checkVisibility(),
+          fold: document.querySelector("[data-contents-inline]").checkVisibility(),
+        };
+      })()`);
+      assert.deepEqual(await layout(), { stacked: false, across: true, rail: true, fold: false }, path);
+      await desk.run('document.documentElement.style.fontSize = "200%"');
+      assert.deepEqual(await layout(), { stacked: true, across: false, rail: false, fold: true }, path);
+    }
+  });
+
+  test("static examples keep labels and controls inside the figure at double text size", async () => {
+    for (const path of ["/buttons", "/forms", "/writing"]) {
+      await desk.open(path, { width: 320, touch: true });
+      const fits = await desk.run(`(() => {
+        document.documentElement.style.fontSize = "200%";
+        const figures = [...document.querySelectorAll("[data-pair] figure")];
+        return figures.length >= 2 && figures.every(figure => figure.scrollWidth <= figure.clientWidth &&
+          [...figure.querySelectorAll("button")].every(button => button.scrollWidth <= button.clientWidth));
+      })()`);
+      assert.ok(fits, path);
+    }
+  });
+
+  test("the missing page keeps both its default and suggested links inside a narrow screen", async () => {
+    for (const [path, target] of [["/404", "/"], ["/destructive-actionz", "/destructive-actions"]]) {
+      await desk.open(path, { width: 320, touch: true });
+      await desk.until(`document.querySelector("[data-not-found-action]").pathname === "${target}"`);
+      assert.ok(await desk.run(`(() => {
+        document.documentElement.style.fontSize = "200%";
+        const link = document.querySelector("[data-not-found-action]");
+        const rect = link.getBoundingClientRect();
+        return rect.left > 0 && rect.right < innerWidth && link.scrollWidth <= link.clientWidth;
+      })()`), path);
+    }
+  });
+
+  test("a wrapped section title keeps its link alongside the words", async () => {
+    await desk.open("/bruhs", { width: 390, touch: true });
+    assert.ok(await desk.run(`(() => {
+      const heading = document.querySelector("#expressions-and-palettes");
+      const title = heading.firstElementChild.getBoundingClientRect();
+      const link = heading.querySelector("a").getBoundingClientRect();
+      return link.left >= title.right && link.top < title.bottom && link.bottom > title.top;
+    })()`));
+  });
+
   for (const [width, size] of [[1280, 200], [390, 200], [320, 150], [320, 200]]) {
     test(`no page scrolls sideways at ${width}px with text at ${size}%`, async () => {
       const wide = [];

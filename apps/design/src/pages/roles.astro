@@ -30,7 +30,7 @@ const tones = toneRows(tokenFile).map((tone) => {
   return { ...tone, words };
 });
 // A tone's samples are small, so its words get the room the roles' values take.
-const tonesTemplate = "md:grid-cols-[minmax(0,10.5rem)_minmax(0,6rem)_minmax(0,6rem)_minmax(8rem,1fr)]";
+const tonesTemplate = "@2xl/page:grid-cols-[minmax(0,10.5rem)_minmax(0,6rem)_minmax(0,6rem)_minmax(8rem,1fr)]";
 const sections = pageAt("/roles").sections ?? [];
 const rowsOf = (group: string): Row[] =>
   roles
@@ -69,7 +69,7 @@ const rowsOf = (group: string): Row[] =>
                 </p>
                 {/* A grid, as every group arrows move through: a row per tone, its one cell the button that copies it. */}
                 <div class="-mx-3" role="grid" aria-labelledby="tones-name">
-                  <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", tonesTemplate]} aria-hidden="true">
+                  <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary @2xl/page:grid", tonesTemplate]} aria-hidden="true">
                     {["Tone", "Dark", "Light", "Use for"].map((column) => (
                       <span>{column}</span>
                     ))}
@@ -91,7 +91,7 @@ const rowsOf = (group: string): Row[] =>
                       </span>
                       {(["dark", "light"] as const).map((theme) => (
                         <span class="flex min-w-0 items-center gap-2.5">
-                          <span class="w-10 shrink-0 text-label-sm text-fg-tertiary md:sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
+                          <span class="w-10 shrink-0 text-label-sm text-fg-tertiary @2xl/page:sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
                           {/* The tone at work in that appearance: its soft fill, its text and its ring, then its ink. */}
                           <span data-theme={theme} class:list={[tone.name, "flex items-center gap-2 rounded-grape bg-canvas p-1 pr-2 inset-ring inset-ring-hairline forced-color-adjust-none"]} aria-hidden="true">
                             <span class="rounded-seed bg-(--tone-soft) px-1.5 text-label-sm text-(--tone-soft-text) inset-ring inset-ring-(--tone-ring)">Aa</span>
@@ -121,7 +121,7 @@ const rowsOf = (group: string): Row[] =>
                     </span>
                     {(["dark", "light"] as const).map((theme) => (
                       <span class="flex min-w-0 items-center gap-2.5">
-                        <span class="w-10 shrink-0 text-label-sm text-fg-tertiary md:sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
+                        <span class="w-10 shrink-0 text-label-sm text-fg-tertiary @2xl/page:sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
                         <span data-theme={theme} class="tone-pandan flex items-center gap-1 rounded-grape bg-canvas p-1 inset-ring inset-ring-hairline forced-color-adjust-none" aria-hidden="true">
                           <span class="badge">Aa</span>
                           <span class="badge tone-none">Aa</span>
@@ -135,7 +135,7 @@ const rowsOf = (group: string): Row[] =>
                 </div>
               </>
             ) : (
-              <TokenRows labelledby={`${section.id}-name`} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[minmax(0,9.5rem)_minmax(0,11rem)_minmax(0,11rem)_minmax(8rem,1fr)]" />
+              <TokenRows labelledby={`${section.id}-name`} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="@2xl/page:grid-cols-[minmax(0,9.5rem)_minmax(0,11rem)_minmax(0,11rem)_minmax(8rem,1fr)]" />
             )}
           </Section>
         ))

@@ -113,8 +113,7 @@
     margin-left: auto;
   }
 
-  .orchard-tools button,
-  .orchard-drawer-head button {
+  .orchard-tools button {
     min-width: max(44px, 2.5rem);
     color: var(--role-text-secondary);
   }
@@ -364,7 +363,15 @@
   }
 
   .orchard-drawer-head {
-    flex-wrap: nowrap;
+    column-gap: 8px;
+  }
+
+  /* Keep the close target in the drawer gutter as text grows, leaving room for the full title. */
+  .orchard-drawer-head button {
+    min-width: 48px;
+    padding-inline: 0;
+    margin-inline: auto -8px;
+    color: var(--role-text-secondary);
   }
 
   .orchard-drawer,

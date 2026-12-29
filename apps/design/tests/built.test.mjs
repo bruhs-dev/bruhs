@@ -884,13 +884,13 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("a row of tokens says which value is which, where its columns have no headings", () => {
-    // Below md a row stacks its cells and the headings are gone, which left a role's dark and light values as two
+    // In narrow columns a row stacks its cells and the headings are gone, which left a role's dark and light values as two
     // unnamed lines. The headings were never part of a row's name either, so a screen reader had the same gap.
     const row = region(html("/roles"), 'id="canvas"');
     assert.equal(text(row), "canvas Dark longan-950 Light longan-50 The page");
     const labels = [...row.matchAll(/<span\b[^>]*class="([^"]*)"[^>]*>(Dark|Light)<\/span>/g)];
     assert.equal(labels.length, 2);
-    for (const [, names] of labels) assert.ok(names.split(" ").includes("md:sr-only"), "a label is shown beside its heading");
+    for (const [, names] of labels) assert.ok(names.split(" ").includes("@2xl/page:sr-only"), "a label is shown beside its heading");
     assert.equal(text(region(html("/radius"), 'id="rounded-grape"')).startsWith("rounded-grape Size "), true);
     // A value is never cut short: a mix of two shades wraps onto a second line where its column is narrow.
     const mixed = region(html("/roles"), 'id="surface-floating"');
@@ -905,11 +905,11 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const foot = region(html("/writing"), "data-neighbours").match(/<nav\b[^>]*>/)[0];
     assert.ok(attribute(foot, "class").split(" ").includes("flex-wrap"));
     assert.match(stylesheets(), /\.prose\{[^}]*overflow-wrap:break-word/);
-    // A heading lets its link drop to the next line, and breaks a word that is wider than the window by itself.
+    // The title wraps beside its link, even when a word is wider than the available space.
     const main = region(html("/colors"), "data-page-main");
     for (const [tag] of main.matchAll(/<h[23]\b[^>]*\sdata-heading(?=[\s=>])[^>]*class="[^"]*\bgroup\/heading\b[^"]*"[^>]*>/g)) {
       const names = attribute(tag, "class").split(" ");
-      assert.ok(names.includes("flex-wrap") && names.includes("wrap-anywhere"), tag.slice(0, 90));
+      assert.ok(!names.includes("flex-wrap") && names.includes("wrap-anywhere"), tag.slice(0, 90));
     }
     assert.ok(attribute(main.match(/<h1\b[^>]*>/)[0], "class").split(" ").includes("wrap-anywhere"));
     // A row's drawing is cut at its own edge, and a row's words break before they widen it.
@@ -1028,7 +1028,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const markup = html("/colors");
     const columns = markup.match(/<div\b[^>]*class="([^"]*)"[^>]*>\s*(?:<!--[\s\S]*?-->\s*)?<div\b[^>]*>\s*<div\b[^>]*\sdata-sidebar-column\b/)[1].split(" ");
     assert.ok(columns.includes("lg:grid"), columns.join(" "));
-    assert.ok(columns.includes("lg:grid-cols-[--spacing(58)_minmax(0,1fr)]") && columns.includes("xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]"), columns.join(" "));
+    assert.ok(columns.includes("lg:grid-cols-[--spacing(58)_minmax(0,1fr)]") && columns.includes("lg:@min-[80rem]/shell:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]"), columns.join(" "));
     assert.ok(!attribute(markup.match(/<main\b[^>]*>/)[0], "class").split(" ").includes("flex-1"));
   });
 
@@ -1738,7 +1738,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
       // The line of labels is for the eye on a wide window.
       const line = section.match(/<div aria-hidden="true" class="([^"]*)">([\s\S]*?)<\/div>/);
       assert.ok(line, `${id} has no line of labels`);
-      assert.match(line[1], /\bhidden\b[^"]*\bmd:grid\b/);
+      assert.match(line[1], /\bhidden\b[^"]*@xl\/page:grid\b/);
       assert.deepEqual([...line[2].matchAll(/<span>([^<]+)<\/span>/g)].map((found) => found[1]), names);
       // Every part after the term says what it is, where the line of labels is not shown or not read.
       if (names.length === 3) {
