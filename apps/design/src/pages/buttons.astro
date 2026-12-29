@@ -1,5 +1,7 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
@@ -12,6 +14,18 @@ const ACTIONS = [
 ] as const;
 const actions = (label: 1 | 2) =>
   `<ul role="list" class="divide-y divide-hairline">${ACTIONS.map((row) => `<li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><span class="text-label text-fg">${row[0]}</span><button type="button" class="btn btn-soft btn-sm">${row[label]}</button></li>`).join("")}</ul>`;
+
+const editor = (preview: boolean, competing: boolean) => {
+  const action = (label: string, tone: string) =>
+    `<button type="button" class="btn btn-sm max-w-full whitespace-normal ${competing ? "btn-primary" : tone}">${label}</button>`;
+  return `<p class="text-h4">Edit draft</p>
+    <p class="mt-1 text-body-sm text-fg-secondary">Orchard notes</p>
+    <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
+      ${action("Cancel", "btn-ghost")}
+      ${preview ? action("Preview", "btn-outline") : ""}
+      ${action("Save", "btn-primary")}
+    </div>`;
+};
 ---
 
 <Shell>
@@ -19,6 +33,19 @@ const actions = (label: 1 | 2) =>
     <Fragment slot="lead">
       Pair <code class="code-inline">btn</code> with a tone. Reserve <code class="code-inline">btn-primary</code> for the main action.
     </Fragment>
+
+    <Playground kind="button" />
+
+    <Comparison id="action-priority" note="Give the main action the strongest fill." label="Actions"
+      examples={[
+        { name: "Save or cancel",
+          prefer: { markup: editor(false, false), says: "Save stands out. Cancel stays easy to reach." },
+          avoid: { markup: editor(false, true), says: "Matching fills give Cancel as much weight as Save." } },
+        { name: "With preview",
+          prefer: { markup: editor(true, false), says: "An outline makes Preview easy to find while Save keeps priority." },
+          avoid: { markup: editor(true, true), says: "Three primary buttons make people read every label to find Save." } },
+      ]}
+    />
 
     <Section id="tones">
       <Demo
@@ -104,3 +131,7 @@ const actions = (label: 1 | 2) =>
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import "@/scripts/playground";
+</script>

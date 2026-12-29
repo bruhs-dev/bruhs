@@ -1,0 +1,72 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/upload.js?raw";
+
+const code = `<div id="upload" class="mx-auto">
+  <div data-drop class="flex flex-col items-center gap-3 rounded-mango border border-dashed border-hairline px-3 py-6 text-center data-drag:bg-accent-soft">
+    <span class="icon-cloud-arrow-up/24 text-fg-secondary"></span>
+    <p class="text-label-lg">Drop a file here</p>
+    <p class="text-body-sm text-fg-secondary" id="file-help">PNG, JPEG, PDF or TXT up to 5 MB</p>
+    <input type="file" id="attachment" aria-label="Choose file" accept="image/png,image/jpeg,application/pdf,text/plain" hidden />
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button type="button" class="btn btn-primary max-w-full whitespace-normal" data-pick aria-describedby="file-help" disabled>Choose file</button>
+      <button type="button" class="btn btn-outline max-w-full whitespace-normal" data-sample disabled>Use sample</button>
+    </div>
+  </div>
+  <div data-transfer hidden>
+    <div class="flex items-center gap-3">
+      <span class="icon-file-text/20 text-fg-secondary"></span>
+      <p class="min-w-0 flex-1 text-label wrap-anywhere" data-name></p>
+      <span class="text-body-sm text-fg-secondary tabular-nums" data-percent></span>
+    </div>
+    <progress class="progress mt-3" aria-label="Upload progress" value="0" max="100"></progress>
+  </div>
+  <p role="status" class="text-body-sm text-fg-secondary empty:hidden mt-3"></p>
+  <p role="alert" class="field-error empty:hidden mt-3"></p>
+  <div data-actions class="mt-4 flex flex-wrap gap-3" hidden>
+    <button type="button" class="btn btn-primary max-w-full whitespace-normal" data-retry hidden>Retry upload</button>
+    <button type="button" class="btn btn-outline max-w-full whitespace-normal" data-stop>Cancel</button>
+  </div>
+</div>`;
+const script = `${source.trim()}
+
+connectUpload(document.querySelector("#upload"), simulateTransfer);`;
+
+const transfer = (failed: boolean, keepFile: boolean) =>
+  `<div class="grid min-w-0 gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="icon-file-text/20 text-fg-secondary"></span>
+      <span class="text-label">${keepFile ? "Orchard.pdf" : "File upload"}</span>
+    </div>
+    ${failed ? '<p class="field-error">Upload failed.</p>' : keepFile
+      ? '<div class="grid gap-2"><p class="text-body-sm tabular-nums">Uploading 60%</p><progress class="progress" max="100" value="60"></progress></div>'
+      : '<p class="text-body-sm text-fg-secondary">Uploading</p>'}
+    <div>${failed ? action(keepFile ? "Retry upload" : "Choose file") : keepFile ? action("Cancel", "btn-outline") : ""}</div>
+  </div>`;
+---
+
+<Pattern {code} {script} scenario="Upload">
+  Drop a file or use the sample to try cancellation and retry. Files stay on your device.
+  <Comparison slot="comparison" id="upload-status" note="Keep the file in view from selection through retry." label="Transfer"
+    examples={[
+      { name: "Uploading",
+        prefer: { markup: transfer(false, true), says: "Show which file is 60% complete and let people cancel." },
+        avoid: { markup: transfer(false, false), says: "A generic message gives no progress or way to stop the transfer." } },
+      { name: "Failed",
+        prefer: { markup: transfer(true, true), says: "Retry the same file after a connection failure." },
+        avoid: { markup: transfer(true, false), says: "Starting over makes people find the file again." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectUpload, simulateTransfer } from "@/scripts/upload.js";
+  pattern("#upload", (root, _, scenario) => connectUpload(root, (file: File, report: (percent: number) => void, signal: AbortSignal) => {
+    const outcome = scenario.value;
+    if (outcome === "Fail once") scenario.selectedIndex = 0;
+    return simulateTransfer(file, report, signal, outcome);
+  }));
+</script>

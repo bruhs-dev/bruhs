@@ -1,0 +1,78 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/removal.js?raw";
+
+const code = `<div id="removal" class="@container mx-auto">
+  <div data-project class="flex flex-wrap items-center gap-4">
+    <div class="mr-auto flex items-center gap-3">
+      <span class="icon-folder-fill/24 text-accent" aria-hidden="true"></span>
+      <div>
+        <p class="text-label-lg">Orchard</p>
+        <p class="text-body-sm text-fg-secondary">12 files <span data-trash-label class="badge tone-warning" hidden>In trash</span></p>
+      </div>
+    </div>
+    <button type="button" data-trash class="btn btn-soft-danger max-w-full whitespace-normal pl-2.5" disabled><span class="icon-trash"></span>Move to trash</button>
+    <div data-actions class="flex flex-wrap gap-3" hidden>
+      <button type="button" data-restore class="btn btn-outline">Restore</button>
+      <button type="button" data-delete class="btn btn-soft-danger max-w-full whitespace-normal">Delete forever</button>
+    </div>
+  </div>
+  <p data-result tabindex="-1" class="text-body" hidden>Orchard and its 12 files were permanently deleted.</p>
+  <dialog class="dialog max-w-[100cqi]" aria-labelledby="delete-title" aria-describedby="delete-detail">
+    <h3 class="text-h3" id="delete-title">Delete Orchard forever?</h3>
+    <p class="mt-2 text-body-sm text-fg-secondary" id="delete-detail">All 12 files will be lost. You can't undo this.</p>
+    <p class="field-error mt-4" role="alert" hidden>Couldn't delete Orchard. It's still in trash.</p>
+    <div class="mt-6 flex flex-wrap justify-end gap-3">
+      <button type="button" data-cancel class="btn btn-ghost" autofocus>Cancel</button>
+      <button type="button" data-confirm class="btn btn-danger">Delete forever</button>
+    </div>
+  </dialog>
+</div>`;
+const script = `${source.trim()}
+
+// Replace this delay with the permanent delete request.
+connectRemoval(document.querySelector("#removal"), async () => {
+  await new Promise(resolve => setTimeout(resolve, 650));
+});`;
+
+const inTrash = (recoverable: boolean) =>
+  `<div class="grid gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="icon-folder-fill/24 text-fg-secondary"></span>
+      <p class="text-h4">Orchard</p>
+    </div>
+    <p class="text-body-sm">Moved to trash</p>
+    ${recoverable ? `<div>${action("Restore", "btn-outline")}</div>` : ""}
+  </div>`;
+const deletion = (specific: boolean) =>
+  `<div class="surface-modal grid min-w-0 gap-3 p-4">
+    <p class="text-h4">${specific ? "Delete Orchard forever?" : "Are you sure?"}</p>
+    <p class="text-body-sm text-fg-secondary">${specific ? "All 12 files will be lost. You can’t undo this." : "This action can’t be undone."}</p>
+    <div class="mt-2 flex flex-wrap justify-end gap-3">
+      ${action("Cancel", "btn-ghost")}
+      ${action(specific ? "Delete forever" : "Delete", "btn-danger")}
+    </div>
+  </div>`;
+---
+
+<Pattern {code} {script} scenario="Delete forever">
+  Move Orchard to trash. Undo the move or confirm permanent deletion.
+  <Comparison slot="comparison" id="removal-choices" note="Match the action to whether the project can be recovered." label="Action"
+    examples={[
+      { name: "Move to trash",
+        prefer: { markup: inTrash(true), says: "Keep Restore available after the Undo message disappears." },
+        avoid: { markup: inTrash(false), says: "A status alone leaves people searching for a way to get Orchard back." } },
+      { name: "Delete forever",
+        prefer: { markup: deletion(true), says: "Name Orchard and the 12 files people will lose before they decide." },
+        avoid: { markup: deletion(false), says: "A generic warning makes it impossible to verify the project or the loss." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectRemoval } from "@/scripts/removal.js";
+  pattern("#removal", connectRemoval);
+</script>

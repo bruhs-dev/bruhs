@@ -118,6 +118,14 @@ test("icon-unknown: a size the set has no cut for fails, and says which sizes th
   assert.match(lines[1], /"icon-copy\/16": an icon is 16px as icon-copy/);
 });
 
+test("only palette fruits have display drawings", () => {
+  const out = lint({ "page.html": `<span class="icon-lychee/40 icon-copy/40 icon-longan/32"></span>` });
+  const lines = of("icon-unknown", out.stderr);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].includes("icon-copy/40"));
+  assert.ok(lines[1].includes("icon-longan/40"));
+});
+
 test("icon-unknown: real icons pass, in every size and cut, under a variant, and in a list of classes", () => {
   const out = lint({
     "page.html": `<span class="icon-copy icon-copy/20 icon-star-fill/24 hover:icon-x md:icon-magnifying-glass/24"></span>\n`,

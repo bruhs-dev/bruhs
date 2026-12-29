@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 const guide = read("AGENTS.md");
 /** The guide's files beside AGENTS.md, each a subject few pages need. */
-const SIDE = ["script", "type-details", "native-apps", "dither", "pixel-art", "voxel-art", "painterly-3d-pixel-art", "brand-assets"];
+const SIDE = ["authentication", "onboarding", "search", "file-uploads", "settings", "data-management", "destructive-actions", "script", "feedback", "type-details", "native-apps", "dither", "pixel-art", "voxel-art", "painterly-3d-pixel-art", "brand-assets"];
 const side = (name: string): string => read(`guide/${name}.md`);
 /** Everything the guide says, in one string. */
 const whole = [guide, ...SIDE.map(side)].join("\n");
@@ -269,7 +269,7 @@ test("the guide says whose drawing an icon is, and by what rules Bruhs draws its
   // The rules a reader can see in them: one weight at every size, edges on the pixel grid, flat ends.
   for (const text of ["1.5px", "16, 20 and 24", "pixel grid", "flat"]) assert.ok(whose.includes(text), `Whose drawing doesn't have ${text}`);
   const sizes = section.slice(section.indexOf("### Sizes"), section.indexOf("### Fill"));
-  assert.match(sizes, /Every drawing keeps its 1\.5px stroke/);
+  assert.match(sizes, /The standard outline stays 1\.5px wide/);
   const fill = section.slice(section.indexOf("### Fill"), section.indexOf("### Faces and fruits"));
   assert.match(fill, /43 core icons .* have matched fill cuts/);
 });
@@ -282,6 +282,7 @@ test("the guide names the faces and the fruits, and says what they lack", () => 
   // Neither has a fill cut or an SF Symbol, and the canvas module does not carry them.
   assert.match(part, /no fill cut/);
   assert.match(part, /no SF Symbol/);
+  assert.ok(part.includes('class="icon-dragonfruit/40"'));
   // A face holds at any size: the guide shows one at 40px.
   assert.ok(part.includes('<span class="icon-bruh-asleep/24 size-10 text-fg-tertiary"></span>'), "the guide doesn't show a face at 40px");
   // The compiled stylesheet holds them beside the core icons.

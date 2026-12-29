@@ -3,7 +3,7 @@
  * bracket or a backslash is a letter like any other.
  */
 
-const BREAK = /[-/.\s_:(),#]+/;
+export const BREAK = /[-/.\s_:(),#]+/;
 
 /** How well one typed word fits one string: 4 equal, 3 at its start, 2.5 a whole part, 2 the start of a part, 1 inside. */
 function fit(term: string, text: string): number {

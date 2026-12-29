@@ -1,5 +1,7 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
@@ -13,10 +15,16 @@ const CRATES = [
   ["Penang to Oslo", "Arrives Dec 24", "On time", "tone-blueberry"],
   ["Davao to Porto", "Arrives Dec 27", "On time", "tone-blueberry"],
 ] as const;
-const crates = (marked: (index: number) => boolean) =>
+const crates = (delayed: boolean, all: boolean) =>
   `<ul role="list" class="divide-y divide-hairline">${CRATES.map(
-    ([route, line, state, tone], index) =>
-      `<li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><span class="min-w-0"><span class="block text-label text-fg">${route}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${marked(index) ? `<span class="badge ${tone}">${state}</span>` : ""}</li>`,
+    ([route, line, state, tone], index) => {
+      if (!delayed && index === 1) {
+        line = "Arrives Dec 24";
+        state = "On time";
+        tone = "tone-blueberry";
+      }
+      return `<li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0"><span class="min-w-0 flex-[1_1_8rem]"><span class="block text-label text-fg">${route}</span><span class="block text-body-sm text-fg-secondary">${line}</span></span>${all || (delayed && index === 1) ? `<span class="badge ${tone} max-w-full shrink-0 whitespace-normal">${state}</span>` : ""}</li>`;
+    },
   ).join("")}</ul>`;
 
 const PEOPLE = [
@@ -39,12 +47,18 @@ const people = (marked: (index: number) => boolean) =>
       Use a <code class="code-inline">badge</code> to flag the row that needs attention.
     </Fragment>
 
-    <Section id="when-to-use-one" note="Badge only the exception. Use a column or filter when most rows have a status.">
-      <Pair
-        avoid={{ markup: crates(() => true), says: "Marking every shipment hides the delay." }}
-        prefer={{ markup: crates((index) => index === 1), says: "Flag only the delayed shipment." }}
-      />
-    </Section>
+    <Playground kind="badge" />
+
+    <Comparison id="when-to-use-one" note="Reserve badges for rows that need attention." label="Shipments"
+      examples={[
+        { name: "One delay",
+          prefer: { markup: crates(true, false), says: "One badge draws attention to the delayed shipment to Lyon." },
+          avoid: { markup: crates(true, true), says: "Marking every shipment makes the delay harder to spot." } },
+        { name: "On schedule",
+          prefer: { markup: crates(false, false), says: "Arrival dates are enough when every shipment is on schedule." },
+          avoid: { markup: crates(false, true), says: "Repeated status badges compete with the dates people came to check." } },
+      ]}
+    />
 
     <Section id="soft" note="Pair badge with any tone-* class. Toggle Outline below.">
       <Demo
@@ -124,3 +138,9 @@ const people = (marked: (index: number) => boolean) =>
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { mount } from "@/scripts/mount-playground";
+  import { badge } from "@/site/playgrounds/badge";
+  mount("badge", badge);
+</script>

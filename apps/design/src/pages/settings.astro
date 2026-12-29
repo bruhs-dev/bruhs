@@ -1,0 +1,67 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action, field } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/settings.js?raw";
+
+const code = `<form id="profile" class="@container mx-auto" novalidate>
+  <fieldset class="grid min-w-0 gap-5 @lg:grid-cols-2" disabled>
+    <div class="field">
+      <label for="profile-name">Display name</label>
+      <input class="input" id="profile-name" name="displayName" value="Mai Nguyen" required autocomplete="name" />
+      <p class="field-error" id="profile-name-error" hidden>Enter a display name.</p>
+    </div>
+    <div class="field">
+      <label for="profile-email">Email</label>
+      <input class="input" id="profile-email" type="email" name="email" value="mai@example.com" required autocomplete="email" />
+      <p class="field-error" id="profile-email-error" hidden>Enter an email address, such as mai@example.com.</p>
+    </div>
+    <label class="choice col-span-full">
+      <input class="toggle" type="checkbox" name="digest" role="switch" checked />
+      <span>Weekly summary<span class="block text-fg-secondary">Email me project updates every Monday.</span></span>
+    </label>
+  </fieldset>
+  <p class="field-error mt-4" role="alert" hidden>Couldn't save changes. Your edits are still here.</p>
+  <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
+    <p class="mr-auto text-body-sm text-fg-secondary" role="status" tabindex="-1"></p>
+    <button type="button" class="btn btn-ghost" disabled>Discard</button>
+    <button type="submit" class="btn btn-primary max-w-full whitespace-normal" disabled>Save changes</button>
+  </div>
+</form>`;
+const script = `${source.trim()}
+
+// Replace this sample save with your request. Reject on failure.
+connectSettings(document.querySelector("#profile"), async (values) => {
+  await new Promise(resolve => setTimeout(resolve, 650));
+});`;
+
+const draft = (failed: boolean, preserved: boolean) =>
+  `<div class="grid min-w-0 gap-4">
+    ${field("Display name", failed && !preserved ? "Mai Nguyen" : "Mai Le")}
+    ${failed ? '<p class="field-error">Couldn’t save changes.</p>' : preserved ? '<p class="text-body-sm text-fg-secondary">Unsaved changes</p>' : ""}
+    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-hairline pt-4">
+      ${preserved ? action("Discard", "btn-ghost") : ""}
+      ${action(failed && preserved ? "Try again" : "Save changes", "btn-primary", failed && !preserved)}
+    </div>
+  </div>`;
+---
+
+<Pattern {code} {script} scenario="Next save">
+  Edit your profile. Choose “Fail once” to retry a save without losing your changes.
+  <Comparison slot="comparison" id="unsaved-edits" note="Mai changed her display name from Mai Nguyen to Mai Le." label="Save state"
+    examples={[
+      { name: "Editing",
+        prefer: { markup: draft(false, true), says: "Show that Mai Le is still a draft and give Mai a way to discard it." },
+        avoid: { markup: draft(false, false), says: "A Save button alone leaves the status of the edit unclear." } },
+      { name: "Save failed",
+        prefer: { markup: draft(true, true), says: "Keep Mai Le in the field so Mai can retry immediately." },
+        avoid: { markup: draft(true, false), says: "Restoring the old name forces Mai to type the change again." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectSettings } from "@/scripts/settings.js";
+  pattern("#profile", connectSettings);
+</script>

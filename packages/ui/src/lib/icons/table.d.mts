@@ -18,7 +18,7 @@ export function namesOf(tables: Pick<Tables, "bruhs">): string[];
 /** Every icon that has a matched Bruhs fill cut. */
 export function fillNamesOf(tables: Pick<Tables, "bruhs">): string[];
 /** An icon's drawing at a size and cut. */
-export function drawingOf(tables: Pick<Tables, "bruhs">, name: string, size?: 16 | 20 | 24, fill?: boolean): Drawing | undefined;
+export function drawingOf(tables: Pick<Tables, "bruhs">, name: string, size?: 16 | 20 | 24 | 40, fill?: boolean): Drawing | undefined;
 /** A drawing as an SVG document, with no fill named. */
 export function svgOf(drawing: Drawing): string;
 /** An SVG document as a CSS `url()` of a data URL, for a mask. */

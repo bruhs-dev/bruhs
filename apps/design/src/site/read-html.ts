@@ -21,7 +21,10 @@ export function readHtml(root: Element | DocumentFragment): string {
       const element = node as Element;
       const name = element.localName;
       let attributes = "";
-      for (const attribute of element.attributes) attributes += attribute.value === "" ? ` ${attribute.name}` : ` ${attribute.name}="${quoted(attribute.value)}"`;
+      for (const attribute of element.attributes) {
+        if (attribute.name === "data-scroll-focus") continue;
+        attributes += attribute.value === "" ? ` ${attribute.name}` : ` ${attribute.name}="${quoted(attribute.value)}"`;
+      }
       // A template keeps what it holds apart from the page.
       const inside = name === "template" ? (element as HTMLTemplateElement).content : element;
       out += VOID.has(name) ? `<${name}${attributes} />` : `<${name}${attributes}>${readHtml(inside)}</${name}>`;

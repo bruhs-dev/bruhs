@@ -276,19 +276,6 @@
     padding-inline: 6px;
   }
 
-  .orchard-settings .choice {
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .orchard-settings .choice > .toggle {
-    margin-top: 0;
-    /* Keep the moving thumb inside its track when text size changes. */
-    overflow: clip;
-  }
-
   .orchard-setting-note {
     color: var(--role-text-secondary);
   }

@@ -17,9 +17,9 @@ const written: Record<string, Record<string, string[]>> = JSON.parse(readFileSyn
 
 /** Every drawing there is, at every size it is drawn at: a core icon, and a fill cut under its name with -fill. */
 const all = (): [name: string, size: Size, d: string][] => {
-  const each = (set: Record<string, Draw>, suffix: string) =>
-    Object.entries(set).flatMap(([name, draw]) => SIZES.map((size): [string, Size, string] => [`${name}${suffix}`, size, pathOf(draw, size)]));
-  return [...each(CORE, ""), ...each(FILL, "-fill"), ...each(FACES, ""), ...each(FRUITS, "")];
+  const each = (set: Record<string, Draw>, suffix: string, sizes = SIZES) =>
+    Object.entries(set).flatMap(([name, draw]) => sizes.map((size): [string, Size, string] => [`${name}${suffix}`, size, pathOf(draw, size)]));
+  return [...each(CORE, ""), ...each(FILL, "-fill"), ...each(FACES, ""), ...each(FRUITS, "", [...SIZES, 40])];
 };
 
 /** The twelve the trial drew, under the names the core list has for them. */
@@ -152,13 +152,18 @@ describe("Bruhs' own drawings", () => {
       "skip-back-fill": [2, 0], "skip-forward-fill": [2, 0], "sparkle-fill": [1, 0], "speaker-high-fill": [3, 0], "squares-four-fill": [4, 0], "star-fill": [1, 0], "stop-fill": [1, 0],
       "sun-fill": [9, 0], "tag-fill": [1, 1], "trash-fill": [1, 3], "user-fill": [2, 0], "warning-fill": [1, 2], "warning-circle-fill": [1, 2], "x-circle-fill": [1, 1],
       bruh: [1, 3], "bruh-happy": [1, 3], "bruh-sad": [1, 3], "bruh-surprised": [1, 3], "bruh-wink": [1, 3], "bruh-asleep": [1, 3], "bruh-dead": [1, 3],
-      lychee: [1, 1], persimmon: [1, 1], durian: [1, 1], pandan: [1, 0], blueberry: [4, 1], mangosteen: [6, 1], dragonfruit: [1, 1], rambutan: [1, 1], longan: [2, 3],
+      lychee: [6, 1], persimmon: [1, 1], durian: [4, 1], pandan: [2, 1], blueberry: [4, 1], mangosteen: [6, 1], dragonfruit: [5, 1], rambutan: [3, 1], longan: [2, 3],
+    };
+    // Additional seeds, thorns and highlights belong only to the palette headings.
+    const DISPLAY: typeof SHAPES = {
+      lychee: [10, 1], persimmon: [2, 1], durian: [11, 1], pandan: [2, 1], blueberry: [5, 2],
+      mangosteen: [6, 1], dragonfruit: [13, 1], rambutan: [5, 1], longan: [2, 3],
     };
     const drawn = new Set<string>();
     for (const [name, size, d] of all()) {
       drawn.add(name);
       assert.ok(name in SHAPES, `${name} has no shape to hold it to`);
-      assert.deepEqual(shapeOf(d, size), SHAPES[name], `${name} at ${size}: its pieces and hollows`);
+      assert.deepEqual(shapeOf(d, size), size === 40 ? DISPLAY[name] : SHAPES[name], `${name} at ${size}: its pieces and hollows`);
     }
     assert.deepEqual([...drawn].sort(), Object.keys(SHAPES).sort());
     // A cut wound as ink fills its hollow, and the count sees it: the glass of a magnifying glass, wound the wrong way.
@@ -412,20 +417,20 @@ describe("the icons no library has", () => {
     }
   });
 
-  test("a fruit is an outline: its ink closes a hollow, all but the pandan's three blades", () => {
-    // Filled in, a fruit would be a blob of ink with no hollow. A blade 3px wide has no room for one.
+  test("every fruit outline encloses a hollow, including the pandan knot", () => {
+    // Keep the counters open even at toolbar scale.
     for (const name of FRUIT_NAMES) {
       for (const size of SIZES) {
         const [pieces, hollows] = shapeOf(pathOf(FRUITS[name], size), size);
         assert.ok(pieces >= 1);
-        assert.equal(hollows >= 1, name !== "pandan", `${name} at ${size} closes ${hollows} hollows`);
+        assert.ok(hollows >= 1, `${name} at ${size} closes ${hollows} hollows`);
       }
     }
   });
 
   test("each is a class like any icon, at each size", () => {
-    const css = compile("icon-bruh icon-bruh-dead/24 icon-lychee icon-longan/20");
-    for (const [name, size] of [["bruh", 16], ["bruh-dead", 24], ["lychee", 16], ["longan", 20]] as const) {
+    const css = compile("icon-bruh icon-bruh-dead/24 icon-lychee icon-longan/20 icon-pandan/40");
+    for (const [name, size] of [["bruh", 16], ["bruh-dead", 24], ["lychee", 16], ["longan", 20], ["pandan", 40]] as const) {
       const drawing = drawingOf(tables, name, size);
       assert.ok(drawing);
       assert.ok(css.includes(`mask: ${dataUrl(svgOf(drawing))} center / 100% 100% no-repeat;`), `icon-${name} at ${size}`);
@@ -444,8 +449,8 @@ describe("the icons no library has", () => {
   test("the compiled stylesheet holds all sixteen at the three sizes, beside the core icons", () => {
     const bundle = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
-    // 131 core icons and these sixteen, each at three sizes, and no fill cut.
+    for (const name of FRUIT_NAMES) assert.ok(bundle.includes(`.icon-${name}\\/40{`), `the bundle has no icon-${name}/40`);
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.length, 441);
+    assert.equal(classes.length, 450);
   });
 });

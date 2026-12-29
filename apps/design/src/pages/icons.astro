@@ -17,6 +17,7 @@ const forms = [
   { written: "icon-copy", what: "16px", use: "For app interfaces, and beside small text." },
   { written: "icon-copy/20", what: "20px", use: "For navigation and marketing pages." },
   { written: "icon-copy/24", what: "24px", use: "For feature rows and empty states." },
+  { written: "icon-dragonfruit/40", what: "40px", use: "For the nine fruits in palette headings." },
   { written: "icon-lock-fill", what: "The fill cut, at any size", use: "For a selected state, beside the outline." },
 ];
 
@@ -134,7 +135,7 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
             {
               forms.map((form) => (
                 <li class="flex min-w-0 flex-wrap items-center gap-3.5">
-                  <span class="grid size-7 shrink-0 place-items-center text-accent"><span class={form.written}></span></span>
+                  <span class="grid size-10 shrink-0 place-items-center text-accent"><span class={form.written}></span></span>
                   <div class="min-w-0 flex-1 basis-36 wrap-anywhere">
                     <p class="flex flex-wrap items-baseline gap-x-2.5 text-label text-fg"><code class="code-inline whitespace-normal">{form.written}</code><span class="text-fg-secondary">{form.what}</span></p>
                     <p class="text-body-sm text-fg-secondary">{form.use}</p>

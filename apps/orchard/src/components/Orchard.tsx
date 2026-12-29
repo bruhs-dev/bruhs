@@ -752,10 +752,10 @@ export default function Orchard({ inks }: Props) {
                   <p className="orchard-setting-note">{tapDescription}</p>
                 </div>
                 <div>
-                  <label className="choice">
+                  <label className="choice w-full flex-wrap items-center justify-between">
                     Auto-peg
                     <input
-                      className="toggle"
+                      className="toggle mt-0 overflow-clip"
                       type="checkbox"
                       role="switch"
                       checked={autoMark}
@@ -766,10 +766,10 @@ export default function Orchard({ inks }: Props) {
                   <p className="orchard-setting-note" id="auto-peg-note">Mark tiles a new Bruh rules out.</p>
                 </div>
                 <div>
-                  <label className="choice">
+                  <label className="choice w-full flex-wrap items-center justify-between">
                     Show fruit guide
                     <input
-                      className="toggle"
+                      className="toggle mt-0 overflow-clip"
                       type="checkbox"
                       role="switch"
                       checked={showFruitGuide}
@@ -779,10 +779,10 @@ export default function Orchard({ inks }: Props) {
                   </label>
                   <p className="orchard-setting-note" id="fruit-guide-note">Select a fruit below the board to highlight its patch.</p>
                 </div>
-                <label className="choice">
+                <label className="choice w-full flex-wrap items-center justify-between">
                   Sound
                   <input
-                    className="toggle"
+                    className="toggle mt-0 overflow-clip"
                     type="checkbox"
                     role="switch"
                     checked={soundOn}

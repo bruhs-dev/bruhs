@@ -1,0 +1,14 @@
+---
+import { pageAt } from "@/site/pages";
+import { relatedExamples } from "@/site/related";
+
+const page = pageAt(Astro.url.pathname);
+const pattern = page.kind === "pattern";
+const title = pattern ? "Component playgrounds" : "See it in use";
+const links = relatedExamples(page);
+---
+
+<nav aria-label={title} data-related-examples class="mt-3 flex flex-wrap items-center gap-x-5 text-label-sm wrap-anywhere">
+  <span class="text-fg-secondary">{title}</span>
+  {links.map(({ href, target }) => <a class="link inline-flex min-h-11 min-w-11 items-center" href={href}>{target.name}</a>)}
+</nav>

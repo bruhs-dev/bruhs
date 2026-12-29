@@ -35,7 +35,7 @@ export function fillNamesOf(tables) {
  * An icon's drawing at a size and cut. Undefined when no drawing exists at that size or cut.
  * @param {Pick<Tables, "bruhs">} tables
  * @param {string} name
- * @param {16 | 20 | 24} [size]
+ * @param {16 | 20 | 24 | 40} [size]
  * @param {boolean} [fill]
  * @returns {Drawing | undefined}
  */

@@ -54,7 +54,7 @@ test("each demo offers appearance on demand and omits unused control rows", { sk
     for (const { strip, picks, switches, play } of strips) {
       assert.match(strip, /data-demo-appearance hidden/);
       assert.match(strip, /data-demo-appearance-toggle data-needs-script[^>]*aria-expanded="false"/);
-      assert.equal(strip.includes("data-demo-controls"), !!(picks.length || switches.length || play));
+      assert.equal(strip.includes("data-demo-controls"), !!(picks.length || switches.length || play || strip.includes("data-playground") || strip.includes("data-account-outcome")));
     }
   }
   assert.ok(count >= 40);

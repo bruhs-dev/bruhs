@@ -77,8 +77,10 @@ describe("states", { skip }, () => {
     for (const kind of ["dialog", "sheet"]) {
       await desk.open("/surfaces");
       await put(desk, `<dialog id="over" class="${kind}" aria-label="Over"><p class="p-6">Words</p></dialog>`);
+      // Aim just inside the main column. The sidebar scrolls independently of the page.
+      const x = await desk.run('document.querySelector("[data-page-main]").getBoundingClientRect().left + 24');
       const wheel = async () => {
-        await desk.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 30, y: 300, deltaX: 0, deltaY: 400 });
+        await desk.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y: 300, deltaX: 0, deltaY: 400 });
         await desk.sleep(500);
         return desk.run('document.querySelector("[data-page-scroll]").scrollTop');
       };
@@ -147,7 +149,7 @@ describe("states", { skip }, () => {
     assert.equal((await state()).focus, "account-email");
     await type("account-email", "ada@example.com");
     await send();
-    assert.equal(await desk.run(`document.querySelector(".toaster .toast p")?.textContent`), "Account created");
+    await desk.until(`document.querySelector(".toaster .toast p")?.textContent === "Account created"`);
   });
 
   test("a slider says its number", async () => {

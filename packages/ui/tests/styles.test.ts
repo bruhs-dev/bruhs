@@ -1246,7 +1246,7 @@ describe("the compiled bundle", () => {
     for (const group of groups) for (const utility of utilities) assert.ok(group.includes(utility), `a safelist group is missing ${utility}`);
   });
 
-  test("safelists the core icons and Bruhs' own, in their three sizes, and no others", () => {
+  test("safelists all standard drawings and only the fruits at display size", () => {
     // A page on the bundle has no Tailwind to write a class when it is used, so the bundle carries the icons the apps
     // use, and the faces and the fruits, which no other library has.
     const core = Object.keys(JSON.parse(read("../lib/icons/core.json")));
@@ -1257,7 +1257,11 @@ describe("the compiled bundle", () => {
     assert.deepEqual(line[1].split(",").slice(0, core.length), core);
     assert.deepEqual(line[1].split(",").slice(core.length).toSorted(), own.toSorted());
     assert.deepEqual(line[2].split(","), ["", "/20", "/24"]);
-    assert.equal(read("bundle.css").match(/@source inline\("[^"]*icon-/g)?.length, 1, "bundle.css safelists icons in more than one place");
+    const display = read("bundle.css").match(/@source inline\("icon-\{([^}]*)\}\/40"\);/);
+    assert.ok(display, "bundle.css has no fruit display sizes");
+    const drawings = JSON.parse(read("../lib/icons/bruhs.json"));
+    assert.deepEqual(display[1].split(",").toSorted(), own.filter((name) => drawings[name]["40"]).toSorted());
+    assert.equal(read("bundle.css").match(/@source inline\("[^"]*icon-/g)?.length, 2);
   });
 
   test("is finished by taking the theme's root-path font rules out", () => {

@@ -1,0 +1,55 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action, field } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/project-search.js?raw";
+
+const code = `<div id="finder" class="mx-auto" data-bruhs="off">
+  <div class="field">
+    <label for="find-project">Find a project</label>
+    <div class="input-group">
+      <span class="icon-magnifying-glass"></span>
+      <input type="search" id="find-project" role="combobox" aria-controls="project-options" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="Search by name" disabled />
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-clear aria-label="Clear search" hidden><span class="icon-x"></span></button>
+    </div>
+  </div>
+  <p class="mt-5 text-body-sm text-fg-secondary" role="status"></p>
+  <div id="project-options" role="listbox" class="mt-2" aria-label="Projects" hidden></div>
+  <button type="button" class="btn btn-outline btn-sm mt-4 max-w-full whitespace-normal" data-recover hidden>Try again</button>
+  <div data-detail class="mt-4" hidden>
+    <h3 class="text-h3" tabindex="-1"></h3>
+    <p class="mt-1 text-body-sm text-fg-secondary"></p>
+    <button type="button" class="btn btn-outline btn-sm mt-4 max-w-full whitespace-normal">Back to search</button>
+  </div>
+</div>`;
+const script = `${source.trim()}
+
+connectSearch(document.querySelector("#finder"));`;
+
+const searchResult = (query: string, message: string, next: string) =>
+  `<div class="grid min-w-0 gap-4">
+    ${field("Find a project", query)}
+    <p class="text-body-sm">${message}</p>
+    <div>${action(next, "btn-outline")}</div>
+  </div>`;
+---
+
+<Pattern {code} {script} scenario="Results" options={["Ready", "Loading", "No matches", "Load error"]}>
+  Type “or” to find a project. Use the arrow keys and <kbd class="kbd">Enter</kbd> to open a result, or <kbd class="kbd">Esc</kbd> to close the list.
+  <Comparison slot="comparison" id="search-recovery" note="Match the next action to the reason the list is empty." label="Results"
+    examples={[
+      { name: "No matches",
+        prefer: { markup: searchResult("Orchrd", "No matching projects.", "Clear search"), says: "Keep the spelling visible and offer a way to start over." },
+        avoid: { markup: searchResult("Orchrd", "No matching projects.", "Try again"), says: "Repeating the same search won’t fix a typo." } },
+      { name: "Load error",
+        prefer: { markup: searchResult("Orchard", "Couldn’t load projects.", "Try again"), says: "Retry the request with the original query." },
+        avoid: { markup: searchResult("", "No matching projects.", "Clear search"), says: "A failed request tells us nothing about whether Orchard exists." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectSearch } from "@/scripts/project-search.js";
+  pattern("#finder", (root, _, scenario) => connectSearch(root, scenario));
+</script>

@@ -1,0 +1,41 @@
+---
+import DemoAppearance from "@/components/DemoAppearance.astro";
+
+interface Props { scenario?: string; options?: string[] }
+const { scenario, options } = Astro.props;
+---
+
+<form data-preview-tools data-pattern-controls={scenario ? "" : undefined} data-demo-controls data-needs-script
+  aria-label="Preview settings" autocomplete="off" class="border-b border-hairline bg-well wrap-anywhere">
+  <div class="flex flex-wrap items-end gap-x-3 gap-y-2 px-4 py-3 @sm/page:px-5">
+    <div class="field min-w-0 @max-sm/page:grow">
+      <label class="text-label-sm text-fg-secondary" for="preview-width">Width</label>
+      <div class="select select-sm"><select class="min-w-0" id="preview-width" name="width">
+        <option value="">Full</option>
+        <option value="560px">Tablet</option>
+        <option value="340px">Phone</option>
+      </select></div>
+    </div>
+    {scenario && <div class="field min-w-0 @max-sm/page:grow">
+      <label class="text-label-sm text-fg-secondary" for="preview-scenario">{scenario}</label>
+      <div class="select select-sm"><select class="min-w-0" id="preview-scenario" name="scenario">
+        {options?.map((label) => <option>{label}</option>)}
+      </select></div>
+    </div>}
+    <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 pointer-coarse:gap-x-3 pointer-coarse:gap-y-4">
+      <button type="button" data-demo-appearance-toggle data-needs-script aria-label="Demo appearance" title="Demo appearance" aria-expanded="false"
+        class="btn btn-ghost btn-sm btn-icon text-fg-secondary aria-expanded:bg-fill aria-expanded:text-fg">
+        <span class="icon-sun"></span>
+      </button>
+      <button type="reset" aria-label="Reset" title="Reset" class="btn btn-ghost btn-sm text-fg-secondary @max-sm/page:size-11 @max-sm/page:p-0">
+        <span class="icon-arrows-clockwise @sm/page:hidden"></span><span class="@max-sm/page:hidden">Reset</span>
+      </button>
+      <button type="button" data-preview-link title="Share preview settings without custom text or sample data"
+        class="btn btn-outline btn-sm copy-button max-w-full pl-2 whitespace-normal">
+        <span class="copy-idle"><span class="icon-link-simple"></span>Copy link</span>
+        <span class="copy-done"><span class="icon-check"></span>Copied</span>
+      </button>
+    </div>
+  </div>
+  <DemoAppearance />
+</form>

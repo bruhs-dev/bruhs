@@ -4,22 +4,35 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
+import { suggestions } from "../src/site/related.ts";
+
+test("suggestions lead with related workflows or nearby topics and skip the current page", () => {
+  for (const page of pages) {
+    const paths = suggestions(page).map(item => item.path);
+    assert.equal(new Set(paths).size, 6, page.name);
+    assert.ok(!paths.includes(page.path), page.name);
+  }
+  for (const [current, first] of [["/settings", "/forms"], ["/tables", "/data-management"], ["/colors", "/roles"], ["/", "/start"]]) {
+    assert.equal(suggestions(pageAt(current))[0].path, first);
+  }
+});
+
 const tokens = JSON.parse(readFileSync(new URL("../../../packages/ui/src/lib/tokens.json", import.meta.url), "utf8"));
 
-test("lists 34 pages with unique paths and names", () => {
-  assert.equal(pages.length, 34);
-  assert.equal(new Set(pages.map((page) => page.path)).size, 34);
-  assert.equal(new Set(pages.map((page) => page.name)).size, 34);
+test("lists 41 pages with unique paths and names", () => {
+  assert.equal(pages.length, 41);
+  assert.equal(new Set(pages.map((page) => page.path)).size, 41);
+  assert.equal(new Set(pages.map((page) => page.name)).size, 41);
   for (const page of pages) assert.match(page.path, /^\/[a-z0-9-]*$/, page.path);
 });
 
 test("keeps every address the site has today", () => {
-  const today = ["/", "/agents", "/appearance", "/badges", "/bruhs", "/buttons", "/code", "/colors", "/dither", "/elevation", "/feedback", "/forms", "/icons", "/motion", "/overlays", "/radius", "/spacing", "/surfaces", "/typography"];
+  const today = ["/", "/agents", "/appearance", "/badges", "/bruhs", "/buttons", "/code", "/colors", "/dither", "/elevation", "/feedback", "/forms", "/icons", "/motion", "/overlays", "/radius", "/authentication", "/onboarding", "/search", "/file-uploads", "/settings", "/data-management", "/destructive-actions", "/spacing", "/surfaces", "/typography"];
   for (const path of today) assert.doesNotThrow(() => pageAt(path), path);
 });
 
 test("groups run in sidebar order, then the header's pages", () => {
-  assert.deepEqual(GROUPS, ["Start", "Foundations", "Components", "Guidelines", "Brand"]);
+  assert.deepEqual(GROUPS, ["Start", "Foundations", "Components", "Patterns", "Guidelines", "Brand"]);
   const order = [...GROUPS, "Header"];
   const ranks = pages.map((page) => order.indexOf(page.group));
   assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b));

@@ -22,7 +22,7 @@ function icons() {
   if (!iconNames) {
     const tables = loadTables();
     const [names, filled] = [namesOf(tables), fillNamesOf(tables)];
-    iconNames = { plain: new Set(names), filled: new Set(filled), all: [...names, ...filled.map((name) => `${name}-fill`)] };
+    iconNames = { display: new Set(names.filter((name) => tables.bruhs[name]["40"])), plain: new Set(names), filled: new Set(filled), all: [...names, ...filled.map((name) => `${name}-fill`)] };
   }
   return iconNames;
 }
@@ -104,11 +104,12 @@ const ownIconClasses = new Set();
  * would be asked to draw.
  */
 function iconFault([whole, name, size, late], where) {
-  const { plain, filled, all } = icons();
+  const { plain, filled, all, display } = icons();
   const isIcon = (candidate) => plain.has(candidate) || (candidate.endsWith("-fill") && filled.has(candidate.slice(0, -5)));
   if (isIcon(name)) {
     if (late) return `"${whole}": the cut comes before the size: icon-${name}-fill/${size}`;
-    if (size !== undefined && size !== "20" && size !== "24") return `"${whole}": an icon is 16px as icon-${name}, or icon-${name}/20 or icon-${name}/24`;
+    if (size === "40" && display.has(name)) return undefined;
+    if (size !== undefined && size !== "20" && size !== "24") return `"${whole}": an icon is 16px as icon-${name}, or icon-${name}/20 or icon-${name}/24${display.has(name) ? ` or icon-${name}/40` : ""}`;
     return undefined;
   }
   // An icon that is Bruhs' alone, asked for in a cut it was never drawn in. Tailwind would write nothing for it.

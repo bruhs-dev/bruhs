@@ -1,7 +1,7 @@
 /**
  * What a demo needs to respond, each of which is an app's to do: a segmented control that flips its pressed item, a
- * menu whose pressed row becomes the choice made, a sidebar whose mark follows a press, a table that sorts and lets a row be chosen, a slider that says its number, a form
- * that says what is wrong, and the calls that make a toast. Nothing here is part of a class, and nothing here is what the theme's script does.
+ * menu whose pressed row becomes the choice made, a sidebar whose mark follows a press, a slider that says its number,
+ * and the calls that make a toast. Nothing here is part of a class, and nothing here is what the theme's script does.
  */
 import { toast } from "@bruhs/theme/script";
 
@@ -59,28 +59,6 @@ document.addEventListener("click", (event) => {
   }
 });
 
-/** A heading that sorts. The page reorders the rows and says which way, as an app would: the class only draws the arrow. */
-document.addEventListener("click", (event) => {
-  const heading = event.target instanceof Element ? event.target.closest<HTMLTableCellElement>("[data-demo-preview] table.table th[aria-sort]") : null;
-  const table = heading?.closest("table");
-  const body = table?.tBodies[0];
-  if (!heading || !table || !body || !(event.target as Element).closest("button")) return;
-  const way = heading.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
-  for (const other of table.querySelectorAll("th[aria-sort]")) other.setAttribute("aria-sort", other === heading ? way : "none");
-  /** A cell that starts with a number sorts by it: every size here is in one unit. */
-  const key = (row: HTMLTableRowElement): number | string => {
-    const text = row.cells[heading.cellIndex]?.textContent?.trim() ?? "";
-    const number = Number.parseFloat(text.replace(/,/g, ""));
-    return Number.isNaN(number) ? text : number;
-  };
-  const rows = [...body.rows].sort((a, b) => {
-    const [first, second] = [key(a), key(b)];
-    const order = typeof first === "number" && typeof second === "number" ? first - second : String(first).localeCompare(String(second));
-    return way === "ascending" ? order : -order;
-  });
-  body.append(...rows);
-});
-
 /** Keep the parent in sync when just some folders are chosen. */
 document.addEventListener("change", (event) => {
   const folders = event.target instanceof HTMLInputElement ? event.target.closest("[data-demo-preview] #folders") : null;
@@ -94,43 +72,9 @@ document.addEventListener("change", (event) => {
   all.toggleAttribute("data-indeterminate", !all.checked && items.some((item) => item.checked));
 });
 
-/** A box that chooses its row. */
-document.addEventListener("change", (event) => {
-  const box = event.target instanceof HTMLInputElement && event.target.type === "checkbox" ? event.target : null;
-  box?.closest("[data-demo-preview] table.table tbody tr")?.setAttribute("aria-selected", String(box.checked));
-});
-
 /** A slider's number, beside its label. */
 document.addEventListener("input", (event) => {
   const slider = event.target instanceof HTMLInputElement && event.target.matches(`${LIVE} .range`) ? event.target : null;
   const number = slider && document.querySelector<HTMLOutputElement>(`output[for="${slider.id}"]`);
   if (number) number.value = `${slider.value}%`;
-});
-
-/** The form of the Forms page, as its printed script says. Shows or clears the message under a field. */
-function check(field: HTMLInputElement): boolean {
-  const error = document.getElementById(`${field.id}-error`);
-  const wrong = !field.checkValidity();
-  if (!error) return !wrong;
-  error.hidden = !wrong;
-  if (wrong) {
-    field.setAttribute("aria-invalid", "true");
-    field.setAttribute("aria-describedby", error.id);
-  } else {
-    field.removeAttribute("aria-invalid");
-    field.removeAttribute("aria-describedby");
-  }
-  return !wrong;
-}
-document.addEventListener("submit", (event) => {
-  const form = event.target instanceof HTMLFormElement && event.target.matches("[data-demo-preview] form[novalidate]") ? event.target : null;
-  if (!form) return;
-  event.preventDefault();
-  const wrong = [...form.querySelectorAll<HTMLInputElement>("[required]")].filter((field) => !check(field));
-  if (wrong.length) wrong[0].focus();
-  else toast("Account created", { tone: "tone-normal", icon: "icon-check" });
-  // On the way down: the site's router listens on the document too, and would open the form's address as a page.
-}, true);
-document.addEventListener("input", (event) => {
-  if (event.target instanceof HTMLInputElement && event.target.matches('[data-demo-preview] form[novalidate] [aria-invalid="true"]')) check(event.target);
 });

@@ -257,6 +257,7 @@ function loadInventory() {
       paths16: entry["16"],
       paths20: entry["20"],
       paths24: entry["24"],
+      paths40: entry["40"],
     });
     if (entry["fill-16"] && entry["fill-24"]) {
       items.push({
@@ -292,9 +293,10 @@ function renderSheetSvg(cards, title, mode = "standard") {
       const x = pad + col * (cardW + gap);
       const y = pad + headerH + row * (cardH + gap);
 
-      const p24 = card.paths24.map((d) => `<path d="${d}" fill="#f5f0e8"/>`).join("");
-      const p20 = card.paths20.map((d) => `<path d="${d}" fill="#f5f0e8"/>`).join("");
-      const p16 = card.paths16.map((d) => `<path d="${d}" fill="#f5f0e8"/>`).join("");
+      const paths = (drawing) => drawing.map((d) => `<path d="${d}" fill="#f5f0e8"/>`).join("");
+      const p24 = paths(card.paths24);
+      const p20 = paths(card.paths20);
+      const p16 = paths(card.paths16);
 
       if (tiny) {
         // Real toolbar-scale stress test: ONLY 16px and 20px (no 72px safety net).
@@ -315,7 +317,7 @@ function renderSheetSvg(cards, title, mode = "standard") {
   </g>`;
       }
 
-      // Large 72px (3x of 24), true 24px, true 16px — monochrome on warm dark card
+      // Large 72px (display cut when available), true 24px, true 16px — monochrome on warm dark card
       const largeX = x + 22;
       const largeY = y + 48;
       const medX = x + 128;
@@ -328,7 +330,7 @@ function renderSheetSvg(cards, title, mode = "standard") {
     <rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="12" fill="#231f1a" stroke="#3c362e" stroke-width="1"/>
     <text x="${x + 14}" y="${y + 24}" fill="#d6cdc0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">${card.code}</text>
     <rect x="${largeX - 4}" y="${largeY - 4}" width="80" height="80" rx="8" fill="#181512" stroke="#2f2a24" stroke-width="1"/>
-    <g transform="translate(${largeX},${largeY}) scale(3)">${p24}</g>
+    <g transform="translate(${largeX},${largeY}) scale(${card.paths40 ? 72 / 40 : 3})">${card.paths40 ? paths(card.paths40) : p24}</g>
     <rect x="${medX - 8}" y="${medY - 8}" width="40" height="40" rx="6" fill="#181512" stroke="#2f2a24" stroke-width="1"/>
     <g transform="translate(${medX},${medY})">${p24}</g>
     <rect x="${smallX - 8}" y="${smallY - 8}" width="32" height="32" rx="6" fill="#181512" stroke="#2f2a24" stroke-width="1"/>

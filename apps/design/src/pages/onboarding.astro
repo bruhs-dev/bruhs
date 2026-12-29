@@ -1,0 +1,82 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action, field } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/onboarding.js?raw";
+
+const code = `<form id="setup" class="mx-auto" novalidate>
+  <div class="field">
+    <label for="setup-progress">Step 1 of 3</label>
+    <progress id="setup-progress" class="progress" max="3" value="1"></progress>
+  </div>
+  <h3 class="mt-6 text-h3" tabindex="-1">Name your workspace</h3>
+  <fieldset class="mt-4 min-w-0" disabled>
+    <div class="field" data-step>
+      <label for="workspace-name">Workspace name</label>
+      <input id="workspace-name" class="input" name="workspace" placeholder="Orchard Studio" maxlength="60" required />
+      <p id="workspace-error" class="field-error" hidden>Enter a workspace name.</p>
+    </div>
+    <div class="grid gap-4" data-step hidden>
+      <div class="field">
+        <label for="workspace-layout">Default view</label>
+        <div class="select"><select id="workspace-layout" name="layout" class="min-w-0">
+          <option>List</option>
+          <option>Board</option>
+        </select></div>
+      </div>
+      <label class="choice"><input type="checkbox" class="checkbox" name="examples" checked />Include sample projects</label>
+    </div>
+    <dl class="grid gap-3 text-body-sm" data-step hidden>
+      <div><dt class="text-fg-secondary">Workspace</dt><dd></dd></div>
+      <div><dt class="text-fg-secondary">Default view</dt><dd></dd></div>
+      <div><dt class="text-fg-secondary">Sample projects</dt><dd></dd></div>
+    </dl>
+  </fieldset>
+  <p class="field-error mt-4" role="alert" hidden>Couldn't create the workspace. Your choices are still here.</p>
+  <div class="mt-6 flex flex-wrap justify-end gap-3">
+    <button class="btn btn-ghost" type="button" hidden>Back</button>
+    <button class="btn btn-primary max-w-full whitespace-normal" type="submit" disabled>Continue</button>
+  </div>
+</form>`;
+const script = `${source.trim()}
+
+// Replace the delay with a request that creates the workspace.
+connectSetup(document.querySelector("#setup"), async (values) => {
+  await new Promise(resolve => setTimeout(resolve, 650));
+});`;
+
+const setupStep = (review: boolean, guided: boolean) =>
+  `<div class="grid min-w-0 gap-4">
+    ${guided ? `<div class="grid gap-2">
+      <span class="text-label-sm text-fg-secondary">Step ${review ? 3 : 2} of 3</span>
+      <progress class="progress" max="3" value="${review ? 3 : 2}"></progress>
+    </div>` : ""}
+    ${review ? `<p class="text-h4">${guided ? "Review workspace" : "Almost there"}</p>
+      ${guided ? '<dl class="grid gap-2 text-body-sm"><div><dt class="text-fg-secondary">Workspace</dt><dd>Orchard Studio</dd></div><div><dt class="text-fg-secondary">Default view</dt><dd>Board</dd></div></dl>' : ""}`
+      : field("Default view", "Board")}
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      ${guided ? action("Back", "btn-ghost") : ""}
+      ${action(review && guided ? "Create workspace" : "Continue")}
+    </div>
+  </div>`;
+---
+
+<Pattern {code} {script} scenario="Creation">
+  Set up a workspace in three steps. Go back to change a choice before creating it.
+  <Comparison slot="comparison" id="step-progress" note="Show how far people have come and what the next action will do." label="Step"
+    examples={[
+      { name: "Preferences",
+        prefer: { markup: setupStep(false, true), says: "Step 2 of 3 sets expectations. Back lets people revise the workspace name." },
+        avoid: { markup: setupStep(false, false), says: "Continue alone gives no sense of how much setup remains." } },
+      { name: "Review",
+        prefer: { markup: setupStep(true, true), says: "Show the choices and name the action that creates the workspace." },
+        avoid: { markup: setupStep(true, false), says: "Continue hides the fact that this click creates a workspace." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectSetup } from "@/scripts/onboarding.js";
+  pattern("#setup", connectSetup);
+</script>

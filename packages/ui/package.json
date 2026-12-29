@@ -54,6 +54,7 @@
     "./brand/card": "./src/lib/brand-card.ts",
     "./lint-native": "./scripts/lib/lint-native.mjs",
     "./dither": "./src/lib/dither.ts",
+    "./feedback": "./src/lib/feedback.ts",
     "./oklch": "./src/lib/oklch.ts",
     "./semantic": "./src/lib/semantic.ts",
     "./tokens.json": "./src/lib/tokens.json",
@@ -118,6 +119,10 @@
       "./dither": {
         "types": "./dist/tokens/src/lib/dither.d.ts",
         "default": "./dist/tokens/src/lib/dither.js"
+      },
+      "./feedback": {
+        "types": "./dist/tokens/src/lib/feedback.d.ts",
+        "default": "./dist/tokens/src/lib/feedback.js"
       },
       "./oklch": {
         "types": "./dist/tokens/src/lib/oklch.d.ts",

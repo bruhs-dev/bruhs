@@ -171,11 +171,12 @@ describe("a class for an icon", () => {
     iconPlugin(custom)({ matchUtilities: (utilities: never, options: never) => calls.push({ utilities, options }) });
     assert.equal(calls.length, 1);
     const [{ utilities, options }] = calls;
-    assert.deepEqual(options.modifiers, { 20: "20", 24: "24" });
+    assert.deepEqual(options.modifiers, { 20: "20", 24: "24", 40: "40" });
     assert.ok("bruh" in options.values && "copy" in options.values && !("copy-fill" in options.values));
     assert.ok(!("bruh-fill" in options.values) && "bruh-two-fill" in options.values);
     assert.ok(String(utilities.icon("bruh-two-fill", { modifier: null }).mask).includes("M2 2h12v12H2z"));
     assert.equal(utilities.icon("copy", { modifier: null }).mask, `${dataUrl(svgOf({ box: 16, paths: ["M1 1h14v14H1z"] }))} center / 100% 100% no-repeat`);
+    assert.deepEqual(utilities.icon("copy", { modifier: "40" }), {});
     assert.deepEqual(utilities.icon("copy", { modifier: "20" }), {});
     assert.ok(String(utilities.icon("bruh", { modifier: "20" }).mask).includes("M0 0h20v20H0z"));
     assert.deepEqual(utilities.icon("bruh", { modifier: "24" }), {});

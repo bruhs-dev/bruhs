@@ -89,11 +89,11 @@ describe("a demo's code, read back from the demo", { skip }, () => {
 
   test("code stays folded while controls change and Copy HTML uses the current example", async () => {
     await open("/buttons");
-    const demo = 'document.querySelector("[data-demo]")';
+    const demo = `document.querySelector('section[aria-labelledby="tones-name"] [data-demo]')`;
     const fold = `${demo}.querySelector("details")`;
     assert.equal(await desk.run(`${fold}.open`), false);
     await desk.click('[data-value="btn-sm"]');
-    await desk.click("[data-demo-copy]");
+    await desk.click('section[aria-labelledby="tones-name"] [data-demo-copy]');
     const code = await desk.run(PRINTED(demo));
     assert.match(code, /btn-sm/);
     assert.equal(await desk.run("window.__copied.at(-1)"), code);

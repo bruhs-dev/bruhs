@@ -14,7 +14,7 @@ import { loadTables } from "./load.mjs";
 import { dataUrl, drawingOf, fillNamesOf, namesOf, svgOf } from "./table.mjs";
 
 /** Each size an icon comes in, as CSS writes it. */
-const SIZES = { 16: "1rem", 20: "1.25rem", 24: "1.5rem" };
+const SIZES = { 16: "1rem", 20: "1.25rem", 24: "1.5rem", 40: "2.5rem" };
 
 /**
  * The plugin for a set of tables.
@@ -51,7 +51,7 @@ export function iconPlugin(tables) {
           };
         },
       },
-      { values, modifiers: { 20: "20", 24: "24" } },
+      { values, modifiers: { 20: "20", 24: "24", 40: "40" } },
     );
   };
 }

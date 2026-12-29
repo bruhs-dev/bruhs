@@ -1,6 +1,6 @@
 /**
  * Search. The index is one file, fetched the first time someone reaches for search and then kept. Matching runs
- * here, on every key. Enter copies a token, a class or an icon in the chosen format, and opens a page or a section;
+ * here, on every key. Enter copies a token, a class or an icon in the chosen format, and opens a page, section or example;
  * Command Enter opens the page a token, a class or an icon is on. Right lists what else a row can do: each format it
  * copies in, and its page. Nothing typed is ever turned into markup.
  *
@@ -13,28 +13,32 @@ import { copy } from "@bruhs/theme/script";
 import { chosenFormat } from "@/scripts/copy";
 import { drawFound } from "@/scripts/icon-drawings";
 import { onPage } from "@/scripts/page";
-import { copyMessage, FORMAT_LABELS, type FormatId, FORMATS, pick } from "@/site/formats";
-import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
+import { copyMessage, FORMAT_LABELS, type FormatId, pick } from "@/site/formats";
+import { clearHistory, pageSuggestions, rememberQuery, type PaletteGroup, type Recent } from "@/scripts/search-history";
+import type { Scope } from "@/site/search-scopes";
+import type { SearchRecord } from "@/site/search-index";
 
-const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", icon: "Icons", section: "Sections", page: "Pages" };
 // The theme supplies a minimum row height for both a mouse and a finger.
-const row = "menu-item py-0 text-code @max-xs:flex-wrap @max-xs:py-1 @max-xs:gap-y-0";
+const row = "menu-item text-code @max-xs:flex-wrap @max-xs:py-1 @max-xs:gap-y-0";
 
-let index: Promise<SearchRecord[]> | undefined;
-let records: SearchRecord[] | undefined;
-let shown: SearchRecord[] = [];
+let index: Promise<void> | undefined;
+let loaded: { tools: typeof import("./search-results"); records: SearchRecord[] } | undefined;
+type Row = SearchRecord | Recent;
+let shown: Row[] = [];
+let scope: Scope = "All";
+let suggestions: ReturnType<typeof pageSuggestions>;
 
 /** The index, fetched once. A failure is forgotten, so the next try fetches again. */
-function load(): Promise<SearchRecord[]> {
-  index ??= fetch("/search.json")
-    .then((response) => {
+function load(): Promise<void> {
+  index ??= Promise.all([
+    import("./search-results"),
+    fetch("/search.json").then(response => {
       if (!response.ok) throw new Error(String(response.status));
       return response.json() as Promise<SearchRecord[]>;
-    })
-    .then((loaded) => {
-      records = loaded;
-      return loaded;
-    });
+    }),
+  ]).then(([tools, records]) => {
+    loaded = { tools, records };
+  });
   index.catch(() => {
     index = undefined;
   });
@@ -48,30 +52,6 @@ const copies = (record: SearchRecord): string | null => (record.c ? pick(record.
 function mark(name: string): Node {
   const found = part<HTMLTemplateElement>("marks")?.content.querySelector(`[data-mark="${name}"]`);
   return found ? found.cloneNode(true) : document.createTextNode("");
-}
-
-/** A name with the letters that matched in the accent: text nodes and spans, never markup from what was typed. */
-function highlighted(name: string, query: string): DocumentFragment {
-  const lowered = name.toLowerCase();
-  const hit = new Array<boolean>(name.length).fill(false);
-  for (const term of query.toLowerCase().split(/\s+/).filter(Boolean)) {
-    const at = lowered.indexOf(term);
-    if (at >= 0) hit.fill(true, at, at + term.length);
-  }
-  const out = document.createDocumentFragment();
-  for (let i = 0; i < name.length; ) {
-    let end = i;
-    while (end < name.length && hit[end] === hit[i]) end += 1;
-    const text = name.slice(i, end);
-    if (hit[i]) {
-      const span = document.createElement("span");
-      span.className = "text-accent";
-      span.textContent = text;
-      out.append(span);
-    } else out.append(text);
-    i = end;
-  }
-  return out;
 }
 
 function status(message: string, retry = false): void {
@@ -89,7 +69,7 @@ function status(message: string, retry = false): void {
 
 /** The row the theme's script has marked, and the record a row stands for. */
 const marked = (): HTMLElement | null => part("results")?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ?? null;
-const recordOf = (option: Element | null): SearchRecord | undefined => (option instanceof HTMLElement ? shown[Number(option.dataset.at)] : undefined);
+const recordOf = (option: Element | null): Row | undefined => (option instanceof HTMLElement ? shown[Number(option.dataset.at)] : undefined);
 
 /**
  * Says, on the rows and in the line of keys, what Enter does. Every row says where it leads. The marked one says what
@@ -107,18 +87,18 @@ function say(): void {
     else {
       const does = document.createElement("span");
       does.className = "ml-3 text-fg";
-      does.textContent = "Open";
+      does.textContent = record.k === "recent" ? "Search" : "Open";
       side.replaceChildren(record.h, does);
     }
   }
   const record = recordOf(chosen);
   const enter = part("enter");
-  if (enter) enter.textContent = record?.c ? "Copy" : "Open";
+  if (enter) enter.textContent = record?.c ? "Copy" : record?.k === "recent" ? "Search" : "Open";
   const hint = part("actions-hint");
   if (hint) hint.hidden = !record?.c || !("popover" in HTMLElement.prototype);
 }
 
-function render(groups: SearchGroup[], query: string): void {
+function render(groups: PaletteGroup[], query: string): void {
   const list = part("results");
   if (!list) return;
   shown = groups.flatMap((group) => group.results);
@@ -129,23 +109,25 @@ function render(groups: SearchGroup[], query: string): void {
   for (const group of groups) {
     const heading = document.createElement("p");
     heading.className = "palette-heading";
-    if (!query) heading.classList.add("@max-xs:hidden");
     heading.setAttribute("role", "presentation");
-    const count = document.createElement("span");
-    count.className = "tabular-nums";
-    // A group holds its best few. When more matched, the count says so.
-    count.textContent = group.total > group.results.length ? `${group.results.length} of ${group.total}` : String(group.total);
-    heading.append(query ? TITLES[group.kind] : "Suggested pages", count);
+    heading.textContent = group.title;
+    if (group.total !== undefined) {
+      const count = document.createElement("span");
+      count.className = "tabular-nums";
+      count.textContent = group.total > group.results.length ? `${group.results.length} of ${group.total}` : String(group.total);
+      heading.append(count);
+    }
     built.push(heading);
     for (const record of group.results) {
       const option = document.createElement("div");
       option.id = `search-option-${at}`;
-      option.className = row;
+      option.className = row + (record.k === "example" ? " py-1" : " py-0");
       option.setAttribute("role", "option");
       // The first row is the marked one. The theme's script moves the mark from there.
       option.setAttribute("aria-selected", String(at === 0));
       option.dataset.at = String(at);
       // A row that copies says "Copied" for a moment before the search closes itself, so a press leaves it open.
+      if (record.k === "recent") option.dataset.keepOpen = "";
       if (record.c) {
         option.setAttribute("data-keep-open", "");
         option.dataset.actions = "search-actions";
@@ -163,13 +145,18 @@ function render(groups: SearchGroup[], query: string): void {
       const picture = record.k === "icon" ? lead.querySelector<HTMLElement>("[data-draw]") : null;
       if (picture) picture.dataset.iconDrawing = record.n;
       const name = document.createElement("span");
-      name.className = "min-w-0 flex-1 wrap-anywhere @xs:truncate";
-      name.append(highlighted(record.n, query));
+      name.className = "min-w-0 flex-1 wrap-anywhere";
+      name.append(query && loaded ? loaded.tools.highlighted(record.n, query) : record.n);
       const side = document.createElement("span");
-      side.className = "ml-auto shrink-0 pl-3 text-label-sm text-fg-secondary @xs:max-w-1/2 @xs:truncate @max-xs:order-last @max-xs:w-full @max-xs:pl-0 @max-xs:wrap-anywhere";
+      side.className = "ml-auto shrink-0 pl-3 text-label-sm text-fg-secondary @xs:max-w-1/2 @max-xs:order-last @max-xs:w-full @max-xs:pl-0 @max-xs:wrap-anywhere";
       side.dataset.side = "";
+      // The last words often distinguish tasks. Let their names and destinations wrap on a phone.
+      if (record.k !== "example" && record.k !== "recent" && record.k !== "page") {
+        name.classList.add("@xs:truncate");
+        side.classList.add("@xs:truncate");
+      }
       // Suggested pages all open. In a narrow list, give the page name the whole row.
-      if (!query) {
+      if (!query && record.k === "page") {
         lead.classList.add("@max-xs:hidden");
         side.classList.add("@max-xs:hidden");
       }
@@ -190,22 +177,42 @@ function render(groups: SearchGroup[], query: string): void {
   say();
 }
 
+function setScope(next: Scope): void {
+  scope = next;
+  part<HTMLSelectElement>("filter")!.value = scope;
+  for (const button of document.querySelectorAll<HTMLElement>("[data-search-scope]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.searchScope === scope));
+  }
+}
+
+function chooseScope(next: Scope): void {
+  setScope(next);
+  part("input")?.focus({ preventScroll: true });
+  update();
+}
+
 function update(): void {
   const field = part<HTMLInputElement>("input");
   if (!field) return;
   const query = field.value.trim();
   const format = part("format");
   if (format) format.textContent = FORMAT_LABELS[chosenFormat()];
-  if (!query) {
-    const results: SearchRecord[] = JSON.parse(part("results")?.dataset.suggestions ?? "[]");
-    render([{ kind: "page", results, total: results.length }], "");
+  const clear = part("clear")!;
+  clear.hidden = true;
+  const said = part("said")!;
+  said.textContent = "";
+  if (!query && scope !== "Tokens" && scope !== "Icons") {
+    const groups = suggestions(scope);
+    clear.hidden = groups.length === 1;
+    render(groups, "");
     return status("");
   }
-  if (!records) {
+  if (!loaded) {
     render([], "");
     status("Loading");
-    // A late response must not replace the selection after the field was cleared or the page changed.
-    const current = () => field.isConnected && field.value.trim() === query;
+    // A late response must not replace the selection after the field, filter or page changed.
+    const requested = scope;
+    const current = () => field.isConnected && field.value.trim() === query && requested === scope;
     load().then(
       () => {
         if (current()) update();
@@ -216,9 +223,11 @@ function update(): void {
     );
     return;
   }
-  const groups = search(records, query);
+  const groups = loaded.tools.results(loaded.records, query, scope);
   render(groups, query);
-  status(groups.length ? "" : `Nothing matches ${query.slice(0, 60)}.`);
+  const total = groups.reduce((sum, group) => sum + (group.total ?? group.results.length), 0);
+  if (total) said.textContent = `${total} ${total === 1 ? "result" : "results"}`;
+  status(total ? "" : `Nothing matches ${query.slice(0, 60)}${scope === "All" ? "" : " in " + scope}.`);
 }
 
 function close(): void {
@@ -235,6 +244,7 @@ function opened(): void {
   void load().catch(() => undefined);
   const field = part<HTMLInputElement>("input");
   if (field) field.value = "";
+  setScope("All");
   // Emptied, so that copying the same thing again is said again.
   const said = part("said");
   if (said) said.textContent = "";
@@ -247,55 +257,37 @@ function watch(): void {
   const dialog = part<HTMLDialogElement>("dialog");
   if (!dialog || watched.has(dialog)) return;
   watched.add(dialog);
+  suggestions = pageSuggestions(part("results")!);
+  const filter = part<HTMLSelectElement>("filter")!;
+  // The palette normally uses these keys to move between rows. The native picker needs them too.
+  filter.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") event.stopPropagation();
+  });
+  filter.addEventListener("change", () => chooseScope(filter.value as Scope));
   new MutationObserver(() => {
     if (dialog.open) opened();
   }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
 }
 
-/** Fills the menu for the row it is about to open on: the format Enter copies in first, the others, then its page. */
-function fill(menu: HTMLElement, record: SearchRecord): void {
-  const held = record.c;
-  if (!held) return;
-  const first = pick(held, chosenFormat()).format;
-  const item = (words: string, side: Node | string): HTMLButtonElement => {
-    const made = document.createElement("button");
-    made.type = "button";
-    made.className = "menu-item @max-xs:flex-wrap @max-xs:gap-y-0";
-    made.setAttribute("role", "menuitem");
-    const says = document.createElement("span");
-    says.className = "min-w-0 shrink-0 @xs:max-w-2/3";
-    says.textContent = words;
-    made.append(says, side);
-    return made;
-  };
-  const formats = [first, ...FORMATS.filter((format) => format !== first && held[format] !== undefined)];
-  const rows = formats.map((format) => {
-    const text = document.createElement("span");
-    text.className = "ml-auto min-w-0 text-code-sm text-fg-secondary @xs:truncate @xs:pl-3 @max-xs:w-full @max-xs:wrap-anywhere";
-    text.textContent = held[format] ?? "";
-    const made = item(`Copy ${FORMAT_LABELS[format]}`, text);
-    made.dataset.searchCopy = format;
-    // The row says "Copied" before the search closes itself, as it does for a press on the row.
-    made.setAttribute("data-keep-open", "");
-    return made;
-  });
-  const line = document.createElement("div");
-  line.className = "my-1 border-t border-hairline";
-  line.setAttribute("role", "separator");
-  const open = item("Open the page", mark("open-keys"));
-  open.dataset.searchVisit = "";
-  menu.setAttribute("aria-label", `Actions for ${record.n}`);
-  menu.replaceChildren(...rows, line, open);
-}
-
 /** Copies what a record stands for, as `text` or in the chosen format, or opens its page. */
-async function act(record: SearchRecord, go: boolean, text: string | null = go ? null : copies(record)): Promise<void> {
+async function act(record: Row, go: boolean, format?: FormatId): Promise<void> {
+  const field = part<HTMLInputElement>("input")!;
+  if (record.k === "recent") {
+    field.value = record.n;
+    chooseScope(record.h);
+    return;
+  }
+  const query = field.value.trim();
+  const chosen = scope;
+  const text = go ? null : (format && record.c?.[format]) ?? copies(record);
   if (text === null) {
+    rememberQuery(query, chosen);
     close();
     await navigate(record.u);
     return;
   }
   const ok = await copy(text);
+  if (ok) rememberQuery(query, chosen);
   // Said inside the dialog: while it is open, the page behind it is inert and a status out there is not read.
   const said = part("said");
   if (said) said.textContent = ok ? copyMessage("copied", text) : "";
@@ -320,6 +312,15 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   if (target.closest("[data-open-search]")) return open();
   if (target.closest("[data-search-retry]")) return update();
+  const filter = target.closest<HTMLElement>("[data-search-scope]");
+  if (filter) return chooseScope(filter.dataset.searchScope as Scope);
+  if (target.closest("[data-search-clear]")) {
+    clearHistory();
+    part("input")?.focus();
+    update();
+    part("said")!.textContent = "History cleared";
+    return;
+  }
   const dialog = part<HTMLDialogElement>("dialog");
   // A press on the backdrop lands on the dialog itself.
   if (target === dialog) return close();
@@ -327,7 +328,7 @@ document.addEventListener("click", (event) => {
   const action = target.closest<HTMLElement>("[data-search-copy], [data-search-visit]");
   if (action) {
     const on = recordOf(marked());
-    if (on) void act(on, action.dataset.searchVisit !== undefined, on.c?.[action.dataset.searchCopy as FormatId] ?? null);
+    if (on) void act(on, action.dataset.searchVisit !== undefined, action.dataset.searchCopy as FormatId | undefined);
     return;
   }
   const option = target.closest<HTMLElement>('[data-search-results] [role="option"]');
@@ -348,7 +349,7 @@ document.addEventListener("bruhs:select", (event) => {
 document.addEventListener("bruhs:actions", (event) => {
   const { item, menu } = event.detail;
   const record = menu.matches("[data-search-actions]") ? recordOf(item) : undefined;
-  if (record) fill(menu, record);
+  if (record?.c) loaded?.tools.fill(menu, record, mark("open-keys"));
 });
 
 // Down, Up, Right and Enter are the theme's script's. With Command or Control, Enter opens the page a token is on,

@@ -45,7 +45,7 @@ All drawings are authored in `packages/ui/scripts/icons/*.ts` via `Pen` (`pen.ts
 
 - **Matched `-fill` cuts (`scripts/icons/fills.ts`):** Only stateful, toggleable, or emphasis icons earn a fill cut (e.g., `star`, `bell`, `lock`, `bookmark`, `heart`, `eye`, `warning`). A fill cut must share the exact outer bounding box (`±1px`) and proportions of its outline so toggling `icon-<name>` ↔ `icon-<name>-fill` never shifts a pixel.
 - **Bruh faces (`scripts/icons/faces.ts`):** Solid `14px` disc (`c(7)` radius) with expression cutouts shifted slightly right of center to match the Bruhs mascot mark. Every pair of faces must differ by more than one eye's worth of ink at `16px`.
-- **Palette fruits (`scripts/icons/fruits.ts`):** Recognizable botanical silhouettes drawn as hollow outlines (except `pandan`'s three narrow blades), matching Core UI ink weight so they sit cleanly beside text and swatches.
+- **Palette fruits (`scripts/icons/fruits.ts`):** Recognizable botanical silhouettes drawn as hollow outlines (except `pandan`'s tied leaves), matching Core UI ink weight so they sit cleanly beside text and swatches. Allow organic contours and tapered stems. Keep the same pieces and hollows across 16, 20 and 24px. For palette headings at 32–48px, use the dedicated 40px drawing with a 2.25px base outline. Extra seeds, thorns and highlights have their own topology checks at that size.
 - **SF Symbols (`src/lib/icons/core.json`):** Every core UI icon must map to a valid SF Symbol name verified live against AppKit (`packages/ui/tests/emit-swift.test.ts`).
 
 ---
@@ -64,7 +64,7 @@ Automated unit tests in `packages/ui/tests/own-icons.test.ts` verify:
 - Invariant `[pieces, hollows]` across `16 / 20 / 24px`
 - Directional family symmetry
 - Optical ink-density bands, bounding-box centering, fill-cut alignment, and global `16px` pairwise separation
-- Bundle gzip budget (`dist/bruhs.css <= 200 KB` compressed across all 147 Bruhs icons / 441 classes) and Swift SF Symbol validity
+- Bundle gzip budget (`dist/bruhs.css <= 200 KB` compressed across all 147 Bruhs icons / 450 classes) and Swift SF Symbol validity
 
 Inspect live metrics for any icon at any time:
 ```sh

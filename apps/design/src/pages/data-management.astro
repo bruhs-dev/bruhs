@@ -1,0 +1,105 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/projects.js?raw";
+
+const projects = [
+  ["Canopy", 27], ["Field notes", 5], ["Grove", 32], ["Harvest", 18],
+  ["Orchard", 12], ["Seed library", 9], ["Studio", 46], ["Trail map", 16],
+  ["Archive index", 4], ["Field guide", 21],
+] as const;
+const code = `<fieldset id="projects" class="@container mx-auto min-w-0" aria-label="Projects" disabled>
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="field flex-[2_1_12rem]">
+      <label for="project-query">Find projects</label>
+      <input class="input" type="search" id="project-query" placeholder="Search by name" />
+    </div>
+    <div class="field flex-[1_1_8rem]">
+      <label for="project-view">Status</label>
+      <div class="select"><select id="project-view" class="min-w-0">
+        <option value="active">Active</option>
+        <option value="archived">Archived</option>
+      </select></div>
+    </div>
+  </div>
+  <p data-loading class="mt-6 flex items-center gap-2 text-body-sm" role="status" hidden>
+    <span class="spinner size-4" aria-hidden="true"></span>Loading projects
+  </p>
+  <div data-error class="mt-6" hidden>
+    <p class="field-error" role="alert">Couldn't load projects.</p>
+    <button type="button" data-retry class="btn btn-outline mt-3">Try again</button>
+  </div>
+  <div data-empty class="mt-6" hidden>
+    <p class="text-body-sm">No matching projects.</p>
+    <button type="button" data-clear class="btn btn-outline mt-3 max-w-full whitespace-normal">Clear filters</button>
+  </div>
+  <div data-results class="mt-4">
+    <div class="-mx-3 overflow-x-auto" role="region" aria-label="Project results" tabindex="0">
+      <table class="table table-hover" aria-label="Projects">
+        <thead>
+          <tr>
+            <th scope="col" class="w-px p-0"><label class="choice px-3"><input type="checkbox" class="checkbox" aria-label="Select all on this page" /></label></th>
+            <th scope="col" aria-sort="ascending"><button type="button">Project</button></th>
+            <th scope="col" aria-sort="none" class="text-right"><button type="button">Files</button></th>
+          </tr>
+        </thead>
+        <tbody>
+${projects.map(([name, files], i) => `          <tr data-state="${i < 8 ? "active" : "archived"}"${i < 4 ? "" : " hidden"}>
+            <td class="p-0"><label class="choice px-3"><input type="checkbox" class="checkbox" aria-label="${name}" /></label></td>
+            <td class="whitespace-nowrap">${name}</td>
+            <td class="text-right tabular-nums">${files}</td>
+          </tr>`).join("\n")}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <button type="button" class="btn btn-soft btn-sm max-w-full whitespace-normal" data-bulk disabled>Archive selected</button>
+      <div class="flex flex-wrap items-center gap-3">
+        <span data-range class="text-body-sm text-fg-secondary tabular-nums">1 to 4 of 8</span>
+        <div class="flex gap-3">
+          <button type="button" data-prev class="btn btn-outline btn-sm btn-icon" aria-label="Previous page" disabled><span class="icon-caret-left"></span></button>
+          <button type="button" data-next class="btn btn-outline btn-sm btn-icon" aria-label="Next page"><span class="icon-caret-right"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-announcement></p>
+</fieldset>`;
+const script = `${source.trim()}
+
+connectProjects(document.querySelector("#projects"));`;
+
+const selection = (next: boolean, scoped: boolean) => {
+  const rows = next ? projects.slice(4, 6) : projects.slice(0, 2);
+  const count = next && scoped ? 0 : 2;
+  const label = !next && !scoped ? "Archive" : count ? "Archive (2)" : "Archive selected";
+  return `<p class="text-label-sm text-fg-secondary">Page ${next ? 2 : 1} of 2</p>
+    <ul role="list" class="my-3 divide-y divide-hairline">${rows.map(([name]) =>
+      `<li class="flex items-center gap-3 py-3 text-body-sm">
+        <input type="checkbox" class="checkbox" aria-label="${name}"${next ? "" : " checked"} />
+        <span>${name}</span>
+      </li>`).join("")}</ul>
+    ${action(label, "btn-soft", !count)}`;
+};
+---
+
+<Pattern {code} {script} scenario="Results" options={["Ready", "Loading", "No matches", "Load error"]}>
+  Select projects on one page to archive them. Switch to Archived to restore them.
+  <Comparison slot="comparison" id="bulk-selection" note="In this list, selection applies only to the current page." label="Selection"
+    examples={[
+      { name: "Two checked",
+        prefer: { markup: selection(false, true), says: "Put the count on Archive so people can check how many projects will move." },
+        avoid: { markup: selection(false, false), says: "Without a count, people have to scan the list again to verify the selection." } },
+      { name: "Next page",
+        prefer: { markup: selection(true, true), says: "Clear the selection and disable Archive until someone picks a row here." },
+        avoid: { markup: selection(true, false), says: "An active Archive (2) can move projects people can no longer see." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectProjects } from "@/scripts/projects.js";
+  pattern("#projects", (root, _, scenario) => connectProjects(root, scenario));
+</script>

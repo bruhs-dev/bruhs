@@ -163,3 +163,46 @@ body:not(:has([data-toolbar])) [data-dock-format] {
 html[data-ready] #pages {
   display: none;
 }
+
+/* A simulated interaction belongs to the preview, never to the button an app copies. */
+[data-play-icon] .btn > span {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  background-color: currentColor;
+  mask: var(--drawing) center / contain no-repeat;
+}
+[data-demo-preview]:has(~ [data-playground="button"]) .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-state="Focused"] .btn {
+  outline: 2px solid var(--role-accent);
+  outline-offset: 2px;
+}
+[data-state="Focused"] :is(.btn-danger, .btn-soft-danger) {
+  outline-color: var(--role-status-critical);
+}
+[data-state="Hover"] .btn-primary { background-color: var(--role-accent-fill-hover); }
+[data-state="Hover"] .btn-danger { background-color: var(--role-danger-fill-hover); }
+[data-state="Hover"] :is(.btn-ghost, .btn-outline) { background-color: var(--role-fill-hover); }
+:is([data-state="Hover"], [data-state="Pressed"]) .btn-soft { background-color: var(--role-accent-soft-hover); }
+:is([data-state="Hover"], [data-state="Pressed"]) .btn-soft-danger { background-color: var(--role-danger-soft-hover); }
+[data-state="Pressed"] .btn-primary { background-color: var(--role-accent-fill-active); }
+[data-state="Pressed"] .btn-danger { background-color: var(--role-danger-fill-active); }
+[data-state="Pressed"] .btn-soft { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-accent) 50%, transparent); }
+[data-state="Pressed"] .btn-soft-danger { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 50%, transparent); }
+[data-state="Pressed"] :is(.btn-ghost, .btn-outline) { background-color: color-mix(in oklab, var(--role-ring) var(--ring-15), transparent); }
+
+/* Size the preview, leaving the example and the markup people copy untouched. */
+[data-demo-preview][data-constrained] {
+  max-width: calc(var(--preview-width) + 2rem);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  outline: 1px solid var(--role-hairline);
+}
+[data-demo-preview][data-constrained] + [data-scroll-track] {
+  max-width: min(calc(100% - 2rem), var(--preview-width));
+  margin-inline: auto;
+}

@@ -253,9 +253,9 @@ describe("the Icons page, in a browser", { skip }, () => {
 
   test("on the Colors page each fruit is drawn beside its color's name, in that color", async () => {
     await desk.open("/colors");
-    for (const name of ["lychee", "longan"]) {
+    for (const name of ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"]) {
       const fruit = `document.querySelector('#${name} [class^="icon-${name}"]')`;
-      const [width, height, masked, ink, heading, type] = await desk.run(`(() => { const style = getComputedStyle(${fruit}); const box = ${fruit}.getBoundingClientRect(); const name = getComputedStyle(document.querySelector('#${name}')); return [box.width, box.height, style.maskImage.includes("viewBox='0 0 24 24'"), style.backgroundColor, name.color, parseFloat(name.fontSize)]; })()`);
+      const [width, height, masked, ink, heading, type] = await desk.run(`(() => { const style = getComputedStyle(${fruit}); const box = ${fruit}.getBoundingClientRect(); const name = getComputedStyle(document.querySelector('#${name}')); return [box.width, box.height, style.maskImage.includes("viewBox='0 0 40 40'"), style.backgroundColor, name.color, parseFloat(name.fontSize)]; })()`);
       assert.ok(masked, name);
       assert.ok(Math.abs(width - type) < 0.5 && Math.abs(height - width) < 0.01, `${name}'s fruit is ${width} by ${height} beside a name set at ${type}px`);
       const shade = await desk.run(`(() => { const probe = document.createElement('span'); probe.style.color = 'var(--color-${name}-700)'; document.body.append(probe); const color = getComputedStyle(probe).color; probe.remove(); return color; })()`);

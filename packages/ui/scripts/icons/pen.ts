@@ -9,7 +9,7 @@
  * sets that size by hand.
  */
 
-export type Size = 16 | 20 | 24;
+export type Size = 16 | 20 | 24 | 40;
 type Point = readonly [number, number];
 type Radius = number | readonly [number, number, number, number];
 type End = "butt" | "h" | "v" | "corner";

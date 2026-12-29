@@ -45,7 +45,11 @@ test("no page gives a demo its markup twice", () => {
     const text = readFileSync(file, "utf8");
     for (const match of text.matchAll(/<Demo\b/g)) {
       const tag = tagAt(text, match.index);
-      assert.ok(tag.endsWith("/>"), `${file.pathname}: a <Demo> has children. Its markup is its \`code\` alone.`);
+      if (!tag.endsWith("/>")) {
+        const content = text.slice(match.index + tag.length).split("</Demo>")[0].trim();
+        const controls = content.replace(/^<PreviewTools slot="tools"[^>]*\/>/, "").trim();
+        if (controls) assert.match(controls, /^<(form|label) slot="controls"[^>]*>[\s\S]*<\/\1>$/, `${file.pathname}: a Demo only accepts preview tools and controls`);
+      }
       assert.match(tag, /\scode=/, `${file.pathname}: a <Demo> has no code`);
       demos += 1;
     }

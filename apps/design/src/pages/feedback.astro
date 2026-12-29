@@ -1,5 +1,8 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import FeedbackCues from "@/components/FeedbackCues.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
@@ -12,13 +15,34 @@ const rows = `${heading}<div class="flex flex-col gap-5">${["w-1/2", "w-2/5", "w
   .join("")}</div>`;
 const room = (picture: string) =>
   `${picture}<p class="text-h4 text-fg">Room by the sea</p><p class="mt-1 mb-4 text-body-sm text-fg-secondary">$148 a night</p><button type="button" class="btn btn-primary w-full">Book room</button>`;
+
+const failure = (title: string, next: string) =>
+  `<div class="alert tone-critical">
+    <span class="icon-warning-circle"></span>
+    <div><p class="alert-title">${title}</p><p>${next}</p></div>
+  </div>`;
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Show what changed. When an action fails, explain how to recover.
+      Show what changed. Add <a class="link" href="#sound-and-haptics">sound and haptics</a> when a cue helps.
     </Fragment>
+
+    <Playground kind="feedback" />
+
+    <FeedbackCues />
+
+    <Comparison id="error-recovery" note="Explain what failed and how to finish the task." label="Upload error"
+      examples={[
+        { name: "Offline",
+          prefer: { markup: failure("Upload paused", "Reconnect to resume your upload."), says: "Name the connection problem and explain that progress is safe." },
+          avoid: { markup: failure("Something went wrong", "Please try again."), says: "Retrying while offline will fail again." } },
+        { name: "File too large",
+          prefer: { markup: failure("File too large", "Choose a file under 10 MB."), says: "Give the size limit so people can choose a file that fits." },
+          avoid: { markup: failure("Upload failed", "Invalid file."), says: "People have to guess whether to change the file type or size." } },
+      ]}
+    />
 
     <Section id="alert" note="Persistent banner with role='alert' for failures or role='status' for updates. Switch tones below.">
       <div class="flex flex-col gap-5">
@@ -187,3 +211,7 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import "@/scripts/feedback-playground";
+</script>

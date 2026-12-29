@@ -1,8 +1,16 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
+
+const shortcut = (keys: string[], action: string, separate: boolean) =>
+  `<div class="flex flex-wrap items-center justify-between gap-3">
+    <span class="text-label">${action}</span>
+    <span class="flex flex-wrap gap-1">${(separate ? keys : [keys.join("")]).map(key => `<kbd class="kbd h-auto min-h-6 max-w-full wrap-anywhere">${key}</kbd>`).join("")}</span>
+  </div>`;
 ---
 
 <Shell>
@@ -10,6 +18,19 @@ import Shell from "@/layouts/Shell.astro";
     <Fragment slot="lead">
       Use Monaspace Neon for code, keyboard shortcuts and key hints.
     </Fragment>
+
+    <Playground kind="code" />
+
+    <Comparison id="keyboard-shortcuts" note="Use one keycap for each key in a shortcut." label="Shortcut"
+      examples={[
+        { name: "Search",
+          prefer: { markup: shortcut(["⌘", "K"], "Search", true), says: "Separate caps show that Command and K are two keys to press together." },
+          avoid: { markup: shortcut(["⌘", "K"], "Search", false), says: "A single cap makes the combination look like one key." } },
+        { name: "Reopen tab",
+          prefer: { markup: shortcut(["Ctrl", "Shift", "T"], "Reopen tab", true), says: "Three caps make each key easy to identify." },
+          avoid: { markup: shortcut(["Ctrl", "Shift", "T"], "Reopen tab", false), says: "Running the key names together makes the shortcut hard to parse." } },
+      ]}
+    />
 
     <Section id="code-block" note="Add code-block to <pre> for recessed framing and horizontal scrolling.">
       <Demo
@@ -61,3 +82,9 @@ const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { mount } from "@/scripts/mount-playground";
+  import { code } from "@/site/playgrounds/code";
+  mount("code", code);
+</script>

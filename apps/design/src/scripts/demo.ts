@@ -15,8 +15,8 @@ function watch(preview: HTMLElement): void {
   // One that the page keeps moving keeps the code it was written with.
   if (!demo || !box || watched.has(preview) || preview.hasAttribute("data-demo-still")) return;
   watched.add(preview);
-  let printed = readHtml(preview);
-  new MutationObserver(() => {
+  let printed = box.textContent;
+  const update = () => {
     const code = readHtml(preview);
     if (code === printed) return;
     printed = code;
@@ -24,7 +24,10 @@ function watch(preview: HTMLElement): void {
     box.innerHTML = colorHtml(code);
     const copy = demo.querySelector<HTMLElement>("[data-demo-copy]");
     if (copy) copy.dataset.copyText = code;
-  }).observe(preview, { subtree: true, childList: true, attributes: true, characterData: true });
+  };
+  // A route's renderer can restore a preset before the shell starts observing it.
+  if (demo.querySelector("[data-playground]") && location.search) update();
+  new MutationObserver(update).observe(preview, { subtree: true, childList: true, attributes: true, characterData: true });
 }
 
 /* ---------------------------------------------------------------- controls */
@@ -59,6 +62,10 @@ function flip(control: HTMLInputElement): void {
   const beganOn = [...before.values()].every(Boolean);
   for (const thing of things) {
     const on = control.checked || (!beganOn && (before.get(thing) ?? false));
+    if (control.dataset.attribute === "aria-busy" && thing.matches(".btn")) {
+      if (on) thing.setAttribute("aria-disabled", "true");
+      else thing.removeAttribute("aria-disabled");
+    }
     if (control.dataset.class) setClass(thing, control.dataset.class, on);
     else if (on) thing.setAttribute(control.dataset.attribute ?? "", control.dataset.value ?? "");
     else thing.removeAttribute(control.dataset.attribute ?? "");
@@ -135,6 +142,15 @@ document.addEventListener("change", (event) => {
   if (event.target instanceof HTMLInputElement && event.target.matches("[data-demo-switch]")) flip(event.target);
 });
 
+document.addEventListener("reset", (event) => {
+  if (!(event.target instanceof HTMLFormElement) || !event.target.matches("[data-preview-tools]")) return;
+  const preview = previewOf(event.target);
+  if (!preview) return;
+  delete preview.dataset.theme;
+  delete preview.dataset.contrast;
+  say(event.target.closest("[data-demo]")!);
+});
+
 // A demo that has no appearance of its own follows the page's, and its strip says so.
 document.addEventListener("bruhs:theme", () => {
   for (const demo of document.querySelectorAll("[data-demo]")) say(demo);
@@ -143,6 +159,16 @@ document.addEventListener("bruhs:theme", () => {
 onPage(() => {
   for (const preview of document.querySelectorAll<HTMLElement>("[data-demo-preview]")) watch(preview);
   for (const demo of document.querySelectorAll("[data-demo]")) {
+    if (demo.querySelector("[data-preview-tools]")) {
+      const preview = demo.querySelector<HTMLElement>("[data-demo-preview]")!;
+      const params = new URLSearchParams(location.search);
+      const theme = params.get("theme");
+      const contrast = params.get("contrast");
+      if (theme === "dark" || theme === "light") {
+        preview.dataset.theme = theme;
+        if (contrast === "standard" || contrast === "more") preview.dataset.contrast = contrast;
+      }
+    }
     // Each control shows what the demo is set to as it was written.
     for (const group of demo.querySelectorAll<HTMLElement>("[data-demo-pick]")) {
       const first = named(group)[0];

@@ -1,9 +1,12 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
+import account from "@/scripts/account.js?raw";
 
 const pair = "grid gap-6 sm:grid-cols-2";
 const stack = "flex flex-col items-start gap-3";
@@ -36,6 +39,12 @@ const mixed = notices([
   `<div class="segmented min-h-8 gap-0.5 p-0.5"><button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="true">On</button><button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="false">Off</button></div>`,
 ]);
 const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)]);
+
+const names = (filled: boolean, labels: boolean) =>
+  `<div class="grid gap-4">${[["Given name", "Mai"], ["Family name", "Le"]].map(([name, value]) =>
+    `<div class="field">${labels ? `<label>${name}</label>` : ""}
+      <input class="input" aria-label="${name}" ${labels ? "" : `placeholder="${name}"`} value="${filled ? value : ""}" />
+    </div>`).join("")}</div>`;
 ---
 
 <Shell>
@@ -43,6 +52,19 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
     <Fragment slot="lead">
       Use native controls for keyboard support.
     </Fragment>
+
+    <Playground kind="field" />
+
+    <Comparison id="field-labels" note="Keep the field name visible as people type." label="Fields"
+      examples={[
+        { name: "Filled",
+          prefer: { markup: names(true, true), says: "The labels let Mai check which name goes in each field." },
+          avoid: { markup: names(true, false), says: "Both hints disappear. Mai has to guess the name order." } },
+        { name: "Empty",
+          prefer: { markup: names(false, true), says: "Labels above the fields leave room for examples inside them." },
+          avoid: { markup: names(false, false), says: "The only field names are placeholders that vanish on the first keystroke." } },
+      ]}
+    />
 
     <Section id="field" note="Group label, control, field-help and field-error inside field; link with aria-describedby.">
       <Demo
@@ -297,10 +319,11 @@ views.addEventListener("click", (event) => {
       />
     </Section>
 
-    <Section id="a-whole-form" note="Validate on submit, focus the first error, and clear errors as soon as input becomes valid.">
+    <Section id="a-whole-form" note="Submit an empty form to see validation, or simulate a failed request and retry. Nothing leaves this page.">
       <Demo
-        previewClass="grid max-w-sm"
-        code={`<form class="flex flex-col gap-6" id="account" novalidate>
+        still
+        previewClass="grid grid-cols-[minmax(0,24rem)] justify-center @max-sm/page:px-4"
+        code={`<form class="flex flex-col gap-6 wrap-anywhere" id="account" novalidate>
   <div class="field">
     <label for="account-name">Name</label>
     <input id="account-name" name="name" class="input" autocomplete="name" required />
@@ -315,35 +338,29 @@ views.addEventListener("click", (event) => {
     <label for="account-note">Note <span class="font-normal text-fg-secondary">(optional)</span></label>
     <textarea id="account-note" name="note" class="input" rows="3"></textarea>
   </div>
-  <button type="submit" class="btn btn-primary self-start">Create account</button>
+  <div class="alert tone-critical" role="alert" hidden>
+    <span class="icon-warning-circle"></span>
+    <p>Couldn’t create your account. Check your connection and try again.</p>
+  </div>
+  <button type="submit" class="btn btn-primary max-w-full self-start whitespace-normal" disabled>Create account</button>
 </form>`}
-        script={`const form = document.querySelector("#account");
+        script={`${account.trim()}
 
-/** Shows or clears the message under a field. The field names its message only while it shows. */
-const check = (field) => {
-  const error = document.getElementById(\`\${field.id}-error\`);
-  const wrong = !field.checkValidity();
-  error.hidden = !wrong;
-  if (wrong) {
-    field.setAttribute("aria-invalid", "true");
-    field.setAttribute("aria-describedby", error.id);
-  } else {
-    field.removeAttribute("aria-invalid");
-    field.removeAttribute("aria-describedby");
+// Replace this local simulation with your request.
+let failNext = false; // Set to true to try a failed request.
+connectAccount(document.querySelector("#account"), async (data) => {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  if (failNext) {
+    failNext = false;
+    throw new Error("Offline");
   }
-  return !wrong;
-};
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const wrong = [...form.querySelectorAll("[required]")].filter((field) => !check(field));
-  if (wrong.length) wrong[0].focus();
-  else save(new FormData(form));
-});
-form.addEventListener("input", (event) => {
-  if (event.target.getAttribute("aria-invalid") === "true") check(event.target);
 });`}
-      />
+      >
+        <label slot="controls" data-demo-controls data-needs-script class="choice w-full border-t border-hairline bg-well px-5 py-3 wrap-anywhere">
+          <input type="checkbox" role="switch" class="toggle" data-account-outcome />
+          <span class="text-label-sm text-fg-secondary">Fail the next request</span>
+        </label>
+      </Demo>
     </Section>
 
     <Section id="rules">
@@ -356,3 +373,36 @@ form.addEventListener("input", (event) => {
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { mount } from "@/scripts/mount-playground";
+  import { field } from "@/site/playgrounds/field";
+  import { connectAccount } from "@/scripts/account.js";
+  import { onPage } from "@/scripts/page";
+
+  mount("field", (values, form) => {
+    const required = form.querySelector<HTMLSelectElement>("#play-required")!;
+    required.disabled = ["Read only", "Disabled"].includes(values.state);
+    values.required = required.disabled ? "" : required.value;
+    form.querySelector<HTMLElement>("#play-error")!.closest<HTMLElement>(".field")!.hidden = values.state !== "Invalid";
+    form.querySelector<HTMLElement>("#play-help")!.closest<HTMLElement>(".field")!.hidden = values.state === "Invalid";
+    return field(values);
+  }, (preview, previous) => {
+    // Keep the editable value out of the copied HTML and shared link.
+    const value = previous.querySelector<HTMLInputElement | HTMLTextAreaElement>(".input")!.value;
+    preview.querySelector<HTMLInputElement | HTMLTextAreaElement>(".input")!.value = value;
+  });
+
+  // Only a valid submission consumes the simulated failure. A retry succeeds by default.
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>("#account");
+    const outcome = document.querySelector<HTMLInputElement>("[data-account-outcome]");
+    if (!form || !outcome) return;
+    connectAccount(form, async () => {
+      const fail = outcome.checked;
+      outcome.checked = false;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (fail) throw new Error("Offline");
+    });
+  });
+</script>

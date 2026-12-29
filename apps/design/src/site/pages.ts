@@ -4,8 +4,8 @@
  */
 import { slug } from "./guide.ts";
 
-export type Kind = "home" | "specimen" | "component" | "guide" | "plain";
-export type Group = "Start" | "Foundations" | "Components" | "Guidelines" | "Brand" | "Header";
+export type Kind = "home" | "specimen" | "component" | "pattern" | "guide" | "plain";
+export type Group = "Start" | "Foundations" | "Components" | "Patterns" | "Guidelines" | "Brand" | "Header";
 
 export interface SectionEntry {
   readonly id: string;
@@ -30,7 +30,7 @@ export interface PageEntry {
 }
 
 /** The sidebar's groups, in order. The header's two pages have no group there. */
-export const GROUPS: readonly Group[] = ["Start", "Foundations", "Components", "Guidelines", "Brand"];
+export const GROUPS: readonly Group[] = ["Start", "Foundations", "Components", "Patterns", "Guidelines", "Brand"];
 
 const section = (title: string, children: readonly string[] = []): SectionEntry =>
   children.length ? { id: slug(title), title, children: children.map((child) => ({ id: slug(child), title: child })) } : { id: slug(title), title };
@@ -39,7 +39,7 @@ const parts = (...names: string[]): string[] => names.map((name) => `component-p
 
 export const pages: readonly PageEntry[] = [
   // Start
-  { path: "/", name: "Overview", group: "Start", kind: "home", line: "A design system with colors named after fruit and type set in Monaspace", guide: [], sections: sections("Start", "Foundations", "Components", "Guidelines", "Brand") },
+  { path: "/", name: "Overview", group: "Start", kind: "home", line: "A design system with colors named after fruit and type set in Monaspace", guide: [], sections: sections("Start", "Foundations", "Components", "Patterns", "Guidelines", "Brand") },
   { path: "/start", name: "Get started", group: "Start", kind: "guide", line: "Set up Bruhs with Tailwind or plain HTML", guide: ["quick-start/*", "adoption/*", "global-document-setup/*"] },
   { path: "/script", name: "Script", group: "Start", kind: "component", line: "One optional file for tabs, menus, the palette, copying and toasts", guide: ["the-script/*"], sections: sections("What it does", "How to load it", "The keys", "Without it") },
   { path: "/principles", name: "Principles", group: "Start", kind: "guide", line: "How to prioritize content, actions and visual cues", guide: ["core-philosophy", "required-design-rules", "when-in-doubt/*"] },
@@ -66,14 +66,23 @@ export const pages: readonly PageEntry[] = [
   { path: "/motion", name: "Motion", group: "Foundations", kind: "specimen", line: "Durations, easing curves, and four ways to enter and leave", guide: ["motion/*"], sections: sections("Durations", "Easings", "Enter and leave", "Rules") },
 
   // Components
-  { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons", "copy-button")], sections: sections("Tones", "Name the action", "Sizes and states", "Busy", "With icons", "Copy button", "Rules") },
-  { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("field", "text-input-and-textarea", "select", "checkbox", "radio", "toggle", "segmented-control", "slider", "a-whole-form"), sections: sections("Field", "Help text", "Text input", "File", "Select", "Checkbox", "Radio", "Toggle", "Slider", "Segmented control", "One job, one control", "A whole form", "Rules") },
-  { path: "/badges", name: "Badges", group: "Components", kind: "component", line: "Status labels in any tone, and a picture of a person", guide: parts("badge", "avatar"), sections: sections("When to use one", "Soft", "Outline", "With icons", "Live", "Avatar") },
-  { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, a sidebar, breadcrumbs, list rows, disclosures and pagination", guide: parts("link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure", "pagination"), sections: sections("Link", "Tabs", "Sidebar", "Breadcrumb", "List row", "Disclosure", "Pagination") },
-  { path: "/tables", name: "Tables", group: "Components", kind: "component", line: "Rows of data, sorted and chosen", guide: parts("table"), sections: [{ id: "table", title: "Columns and alignment" }, ...sections("Rows that open", "Sorting", "Choosing rows")] },
-  { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "sheet", "menu-listbox-and-command-palette", "tooltip", "command-palette"), "elevation/stacking-layers"], sections: sections("Dialog", "One at a time", "Sheet", "Menu", "Tooltip", "Command palette", "Layers") },
-  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Alerts, toasts, progress, skeletons, spinners and empty states", guide: parts("alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states"), sections: sections("Alert", "Toast", "Progress and meter", "Skeleton", "Holding the room", "Spinner", "Waiting", "Empty state", "Rules") },
-  { path: "/code", name: "Code", group: "Components", kind: "component", line: "Code blocks, inline code and keys", guide: parts("code-and-keys"), sections: sections("Code block", "Inline code", "Keys", "Key hints") },
+  { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons", "copy-button")], sections: sections("Playground", "Action priority", "Tones", "Name the action", "Sizes and states", "Busy", "With icons", "Copy button", "Rules") },
+  { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("field", "text-input-and-textarea", "select", "checkbox", "radio", "toggle", "segmented-control", "slider", "a-whole-form"), sections: sections("Playground", "Field labels", "Field", "Help text", "Text input", "File", "Select", "Checkbox", "Radio", "Toggle", "Slider", "Segmented control", "One job, one control", "A whole form", "Rules") },
+  { path: "/badges", name: "Badges", group: "Components", kind: "component", line: "Status labels in any tone, and a picture of a person", guide: parts("badge", "avatar"), sections: sections("Playground", "When to use one", "Soft", "Outline", "With icons", "Live", "Avatar") },
+  { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, a sidebar, breadcrumbs, list rows, disclosures and pagination", guide: parts("link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure", "pagination"), sections: sections("Playground", "Current page", "Link", "Tabs", "Sidebar", "Breadcrumb", "List row", "Disclosure", "Pagination") },
+  { path: "/tables", name: "Tables", group: "Components", kind: "component", line: "Rows of data, sorted and chosen", guide: parts("table"), sections: [...sections("Playground", "Scanning rows"), { id: "table", title: "Columns and alignment" }, ...sections("Rows that open", "Sorting", "Choosing rows")] },
+  { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "sheet", "menu-listbox-and-command-palette", "tooltip", "command-palette"), "elevation/stacking-layers"], sections: sections("Playground", "One at a time", "Dialog", "Sheet", "Menu", "Tooltip", "Command palette", "Layers") },
+  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Sound, haptics, alerts, toasts, loading and empty states", guide: ["sound-and-haptics", ...parts("alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states")], sections: sections("Playground", "Sound and haptics", "Error recovery", "Alert", "Toast", "Progress and meter", "Skeleton", "Holding the room", "Spinner", "Waiting", "Empty state", "Rules") },
+  { path: "/code", name: "Code", group: "Components", kind: "component", line: "Code blocks, inline code and keys", guide: parts("code-and-keys"), sections: sections("Playground", "Keyboard shortcuts", "Code block", "Inline code", "Keys", "Key hints") },
+
+  // Patterns
+  { path: "/authentication", name: "Authentication", group: "Patterns", kind: "pattern", line: "Sign in, create an account or request a password reset", guide: ["signing-in-and-recovering-access"], renders: ["signing-in-and-recovering-access"], sections: sections("Account access", "Password recovery") },
+  { path: "/onboarding", name: "Onboarding", group: "Patterns", kind: "pattern", line: "Set up a workspace, choose preferences and review before finishing", guide: ["moving-between-steps"], renders: ["moving-between-steps"], sections: sections("Workspace setup", "Step progress") },
+  { path: "/search", name: "Search", group: "Patterns", kind: "pattern", line: "Find projects with suggestions, recent searches and keyboard navigation", guide: ["choosing-a-result"], renders: ["choosing-a-result"], sections: sections("Project search", "Search recovery") },
+  { path: "/file-uploads", name: "File uploads", group: "Patterns", kind: "pattern", line: "Choose or drop a file, track progress, cancel and retry", guide: ["handling-files"], renders: ["handling-files"], sections: sections("Upload a file", "Upload status") },
+  { path: "/settings", name: "Settings", group: "Patterns", kind: "pattern", line: "Edit a profile, discard changes or retry a failed save", guide: ["saving-edits"], renders: ["saving-edits"], sections: sections("Profile settings", "Unsaved edits") },
+  { path: "/data-management", name: "Data management", group: "Patterns", kind: "pattern", line: "Find, sort and archive projects across pages", guide: ["working-with-rows"], renders: ["working-with-rows"], sections: sections("Project list", "Bulk selection") },
+  { path: "/destructive-actions", name: "Destructive actions", group: "Patterns", kind: "pattern", line: "Undo a move to trash or confirm permanent deletion", guide: ["undo-and-confirmation"], renders: ["undo-and-confirmation"], sections: sections("Project removal", "Removal choices") },
 
   // Guidelines
   { path: "/accessibility", name: "Accessibility", group: "Guidelines", kind: "guide", line: "Contrast, focus and what every control must say", guide: ["accessibility", "focus-and-states"] },

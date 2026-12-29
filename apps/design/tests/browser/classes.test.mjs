@@ -1051,7 +1051,7 @@ describe("a table, in a browser", { skip }, () => {
         };
       }))`),
     );
-    assert.equal(got.length, 5);
+    assert.equal(got.length, 6);
     for (const table of got) {
       assert.ok(table.fits || table.scrolls, `the table that starts "${table.name}" is cut off by its panel`);
       assert.equal(table.reached, true, `the table that starts "${table.name}" scrolls where the keyboard cannot go`);

@@ -1,0 +1,89 @@
+---
+import { feedbackCues, sampleRate, soundSamples, vibrationPattern, type FeedbackCue } from "@bruhs/theme/feedback";
+import Section from "@/components/Section.astro";
+import SpecDisclosure from "@/components/SpecDisclosure.astro";
+import { expand } from "@/site/guide";
+import { guide } from "@/site/load";
+
+const [reference] = expand(["sound-and-haptics"], guide.blocks);
+const examples = {
+  select: ["Select", "Photo selected", "Dry tick. One light tap.", "icon-check text-accent", "animate-fade-in"],
+  confirm: ["Confirm", "Album saved", "Rising knocks. Two taps, stronger at the end.", "icon-check-circle text-status-normal", "animate-pop-in"],
+  undo: ["Undo", "Photo restored", "Falling pop. One firm tap.", "icon-arrow-u-up-left text-accent", "animate-rise-in"],
+  error: ["Error", "Upload failed. Choose a photo under 10 MB.", "Low knocks. Two firm taps.", "icon-warning-circle text-status-critical", "animate-fade-in"],
+  notify: ["Notify", "Your prints are ready", "Soft chime. Two spaced taps.", "icon-bell text-fg", "animate-drop-in"],
+  celebrate: ["Celebrate", "All 50 photos collected", "Bright pops. Three quick taps.", "icon-sparkle text-accent", "animate-pop-in duration-bloom ease-bloom"],
+} satisfies Record<FeedbackCue, [name: string, message: string, description: string, icon: string, motion: string]>;
+
+// Draw the peak of each slice of the actual sound, normalized to the same height.
+function waveform(samples: Float32Array) {
+  const peak = Math.max(...samples.map(Math.abs));
+  const step = samples.length / 48;
+  return Array.from({ length: 48 }, (_, i) => {
+    const slice = samples.subarray(i * step, (i + 1) * step);
+    const height = Math.max(1, Math.round(15 * Math.max(...slice.map(Math.abs)) / peak));
+    return `M${2 + 4 * i} ${16 - height}v${2 * height}`;
+  }).join("");
+}
+---
+
+<Section id="sound-and-haptics" note="Try a cue with sound or vibration, or keep both off.">
+  <div data-feedback-cues hidden class="surface-panel wrap-anywhere">
+    <div class="flex flex-wrap items-center gap-x-6 px-4 py-2">
+      <label class="choice min-h-11 py-3" for="cue-sound">
+        <input class="toggle" id="cue-sound" type="checkbox" role="switch" name="sound" autocomplete="off" />
+        <span>Sound<span data-sound-unavailable hidden> unavailable</span></span>
+      </label>
+      <label class="choice min-h-11 py-3" for="cue-haptics">
+        <input class="toggle" id="cue-haptics" type="checkbox" role="switch" name="haptics" autocomplete="off" />
+        <span>Haptics<span data-haptics-unavailable hidden> unavailable</span></span>
+      </label>
+      <p data-haptics-note class="text-body-sm text-fg-secondary">Haptics need vibration support.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-2 px-3 pb-3 @min-[16rem]/page:grid-cols-2 @lg/page:grid-cols-3">
+      {feedbackCues.map((cue) => {
+        const [name] = examples[cue];
+        const samples = soundSamples(cue);
+        const ms = Math.round(samples.length * 1000 / sampleRate);
+        return (
+          <button type="button" data-cue={cue} data-pulses={JSON.stringify(vibrationPattern(cue))} aria-current={cue === "select" ? "true" : undefined}
+            class="group/cue flex min-w-0 flex-col gap-3 rounded-grape bg-well px-2 py-3 text-left @xs/page:px-3 inset-ring inset-ring-hairline transition-colors hover:bg-fill-hover aria-current:bg-selection aria-current:inset-ring-accent forced-colors:aria-current:outline">
+            <span class="flex w-full flex-wrap items-center gap-x-1 text-label text-fg @xs/page:gap-x-2">
+              <span class="icon-play shrink-0 group-aria-current/cue:text-accent" aria-hidden="true"></span>
+              {name}
+              <span class="ml-auto hidden text-label-sm tabular-nums text-fg-secondary @2xl/page:block">{ms} ms</span>
+            </span>
+            <svg data-duration={ms} class="h-8 w-full text-fg-secondary group-aria-current/cue:text-accent" aria-hidden="true" viewBox="0 0 192 32" preserveAspectRatio="none">
+              <path d={waveform(samples)} stroke="currentColor" stroke-width="2.5" />
+            </svg>
+          </button>
+        );
+      })}
+    </div>
+    <div role="status" aria-atomic="true" class="grid border-t border-hairline">
+      {feedbackCues.map((cue) => {
+        const [, message, description, icon, motion] = examples[cue];
+        return (
+          <div data-result={cue} class:list={["col-start-1 row-start-1 flex items-center gap-2 px-3 py-4 @xs/page:gap-3 @xs/page:px-4", cue !== "select" && "invisible"]}>
+            <span aria-hidden="true" class:list={[icon, "size-6 shrink-0 @max-[14rem]/page:hidden", motion]}></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-label text-fg">{message}</p>
+              <p class="mt-1 text-body-sm text-fg-secondary">{description}</p>
+            </div>
+            <a href={`/sounds/${cue}.wav`} download aria-label={`Download ${cue} WAV`} title={`Download ${cue} WAV`} class="btn btn-ghost btn-sm btn-icon shrink-0 text-fg-secondary"><span class="icon-download-simple"></span></a>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+  <noscript>
+    <ul role="list" class="flex flex-wrap gap-x-5">
+      {feedbackCues.map((cue) => <li><a class="link inline-flex min-h-11 items-center" href={`/sounds/${cue}.wav`} download>{examples[cue][0]} WAV</a></li>)}
+    </ul>
+  </noscript>
+  <SpecDisclosure label="Usage and code" markdown={reference.markdown} />
+</Section>
+
+<script>
+  import "@/scripts/feedback-cues";
+</script>

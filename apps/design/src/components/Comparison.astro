@@ -1,0 +1,75 @@
+---
+import type { ComponentProps } from "astro/types";
+import Pair from "@/components/Pair.astro";
+import Section from "@/components/Section.astro";
+
+type Example = ComponentProps<typeof Pair> & { name: string };
+interface Props {
+  id: string;
+  note: string;
+  label: string;
+  examples: [Example, Example];
+}
+const { id, note, label, examples } = Astro.props;
+const views = [["both", "Both"], ["prefer", "Do"], ["avoid", "Don't"]];
+---
+
+<Section {id} {note}>
+  <div data-comparison class="wrap-anywhere">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <label for={`${id}-scenario`} class="text-label-sm text-fg-secondary">{label}</label>
+        <div class="select select-sm min-w-0 max-w-full">
+          <select id={`${id}-scenario`} class="min-w-0">
+            {examples.map(({ name }, index) => <option value={index ? "alternate" : "initial"}>{name}</option>)}
+          </select>
+        </div>
+      </div>
+      <fieldset class="min-w-0">
+        <legend class="sr-only">Show examples</legend>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {views.map(([value, title]) => (
+            <label class="choice">
+              <input type="radio" class="radio" name={`${id}-view`} value={value} checked={value === "both"} />
+              {title}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      {examples.map(({ prefer, avoid }) => <Pair {prefer} {avoid} />)}
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { onPage } from "@/scripts/page";
+
+  onPage(() => {
+    const name = new URLSearchParams(location.search).get("example");
+    if (!name) return;
+    const select = document.querySelector<HTMLSelectElement>("[data-comparison] select");
+    const option = select && [...select.options].find((choice) => choice.text === name);
+    if (option) option.selected = true;
+  });
+</script>
+
+<style is:global>
+  /* Native inputs keep the comparison usable before scripts load. The captions
+     describe the pictures, which stay inert even in the single-example view. */
+  @container page (width < 20rem) {
+    [data-comparison] figure > [inert] {
+      padding: 1rem;
+    }
+  }
+  [data-comparison]:not(:has(option[value="alternate"]:checked)) [data-pair]:last-child,
+  [data-comparison]:has(option[value="alternate"]:checked) [data-pair]:first-child,
+  [data-comparison]:has(input[value="prefer"]:checked) figure:last-child,
+  [data-comparison]:has(input[value="avoid"]:checked) figure:first-child {
+    display: none;
+  }
+  [data-comparison]:has(input[value="both"]:not(:checked)) [data-pair] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+</style>

@@ -1,8 +1,11 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
+import tableScript from "@/scripts/table.js?raw";
 
 /**
  * The four files every table on the page lists: an icon, a name, the kind, when, how large.
@@ -149,6 +152,16 @@ ${FILES.map(
     </tbody>
   </table>
 </div>`;
+
+const counts = (large: boolean, aligned: boolean) => {
+  const numbers = large ? ["1,280", "92", "13,540"] : ["24", "8", "107"];
+  const column = aligned ? "text-right tabular-nums" : "text-left";
+  return `<div class="-mx-3 overflow-x-auto"><table class="table table-compact w-full [&_th]:whitespace-normal @max-xs/page:[&_th]:px-1 @max-xs/page:[&_td]:px-1">
+    <thead><tr><th scope="col">Project</th><th scope="col" class="${column}">Files</th></tr></thead>
+    <tbody>${["Orchard", "Grove", "Studio"].map((name, i) =>
+      `<tr><td>${name}</td><td class="${column}">${numbers[i]}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+};
 ---
 
 <Shell>
@@ -156,6 +169,21 @@ ${FILES.map(
     <Fragment slot="lead">
       Use a native <code class="code-inline">table</code> so screen readers can associate each cell with its heading.
     </Fragment>
+
+    <Playground kind="table" script={`${tableScript.trim()}
+
+enableTable(document.querySelector("table.table"));`} />
+
+    <Comparison id="scanning-rows" note="Align names on the left and numbers on the right." label="File counts"
+      examples={[
+        { name: "Small",
+          prefer: { markup: counts(false, true), says: "The last digits line up, so 8, 24 and 107 are easy to compare." },
+          avoid: { markup: counts(false, false), says: "Left alignment puts the ones in a different position on every row." } },
+        { name: "Large",
+          prefer: { markup: counts(true, true), says: "The thousands separators line up across the two largest counts." },
+          avoid: { markup: counts(true, false), says: "The commas fall in different columns, making 1,280 and 13,540 harder to compare." } },
+      ]}
+    />
 
     <Section id="table" note="Right-align numbers with tabular-nums, pull wrappers back with -mx-3, and toggle hover or compact density below.">
       <div class="flex flex-col gap-5">
@@ -184,3 +212,28 @@ ${FILES.map(
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { mount } from "@/scripts/mount-playground";
+  import { table } from "@/site/playgrounds/table";
+  import { enableTable, sortTable } from "@/scripts/table.js";
+  import { onPage } from "@/scripts/page";
+
+  onPage(() => {
+    for (const preview of document.querySelectorAll("[data-demo-preview]:has(table.table)")) enableTable(preview);
+  });
+
+  mount("table", table, (preview, previous) => {
+    // Preserve the reader's sort and selections across changes to density, caption and row count.
+    const sorted = previous.querySelector('th[aria-sort]:not([aria-sort="none"])');
+    const heading = [...preview.querySelectorAll("th[aria-sort]")].find((th) => th.textContent === sorted?.textContent);
+    if (heading && sorted) sortTable(heading, sorted.getAttribute("aria-sort"));
+    const chosen = new Set([...previous.querySelectorAll("input:checked")].map((box) => box.getAttribute("aria-label")));
+    for (const box of preview.querySelectorAll<HTMLInputElement>("input")) {
+      if (chosen.has(box.getAttribute("aria-label"))) {
+        box.checked = true;
+        box.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  });
+</script>

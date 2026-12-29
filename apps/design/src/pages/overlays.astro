@@ -1,7 +1,8 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
-import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import TokenRows, { type Row } from "@/components/TokenRows.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -24,22 +25,27 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
   return { name: layer.name, copies: layer.copies, filter: `${layer.name} ${layer.hint} ${use}`, cells: [{ text: layer.hint }, { text: use, prose: true }] };
 });
 
-/** Two pictures of a dialog. They are drawn from its surface and not from `dialog`, which only an open one shows. */
-const share = (inside: string, foot = "") =>
-  `<div class="surface-modal flex flex-col gap-4 p-5"><p class="text-h4">Share scan</p><div class="field"><label>Name</label><input class="input" value="Macintosh HD" /></div>${inside}${foot}</div>`;
-const person = (name: string, highlighted = false) => `<div class="menu-item"${highlighted ? " data-highlighted" : ""}>${name}</div>`;
-const stacked = `<div class="relative h-60 overflow-hidden rounded-mango">
-  ${share(`<div class="field"><label>People</label><button type="button" class="btn btn-soft">Add people</button></div>`)}
-  <div class="absolute inset-0 bg-scrim"></div>
-  <div class="surface-modal absolute inset-x-6 top-16 flex flex-col gap-3 p-5">
-    <p class="text-h4">Add people</p>
-    <input class="input" placeholder="Search people" />
-    <div class="flex justify-end gap-2"><button type="button" class="btn btn-ghost btn-sm">Cancel</button><button type="button" class="btn btn-primary btn-sm">Add</button></div>
-  </div>
-</div>`;
-const single = `<div>
-  ${share(`<div class="field"><label>People</label><input class="input" value="Le" /></div><div class="popover static -mt-2 w-full">${person("Lena", true)}${person("Leo")}</div>`)}
-</div>`;
+// Illustrations only. Opening actual modals here would trap focus in the comparison.
+const sharing = (permissions: boolean, stacked: boolean) => {
+  const field = permissions ? "Access" : "People";
+  const options = permissions ? ["Can edit", "Can view"] : ["Lena", "Leo"];
+  const choices = `<div class="popover static w-full min-w-0">
+    ${options.map((value, i) => `<div class="menu-item whitespace-normal"${i ? "" : " data-highlighted"}>${value}</div>`).join("")}
+  </div>`;
+  return `<div class="relative grid">
+    <div class="surface-modal col-start-1 row-start-1 flex min-w-0 flex-col gap-4 p-4">
+      <p class="text-h4">Share scan</p>
+      <p class="text-body-sm text-fg-secondary">Macintosh HD${permissions ? "<br />Lena" : ""}</p>
+      ${stacked ? `<button type="button" class="btn btn-soft max-w-full whitespace-normal">${permissions ? "Set access" : "Add people"}</button>`
+        : `<div class="field"><label>${field}</label>${permissions ? "" : '<input class="input" value="Le" />'}${choices}</div>`}
+    </div>
+    ${stacked ? `<div class="absolute inset-0 rounded-mango bg-scrim"></div>
+      <div class="surface-modal relative col-start-1 row-start-1 mx-3 mt-14 flex min-w-0 flex-col gap-3 p-3">
+        <p class="text-h4">${field}</p>${choices}
+        <button type="button" class="btn btn-primary btn-sm whitespace-normal">Done</button>
+      </div>` : ""}
+  </div>`;
+};
 ---
 
 <Shell>
@@ -47,6 +53,19 @@ const single = `<div>
     <Fragment slot="lead">
       Native <code class="code-inline">&lt;dialog&gt;</code> and <code class="code-inline">popover</code> elements sit above the page.
     </Fragment>
+
+    <Playground kind="overlay" />
+
+    <Comparison id="one-at-a-time" note="Keep the next choice inside the open dialog." label="Sharing"
+      examples={[
+        { name: "Add people",
+          prefer: { markup: sharing(false, false), says: "Pick a person while the scan name stays in view." },
+          avoid: { markup: sharing(false, true), says: "A second dialog covers the name of the scan being shared." } },
+        { name: "Set access",
+          prefer: { markup: sharing(true, false), says: "Keep Lena’s name next to the permissions you’re granting." },
+          avoid: { markup: sharing(true, true), says: "The access dialog hides who will get permission to edit." } },
+      ]}
+    />
 
     <Section id="dialog" note="Open native <dialog class='dialog'> with showModal(). Keep Cancel type='button' so Enter submits.">
       <div class="flex flex-col gap-5">
@@ -81,13 +100,6 @@ const single = `<div>
 </dialog>`}
         />
       </div>
-    </Section>
-
-    <Section id="one-at-a-time" note="Never stack dialogs; pick inline or offer Undo in a toast.">
-      <Pair
-        avoid={{ markup: stacked, says: "The second dialog hides the first, and each has its own way out." }}
-        prefer={{ markup: single, says: "The people are picked in the dialog that is open." }}
-      />
     </Section>
 
     <Section id="sheet" note="Full-width bottom sheet using sheet and closedby='any'.">
@@ -197,3 +209,9 @@ menu.addEventListener("click", (event) => {
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { mount } from "@/scripts/mount-playground";
+  import { overlay } from "@/site/playgrounds/overlay";
+  mount("overlay", overlay);
+</script>

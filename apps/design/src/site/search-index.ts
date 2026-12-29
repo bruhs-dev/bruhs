@@ -1,15 +1,17 @@
 /**
- * What search knows: one record per page, section, token, class and icon of Bruhs' own. Built once at build time from the page list, the
+ * What search knows: one record per page, section, example, token, class and icon of Bruhs' own. Built once at build time from the page list, the
  * guide and the token file, and searched in the page. Keys are one letter, since the file travels to every visitor.
  */
 import { CLASS_PAGES, UTILITY_PAGES } from "./classes.ts";
 import type { Copies } from "./formats.ts";
 import { type GuideBlock, outlineOf } from "./guide.ts";
+import { fuzzyMatcher } from "./fuzzy.ts";
 import { score } from "./match.ts";
+import type { Scope } from "./search-scopes.ts";
 import type { PageEntry } from "./pages.ts";
 import type { TokenKind, TokenRow } from "./tokens.ts";
 
-export type RecordKind = "token" | "class" | "icon" | "section" | "page";
+export type RecordKind = "token" | "class" | "icon" | "section" | "example" | "page";
 
 export interface SearchRecord {
   readonly k: RecordKind;
@@ -30,6 +32,7 @@ export interface SearchRecord {
 }
 
 export interface SearchGroup {
+  readonly approximate?: boolean;
   readonly kind: RecordKind;
   /** The best few. */
   readonly results: readonly SearchRecord[];
@@ -44,6 +47,10 @@ const TOKEN_PAGES: Readonly<Record<TokenKind, string>> = { color: "/colors", rol
 const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/start#scroll-bars": ["scrolling", "scrollbars", "scroll bar", "horizontal scroll", "overflow"],
   "/roles#scroll-bars": ["scrollbar", "scrolling"],
+  "/authentication#account-access": ["login", "sign in", "registration", "sign up", "forgot password", "password reset"],
+  "/onboarding#workspace-setup": ["wizard", "multi-step form"],
+  "/search#project-search": ["autocomplete", "typeahead", "recent searches", "suggestions"],
+  "/file-uploads#upload-a-file": ["drag and drop", "file picker", "upload progress"],
   "/navigation#tabs": ["tabbed navigation"],
   "/navigation#breadcrumb": ["breadcrumbs"],
   "/navigation#disclosure": ["accordion", "collapse", "expand"],
@@ -60,6 +67,7 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/overlays#dialog": ["modal", "popup", "pop up"],
   "/overlays#sheet": ["drawer"],
   "/overlays#command-palette": ["search", "shortcuts"],
+  "/feedback#sound-and-haptics": ["audio", "sound effects", "vibration", "tactile feedback", "celebrate"],
   "/feedback#toast": ["notification", "snackbar"],
   "/feedback#skeleton": ["loading placeholder"],
   "/feedback#spinner": ["loading indicator"],
@@ -81,6 +89,39 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/pixel-art#layering": ["layers", "parallax", "foreground", "background", "robin"],
   "/pixel-art#motion-and-loops": ["animation", "timing", "squash and stretch"],
 };
+
+// Only fixed choices from the demos and comparisons belong in these links.
+// Keep synonyms on the same row so a task has one destination.
+type Example = [path: string, name: string, preset: Record<string, string>, terms: string[]];
+const examples: Example[] = [
+  ["/authentication", "Password reset email", { example: "Check inbox" }, ["check inbox", "recovery email"]],
+  ["/authentication", "Sign-in failure", { scenario: "Fail once" }, ["login failed", "sign in error", "retry login"]],
+  ["/onboarding", "Review setup", { example: "Review" }, ["review choices", "final step"]],
+  ["/onboarding", "Workspace creation failed", { scenario: "Fail once" }, ["retry setup", "creation error"]],
+  ["/search", "No results", { scenario: "No matches" }, ["no matches", "empty results", "nothing found"]],
+  ["/search", "Search failed", { scenario: "Load error" }, ["load error", "retry search", "failed request"]],
+  ["/search", "Loading results", { scenario: "Loading" }, ["search in progress"]],
+  ["/file-uploads", "Retry upload", { scenario: "Fail once" }, ["upload failed", "upload error", "failed transfer"]],
+  ["/file-uploads", "Cancel upload", { scenario: "Slow" }, ["slow upload", "stop transfer"]],
+  ["/settings", "Unsaved changes", { example: "Editing" }, ["dirty form", "discard edits", "discard changes"]],
+  ["/settings", "Retry a failed save", { scenario: "Fail once" }, ["save failed", "save error", "retry saving"]],
+  ["/data-management", "Empty table", { scenario: "No matches" }, ["no rows", "empty list"]],
+  ["/data-management", "Table load error", { scenario: "Load error" }, ["retry list", "table failed"]],
+  ["/data-management", "Archive selected rows", { example: "Two checked" }, ["bulk archive", "archive multiple projects"]],
+  ["/destructive-actions", "Confirm delete", { example: "Delete forever" }, ["delete forever", "permanent deletion", "delete confirmation", "confirm removal"]],
+  ["/destructive-actions", "Move to trash", { example: "Move to trash" }, ["undo delete", "restore project", "recover deleted project"]],
+  ["/forms", "Form validation", { state: "Invalid" }, ["invalid input", "field error", "validation message"]],
+  ["/forms", "Read-only field", { state: "Read only" }, ["readonly input"]],
+  ["/buttons", "Disabled button", { state: "Disabled" }, ["disable action"]],
+  ["/buttons", "Icon-only button", { placement: "Icon only" }, ["button without text"]],
+  ["/feedback", "Error message", { tone: "Critical" }, ["error alert", "critical message"]],
+  ["/feedback", "Success notification", { kind: "Toast" }, ["success toast", "saved message"]],
+  ["/tables", "Row selection", { selection: "Checkboxes" }, ["select table rows", "checkbox column"]],
+  ["/navigation", "Page navigation", { kind: "Pagination" }, ["next page", "page numbers"]],
+  ["/overlays", "Outside click", { dismiss: "Dismiss" }, ["dismiss dialog", "click outside modal"]],
+  ["/badges", "User avatar", { kind: "Avatar" }, ["profile picture", "user initials"]],
+  ["/code", "Shortcut keys", { kind: "Shortcut" }, ["keyboard combination", "key binding"]],
+];
 
 export function pageRecord(page: PageEntry): SearchRecord {
   return { k: "page", n: page.name, h: page.group === "Header" ? "" : page.group, u: page.path };
@@ -139,19 +180,46 @@ export function buildIndex(input: {
       }
     }
   }
+  for (const [path, n, preset, a] of examples) {
+    const page = input.pages.find((entry) => entry.path === path);
+    // Playgrounds come first, followed by the paired examples.
+    const target = page?.sections?.[preset.example ? 1 : 0];
+    if (!page || !target) throw new Error(`Missing example for ${n} on ${path}`);
+    records.push({ k: "example", n, h: page.name, a, u: `${path}?${new URLSearchParams(preset)}#${target.id}` });
+  }
   for (const page of input.pages) records.push(pageRecord(page));
   return records;
 }
 
+export function inScope(records: readonly SearchRecord[], scope: Scope): readonly SearchRecord[] {
+  if (scope === "All") return records;
+  if (scope === "Tokens" || scope === "Icons") return records.filter(record => record.k === (scope === "Tokens" ? "token" : "icon"));
+  const paths = new Set(records.filter(record => record.k === "page" && record.h === scope).map(record => record.u));
+  return records.filter(record => record.k !== "token" && record.k !== "icon" && paths.has(record.u.split(/[?#]/)[0]));
+}
+
 /** Which group leads when two fit a query equally well. */
-const ORDER: readonly RecordKind[] = ["token", "class", "icon", "section", "page"];
+const ORDER: readonly RecordKind[] = ["token", "class", "icon", "section", "page", "example"];
 
 /** The records that fit a query, grouped by kind. Groups come best first, each with its best few and its count. */
-export function search(records: readonly SearchRecord[], query: string, perGroup = 6): SearchGroup[] {
+export function search(records: readonly SearchRecord[], query: string, perGroup = 6, scope: Scope = "All"): SearchGroup[] {
+  const candidates = inScope(records, scope);
+  const direct = ranked(candidates, query, perGroup, score);
+  return direct.length ? direct : ranked(candidates, query, perGroup, fuzzyMatcher()).map(group => ({ ...group, approximate: true }));
+}
+
+function ranked(records: readonly SearchRecord[], query: string, perGroup: number, match: typeof score): SearchGroup[] {
   const scored = new Map<RecordKind, { record: SearchRecord; fit: number }[]>();
+  // Ignore conversational wording for tasks only. Keep literal punctuation in code and token searches.
+  const task = query.trim().toLowerCase().replace(/^(?:how (?:do i|can i|to)|show(?: me)?)\s+/i, "")
+    .replace(/\?$/, "").split(/\s+/).filter((word) => !/^(?:a|an|the)$/i.test(word)).join(" ");
   for (const record of records) {
     // A section also answers to its page: thirteen are called Rules, and "motion rules" is how one is asked for.
-    const fit = score(query, record.n, record.k === "section" ? [...(record.a ?? []), record.h] : record.a);
+    const example = record.k === "example";
+    const includePage = record.k === "section" || (example && task.includes(" "));
+    // A whole task phrase ("field error") outranks a partial class match. The literal "field-error" still copies.
+    const name = example && record.a?.includes(task) ? task : record.n;
+    const fit = match(example ? task : query, name, includePage ? [...(record.a ?? []), record.h] : record.a);
     if (fit <= 0) continue;
     // An icon that shares its name with a section gives way to it by a hair, and to nothing else.
     const rank = record.s ? fit - 0.001 : fit;

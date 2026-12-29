@@ -1,5 +1,7 @@
 ---
+import Comparison from "@/components/Comparison.astro";
 import Demo from "@/components/Demo.astro";
+import Playground from "@/components/Playground.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -9,6 +11,10 @@ const ROWS = [
   ["Backup", "Scanned last week"],
   ["Photos from the trip", "Never scanned"],
 ] as const;
+
+const sidebar = (page: string, marked: boolean) =>
+  `<div class="sidebar w-full"><ul role="list">${["Projects", "Team", "Settings"].map(name =>
+    `<li><span class="sidebar-item"${marked && name === page ? ' aria-current="page"' : ""}>${name}</span></li>`).join("")}</ul></div>`;
 ---
 
 <Shell>
@@ -16,6 +22,19 @@ const ROWS = [
     <Fragment slot="lead">
       Links take people to a destination. Tabs switch panels. Disclosures reveal details in place.
     </Fragment>
+
+    <Playground kind="navigation" />
+
+    <Comparison id="current-page" note="Mark the current page in the sidebar." label="Page"
+      examples={[
+        { name: "Projects",
+          prefer: { markup: sidebar("Projects", true), says: "Mark Projects as the current page so people can find their place." },
+          avoid: { markup: sidebar("Projects", false), says: "Three identical links give no clue which page is open." } },
+        { name: "Settings",
+          prefer: { markup: sidebar("Settings", true), says: "Move the marker to Settings when the page changes." },
+          avoid: { markup: sidebar("Projects", true), says: "Leaving Projects selected points to the previous page." } },
+      ]}
+    />
 
     <Section id="link" note="Use link outside prose, link-quiet to inherit color, or any tone-* class.">
       <Demo
@@ -179,3 +198,23 @@ ${ROWS.map(
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { mount } from "@/scripts/mount-playground";
+  import { navigation } from "@/site/playgrounds/navigation";
+  mount("navigation", navigation, (preview, previous) => {
+    // Editing the label or description should leave the same item open.
+    const disclosure = preview.querySelector("details");
+    if (disclosure && previous instanceof HTMLDetailsElement) disclosure.open = previous.open;
+    if (previous.querySelector('#team-tab[aria-selected="true"]')) {
+      preview.querySelector<HTMLButtonElement>("#team-tab")?.click();
+    }
+    const links = [...previous.querySelectorAll(".sidebar-item")];
+    const current = links.findIndex((link) => link.hasAttribute("aria-current"));
+    const next = preview.querySelectorAll(".sidebar-item");
+    if (current > 0 && next[current]) {
+      next[0].removeAttribute("aria-current");
+      next[current].setAttribute("aria-current", "page");
+    }
+  });
+</script>

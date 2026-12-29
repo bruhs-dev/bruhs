@@ -121,7 +121,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/navigation has a section for the link, the tabs, the sidebar, the breadcrumb and the disclosure", () => {
     const markup = html("/navigation");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure", "pagination"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "current-page", "link", "tabs", "sidebar", "breadcrumb", "list-row", "disclosure", "pagination"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="link"', 'class="link link-quiet"', 'class="link tone-']) assert.ok(all.includes(text), text);
     // Tabs that swap a panel, with one that is hidden, and tabs that are pages.
@@ -213,8 +213,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("a pair of pictures can't be pressed or read out, and each says in words what it shows", () => {
-    for (const path of ["/typography", "/icons", "/elevation", "/surfaces", "/buttons", "/badges", "/forms", "/overlays", "/feedback"]) {
-      const pairs = html(path).split("data-pair").slice(1);
+    for (const path of ["/typography", "/icons", "/elevation", "/surfaces", ...pages.filter(page => ["Components", "Patterns"].includes(page.group)).map(page => page.path)]) {
+      const pairs = html(path).split(/<div data-pair\b/).slice(1);
       assert.ok(pairs.length >= 1, `${path} has no pair`);
       for (const pair of pairs) {
         const figures = pair.match(/<figure[\s\S]*?<\/figure>/g).slice(0, 2);
@@ -230,13 +230,13 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/feedback has a section for the alert, for progress and meter and for the skeleton, before the spinner and the empty state", () => {
     const markup = html("/feedback");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "toast", "progress-and-meter", "skeleton", "holding-the-room", "spinner", "waiting", "empty-state", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "sound-and-haptics", "error-recovery", "alert", "toast", "progress-and-meter", "skeleton", "holding-the-room", "spinner", "waiting", "empty-state", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     // An alert in each of the three tones that mean something, and one with none. Each toned one says what it is
     // with an icon as well, and the one that reports a failure is an alert to a screen reader.
     for (const text of ['<div class="alert tone-critical" role="alert">', '<div class="alert tone-warning" role="status">', '<div class="alert tone-normal" role="status">', '<div class="alert">', '<p class="alert-title">', 'class="btn btn-soft-danger btn-sm"', 'class="link"']) assert.ok(all.includes(text), text);
     const toned = all.match(/<div class="alert tone-[a-z]+"[^>]*>\s*<[^>]*>/g) ?? [];
-    assert.equal(toned.length, 3);
+    assert.equal(toned.length, 4);
     for (const alert of toned) assert.match(alert, />\s*<span class="icon-[a-z-]+">$/, `${alert.slice(0, 60)} has no icon first`);
     // Every bar has a name, by a label or an aria-label, and words inside it for a browser that draws neither element.
     const bars = [...all.matchAll(/<(progress|meter)\b([^>]*)>([^<]*)<\/\1>/g)];
@@ -257,7 +257,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/overlays has a section for the sheet after the dialog, with a sheet that a button opens", () => {
     const markup = html("/overlays");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["dialog", "one-at-a-time", "sheet", "menu", "tooltip", "command-palette", "layers"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "one-at-a-time", "dialog", "sheet", "menu", "tooltip", "command-palette", "layers"]);
     const sheet = demos(markup).find((demo) => /<dialog\b[^>]*\sclass="sheet\b/.test(demo.code));
     assert.ok(sheet, "no demo holds a sheet");
     for (const text of ['onclick="share.showModal()"', '<dialog id="share" class="sheet', 'aria-labelledby="share-title"', 'id="share-title"', '<form method="dialog"']) assert.ok(sheet.code.includes(text), text);
@@ -354,7 +354,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/tables has a section for the table, for rows that open, for sorting and for choosing rows", () => {
     const markup = html("/tables");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["table", "rows-that-open", "sorting", "choosing-rows"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "scanning-rows", "table", "rows-that-open", "sorting", "choosing-rows"]);
     const shown = demos(markup);
     const all = shown.map((demo) => demo.code).join("\n");
     for (const text of ['<table class="table table-hover">', 'class="table table-compact"', "<caption>", "<tfoot>", 'class="badge tone-', '<th scope="row">']) assert.ok(all.includes(text), text);
@@ -602,12 +602,28 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     const ids = new Map();
     for (const record of index) {
-      const [path, anchor] = record.u.split("#");
+      const { pathname: path, hash } = new URL(record.u, "https://design.bruhs.dev");
+      const anchor = hash.slice(1);
       const page = pages.find((entry) => entry.path === path);
       assert.ok(page, `${record.n} points at ${path}`);
       if (!anchor) continue;
       if (!ids.has(path)) ids.set(path, new Set([...html(path).matchAll(/\sid="([^"]+)"/g)].map((match) => decode(match[1]))));
       assert.ok(ids.get(path).has(anchor), `${record.k} ${record.n} points at ${record.u}, which has no such id`);
+    }
+  });
+
+  test("each task links to a choice offered by the example it opens", () => {
+    const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
+    for (const record of index.filter((entry) => entry.k === "example")) {
+      const { pathname, searchParams, hash } = new URL(record.u, "https://design.bruhs.dev");
+      const selects = [...html(pathname).matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/g)].map(([markup]) => markup);
+      for (const [key, value] of searchParams) {
+        const id = key === "example" ? hash.slice(1) + "-scenario" : key === "scenario" ? "preview-scenario" : "play-" + key;
+        const control = selects.find((markup) => attribute(markup, "id") === id);
+        assert.ok(control, record.u);
+        const labels = [...control.matchAll(/<option\b[^>]*>([^<]+)<\/option>/g)].map((match) => decode(match[1]));
+        assert.ok(labels.includes(value), record.u);
+      }
     }
   });
 
@@ -1223,7 +1239,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/forms draws every control with its class, in the order the guide has them", () => {
     const markup = html("/forms");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "help-text", "text-input", "file", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "one-job-one-control", "a-whole-form", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "field-labels", "field", "help-text", "text-input", "file", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "one-job-one-control", "a-whole-form", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="field"', 'class="field-help"', 'class="field-error"', 'class="input input-sm', '<span class="select">', '<span class="select select-sm">', 'class="checkbox"', 'class="radio"', 'role="switch"', 'class="toggle"', 'class="choice"', "data-indeterminate"]) assert.ok(all.includes(text), text);
     assert.equal(FRUIT.test(all), false, "a form demo names a raw color");
@@ -1303,7 +1319,7 @@ describe("the site's own icons", () => {
   function sources(folder = new URL("../src/", import.meta.url)) {
     return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
       const url = new URL(entry.name + (entry.isDirectory() ? "/" : ""), folder);
-      return entry.isDirectory() ? sources(url) : /\.(astro|ts|tsx)$/.test(entry.name) ? [url] : [];
+      return entry.isDirectory() ? sources(url) : /\.(astro|js|ts|tsx)$/.test(entry.name) ? [url] : [];
     });
   }
 
@@ -1331,7 +1347,7 @@ describe("the site's own icons", () => {
   test("are the only icons in the site's CSS: a class a test file names writes no rule", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
     // Tailwind writes a rule for every class it reads. It must read the site, not the tests of the site, which name
     // icons the site never shows.
-    const NAMED = /(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:20|24))?)(?![\w-])/g;
+    const NAMED = /(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:20|24|40))?)(?![\w-])/g;
     const named = new Set(sources().flatMap((file) => [...readFileSync(file, "utf8").matchAll(NAMED)].map((match) => match[1])));
     const written = new Set([...stylesheets().matchAll(/\.icon-([a-z0-9-]+(?:\\\/\d+)?)(?=[{:,\s])/g)].map((match) => match[1].replace("\\/", "/")));
     assert.ok(written.size >= 20, `only ${written.size} icons were found in the site's CSS`);
@@ -1345,7 +1361,7 @@ describe("the site's own icons", () => {
     let drawn = 0;
     for (const path of MOVED) {
       for (const [, list] of html(path).matchAll(/<[a-z][^>]*\sclass="([^"]*)"/g)) {
-        for (const name of list.split(/\s+/).filter((token) => /^icon-[a-z0-9-]+(?:\/(?:20|24))?$/.test(token))) {
+        for (const name of list.split(/\s+/).filter((token) => /^icon-[a-z0-9-]+(?:\/(?:20|24|40))?$/.test(token))) {
           drawn += 1;
           assert.ok(written.has(name.slice("icon-".length)), `${path} draws ${name}, which the site's CSS does not hold`);
         }
@@ -1528,7 +1544,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     for (const name of FRUIT_ICONS) {
       const heading = colors.match(new RegExp(`<h3\\b[^>]*\\sid="${name}"[^>]*>[\\s\\S]*?<\\/h3>`))?.[0];
       assert.ok(heading, `no band for ${name}`);
-      assert.match(heading, new RegExp(`<span\\b[^>]*class="icon-${name}/24[^"]*"[^>]*><\\/span>`), `${name}'s band doesn't show its fruit`);
+      assert.match(heading, new RegExp(`<span\\b[^>]*class="icon-${name}/40[^"]*"[^>]*><\\/span>`), `${name}'s band doesn't show its fruit`);
       // The name is in the scale's darkest shade. The fruit is in the color itself: the 700 shade, which reads on
       // the lightest shades it sits over.
       assert.match(heading.match(/^<h3\b[^>]*>/)[0], new RegExp(`color:\\s*var\\(--color-${name}-950\\)`));
@@ -1845,4 +1861,26 @@ describe("code to read and to copy", { skip: built ? false : "there is no build 
     for (const [sign, word] of Object.entries(page)) assert.equal(dialog[sign], word, `${sign} is ${word} on the page`);
     assert.ok(Object.keys(page).length >= 6);
   });
+});
+
+test("all component and pattern previews have one toolbar and link back to each other", { skip: !built }, () => {
+  const examples = pages.filter((page) => ["Components", "Patterns"].includes(page.group));
+  const related = (path) => [...region(html(path), "data-related-examples").matchAll(/href="([^"]+)"/g)]
+    .map(([, href]) => new URL(decode(href), "https://design.bruhs.dev"));
+  for (const page of examples) {
+    const markup = html(page.path);
+    assert.equal((markup.match(/data-preview-tools\b/g) ?? []).length, 1, page.path);
+    const toolbar = region(markup, "data-preview-tools");
+    for (const control of ['id="preview-width"', "data-demo-appearance-toggle", 'type="reset"', "data-preview-link"]) {
+      assert.ok(toolbar.includes(control), page.path + " missing " + control);
+    }
+    const links = related(page.path);
+    assert.ok(links.length, page.path);
+    for (const url of links) {
+      const target = pageAt(url.pathname);
+      assert.equal(target.group, page.group === "Components" ? "Patterns" : "Components");
+      assert.equal(url.hash, "#" + target.sections[0].id);
+      assert.ok(related(target.path).some((link) => link.pathname === page.path), page.path + " from " + target.path);
+    }
+  }
 });

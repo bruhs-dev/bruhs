@@ -25,7 +25,13 @@ const groupOf = (results, kind) => results.find((group) => group.kind === kind)?
 
 test("ordinary names for a control or technique lead to the relevant example", () => {
   for (const [query, url] of Object.entries({
+    "forgot password": "/authentication#account-access",
+    wizard: "/onboarding#workspace-setup",
+    typeahead: "/search#project-search",
+    "drag and drop": "/file-uploads#upload-a-file",
     "loading button": "/buttons#busy",
+    "sound effects": "/feedback#sound-and-haptics",
+    vibration: "/feedback#sound-and-haptics",
     modal: "/overlays#dialog",
     drawer: "/overlays#sheet",
     dropdown: "/forms#select",
@@ -40,6 +46,36 @@ test("ordinary names for a control or technique lead to the relevant example", (
     "check boxes": "/forms#checkbox",
     a11y: "/accessibility#accessibility",
   })) assert.equal(search(index, query)[0]?.results[0]?.u, url, query);
+});
+
+test("task searches open the matching state, including common alternate wording", () => {
+  for (const [url, queries] of [
+    ["/settings?example=Editing#unsaved-edits", ["unsaved changes", "unsaved settings changes"]],
+    ["/settings?scenario=Fail+once#profile-settings", ["save failed", "retry saving", "failed save"]],
+    ["/file-uploads?scenario=Fail+once#upload-a-file", ["retry upload", "upload failed", "How do I retry a failed upload?"]],
+    ["/destructive-actions?example=Delete+forever#removal-choices", ["confirm delete", "delete forever", "permanent deletion"]],
+    ["/destructive-actions?example=Move+to+trash#removal-choices", ["undo delete", "move to trash"]],
+    ["/forms?state=Invalid#playground", ["form validation", "invalid input", "field error"]],
+    ["/feedback?tone=Critical#playground", ["error message", "show an error message"]],
+    ["/search?scenario=No+matches#project-search", ["no results", "NO MATCHES", "empty search results"]],
+    ["/search?scenario=Load+error#project-search", ["load error", "search failed", "retry search"]],
+    ["/data-management?scenario=No+matches#project-list", ["empty table", "no rows"]],
+    ["/tables?selection=Checkboxes#playground", ["row selection", "select table rows"]],
+    ["/authentication?example=Check+inbox#password-recovery", ["reset email", "check inbox"]],
+    ["/onboarding?example=Review#step-progress", ["review setup", "onboarding review"]],
+  ]) {
+    for (const query of queries) {
+      const first = search(index, query)[0]?.results[0];
+      assert.equal(first?.u, url, query);
+      assert.equal(first.k, "example");
+      assert.equal(first.c, undefined);
+    }
+  }
+  assert.equal(search(index, "retry upload bananas").length, 0);
+  assert.equal(search(index, "field-error")[0].results[0].c.class, "field-error");
+  for (const example of of("example")) {
+    assert.equal(search(index, example.n)[0].results[0].u, example.u, example.n);
+  }
 });
 
 test("finds the theme's 84 component classes, once each, before the forced-colors block", () => {
@@ -101,7 +137,7 @@ test("a face and a fruit are found by name and by class, and copy as their class
 });
 
 test("every record points at a page in the list", () => {
-  for (const record of index) assert.ok(pages.some((page) => page.path === record.u.split("#")[0]), `${record.n}: ${record.u}`);
+  for (const record of index) assert.ok(pages.some((page) => page.path === new URL(record.u, "https://design.bruhs.dev").pathname), `${record.n}: ${record.u}`);
 });
 
 test("a token record carries its copies, a swatch and where it lives", () => {
@@ -246,4 +282,33 @@ test("the toast and the palette each have a section of a page, and search finds 
   for (const name of ["toast", "toaster"]) assert.equal(CLASS_PAGES[name], "/feedback#toast", name);
   for (const name of ["palette", "palette-field", "palette-list", "palette-heading", "palette-status", "palette-keys"]) assert.equal(CLASS_PAGES[name], "/overlays#command-palette", name);
   for (const name of ["toast", "palette"]) assert.ok(groupOf(search(index, name), "class").map((record) => record.n).includes(name), name);
+});
+
+test("each scope keeps only its own destinations and applies before ranking", () => {
+  const first = (scope, query) => search(index, query, 6, scope)[0]?.results[0];
+  assert.equal(first("Icons", "persimmon").k, "icon");
+  assert.equal(first("Tokens", "persimmon").k, "token");
+  assert.equal(first("Patterns", "retry upload").h, "File uploads");
+  assert.equal(first("Components", "form validation").h, "Forms");
+  assert.equal(first("Components", "btn").k, "class");
+  assert.equal(first("Components", "retry upload"), undefined);
+  assert.equal(first("Patterns", "field-error"), undefined);
+  for (const scope of ["Components", "Patterns"]) {
+    const paths = pages.filter(page => page.group === scope).map(page => page.path);
+    const hits = search(index, "a", 500, scope).flatMap(group => group.results);
+    assert.ok(hits.length > 10);
+    assert.ok(hits.every(hit => paths.includes(hit.u.split(/[?#]/)[0])));
+  }
+});
+
+test("typos and omitted letters recover results without changing literal matches or numbers", () => {
+  for (const [query, name] of Object.entries({
+    butons: "Buttons", butotns: "Buttons", navigtion: "Navigation", "retr yyy": undefined,
+    tabels: "Tables", settngs: "Settings", buton: "Buttons", searhc: "Search",
+    "form validaton": "Form validation", "retry uplod": "Retry upload",
+    "persimomn-500": "persimmon-500", "btn-primry": "btn-primary", "magnifyng glass": "magnifying-glass",
+    "typgrphy": "Typography", "persimmon-501": undefined, "#da7826": undefined,
+  })) assert.equal(search(index, query)[0]?.results[0]?.n, name, query);
+  assert.equal(search(index, "persimmon-500")[0].results[0].n, "persimmon-500");
+  assert.equal(search(index, "btn-primary")[0].results[0].k, "class");
 });

@@ -103,13 +103,14 @@ if (css.lastIndexOf("url(./fonts/Monaspace") > css.indexOf("url(./fonts/extended
   process.exit(1);
 }
 
-// Icons: the core list in its three sizes, and no icon from outside it. An app with Tailwind gets any of the 1,512 by
-// writing its class. A page on the bundle has no Tailwind, so it gets the ones the apps use.
+// All regular drawings, including the larger palette fruits.
 const core = Object.keys(JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8")));
 const iconClasses = new Set([...css.matchAll(/\.(icon-[a-z0-9]+(?:-[a-z0-9]+)*(?:\\\/\d+)?)(?=[{,:)\s>+~])/g)].map((match) => match[1].replace("\\", "")));
 // And the icons no library has, which are Bruhs' own drawings under names of their own: the faces and the fruits.
-const own = Object.keys(JSON.parse(readFileSync(new URL("../src/lib/icons/bruhs.json", import.meta.url), "utf8"))).filter((name) => !core.includes(name));
+const drawings = JSON.parse(readFileSync(new URL("../src/lib/icons/bruhs.json", import.meta.url), "utf8"));
+const own = Object.keys(drawings).filter((name) => !core.includes(name));
 const wanted = [...core, ...own].flatMap((name) => [`icon-${name}`, `icon-${name}/20`, `icon-${name}/24`]);
+for (const name of own) if (drawings[name]["40"]) wanted.push(`icon-${name}/40`);
 const missingIcons = wanted.filter((name) => !iconClasses.has(name));
 if (missingIcons.length) {
   console.error(`dist/bruhs.css is missing ${missingIcons.length} icon class(es): ${missingIcons.slice(0, 8).join(", ")}${missingIcons.length > 8 ? "…" : ""}. Check the icon safelist in bundle.css against src/lib/icons/core.json and bruhs.json.`);
@@ -121,6 +122,6 @@ if (strays.length) {
   console.error(`dist/bruhs.css holds ${strays.length} icon class(es) it should not: ${strays.slice(0, 8).join(", ")}. The bundle carries the core icons and Bruhs' own, and no other: look for them in src/styles/bundle.css.`);
   process.exit(1);
 }
-console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} icon classes: ${core.length} core icons and ${own.length} of Bruhs' own, at three sizes`);
+console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} icon classes: ${core.length} core icons and ${own.length} brand icons, including display sizes`);
 console.log(`verify-bundle: dist/bruhs.js is ${script.length} bytes, ${scriptSize} compressed, of ${SCRIPT_LIMIT} allowed`);
 console.log(`verify-bundle: dist/bruhs.css is ${stylesheet.whole} bytes, ${stylesheet.compressed} compressed, of ${STYLESHEET_LIMIT.whole} and ${STYLESHEET_LIMIT.compressed} allowed`);

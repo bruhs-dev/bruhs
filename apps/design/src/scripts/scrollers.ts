@@ -75,7 +75,7 @@ document.addEventListener("keydown", (event) => {
 function bind(): void {
   if (!("ResizeObserver" in window)) return;
   // A block is measured when it is first laid out and whenever its width changes, such as when its fold opens.
-  const indicators = new Map<HTMLElement, () => void>();
+  const indicators = new WeakMap<HTMLElement, () => void>();
   const touch = matchMedia("(pointer: coarse)").matches;
   const observer = new ResizeObserver((entries) => {
     for (const entry of entries) {
@@ -84,10 +84,27 @@ function bind(): void {
       indicators.get(box)?.();
     }
   });
-  for (const box of document.querySelectorAll<HTMLElement>(CANDIDATES)) {
-    if (box.matches("pre") && box.closest("[data-scroll]")) continue;
-    if (touch) indicators.set(box, indicator(box));
+  const watch = (box: HTMLElement) => {
+    if (box.matches("pre") && box.closest("[data-scroll]")) return;
+    // Desktop phone previews can overflow even with a wide browser window.
+    if (touch || box.closest("[data-demo]:has([data-preview-tools]) [data-demo-preview]")) {
+      indicators.set(box, indicator(box));
+    }
     observer.observe(box);
+  };
+  document.querySelectorAll<HTMLElement>(CANDIDATES).forEach(watch);
+  // Playgrounds replace the example, and resetting a pattern replaces its entire subtree.
+  const preview = document.querySelector<HTMLElement>('[data-demo]:has([data-playground="code"], [data-playground="table"], [data-pattern-controls]) [data-demo-preview]');
+  if (preview) {
+    let boxes = preview.querySelectorAll<HTMLElement>(CANDIDATES);
+    new MutationObserver(() => {
+      for (const box of boxes) {
+        observer.unobserve(box);
+        indicators.get(box)?.();
+      }
+      boxes = preview.querySelectorAll<HTMLElement>(CANDIDATES);
+      boxes.forEach(watch);
+    }).observe(preview, { childList: true });
   }
   document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
 }

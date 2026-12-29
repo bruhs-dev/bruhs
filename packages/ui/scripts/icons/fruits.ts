@@ -1,10 +1,4 @@
-/**
- * The nine fruits the palette is named for, drawn from their real botanical silhouettes in Bruhs' pen style:
- * heart-tapered pebbled lychee, flat-shouldered Fuyu persimmon with broad calyx, thorny egg-oval durian with a curved
- * stalk, arching pandan sword-blades, three-berry blueberry cluster with calyx crown, thick-rind halved mangosteen with
- * five plump cloves, tall flame-scaled dragonfruit with stem nub, fuzzy oval rambutan, and twin "dragon's eye" longans
- * on a short woody branch.
- */
+/** Palette fruit silhouettes for inline use and more detailed, monochrome palette headings. */
 import type { Draw, Pen } from "./pen.ts";
 
 type Point = readonly [number, number];
@@ -52,13 +46,13 @@ function blade(p: Pen, base: Point, ctrl: Point, tip: Point, belly: number, base
 }
 
 /** Draws a back berry ring cut cleanly `gap` units away from a front berry circle. */
-function tuckedBerry(p: Pen, bx: number, by: number, br: number, fx: number, fy: number, fr: number, gap: number): void {
+function tuckedBerry(p: Pen, bx: number, by: number, br: number, fx: number, fy: number, fr: number, gap: number, width: number): void {
   const gapR = fr + gap;
   const d = Math.hypot(bx - fx, by - fy);
   const cosA = (br * br + d * d - gapR * gapR) / (2 * br * d);
   const baseAngle = (Math.atan2(fy - by, fx - bx) * 180) / Math.PI;
   const span = (Math.acos(Math.max(-1, Math.min(1, cosA))) * 180) / Math.PI;
-  p.arc(bx, by, br - p.w / 2, baseAngle + span, baseAngle + 360 - span);
+  p.arc(bx, by, br - width / 2, baseAngle + span, baseAngle + 360 - span, { width });
 }
 
 /** A plump teardrop clove (wide rounded outer head, tapered inner tip) for a halved mangosteen. */
@@ -77,186 +71,199 @@ function clove(p: Pen, cx: number, cy: number, angle: number, innerR: number, ou
   p.poly(pts);
 }
 
+/** Work in botanical proportions on the 16 grid. The display drawing has room for finer surface marks. */
+function fruit(p: Pen, leafSteps?: number) {
+  const { u, size } = p;
+  const display = size === 40;
+  const point = ([x, y]: Point): Point => [u(x), u(y)];
+  const leaf = (base: Point, bend: Point, tip: Point, width: number, foot = 0.3) =>
+    blade(p, point(base), point(bend), point(tip), u(width), u(foot), leafSteps);
+  const twig = (base: Point, bend: Point, tip: Point, width: number, end: number) =>
+    tendril(p, point(base), point(bend), point(tip), u(width), u(end));
+  const dot = (x: number, y: number, radius: number) => p.circle(u(x), u(y), u(radius));
+  // In the large drawing a 2.25px outline sits beside display type.
+  const weight = display ? 2.25 : p.w;
+  return { display, point, leaf, twig, dot, weight };
+}
+
+/** A tilted fruit, with its stem at the top. Vary the radius around the skin without distorting the cut face. */
+function rind(p: Pen, cx: number, cy: number, rx: number, ry: number, tilt: number, inset: number, bumps = 0, depth = 0) {
+  const at = (x: number, y: number): Point => [
+    p.u(cx + x * Math.cos(tilt) - y * Math.sin(tilt)),
+    p.u(cy + x * Math.sin(tilt) + y * Math.cos(tilt)),
+  ];
+  const contour = (cut: boolean) => {
+    const n = !cut && bumps ? bumps * 2 : p.size === 40 ? 36 : 24;
+    const points: Point[] = [];
+    for (let i = 0; i < n; i++) {
+      const angle = (TURN * i) / n;
+      const offset = cut ? -inset / p.k : i % 2 ? depth : 0;
+      const taper = 1 + 0.09 * Math.sin(angle);
+      points.push(at((rx + offset) * Math.cos(angle) * taper, (ry + offset) * Math.sin(angle)));
+    }
+    p.poly(points, cut);
+  };
+  contour(false);
+  contour(true);
+  return at;
+}
+
 export const FRUITS: Record<string, Draw> = {
   lychee: (p) => {
-    const { u, w, size } = p;
-    const m = size / 2;
-    const cy = u(9.1);
-    // Heart-tapered berry with gently pebbled rind, curved stem and pointed leaf.
-    const outer: Point[] = [];
-    for (let i = 0; i < 44; i++) {
-      const a = (i / 44) * TURN;
-      const [sinA, cosA] = [Math.sin(a), Math.cos(a)];
-      const taper = 1 - 0.18 * Math.max(0, sinA) + 0.06 * Math.sin(2 * a - Math.PI / 2);
-      const pebble = 1 + 0.065 * Math.cos(12 * a);
-      const dimple = sinA < -0.7 ? 1 - 0.08 * ((-sinA - 0.7) / 0.3) : 1;
-      outer.push([m + u(5.1) * taper * pebble * cosA, cy + u(5.2) * pebble * dimple * sinA]);
+    const { display, twig, leaf, dot, weight } = fruit(p);
+    // The pointed end hangs down and to the left. Shallow bumps catch the light along the skin.
+    rind(p, 7.3, 9.5, 4.94, 5, 3.4, weight * 0.88, display ? 24 : p.pick(12, 15, 18), display ? 0.37 : 0.46);
+    twig([7.9, 4.8], [8.1, 3.1], [6.3, 1.65], 1.15, 0.88);
+    leaf([7.6, 3.25], [10.8, 0.78], [14.5, 3.49], 1.03);
+    for (const [x, y] of [[5.57, 8.42], [7.66, 7.31], [7.47, 9.63], [6.05, 11.36], [9.42, 8.68]]) dot(x, y, display ? 0.37 : 0.55);
+    if (display) {
+      for (const [x, y] of [[4.56, 10], [7.79, 11.87], [9.7, 10.7], [9.3, 6.5]]) dot(x, y, 0.34);
     }
-    p.poly(outer);
-    const inner: Point[] = [];
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * TURN;
-      const [sinA, cosA] = [Math.sin(a), Math.cos(a)];
-      const taper = 1 - 0.18 * Math.max(0, sinA) + 0.06 * Math.sin(2 * a - Math.PI / 2);
-      inner.push([m + Math.max(0.5, u(5.1) * 0.935 * taper - w) * cosA, cy + Math.max(0.5, u(5.2) * 0.935 - w) * sinA]);
-    }
-    p.poly(inner, true);
-    tendril(p, [m, cy - u(4.2)], [m - u(0.3), u(2.8)], [m - u(0.9), u(1.6)], u(1.2), u(1.0));
-    blade(p, [m + u(0.1), u(3.5)], [m + u(2.3), u(1.9)], [m + u(4.6), u(2.3)], u(1.35), u(0.25));
   },
 
   persimmon: (p) => {
-    const { c, u, w, size } = p;
-    const m = size / 2;
-    const cy = u(9.7);
-    // Distinctly boxy-squat flat-shouldered Fuyu persimmon with upturned 4-lobed woody calyx and low stub.
-    const body = (inset: number, hole: boolean): void => {
+    const { u, size } = p;
+    const { twig, leaf, weight, display } = fruit(p);
+    // Squat, almost square Fuyu with a depressed stem and a wide four-lobed cap.
+    for (const cut of [false, true]) {
       const pts: Point[] = [];
-      for (let i = 0; i < 28; i++) {
-        const a = (i / 28) * TURN;
-        const [cosA, sinA] = [Math.cos(a), Math.sin(a)];
-        const r = Math.pow(Math.pow(Math.abs(cosA), 3.25) + Math.pow(Math.abs(sinA), 3.25), -1 / 3.25);
-        const taper = 1 - 0.06 * Math.max(0, sinA);
-        const indent = sinA < -0.55 ? 1 - 0.09 * Math.pow((-sinA - 0.55) / 0.45, 1.5) : 1;
-        pts.push([m + (u(6.35) - inset) * taper * r * cosA, cy + (u(4.55) - inset) * r * indent * sinA]);
+      const n = display ? 40 : 28;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TURN;
+        const [x, y] = [Math.cos(a), Math.sin(a)];
+        const r = (Math.abs(x) ** 3.65 + Math.abs(y) ** 3.65) ** (-1 / 3.65);
+        const inset = cut ? weight : 0;
+        pts.push([size / 2 + (u(6.55) - inset) * r * x * (1 - 0.044 * y), u(9.48) + (u(4.45) - inset) * r * y + u(0.24 * y ** 8)]);
       }
-      p.poly(pts, hole);
-    };
-    body(0, false);
-    body(w, true);
-    const capY = cy - u(4.15);
-    blade(p, [m, capY + u(0.25)], [m - u(3.1), capY - u(0.6)], [m - u(5.7), capY - u(1.5)], u(1.2), u(0.85));
-    blade(p, [m, capY + u(0.25)], [m + u(3.1), capY - u(0.6)], [m + u(5.7), capY - u(1.5)], u(0.85), u(1.2));
-    p.poly([[m - u(2.0), capY - u(0.2)], [m + u(2.0), capY - u(0.2)], [m, capY + u(2.4)]]);
-    // Low stubby woody stem cap on grid-snapped edges.
-    p.rect(m - c(1), c(3), m + c(1), c(5.5));
+      p.poly(pts, cut);
+    }
+    twig([8, 5.3], [7.7, 3.6], [8.26, 1.5], 1.67, 1.38);
+    leaf([8, 5], [5.9, 2.5], [3.17, 3.41], 1.18, 0.65);
+    leaf([8, 5], [10.1, 2.5], [12.83, 3.41], 1.18, 0.65);
+    leaf([8, 5], [7.4, 7.1], [4.6, 7.3], 0.92, 0.72);
+    leaf([8, 5], [8.75, 6.9], [11.8, 7.3], 0.92, 0.72);
+    if (display) twig([3.9, 8.2], [3.25, 10.15], [4.9, 11.95], 0.72, 0.15);
   },
 
   durian: (p) => {
-    const { u, w, size } = p;
-    const m = size / 2;
-    const cy = u(9.2);
-    // Elongated egg-ovoid armored in sharp pyramidal thorns with a curved woody stalk.
-    const thorns = 10;
-    const valley = 0.72;
-    const outside: Point[] = [];
-    for (let i = 0; i < thorns * 2; i++) {
-      const a = (i / (thorns * 2)) * TURN - Math.PI / 2;
-      const [sinA, cosA] = [Math.sin(a), Math.cos(a)];
-      const taper = 1 - 0.12 * Math.max(0, sinA);
-      const mult = i % 2 === 0 ? 1 : valley;
-      outside.push([m + u(5.2) * taper * mult * cosA, cy + u(5.6) * mult * sinA]);
+    const { display, weight, twig } = fruit(p);
+    // Heavy, leaning pod with close-set pyramids across the face and a thick hooked stalk.
+    const at = rind(p, 7.5, 8.55, 4.85, 5.36, 0.59, weight * 0.83, display ? 25 : p.pick(13, 16, 18), display ? 0.94 : 1.1);
+    twig([9.8, 5.1], [10.8, 2.45], [13.65, 2.1], 1.65, 1.34);
+    const thorn = (x: number, y: number, r: number) => p.poly([at(x - r, y + 0.29 * r), at(x + 0.4 * r, y - r), at(x + r, y + 0.65 * r)]);
+    if (display) {
+      for (const y of [-2.8, -0.9, 1, 2.9]) {
+        const count = Math.abs(y) > 2 ? 2 : 3;
+        for (let i = 0; i < count; i++) thorn((i - (count - 1) / 2) * 2.1, y, 0.68);
+      }
+    } else {
+      thorn(-1.4, -0.8, 0.91);
+      thorn(1.28, -1.15, 0.9);
+      thorn(0.25, 1.48, 0.98);
     }
-    p.poly(outside);
-    const inside: Point[] = [];
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * TURN - Math.PI / 2;
-      const [sinA, cosA] = [Math.sin(a), Math.cos(a)];
-      const taper = 1 - 0.12 * Math.max(0, sinA);
-      inside.push([m + Math.max(0.5, u(5.2) * taper * valley - w) * cosA, cy + Math.max(0.5, u(5.6) * valley - w) * sinA]);
-    }
-    p.poly(inside, true);
-    tendril(p, [m, cy - u(4.4)], [m, u(2.4)], [m + u(1.3), u(1.6)], u(1.8), u(1.3));
   },
 
   pandan: (p) => {
-    const { u, size } = p;
-    const m = size / 2;
-    const foot: Point = [m - u(0.2), size - u(1.5)];
-    // Three long, slender, gracefully arching tropical sword-blades with clean separation.
-    blade(p, foot, [m - u(0.9), u(6.6)], [m + u(2.4), u(1.3)], u(1.05), u(0.65));
-    blade(p, [foot[0] - u(0.4), foot[1]], [m - u(3.4), u(7.8)], [u(1.4), u(3.6)], u(0.95), u(0.55));
-    blade(p, [foot[0] + u(0.5), foot[1]], [m + u(3.2), u(8.6)], [size - u(1.4), u(4.8)], u(0.95), u(0.5));
+    const { point, leaf, display } = fruit(p, p.size === 40 ? 14 : 8);
+    // Let the long blades lean together and bend out at the tips.
+    leaf([7.19, 9.49], [4.57, 1.66], [1.04, 5.76], 0.54, 0.54);
+    leaf([7.93, 9.36], [6.84, 0.84], [3.06, 1.85], 0.54, 0.57);
+    leaf([8.69, 9.18], [8.09, 1.87], [10.83, 1.04], 0.57, 0.54);
+    leaf([9.52, 8.82], [12.14, 1.21], [14.98, 4.49], 0.57, 0.53);
+    if (display) leaf([9.08, 8.94], [9.65, 3.31], [13.14, 1.63], 0.33, 0.28);
+
+    // Keep the turn in the knot angular on small grids so the loop stays open.
+    const small = p.size <= 20;
+    const band: Point[] = small
+      ? [[1.06, 10.41], [3.01, 6.63], [6.93, 10.37], [12.58, 9.12], [13.39, 10.89], [4.19, 13.22]]
+      : [
+          [1.16, 10.23], [1.31, 8.61], [2.26, 7.61], [3.83, 7.51], [5.01, 8.36], [6.81, 11.01],
+          [10.24, 10.18], [13.61, 8.52], [14.19, 10.16], [10.74, 11.95], [5.37, 13.41], [3.41, 13.22], [2.02, 12.16],
+        ];
+    const loop: Point[] = small
+      ? [[2.59, 10.25], [3.43, 8.72], [5.96, 11.13], [4.23, 11.71]]
+      : [[2.49, 9.64], [3.14, 8.83], [3.99, 9.28], [5.49, 11.72], [3.98, 11.84], [2.81, 10.91]];
+    const ends: Point[] = [[6.43, 12.14], [9.32, 11.74], [11.91, 14.43], [8.67, 14.87], [7.99, 12.93], [7.41, 14.93], [5.86, 14.64]];
+    p.poly(band.map(point));
+    p.poly(loop.map(point), true);
+    p.poly(ends.map(point));
   },
 
   blueberry: (p) => {
     const { u } = p;
-    // Three-berry cluster with a crisp 5-point calyx crown on the front berry and a small top leaf.
-    const [fx, fy, fr] = [u(6.0), u(10.0), u(4.7)];
-    p.ring(fx, fy, fr);
-    const [kx, ky] = [fx - u(0.45), fy - u(0.55)];
+    const { display, leaf, weight } = fruit(p);
+    const [fx, fy, fr] = [u(6.05), u(9.95), u(4.86)];
+    p.ring(fx, fy, fr, weight);
+    // Recessed calyx, offset toward the stem.
     const crown: Point[] = [];
-    for (let i = 0; i < 10; i++) crown.push(polar(kx, ky, i % 2 === 0 ? u(1.8) : u(0.8), i / 10 - 0.25));
+    for (let i = 0; i < 10; i++) crown.push(polar(u(5.72), u(9.5), i % 2 ? u(1.07) : u(1.96), i / 10 - 0.29));
     p.poly(crown);
-    const [bx, by, br] = [u(10.9), u(7.1), u(3.4)];
-    tuckedBerry(p, bx, by, br, fx, fy, fr, p.pick(1.1, 1.25, 1.5));
-    // Third small berry tucked cleanly at bottom-right.
-    const [tx, ty, tr] = [u(11.4), u(12.2), u(2.5)];
-    tuckedBerry(p, tx, ty, tr, fx, fy, fr, p.pick(1.0, 1.15, 1.35));
-    blade(p, [u(5.8), u(4.9)], [u(6.3), u(2.1)], [u(9.7), u(1.55)], u(1.25), u(0.3));
+    if (display) p.circle(u(5.72), u(9.5), u(0.5), true);
+    const gap = display ? 1.9 : p.pick(1.05, 1.25, 1.5);
+    tuckedBerry(p, u(11.2), u(6.65), u(3.5), fx, fy, fr, gap, weight);
+    tuckedBerry(p, u(11.8), u(11.9), u(2.69), fx, fy, fr, gap, weight);
+    leaf([5.68, 4.45], [5.32, 1.7], [9.85, 1.64], 1.18);
+    if (display) p.arc(u(11.45), u(6.45), u(1.53), 260, 345, { width: 1.5 });
   },
 
   mangosteen: (p) => {
-    const { u, size } = p;
-    const m = size / 2;
-    // Signature thick rind enclosing five plump, slightly organic garlic-clove segments.
-    p.ring(m, m, u(6.6), p.pick(1.9, 2.3, 2.75));
-    const angles = [-Math.PI / 2, -Math.PI / 2 + 1.32, -Math.PI / 2 + 2.55, -Math.PI / 2 + 3.78, -Math.PI / 2 + 5.02];
-    const widths = [1.14, 0.98, 0.94, 0.94, 0.98];
-    for (let i = 0; i < 5; i++) clove(p, m, m, angles[i], u(0.65), u(3.7), u(widths[i]));
+    const { u } = p;
+    const { leaf, twig, display } = fruit(p);
+    // Thick half-shell with a leafy cap and unequal, rounded segments of white flesh.
+    const [x, y] = [u(8), u(9)];
+    p.ring(x, y, u(5.91), display ? 3.5 : p.pick(1.65, 1.97, 2.25));
+    twig([8, 4.05], [7.65, 2.5], [8.25, 1.3], 1.25, 1.05);
+    leaf([8, 3.9], [4.6, 1.32], [2.45, 4.5], 1.27, 0.56);
+    leaf([8, 3.9], [11.4, 1.32], [13.55, 4.5], 1.27, 0.56);
+    const widths = [1.13, 0.88, 0.99, 1.22, 0.91];
+    widths.forEach((w, i) => clove(p, x, y, (i / 5 - 0.29) * TURN, u(0.56), u(3.36), u(w)));
   },
 
   dragonfruit: (p) => {
-    const { c, u, w, size } = p;
-    const m = size / 2;
-    const cy = u(8.9);
-    // Tall tapered pitaya with flank scales hugging closely upward and a small woody stem nub below.
-    const oval = (rx: number, ry: number, hole: boolean): void => {
-      const pts: Point[] = [];
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * TURN;
-        const [sinA, cosA] = [Math.sin(a), Math.cos(a)];
-        const taper = 1 - 0.1 * sinA * sinA;
-        pts.push([m + rx * taper * cosA, cy + ry * sinA]);
-      }
-      p.poly(pts, hole);
-    };
-    oval(u(3.85), u(4.9), false);
-    oval(u(3.85) - w, u(4.9) - w, true);
-    p.rect(m - c(0.75), c(13), m + c(0.75), size - c(1.25));
-    blade(p, [m, cy - u(4.3)], [m - u(0.5), u(2.6)], [m + u(0.5), u(1.1)], u(0.85), u(0.65));
-    blade(p, [m - u(2.7), cy - u(2.5)], [m - u(4.6), cy - u(4.0)], [m - u(4.2), u(2.3)], u(0.8), u(0.55));
-    blade(p, [m + u(2.7), cy - u(2.5)], [m + u(4.6), cy - u(4.0)], [m + u(4.2), u(2.3)], u(0.8), u(0.55));
-    blade(p, [m - u(3.3), cy + u(2.4)], [m - u(5.7), cy + u(0.8)], [m - u(5.4), cy - u(1.6)], u(0.8), u(0.5));
-    blade(p, [m + u(3.3), cy + u(2.4)], [m + u(5.7), cy + u(0.8)], [m + u(5.4), cy - u(1.6)], u(0.8), u(0.5));
+    const { display, leaf, weight, dot } = fruit(p);
+    // Cut lengthwise to expose the speckled flesh. The bracts sweep toward the crown.
+    rind(p, 7.8, 9.1, 4.72, 5.7, 0.39, weight);
+    leaf([9.15, 4.16], [9, 2.6], [12.42, 1.15], 1.17, 0.71);
+    leaf([6.74, 4.78], [5, 4.4], [5.3, 1.18], 1.02, 0.55);
+    leaf([11.81, 6.27], [13.55, 5.78], [14.38, 3.12], 0.86, 0.62);
+    leaf([3.98, 8.11], [2.4, 7.9], [1.95, 4.18], 0.92, 0.6);
+    leaf([11.57, 10.98], [14, 10.78], [14.95, 7.65], 1.03, 0.64);
+    leaf([4.22, 12.92], [1.92, 12.48], [1.23, 9.3], 0.87, 0.5);
+    const seeds = [[8.5, 6.55], [6.1, 8.5], [9.44, 9.1], [7.15, 11.24]];
+    if (display) seeds.push([7.91, 9.31], [6.5, 6.8], [10.17, 7.32], [5.35, 10.42], [9.45, 11.25], [8.18, 12.85], [6.01, 12.38], [7.7, 7.94]);
+    for (const [x, y] of seeds) dot(x, y, display ? 0.35 : 0.55);
   },
 
   rambutan: (p) => {
-    const { u, w, size } = p;
-    const m = size / 2;
-    const [rx, ry] = [u(4.05), u(4.85)];
-    // Plump egg-oval berry surrounded by twelve shorter, softer waving hair tufts.
-    const oval = (ox: number, oy: number, hole: boolean): void => {
-      const pts: Point[] = [];
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * TURN;
-        pts.push([m + ox * Math.cos(a), m + oy * Math.sin(a)]);
-      }
-      p.poly(pts, hole);
-    };
-    oval(rx, ry, false);
-    oval(rx - w, ry - w, true);
-    const hairs = 12;
+    const { display, weight, twig } = fruit(p);
+    const at = rind(p, 8, 8, 4.33, 4.94, display ? 0.51 : 0.52, weight * 0.91);
+    // Offset the roots and bend the hairs sideways in small groups, like the soft hooks on the peel.
+    const hairs = display ? 18 : p.pick(12, 13, 15);
     for (let i = 0; i < hairs; i++) {
-      const a = (i / hairs) * TURN + 0.13;
-      const sway = i % 2 === 0 ? 0.18 : -0.18;
-      const p0: Point = [m + (rx - u(0.3)) * Math.cos(a), m + (ry - u(0.3)) * Math.sin(a)];
-      const p1: Point = [m + (rx + u(0.95)) * Math.cos(a + sway * 0.35), m + (ry + u(0.9)) * Math.sin(a + sway * 0.35)];
-      const p2: Point = [m + (rx + u(1.85)) * Math.cos(a + sway), m + (ry + u(1.7)) * Math.sin(a + sway)];
-      tendril(p, p0, p1, p2, u(0.95), u(0.4), 5);
+      const a = ((i + 0.09 * Math.sin(i * 4)) / hairs) * TURN;
+      const sway = 0.16 + 0.05 * Math.cos(i * 2);
+      const hair = (d: number, bend: number) => at((4.33 + d) * Math.cos(a + bend), (4.94 + d) * Math.sin(a + bend));
+      tendril(p, hair(-0.35, 0), hair(2.38, -0.04), hair(1.55 + 0.29 * Math.sin(i * 7), sway), p.u(display ? 0.68 : 1.07), p.u(0.24));
+    }
+    twig([6.25, 8.02], [6.18, 6.15], [7.6, 6.18], 0.91, 0.24);
+    twig([8.22, 9.92], [9.84, 9.5], [9.53, 7.65], 0.91, 0.24);
+    if (display) {
+      twig([8.54, 6.82], [9.51, 5.52], [9.1, 4.68], 0.65, 0.17);
+      twig([5.84, 9.42], [5.57, 10.51], [6.91, 10.89], 0.65, 0.17);
     }
   },
 
   longan: (p) => {
     const { u } = p;
-    // Hanging twin longans on a woody branching twig: larger peeled-open "dragon eye" + smaller whole twin.
-    const [fx, fy, fr] = [u(5.7), u(10.3), u(4.4)];
-    p.ring(fx, fy, fr);
-    p.circle(fx, fy, u(1.75));
-    const [bx, by, br] = [u(11.9), u(8.6), u(2.85)];
-    p.ring(bx, by, br);
-    tendril(p, [u(7.9), u(1.8)], [u(8.6), u(3.2)], [u(9.0), u(4.5)], u(1.1), u(1.1), 4);
-    tendril(p, [u(8.8), u(3.7)], [u(6.8), u(4.4)], [u(5.7), u(6.4)], u(1.15), u(1.1), 4);
-    tendril(p, [u(8.8), u(3.7)], [u(10.8), u(4.4)], [u(11.9), u(6.2)], u(1.15), u(1.1), 4);
+    const { leaf, twig, dot, weight, display } = fruit(p);
+    // The pale flesh and its glossy dark seed peek out of a broken shell.
+    const [x, y, r] = [u(6.11), u(9.65), u(5.03)];
+    p.ring(x, y, r, weight);
+    dot(6.27, 8.98, display ? 2.36 : 2.12);
+    p.circle(u(5.53), u(8.25), u(0.74), true);
+    p.arc(x, y, u(3.96), 27, 153, { width: u(2.14) });
+    tuckedBerry(p, u(11.75), u(6.47), u(3.13), x, y, r, -0.42, weight);
+    twig([11.7, 3.86], [11.39, 2.57], [12.35, 1.35], 1.13, 0.95);
+    leaf([11.79, 3.75], [6.71, 1.22], [3.49, 2.89], 0.87);
   },
 };

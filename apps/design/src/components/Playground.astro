@@ -1,0 +1,62 @@
+---
+import PreviewTools from "@/components/PreviewTools.astro";
+import RelatedExamples from "@/components/RelatedExamples.astro";
+import Demo from "@/components/Demo.astro";
+import Section from "@/components/Section.astro";
+import { own } from "@/site/icon-data";
+import { controls, example, type Playground } from "@/site/playground";
+
+interface Props { kind: Playground; script?: string }
+const { kind, script } = Astro.props;
+const preview = {
+  button: "flex min-h-40 items-center justify-center",
+  field: "grid min-h-48 grid-cols-[minmax(0,24rem)] items-center justify-center wrap-anywhere",
+  feedback: "flex min-h-40 items-center justify-center wrap-anywhere",
+  badge: "flex min-h-40 items-center justify-center wrap-anywhere",
+  navigation: "grid min-h-40 grid-cols-[minmax(0,1fr)] items-center wrap-anywhere",
+  table: "block",
+  overlay: "flex min-h-40 items-center justify-center wrap-anywhere",
+  code: "grid min-h-40 grid-cols-[minmax(0,1fr)] items-center wrap-anywhere",
+};
+---
+
+<Section id="playground">
+  <Demo code={example(kind)} script={script} previewClass={`${preview[kind]} @max-sm/page:px-4`}>
+    <PreviewTools slot="tools" />
+    <form slot="controls" data-playground={kind} data-demo-controls data-needs-script autocomplete="off"
+      aria-label="Playground settings" class="@container border-t border-hairline bg-well px-5 py-4 wrap-anywhere">
+      <div class="grid gap-3 @3xs:grid-cols-2 @md:grid-cols-3">
+        {controls[kind].map(({ name, label, value, choices, wide, forKinds }) => (
+          <div class:list={["field", wide && "col-span-full", ["iconMode", "detail", "title"].includes(name) && "col-span-full @md:col-span-1"]} data-kinds={forKinds?.join("|")} hidden={name === "error" || (forKinds && !forKinds.includes(controls[kind][0].value))}>
+            <label class="text-label-sm text-fg-secondary" for={`play-${name}`}>{label}</label>
+            {choices ? (
+              <div class="select select-sm">
+                <select name={name} id={`play-${name}`}>
+                  {choices.map((choice) => <option selected={value === choice}>{choice}</option>)}
+                </select>
+              </div>
+            ) : name === "icon" ? (
+              <>
+                <input id="play-icon" class="input input-sm" name={name} type="search" list="play-icons" value={value}
+                  placeholder="Search icons" aria-describedby="play-icon-error" spellcheck="false" />
+                <datalist id="play-icons">{Object.keys(own).sort().map((name) => <option value={name} />)}</datalist>
+                <p id="play-icon-error" class="field-error" hidden>Choose a listed icon.</p>
+              </>
+            ) : name === "message" || name === "content" ? (
+              <textarea class="input input-sm" id={`play-${name}`} name={name} rows={name === "content" ? 3 : 2} maxlength={name === "content" ? 2000 : 160} spellcheck="false">{value}</textarea>
+            ) : (
+              <input class="input input-sm" id={`play-${name}`} name={name} value={value} placeholder={value} maxlength={name === "label" ? 60 : 160} />
+            )}
+          </div>
+        ))}
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 [&>*]:mt-3">
+        {kind === "code" && <p data-key-note hidden class="mr-auto flex-1 basis-40 text-body-sm text-fg-secondary">Key hints only appear with a fine pointer.</p>}
+        {kind === "button" && <p data-state-hint hidden class="mr-auto flex-1 basis-40 text-body-sm text-fg-secondary">This state appears automatically during interaction.</p>}
+        {kind === "field" && <a href="#a-whole-form" class="link mr-auto inline-flex min-h-11 items-center text-label-sm">Try a full form</a>}
+        {kind === "feedback" && <button type="button" data-show-toast hidden class="btn btn-outline btn-sm max-w-full whitespace-normal">Show toast</button>}
+      </div>
+    </form>
+  </Demo>
+  <RelatedExamples />
+</Section>

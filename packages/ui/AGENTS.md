@@ -2,29 +2,25 @@
 
 Bruhs is a personal design system by [bnle.me](https://bnle.me). Use Bruhs with Tailwind v4 or plain HTML. Start with the [short agent guide](https://design.bruhs.dev/agents.md) and follow only the topics you need.
 
-| Section | Holds |
+| Section | Topics |
 |---|---|
-| 1 Adoption | Installing, the linter, a page with no build, the script, browsers |
-| 3 Color vocabulary | The palette, roles, tones, light and dark, charts |
-| 4 to 9 | Radius, type, elevation, motion, spacing, breakpoints |
-| 10 Component patterns | Markup for every class |
-| 11 Icons | Names, sizes and rules |
-| 12 to 16 | The document, accessibility, required rules, opacity, states |
-| 17 Writing | The words, numbers and dates |
-| 18 When in doubt | What to check before you ship |
+| 1 to 3 | Adoption, principles and color |
+| 4 to 9 | Radius, type, elevation, motion, spacing and breakpoints |
+| 10 and 11 | Components and icons |
+| 12 to 16 | Document setup, accessibility, rules, opacity and states |
+| 17 and 18 | Writing and verification |
 
-Eight subjects have files of their own beside this one.
+**Patterns**
 
-| File | Holds |
-|---|---|
-| [The script](guide/script.md) | Every key, attribute and event of `@bruhs/theme/script` |
-| [Type details](guide/type-details.md) | Characters, italics, joined symbols, what shows before the font loads |
-| [Native apps](guide/native-apps.md) | The Swift package for the Mac, and React Native |
-| [Dither](guide/dither.md) | The brand's dots |
-| [Pixel art](guide/pixel-art.md) | Drawing, color, layering and animation on a pixel grid |
-| [Voxel art](guide/voxel-art.md) | Building a character, lighting materials and framing a miniature scene |
-| [Painterly 3D pixel art](guide/painterly-3d-pixel-art.md) | When requested, paint light and motion on a low-poly scene with a fixed pixel grid |
-| [Brand assets](guide/brand-assets.md) | Favicons, the manifest and the logo |
+[Authentication](guide/authentication.md), [Onboarding](guide/onboarding.md), [Settings](guide/settings.md), [Search](guide/search.md), [Data management](guide/data-management.md), [File uploads](guide/file-uploads.md), [Destructive actions](guide/destructive-actions.md)
+
+**Implementation**
+
+[The script](guide/script.md), [Sound and haptics](guide/feedback.md), [Type details](guide/type-details.md), [Native apps](guide/native-apps.md)
+
+**Brand**
+
+[Brand assets](guide/brand-assets.md), [Dither](guide/dither.md), [Pixel art](guide/pixel-art.md), [Voxel art](guide/voxel-art.md), [Painterly 3D pixel art](guide/painterly-3d-pixel-art.md) (on request)
 
 ---
 
@@ -816,7 +812,7 @@ Name what a button does, in a verb and the thing it acts on. Someone who reads o
 
 Save, Cancel, Close, Back and Continue say enough where the page is plain. The linter's `button` rule reports the ones on the left.
 
-Use one `btn-primary` per page or dialog.
+Use one `btn-primary` per page or dialog. Give Save the primary fill, Preview an outline and Cancel a ghost button.
 
 Use `btn-soft-danger` for destructive actions. Choose `btn-danger` when deletion is the main action.
 
@@ -956,7 +952,7 @@ In a dialog with a field, put `autofocus` on the field. The form keeps the dialo
 
 The page behind an open dialog or sheet doesn't scroll. The class sees to that.
 
-Open one dialog at a time. A dialog over a dialog hides what the first one was for, and leaves two ways out of two things. Keep a further step in the dialog that is open:
+Open one dialog at a time. A second dialog hides the first task. Keep the file name visible while picking people and the recipient visible while choosing access.
 
 | Instead of a second dialog for | Do this |
 |---|---|
@@ -1079,7 +1075,7 @@ for (const button of views.querySelectorAll("button")) {
 
 For wide code, add `tabindex="0"` and let arrows scroll. Remove it when the line fits. For wrapping, add `whitespace-pre-wrap wrap-anywhere`.
 
-`key-hints` is a line of keys and what each does. It shows only where there is a fine pointer, and so a keyboard. Two caps side by side read as one combination.
+Give each key its own `kbd`. Adjacent caps show a combination. `key-hints` lists shortcuts and their actions only on devices with a fine pointer.
 
 ```html
 <div class="key-hints" aria-hidden="true">
@@ -1118,7 +1114,7 @@ Give each empty state one action. Say what's missing and what to do next.
 
 Use `badge` for the exception: the one shipment that is delayed, the one scan that failed. It is soft, in the neutral tone. A tone class beside it gives it a fruit: see Tones in section 3.
 
-In a list, leave the usual state out or say it in plain text. A badge on every row marks none of them. When most rows would carry one, it is a column of text or a filter.
+When every shipment is on time, show just the dates. A badge on every row marks none of them. If most rows need a status, use a text column or a filter.
 
 ```html
 <span class="badge">Draft</span>
@@ -1180,7 +1176,7 @@ Its line is at 40% of its color and whole under the pointer. Keep a line on a li
 
 ### 10.13 Field
 
-Use `field` for a control with its label above it and the words under it. It sets them 8px apart. A plain `label` inside it takes the label type.
+Use `field` for a control with its label above it and the words under it. It sets them 8px apart. A plain `label` inside it takes the label type. Keep labels visible. Placeholders disappear as people type.
 
 ```html
 <div class="field">
@@ -1413,7 +1409,7 @@ What a disclosure holds is set in the small body type, in the secondary color, a
 
 ### 10.21 Table
 
-Put `table` on a native `table`. Rows sit on hairlines, with no stripes. Numbers sit right, with `text-right tabular-nums` on their cells. On a div the name is Tailwind's own utility, and draws nothing of this.
+Put `table` on a native `table`. Rows sit on hairlines, with no stripes. Numbers sit right, with `text-right tabular-nums` on their cells. This aligns the digits by place value. On a div the name is Tailwind's own utility, and draws nothing of this.
 
 ```html
 <div class="-mx-3 overflow-x-auto">
@@ -1492,7 +1488,7 @@ A table in long text keeps the look `prose` gives it. One that carries `table` k
 
 ### 10.22 Alert
 
-Use `alert` for a message that stays on the page, and `alert-title` for its first line. It is neutral unless a tone says what it is: `tone-critical`, `tone-warning` or `tone-normal`, or any fruit.
+Use `alert` for a message that stays on the page, and `alert-title` for its first line. For errors, name the problem and the next step. Give a size limit for oversized files. The default tone is neutral. Other choices include `tone-critical`, `tone-warning` or `tone-normal`, or any fruit.
 
 ```html
 <div class="alert tone-critical" role="alert">
@@ -1708,7 +1704,7 @@ A link can't hold a button. A row with an action of its own as well, such as a m
 
 ### 10.29 Sidebar
 
-Put `sidebar` on the `nav`, `sidebar-heading` on the name of a group and `sidebar-item` on each link. Mark the place the person is in with `aria-current="page"`.
+Put `sidebar` on the `nav`, `sidebar-heading` on the name of a group and `sidebar-item` on each link. Move `aria-current="page"` to the current link on each page change.
 
 ```html
 <nav class="sidebar w-56" aria-label="Shop">
@@ -1792,7 +1788,7 @@ Use one where the feel of a value matters more than the exact number, and show t
 
 ### 10.33 A whole form
 
-Check a form when it is sent, not while someone types. Say what is wrong under each field, and move focus to the first one. Clear a message as soon as its field is right. Leave Save pressable while the form is incomplete.
+Validate on submit. Focus the first error and clear each as soon as it’s fixed. Keep Save pressable until the request starts. Use `autocomplete` and mark optional fields.
 
 ```html
 <form id="account" class="flex flex-col gap-6" novalidate>
@@ -1801,46 +1797,61 @@ Check a form when it is sent, not while someone types. Say what is wrong under e
     <input id="account-name" name="name" autocomplete="name" required class="input" />
     <p id="account-name-error" class="field-error" hidden>Enter your name.</p>
   </div>
-  <div class="field">
-    <label for="account-note">Note <span class="font-normal text-fg-secondary">(optional)</span></label>
-    <textarea id="account-note" name="note" rows="3" class="input"></textarea>
+  <div class="alert tone-critical" role="alert" hidden>
+    <span class="icon-warning-circle"></span>
+    <p>Couldn’t create your account. Check your connection and try again.</p>
   </div>
   <button type="submit" class="btn btn-primary self-start">Create account</button>
 </form>
 ```
 
-```js
-const form = document.querySelector("#account");
+Have `save` reject on failure. Show the alert above the button and keep the values for retry.
 
-/** Shows or clears the message under a field. The field names its message only while it shows. */
-const check = (field) => {
+```js
+import { toast } from "@bruhs/theme/script";
+
+const form = document.querySelector("#account");
+const button = form.querySelector("button");
+const failure = form.querySelector(".alert");
+
+function check(field) {
   const error = document.getElementById(`${field.id}-error`);
-  const wrong = !field.checkValidity();
-  error.hidden = !wrong;
-  if (wrong) {
-    field.setAttribute("aria-invalid", "true");
-    field.setAttribute("aria-describedby", error.id);
-  } else {
+  error.hidden = field.checkValidity();
+  if (error.hidden) {
     field.removeAttribute("aria-invalid");
     field.removeAttribute("aria-describedby");
+  } else {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", error.id);
   }
-  return !wrong;
+  return error.hidden;
+}
+
+form.oninput = ({ target }) => {
+  if (target.hasAttribute("aria-invalid")) check(target);
 };
-
-form.addEventListener("submit", (event) => {
+form.onsubmit = async (event) => {
   event.preventDefault();
-  const wrong = [...form.querySelectorAll("[required]")].filter((field) => !check(field));
-  if (wrong.length) wrong[0].focus();
-  else save(new FormData(form));
-});
-form.addEventListener("input", (event) => {
-  if (event.target.getAttribute("aria-invalid") === "true") check(event.target);
-});
+  if (button.ariaBusy === "true") return;
+  const wrong = [...form.querySelectorAll("[required]")].filter(field => !check(field));
+  if (wrong.length) return wrong[0].focus();
+
+  failure.hidden = true;
+  button.ariaBusy = button.ariaDisabled = "true";
+  try {
+    await save(new FormData(form));
+    button.textContent = "Create account";
+    form.reset();
+    toast("Account created");
+  } catch {
+    failure.hidden = false;
+    button.textContent = "Try again";
+  } finally {
+    button.removeAttribute("aria-busy");
+    button.removeAttribute("aria-disabled");
+  }
+};
 ```
-
-`novalidate` turns off the browser's own bubbles, and `required` still says what must be filled. Mark the fields that may be left empty with "(optional)", since most may not. Where most may, mark the few that may not.
-
-Set `autocomplete` on what a browser can fill. While it saves, the button is busy: see section 10.1. An error that belongs to no field, such as a lost connection, is an `alert` above the button, and everything typed stays.
 
 ### 10.34 Avatar
 
@@ -1897,7 +1908,7 @@ All 147 icons (131 core UI icons, 7 Bruh faces and 9 palette fruits) are Bruhs' 
 | `icon-<name>/20` | 20px | Navigation and marketing pages |
 | `icon-<name>/24` | 24px | Feature rows and empty states |
 
-Every drawing keeps its 1.5px stroke at all three sizes: the picture grows and the stroke does not.
+The standard outline stays 1.5px wide at all three sizes. Fruit stems, leaves and rind textures taper to keep their silhouettes clear.
 
 A size utility on the same element wins. `icon-copy size-3.5` is the 16px drawing at 14px.
 
@@ -1916,7 +1927,13 @@ Sixteen icons are Bruhs' alone. No other set has them.
 | The Bruh's faces | `icon-bruh`, `icon-bruh-happy`, `icon-bruh-sad`, `icon-bruh-surprised`, `icon-bruh-wink`, `icon-bruh-asleep`, `icon-bruh-dead` |
 | The fruits the colors are named for | `icon-lychee`, `icon-persimmon`, `icon-durian`, `icon-pandan`, `icon-blueberry`, `icon-mangosteen`, `icon-dragonfruit`, `icon-rambutan`, `icon-longan` |
 
-They come in the three sizes and take the text's color, like any icon. They have no fill cut and no SF Symbol, and `@bruhs/theme/icons` does not carry them.
+They come in all three standard sizes and take the text's color, like any icon. They have no fill cut and no SF Symbol, and `@bruhs/theme/icons` does not carry them.
+
+For a palette heading at 32–48px, use the fruit’s detailed 40px drawing. Only the nine fruits have a `/40` class. Keep the fruit name beside the drawing.
+
+```html
+<span class="icon-dragonfruit/40" aria-hidden="true"></span>
+```
 
 A face is a solid with the face cut out of it, so it holds at any size. For an empty state, write its largest drawing and give it a size.
 
@@ -1976,7 +1993,7 @@ for (const d of paths) context.fill(new Path2D(d));
 
 ### Compiled CSS
 
-`dist/bruhs.css` holds the core icons, the faces and the fruits at 16, 20 and 24, without the fill cut. For a fill cut or any other icon, use the Tailwind setup.
+`dist/bruhs.css` holds the core icons, the faces and the fruits at 16, 20 and 24, without the fill cut. It also includes the nine fruits at 40px. For a fill cut or any other icon, use the Tailwind setup.
 
 ---
 

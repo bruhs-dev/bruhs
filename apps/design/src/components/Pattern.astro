@@ -1,0 +1,33 @@
+---
+import PreviewTools from "@/components/PreviewTools.astro";
+import RelatedExamples from "@/components/RelatedExamples.astro";
+import Demo from "@/components/Demo.astro";
+import GuideBlocks from "@/components/GuideBlocks.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
+import { pageAt } from "@/site/pages";
+
+interface Props {
+  code: string;
+  script: string;
+  scenario: string;
+  options?: string[];
+}
+const { code, script, scenario, options = ["Success", "Slow", "Fail once"] } = Astro.props;
+const page = pageAt(Astro.url.pathname);
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead"><slot /></Fragment>
+    <Section id={page.sections![0].id}>
+      <Demo still code={code} script={script} previewClass="wrap-anywhere @max-sm/page:px-4" note="Sample data only. Reset restores the original values.">
+        <PreviewTools slot="tools" {scenario} {options} />
+      </Demo>
+      <RelatedExamples />
+    </Section>
+    <slot name="comparison" />
+    <GuideBlocks addresses={page.guide} />
+  </Page>
+</Shell>

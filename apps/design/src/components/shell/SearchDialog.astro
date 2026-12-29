@@ -1,20 +1,19 @@
 ---
 /**
- * Search, over every page, section, token and class by name. Suggested pages travel with the dialog so they can
+ * Search, over every page, section, example, token and class by name. Suggested pages travel with the dialog so they can
  * open before the index arrives. Enter copies a token or a class, and opens a page or a section. The
  * Right arrow lists the other ways to copy it, in one menu that the script fills for the row it is opened on.
  *
  * It is the theme's command palette: the classes draw it, and the theme's script opens it on Command K, moves the
  * mark with the arrows and presses the marked row on Enter. The site keeps its own index, formats and rows.
  */
-import { pageAt } from "@/site/pages";
-import { pageRecord } from "@/site/search-index";
+import { pageAt, pages } from "@/site/pages";
+import { scopes } from "@/site/search-scopes";
+import { suggestions } from "@/site/related";
 
-const current = pageAt(Astro.url.pathname).path;
-const suggestions = ["/start", "/colors", "/typography", "/icons", "/buttons", "/forms", "/tables"]
-  .filter((path) => path !== current)
-  .slice(0, 6)
-  .map((path) => pageRecord(pageAt(path)));
+const current = pageAt(Astro.url.pathname);
+const catalog = pages.map(({ path, name, group }) => [path, name, group]);
+const suggested = suggestions(current).map(page => page.path);
 ---
 
 <dialog data-search-dialog data-hotkey="k" class="dialog palette" aria-label="Search">
@@ -27,8 +26,8 @@ const suggestions = ["/start", "/colors", "/typography", "/icons", "/buttons", "
       aria-expanded="false"
       aria-controls="search-results"
       aria-autocomplete="list"
-      aria-label="Search pages, tokens and classes"
-      placeholder="Search pages, tokens and classes"
+      aria-label="Search examples, pages, tokens and classes"
+      placeholder="Try “retry upload”"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
@@ -42,7 +41,26 @@ const suggestions = ["/start", "/colors", "/typography", "/icons", "/buttons", "
       </button>
     </form>
   </div>
-  <div id="search-results" data-search-results data-suggestions={JSON.stringify(suggestions)} role="listbox" aria-label="Results" class="palette-list @container"></div>
+  <div class="@container shrink-0">
+    <div class="flex items-center gap-2 border-b border-hairline px-3 py-1.5">
+      <div role="group" aria-label="Search in" class="hidden gap-1 @xl:flex">
+        {scopes.map(scope => (
+          <button type="button" data-search-scope={scope} aria-pressed={scope === "All"}
+            class="btn btn-ghost btn-sm px-2 text-fg-secondary aria-pressed:bg-accent-soft aria-pressed:text-accent-soft-text">{scope}</button>
+        ))}
+      </div>
+      <div class="select select-sm min-w-0 @xl:hidden">
+        <select data-search-filter aria-label="Search in" class="min-w-0 @max-xs:text-label-sm">
+          {scopes.map(scope => <option value={scope}>{scope}</option>)}
+        </select>
+      </div>
+      <button type="button" data-search-clear hidden aria-label="Clear history" title="Clear history"
+        class="btn btn-ghost btn-sm ml-auto shrink-0 px-2 text-fg-secondary pointer-coarse:min-w-11">
+        <span class="icon-trash @xs:hidden"></span><span class="@max-xs:hidden">Clear history</span>
+      </button>
+    </div>
+  </div>
+  <div id="search-results" data-search-results data-current={current.path} data-pages={JSON.stringify(catalog)} data-suggestions={JSON.stringify(suggested)} role="listbox" aria-label="Results" class="palette-list @container"></div>
   <div data-search-said role="status" class="sr-only"></div>
   {/* Words, and a button to try again when the index could not be fetched. Empty, it takes no room. */}
   <div data-search-status role="status" class="palette-status flex flex-wrap items-center gap-3 empty:hidden"></div>
@@ -58,7 +76,9 @@ const suggestions = ["/start", "/colors", "/typography", "/icons", "/buttons", "
     <span data-mark="class" class="text-fg-tertiary"><span class="icon-code"></span></span>
     {/* An icon's own picture, which the script draws from the core icons' drawings. */}
     <span data-mark="icon" class="text-fg-secondary"><span data-draw="16"></span></span>
+    <span data-mark="example" class="text-fg-tertiary"><span class="icon-play"></span></span>
     <span data-mark="section" class="text-fg-tertiary"><span class="icon-hash"></span></span>
+    <span data-mark="recent" class="text-fg-tertiary"><span class="icon-clock-counter-clockwise"></span></span>
     <span data-mark="page" class="text-fg-tertiary"><span class="icon-file-text"></span></span>
     <span data-mark="actions" aria-hidden="true" class="hidden pointer-coarse:block text-fg-secondary"><span class="icon-dots-three"></span></span>
     <span data-mark="copied" class="text-status-normal"><span class="icon-check"></span></span>
@@ -66,3 +86,15 @@ const suggestions = ["/start", "/colors", "/typography", "/icons", "/buttons", "
     <span data-mark="open-keys" aria-hidden="true" class="ml-auto pointer-coarse:hidden flex shrink-0 gap-0.5 pl-3"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">Enter</kbd></span>
   </template>
 </dialog>
+
+<style is:global>
+  /* Keep the sample query out of the way when text is enlarged on a narrow phone. */
+  [data-search-dialog] > :has(> [data-search-input]) {
+    container-type: inline-size;
+  }
+  @container (width < 18rem) {
+    [data-search-input]::placeholder {
+      opacity: 0;
+    }
+  }
+</style>
