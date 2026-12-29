@@ -554,19 +554,20 @@ export default function Orchard({ inks }: Props) {
 
   return (
     <div className="orchard-shell">
-      <header className="orchard-top">
-        <h1 className="orchard-title"><OrchardMark />Orchard</h1>
+      <nav className="orchard-top" aria-label="Game navigation">
+        <a href="/"><span className="icon-arrow-left" aria-hidden="true" />All games</a>
         <div className="orchard-tools">
           {hasArchive && (
-            <button type="button" aria-label="Past days" title="Past days" onClick={() => setPanel("archive")}>
+            <button type="button" className="btn btn-ghost btn-icon" aria-label="Past days" title="Past days" onClick={() => setPanel("archive")}>
               <span className="icon-calendar-blank/20" aria-hidden="true" />
             </button>
           )}
-          <button type="button" aria-label="How to play" title="How to play" onClick={() => setPanel("help")}>
+          <button type="button" className="btn btn-ghost btn-icon" aria-label="How to play" title="How to play" onClick={() => setPanel("help")}>
             <span className="icon-question/20" aria-hidden="true" />
           </button>
           <button
             type="button"
+            className="btn btn-ghost btn-icon"
             aria-pressed={soundOn}
             aria-label={soundOn ? "Mute sound" : "Turn on sound"}
             title={soundOn ? "Mute sound" : "Turn on sound"}
@@ -575,18 +576,18 @@ export default function Orchard({ inks }: Props) {
             <span className={soundOn ? "icon-speaker-high/20" : "icon-speaker-slash/20"} aria-hidden="true" />
           </button>
         </div>
+      </nav>
+      <header className="orchard-top">
+        <h1 className="orchard-title"><OrchardMark />Orchard</h1>
+        <span className="orchard-sub">{isPast ? shortDate(day) : `Day ${day}`}</span>
       </header>
 
-      <p className="orchard-rule">One Bruh per row, column and patch. <br />No touching, even diagonally.</p>
+      <p className="orchard-rule text-body-sm">One Bruh per row, column and patch. No touching, even diagonally.</p>
 
       <div className="orchard-bar">
         <div className="orchard-bar-group">
-          <span>{isPast ? shortDate(day) : `Day ${day}`}</span>
-          {isPast ? (
-            <button type="button" className="orchard-link-btn" onClick={() => setDay(today)}>Today</button>
-          ) : (
-            <span>{puzzle.n}×{puzzle.n}</span>
-          )}
+          {isPast && <button type="button" className="orchard-link-btn" onClick={() => setDay(today)}>Today</button>}
+          <span>{puzzle.n}×{puzzle.n}</span>
         </div>
         <div className="orchard-bar-group">
           <span data-kind="count" aria-label={`${analysis.bruhs.length} of ${puzzle.n} Bruhs planted`}>
@@ -662,11 +663,11 @@ export default function Orchard({ inks }: Props) {
       {solved ? (
         <section className="orchard-win" aria-live="polite">
           <div className="orchard-win-actions">
-            <button type="button" className="orchard-btn" data-tone="primary" onClick={copyShare}>
+            <button type="button" className="btn btn-primary" onClick={copyShare}>
               {copyState === "copied" ? "Copied" : "Copy result"}
             </button>
             {(isPast || hasArchive) && (
-              <button type="button" className="orchard-btn" onClick={() => (isPast ? setDay(today) : setPanel("archive"))}>
+              <button type="button" className="btn btn-outline" onClick={() => (isPast ? setDay(today) : setPanel("archive"))}>
                 {isPast ? "Today" : "Past days"}
               </button>
             )}
@@ -684,10 +685,10 @@ export default function Orchard({ inks }: Props) {
         </section>
       ) : (
         <div className="orchard-controls">
-          <div className="orchard-mode" role="group" aria-label="Tap action">
+          <div className="segmented orchard-mode" role="group" aria-label="Tap action">
             <button
               type="button"
-              className="orchard-mode-btn"
+              className="segmented-item orchard-mode-btn"
               aria-pressed={tapMode === "cycle"}
               onClick={() => updatePref("tapMode", "cycle")}
             >
@@ -695,7 +696,7 @@ export default function Orchard({ inks }: Props) {
             </button>
             <button
               type="button"
-              className="orchard-mode-btn"
+              className="segmented-item orchard-mode-btn"
               aria-pressed={tapMode === "plant"}
               onClick={() => updatePref("tapMode", "plant")}
             >
@@ -704,13 +705,13 @@ export default function Orchard({ inks }: Props) {
           </div>
 
           <div className="orchard-actions">
-            <button type="button" className="orchard-btn" disabled={history.length === 0} onClick={undo}>
+            <button type="button" className="btn btn-ghost orchard-btn" disabled={history.length === 0} onClick={undo}>
               <span className="icon-arrow-u-up-left/20" aria-hidden="true" />Undo
             </button>
-            <button type="button" className="orchard-btn" onClick={triggerHint}>
+            <button type="button" className="btn btn-ghost orchard-btn" onClick={triggerHint}>
               <span className="icon-lightbulb/20" aria-hidden="true" />Hint
             </button>
-            <button type="button" className="orchard-btn" onClick={clearBoard}>
+            <button type="button" className="btn btn-ghost orchard-btn" onClick={clearBoard}>
               <span className="icon-eraser/20" aria-hidden="true" />Clear
             </button>
           </div>
@@ -722,19 +723,18 @@ export default function Orchard({ inks }: Props) {
           <button type="button" className="orchard-link-btn" onClick={clearBoard}>Clear</button>
         ) : (
           <label>
-            <input type="checkbox" checked={autoMark} onChange={(e) => updatePref("autoMark", e.currentTarget.checked)} />
+            <input className="checkbox" type="checkbox" checked={autoMark} onChange={(e) => updatePref("autoMark", e.currentTarget.checked)} />
             Auto-peg
           </label>
         )}
         <div className="orchard-foot-links">
-          <a href="/">All games</a>
           <a href="https://bruhs.dev">by bruhs</a>
         </div>
       </footer>
 
       {panel && (
         <dialog
-          className="orchard-dialog"
+          className="dialog orchard-dialog"
           ref={dialogRef}
           aria-labelledby="orchard-panel-name"
           onClose={() => setPanel(null)}
@@ -745,7 +745,7 @@ export default function Orchard({ inks }: Props) {
           <div className="orchard-drawer">
             <div className="orchard-drawer-head">
               <h2 id="orchard-panel-name">{panel === "help" ? "How to play" : "Past days"}</h2>
-              <button type="button" aria-label="Close" onClick={() => dialogRef.current?.close()}>
+              <button type="button" className="btn btn-ghost btn-icon" aria-label="Close" onClick={() => dialogRef.current?.close()}>
                 <span className="icon-x/20" aria-hidden="true" />
               </button>
             </div>

@@ -37,7 +37,10 @@ function Result({ day, roll }: { day: number; roll: Roll }) {
   }
   return (
     <div className="share">
-      <button onClick={share}>Share result</button>
+      <button onClick={share}>
+        <span className="icon-share" aria-hidden="true" />
+        Share result
+      </button>
       <p role="status">{status}</p>
     </div>
   );
@@ -92,17 +95,16 @@ export function Camera({ inks, day, today, roll, save }: Props) {
       target.current?.focus({ preventScroll: true });
     });
   }
-  const message = won
-    ? "Everyone’s here!"
-    : suggestion
-      ? "Try this moment."
-      : slot === null
-        ? "Choose a photo below to replace."
-        : full
-          ? "Checks show who stays in the other two photos."
-          : shots.length
-            ? "Each Bruh counts once. Checks mark who you’ve got."
-            : "Slide through time to see who’s at the window.";
+  const picking = full && !won && slot === null;
+  const message = suggestion
+    ? "Try this moment."
+    : duplicate || !gain
+      ? "Slide to find new faces."
+      : full
+        ? "Checks show who you’ll keep."
+        : shots.length
+          ? "Checks mark captured Bruhs."
+          : "Slide to find new faces.";
   return (
     <>
       <p className="rule">{won ? "Your group portrait is in the album." : "Get all 12 Bruhs in three photos."}</p>
@@ -138,10 +140,12 @@ export function Camera({ inks, day, today, roll, save }: Props) {
       </div>
       {!won && (
         <div className="timeline">
-          <button aria-label="Previous moment" onClick={() => move(moment - 1)}>
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M13 4 7 10l6 6" />
-            </svg>
+          <button
+            className="btn btn-outline btn-icon"
+            aria-label="Previous moment"
+            onClick={() => move(moment - 1)}
+          >
+            <span className="icon-caret-left/20" aria-hidden="true" />
           </button>
           <div className="track">
             <div className="ticks" aria-hidden="true">
@@ -160,38 +164,36 @@ export function Camera({ inks, day, today, roll, save }: Props) {
               onChange={(e) => move(Number(e.target.value))}
             />
           </div>
-          <button aria-label="Next moment" onClick={() => move(moment + 1)}>
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="m7 4 6 6-6 6" />
-            </svg>
+          <button className="btn btn-outline btn-icon" aria-label="Next moment" onClick={() => move(moment + 1)}>
+            <span className="icon-caret-right/20" aria-hidden="true" />
           </button>
         </div>
       )}
       {won ? (
-        <button ref={saveButton} className="shutter" onClick={() => download(inks, day)}>
+        <button ref={saveButton} className="btn btn-primary shutter" onClick={() => download(inks, day)}>
+          <span className="icon-download-simple/20" aria-hidden="true" />
           Save portrait
         </button>
+      ) : picking ? (
+        <p className="retake-prompt" role="status">
+          Choose a photo to replace
+        </p>
       ) : (
-        <button className="shutter" disabled={duplicate || slot === null || gain === 0} onClick={capture}>
-          <svg viewBox="0 0 24 22" aria-hidden="true">
-            <path d="M2 6h5l2-3h6l2 3h5v14H2z" />
-            <circle cx="12" cy="12.5" r="4" />
-          </svg>
-          {slot === null
-            ? "Select a photo"
-            : duplicate
-              ? "Pick a new moment"
-              : gain === 0
-                ? "No new faces"
-                : full
-                  ? "Retake for " + projected + "/12"
-                  : "Take photo (+" + gain + ")"}
-        </button>
+        <>
+          <button className="btn btn-primary shutter" disabled={duplicate || gain === 0} onClick={capture}>
+            <span className="icon-camera/20" aria-hidden="true" />
+            {duplicate || !gain
+              ? "No new faces"
+              : full
+                ? "Retake for " + projected + "/12"
+                : "Take photo (+" + gain + ")"}
+          </button>
+          <p className="tip" role="status">
+            {message}
+          </p>
+        </>
       )}
-      <p className="tip" role="status">
-        {message}
-      </p>
-      <div className="grid-three" aria-label="Your three photos">
+      <div className="grid-three photos" role="group" aria-label="Your three photos">
         {[0, 1, 2].map((i) => {
           const t = shots[i];
           if (t === undefined)
@@ -203,7 +205,7 @@ export function Camera({ inks, day, today, roll, save }: Props) {
           const photo = (
             <>
               <Picture inks={inks} day={day} moment={t} mask={frames[t]!} />
-              <span>{t + 1}</span>
+              <span className="moment-number">{t + 1}</span>
             </>
           );
           if (!full || won)
@@ -226,6 +228,10 @@ export function Camera({ inks, day, today, roll, save }: Props) {
               }}
             >
               {photo}
+              <span className="retake-label" aria-hidden="true">
+                <span className={replace === i ? "icon-check" : "icon-arrows-clockwise"} />
+                {replace === i ? "Selected" : "Replace"}
+              </span>
             </button>
           );
         })}
@@ -235,7 +241,12 @@ export function Camera({ inks, day, today, roll, save }: Props) {
           {first === null ? shots.length + " of 3 photos" : "First score " + first + "/12"}
           {retakes > 0 && " / " + retakes + (retakes === 1 ? " retake" : " retakes")}
         </span>
-        {!won && <button onClick={suggest}>Hint</button>}
+        {!won && (
+          <button onClick={suggest}>
+            <span className="icon-lightbulb" aria-hidden="true" />
+            Hint
+          </button>
+        )}
         {first !== null && <Result day={day} roll={roll} key={retakes} />}
       </div>
     </>

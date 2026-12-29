@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@bruhs/theme/styles/base.css";
+@import "@bruhs/theme/styles/index.css";
 
 @font-face {
   font-family: "Roll Pixel";
@@ -9,18 +9,19 @@
 }
 @layer components {
   body {
-    --paper: var(--color-rambutan-50);
-    --quiet: var(--color-rambutan-300);
-    --frame: var(--color-longan-700);
-    --panel: var(--color-longan-900);
+    --paper: var(--role-text);
+    --quiet: var(--role-text-secondary);
+    --frame: var(--role-hairline);
+    --panel: var(--role-surface);
     --ink: var(--color-bruh-eye);
-    --accent: var(--color-persimmon-400);
+    --accent: var(--role-accent);
     --pixel: "Roll Pixel", monospace;
-    background: var(--color-longan-950);
+    background: var(--role-canvas);
     color: var(--paper);
     min-height: 100dvh;
   }
   main {
+    container-type: inline-size;
     width: min(384px, 100% - 28px);
     margin-inline: auto;
     padding: clamp(0px, 6dvh - 40px, 44px) 0 24px;
@@ -44,41 +45,30 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    color: inherit;
     text-decoration: none;
     touch-action: manipulation;
   }
   main button:disabled {
     cursor: default;
-    color: var(--color-rambutan-400);
+    color: var(--role-text-secondary);
   }
-  main :is(a, button:enabled):hover {
+  main :is(a, button:not(.btn):enabled):hover {
     color: var(--accent);
   }
   main :is(a, button, input):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
-  main svg {
-    width: 20px;
-    height: 20px;
-    stroke: currentColor;
-    stroke-width: 2;
-    fill: none;
-    flex: none;
-  }
   nav a {
     margin-right: auto;
+    color: var(--quiet);
   }
   nav.row {
-    gap: 0 16px;
-    font-size: 0.75rem;
-  }
-  nav a svg {
-    width: 14px;
+    gap: 0;
+    margin-right: -8px;
   }
   header {
-    margin-top: 4px;
+    margin-top: 8px;
   }
   header span {
     font-size: 0.75rem;
@@ -86,19 +76,20 @@
   h1,
   h2,
   .readout strong,
-  .shutter,
   .slot.blank {
-    font: 700 2.5rem/1 var(--pixel);
+    font: 700 2.25rem/1 var(--pixel);
     color: var(--paper);
   }
   h2 {
     font-size: 1.625rem;
   }
   main .today {
-    color: var(--accent);
+    margin-top: 8px;
+    max-width: 100%;
+    white-space: normal;
   }
   .rule {
-    margin: 6px 0 12px;
+    margin: 8px 0 12px;
     color: var(--paper);
     font-size: 0.875rem;
   }
@@ -115,16 +106,14 @@
     display: grid;
     place-items: center;
     aspect-ratio: 192 / 136;
-    color: var(--color-durian-300);
+    color: var(--role-text);
     font: 700 1.375rem/1.4 var(--pixel);
   }
   .finder {
     position: relative;
     background: var(--panel);
-    outline: 2px solid var(--ink);
-    border: 4px solid;
-    border-color: var(--frame) var(--panel) var(--panel) var(--frame);
-    margin-inline: -4px;
+    border-radius: var(--radius-grape);
+    overflow: hidden;
   }
   .corners {
     position: absolute;
@@ -162,7 +151,7 @@
   }
   .readout strong {
     font-size: 1.375rem;
-    color: var(--color-durian-300);
+    color: var(--role-text);
   }
   .timeline {
     display: grid;
@@ -170,13 +159,10 @@
     gap: 10px;
     margin-bottom: 10px;
   }
-  .timeline button,
-  .shutter,
-  .today {
-    border: 2px solid;
-    border-color: var(--frame) var(--ink) var(--ink) var(--frame);
-    background: var(--panel);
-    color: var(--paper);
+  .timeline .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
   }
   .track {
     position: relative;
@@ -192,12 +178,12 @@
     pointer-events: none;
   }
   .ticks i {
-    background: var(--color-longan-500);
+    background: var(--role-text-tertiary);
     width: 2px;
     height: 12px;
   }
   .ticks i[data-taken="true"] {
-    background: var(--color-pandan-300);
+    background: var(--role-status-normal);
     height: 22px;
   }
   .track input {
@@ -214,52 +200,45 @@
   .track input::-webkit-slider-thumb {
     appearance: none;
     width: 22px;
-    height: 32px;
+    height: 30px;
     background: var(--accent);
-    border: 3px solid;
-    border-color: var(--color-durian-200) var(--color-persimmon-700) var(--color-persimmon-700)
-      var(--color-durian-200);
-    border-radius: 0;
+    border-radius: var(--radius-seed);
   }
   .track input::-moz-range-thumb {
-    width: 18px;
-    height: 28px;
+    width: 22px;
+    height: 30px;
     background: var(--accent);
-    border: 2px solid var(--color-persimmon-700);
-    border-radius: 0;
+    border: 0;
+    border-radius: var(--radius-seed);
   }
   main .shutter {
-    background: var(--accent);
-    color: var(--ink);
-    border-color: var(--color-durian-200) var(--color-persimmon-700) var(--color-persimmon-700)
-      var(--color-durian-200);
-    font-size: 1.375rem;
-    gap: 10px;
     width: 100%;
-    min-height: 50px;
-    padding: 8px;
-  }
-  main .shutter:enabled:hover {
-    background: var(--color-persimmon-300);
-    color: var(--ink);
+    min-height: 48px;
+    white-space: normal;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
   }
   main .shutter:disabled {
+    background: var(--role-fill);
     color: var(--quiet);
-    background: var(--panel);
-    border-color: var(--frame);
-  }
-  main .shutter svg {
-    width: 24px;
-    height: 22px;
-  }
-  main button:enabled:active {
-    translate: 0 1px;
+    opacity: 1;
   }
   .tip {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     margin: 10px 0;
     text-align: center;
     text-wrap: balance;
+  }
+  .retake-prompt {
+    display: grid;
+    min-height: calc(58px + 1.18rem);
+    place-items: center;
+    text-align: center;
+    color: var(--paper);
+    font-size: 0.875rem;
+  }
+  .photos {
+    margin-top: 12px;
   }
   .grid-three {
     display: grid;
@@ -267,56 +246,73 @@
     gap: 10px;
   }
   .slot {
-    border: 2px solid var(--quiet);
     background: var(--panel);
     position: relative;
+    border-radius: var(--radius-grape);
+    overflow: hidden;
+  }
+  main .slot.blank {
     display: grid;
     place-items: center;
     aspect-ratio: 192/136;
-  }
-  main .slot.blank {
-    border: 2px dashed var(--frame);
+    border: 1px dashed var(--role-text-tertiary);
     font-size: 1.375rem;
-    color: var(--color-rambutan-400);
+    color: var(--quiet);
   }
-  .slot span {
+  .moment-number {
     position: absolute;
     top: 0;
     left: 0;
     background: var(--ink);
-    padding: 0 4px;
+    padding: 0 5px;
     font-size: 0.75rem;
-    color: var(--paper);
+    color: var(--color-rambutan-50);
+  }
+  main button.slot {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+    color: var(--accent);
+  }
+  .retake-label {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    padding-block: 6px;
+    font-size: 0.75rem;
   }
   button.slot:hover {
-    border-color: var(--accent);
+    background: var(--role-fill-hover);
   }
   button.slot[aria-pressed="true"] {
-    outline: 3px solid var(--accent);
-    border-color: var(--ink);
+    outline: 2px solid var(--accent);
+    background: var(--role-accent-soft);
   }
   .tools {
     margin-top: 6px;
     font-size: 0.75rem;
   }
   .tools button {
-    color: var(--color-persimmon-300);
+    overflow-wrap: anywhere;
+    color: var(--role-accent);
   }
   .share p {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  dialog {
-    margin: auto;
-    background: var(--panel);
-    border: 2px solid var(--frame);
-    width: min(400px, 100% - 24px);
+  .dialog {
+    width: min(432px, 100% - 24px);
     max-height: 88dvh;
-    padding: 8px 16px 16px;
-    color: var(--quiet);
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
   }
-  dialog::backdrop {
-    background: color-mix(in srgb, var(--ink) 72%, transparent);
+  dialog .grid-three {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
   }
   dialog :is(p, li) {
     margin-block: 10px;
@@ -351,9 +347,19 @@
       font-size: 2rem;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    main button:enabled:active {
-      translate: none;
+  @container (width < 14rem) {
+    main .shutter {
+      padding-inline: 6px;
+    }
+    .photos:has(button) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    main button.slot {
+      flex-direction: row;
+      gap: 8px;
+    }
+    button.slot canvas {
+      width: 36%;
     }
   }
 }

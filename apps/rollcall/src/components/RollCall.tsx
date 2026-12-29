@@ -78,31 +78,39 @@ export default function RollCall({ inks }: { inks: Inks }) {
     <>
       <nav className="row" aria-label="Game navigation">
         <a href="/">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M7 3 2 8l5 5M2 8h12" />
-          </svg>
+          <span className="icon-arrow-left" aria-hidden="true" />
           All games
         </a>
-        <button onClick={() => show(true)}>Album</button>
-        <button onClick={() => show(false)}>How to play</button>
+        <button className="btn btn-ghost" onClick={() => show(true)}>
+          <span className="icon-images/20" aria-hidden="true" />
+          Album
+        </button>
+        <button
+          className="btn btn-ghost btn-icon"
+          aria-label="How to play"
+          title="How to play"
+          onClick={() => show(false)}
+        >
+          <span className="icon-question/20" aria-hidden="true" />
+        </button>
       </nav>
       <header className="row">
         <h1>Roll Call</h1>
-        <span>
-          #{day} / {label(day)}
-        </span>
+        <span>{day === today ? `Day ${day}` : label(day)}</span>
       </header>
       {day !== today && (
-        <button className="today" onClick={() => open(today)}>
+        <button className="btn btn-soft today" onClick={() => open(today)}>
           Play today’s puzzle
         </button>
       )}
       {offline && <p role="status">Browser storage unavailable. Progress lasts until you leave.</p>}
       <Camera key={day} day={day} today={todayNumber} inks={inks} roll={roll} save={save} />
-      <dialog ref={dialog} aria-labelledby="panel-title">
+      <dialog className="dialog" ref={dialog} aria-labelledby="panel-title">
         <div className="row">
           <h2 id="panel-title">{album ? "Album" : "How to play"}</h2>
-          <button onClick={() => dialog.current?.close()}>Close</button>
+          <button className="btn btn-ghost btn-icon" aria-label="Close" onClick={() => dialog.current?.close()}>
+            <span className="icon-x/20" aria-hidden="true" />
+          </button>
         </div>
         {album ? (
           <Album inks={inks} days={days} today={today} open={open} />

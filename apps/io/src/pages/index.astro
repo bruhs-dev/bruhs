@@ -4,6 +4,11 @@ import tokens from "@bruhs/theme/tokens.json";
 import "../styles/global.css";
 
 const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex }]) => [name, hex]));
+const games = [
+  { id: "longidude", name: "Longidude", description: "Sail east on long words and west on short ones.", width: 120, height: 64 },
+  { id: "orchard", name: "Orchard", description: "Plant one Bruh per row, column and fruit patch.", width: 120, height: 64 },
+  { id: "rollcall", name: "Roll Call", description: "Catch all 12 Bruhs in three photos.", width: 192, height: 136 },
+] as const;
 ---
 
 <!doctype html>
@@ -28,77 +33,39 @@ const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex 
         <header class="hub-head">
           <div class="hub-brand">
             <canvas id="hub-bruh" width="20" height="20" aria-hidden="true"></canvas>
-            <div>
-              <h1 class="hub-title">bruhs.io</h1>
-              <p class="hub-sub">Daily pixel games, no ads, no accounts needed.</p>
-            </div>
+            <h1 class="hub-title">bruhs.io</h1>
           </div>
           <div class="hub-today" id="hub-today" data-all="false">
-            <span id="hub-progress">0 of 3 played today</span>
+            <span id="hub-progress">0 of {games.length} today</span>
             <span id="hub-next" hidden></span>
           </div>
         </header>
 
         <section class="hub-grid" aria-label="Daily games">
-          <a class="game-card" href="/longidude" data-game="longidude" data-state="ready">
-            <div class="game-art">
-              <canvas id="art-longidude" width="120" height="64" aria-hidden="true"></canvas>
-            </div>
-            <div class="game-body">
-              <div class="game-head">
-                <h2 class="game-name">Longidude</h2>
-                <span class="game-streak" data-streak="longidude" hidden></span>
+          {games.map(({ id, name, description, width, height }) => (
+            <a class="game-card" href={`/${id}`} data-game={id} data-state="ready">
+              <div class="game-art">
+                <canvas id={`art-${id}`} width={width} height={height} aria-hidden="true"></canvas>
               </div>
-              <p class="game-desc">Sail east on the longest words, west on the shortest. Two voyages a day.</p>
-            </div>
-            <div class="game-foot">
-              <span class="game-status" data-status="longidude" data-state="ready">Two voyages waiting</span>
-              <span class="game-cta" data-cta="longidude">Play</span>
-            </div>
-          </a>
-
-          <a class="game-card" href="/orchard" data-game="orchard" data-state="ready">
-            <div class="game-art">
-              <canvas id="art-orchard" width="120" height="64" aria-hidden="true"></canvas>
-            </div>
-            <div class="game-body">
-              <div class="game-head">
-                <h2 class="game-name">Orchard</h2>
-                <span class="game-streak" data-streak="orchard" hidden></span>
+              <div class="game-body">
+                <div class="game-head">
+                  <h2 class="game-name">{name}</h2>
+                  <span class="game-streak" data-streak={id} hidden></span>
+                </div>
+                <p class="game-desc text-body-sm">{description}</p>
               </div>
-              <p class="game-desc">Place one Bruh per row, column, and fruit patch, never touching.</p>
-            </div>
-            <div class="game-foot">
-              <span class="game-status" data-status="orchard" data-state="ready">Daily puzzle</span>
-              <span class="game-cta" data-cta="orchard">Play</span>
-            </div>
-          </a>
-
-          <a class="game-card" href="/rollcall" data-game="rollcall" data-state="ready">
-            <div class="game-art">
-              <canvas id="art-rollcall" width="192" height="136" aria-hidden="true"></canvas>
-            </div>
-            <div class="game-body">
-              <div class="game-head">
-                <h2 class="game-name">Roll Call</h2>
-                <span class="game-streak" data-streak="rollcall" hidden></span>
+              <div class="game-foot">
+                <span class="game-status" data-status={id}></span>
+                <span class="game-cta"><span data-cta={id}>Play</span><span class="icon-arrow-right" aria-hidden="true"></span></span>
               </div>
-              <p class="game-desc">Get all 12 Bruhs in three photos. Rewind time to catch the ones you missed.</p>
-            </div>
-            <div class="game-foot">
-              <span class="game-status" data-status="rollcall" data-state="ready">Daily photo</span>
-              <span class="game-cta" data-cta="rollcall">Play</span>
-            </div>
-          </a>
+            </a>
+          ))}
         </section>
 
         <footer class="hub-foot">
-          <span>Streaks stay in your browser across every game on bruhs.io.</span>
-          <div class="hub-links">
-            <a href="https://bruhs.dev">bruhs.dev</a>
-            <a href="https://bruhs.dev/privacy">Privacy</a>
-            <a href="https://report.bruhs.dev">Report a bug</a>
-          </div>
+          <a href="https://bruhs.dev">bruhs.dev</a>
+          <a href="https://bruhs.dev/privacy">Privacy</a>
+          <a href="https://report.bruhs.dev">Report a bug</a>
         </footer>
       </div>
     </main>
@@ -139,13 +106,13 @@ const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex 
         const ctaEl = document.querySelector<HTMLElement>(`[data-cta="${id}"]`);
         if (card) card.dataset["state"] = summary.state;
         if (statusEl) {
-          statusEl.textContent = summary.status;
+          statusEl.textContent = summary.state === "ready" ? "" : summary.status;
           statusEl.dataset["state"] = summary.state;
         }
         if (ctaEl) ctaEl.textContent = summary.cta;
         if (streakEl) {
           if (summary.streak > 0) {
-            streakEl.textContent = `${summary.streak}d streak`;
+            streakEl.textContent = `${summary.streak}-day streak`;
             streakEl.hidden = false;
           } else {
             streakEl.hidden = true;
@@ -170,16 +137,18 @@ const inks = Object.fromEntries(Object.entries(tokens.colors).map(([name, { hex 
         applyCard("longidude", longidude);
         applyCard("orchard", orchard);
 
-        const doneCount = [longidude, orchard, rollcall].filter((g) => g.state === "done").length;
+        const games = [longidude, orchard, rollcall];
+        const doneCount = games.filter((g) => g.state === "done").length;
+        const allDone = doneCount === games.length;
         const todayEl = document.getElementById("hub-today");
         const progressEl = document.getElementById("hub-progress");
         const nextEl = document.getElementById("hub-next");
-        if (todayEl) todayEl.dataset["all"] = String(doneCount === 3);
+        if (todayEl) todayEl.dataset["all"] = String(allDone);
         if (progressEl) {
-          progressEl.textContent = doneCount === 3 ? "All daily games done" : `${doneCount} of 3 done today`;
+          progressEl.textContent = allDone ? "All done today" : `${doneCount} of ${games.length} today`;
         }
         if (nextEl) {
-          if (doneCount === 3) {
+          if (allDone) {
             nextEl.textContent = `Next in ${clock(untilTomorrow(now))}`;
             nextEl.hidden = false;
           } else {
