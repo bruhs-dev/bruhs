@@ -11,7 +11,7 @@
 import { navigate } from "astro:transitions/client";
 import { copy } from "@bruhs/theme/script";
 import { chosenFormat } from "@/scripts/copy";
-import { drawFound } from "@/scripts/icons";
+import { drawFound } from "@/scripts/icon-drawings";
 import { onPage } from "@/scripts/page";
 import { copyMessage, FORMAT_LABELS, type FormatId, FORMATS, pick } from "@/site/formats";
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";

@@ -62,6 +62,30 @@ html:not([data-js]) [data-demo-controls] {
   height: 1.5rem;
 }
 
+/* A guide link or a saved section URL switches views without discarding the search. */
+[data-icon-guide]:not(:target, :has(:target)),
+body:has([data-icon-guide]:is(:target, :has(:target))) :is([data-library-intro], [data-library-search], [data-icon-library], [data-dock-format]),
+[data-library-search]:has([data-set-format="swift"][aria-pressed="true"]) ~ [data-icon-library] [data-symbol] [data-icon-name],
+[data-library-search]:not(:has([data-set-format="swift"][aria-pressed="true"])) ~ [data-icon-library] [data-icon-symbol],
+[data-icon-library]:has([data-icon]:not([hidden]), [data-icons-prompt]:not([hidden])) [data-icons-empty] {
+  display: none;
+}
+
+/* The partial count covers only the bundled icons while the rest are loading. */
+[data-page-main]:has([data-icons-all][data-loading]) [data-filter-count] {
+  visibility: hidden;
+}
+
+/* When enlarged controls wrap onto several rows, let them scroll away with the title. */
+[data-page-main] > div:has(> [data-library-search]) {
+  container-type: inline-size;
+}
+@container (width < 60rem) {
+  [data-library-search] {
+    position: static;
+  }
+}
+
 /* A shade the filter left out: still part of its scale, but out of the way. */
 [data-dimmed] {
   opacity: 0.2;
@@ -75,6 +99,7 @@ html:not([data-js]) [data-demo-controls] {
   body:has([data-toolbar]) [data-heading] {
     scroll-margin-top: --spacing(19);
   }
+
 }
 
 /*

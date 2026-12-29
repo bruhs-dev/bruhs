@@ -1276,7 +1276,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
     test(`${path} lists its sections when it has two or more`, () => {
       const markup = html(path);
-      if (page.kind === "home" || sections.length < 2) return assert.doesNotMatch(markup, /\sdata-contents(?=[\s=>])/);
+      if (page.kind === "home" || page.path === "/icons" || sections.length < 2) return assert.doesNotMatch(markup, /\sdata-contents(?=[\s=>])/);
       const listed = links(region(markup, "data-contents")).map((link) => link.href).filter((href) => href?.startsWith("#"));
       assert.deepEqual(listed, ids.map((id) => `#${id}`));
     });
@@ -1481,14 +1481,18 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   /** Each icon a section shows, as the button that copies it. */
   const tilesIn = (markup) => [...markup.matchAll(new RegExp(`${OPEN.source}[\\s\\S]*?<\\/button>`, "g"))].map(([tile]) => tile).filter((tile) => /\sdata-icon="/.test(openOf(tile)));
 
-  test("has its sections in order: how to write one, the core list, the faces and fruits, the rest, why not emoji, then the rules", () => {
-    const ids = [...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(ids, ["writing-one", "core", "faces-and-fruits", "all-of-phosphor", "emoji", "rules"]);
+  const library = () => region(main(), "data-icon-library");
+  const coreTiles = () => tilesIn(library()).filter((tile) => attribute(openOf(tile), "data-symbol"));
+  test("uses the full column for a continuous grid, with a linked usage guide", () => {
+    assert.doesNotMatch(page(), /<aside\b|data-contents-inline/);
+    assert.match(main(), /href="#usage"/);
+    assert.equal([...library().matchAll(/\sdata-rove(?=[\s=>])/g)].length, 1);
+    assert.deepEqual([...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]), ["writing-one", "emoji", "rules"]);
+    assert.deepEqual([...main().matchAll(/data-filter-scope="([^"]+)"/g)].map((match) => match[1]), ["all", "bruhs", "phosphor"]);
   });
 
   test("shows the Bruh's seven faces and the nine fruits, each drawn, named and copying its class", () => {
-    const section = sectionOf("faces-and-fruits");
-    const tiles = tilesIn(section);
+    const tiles = tilesIn(library()).filter((tile) => !attribute(openOf(tile), "data-symbol"));
     assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")), [...FACE_ICONS, ...FRUIT_ICONS]);
     for (const tile of tiles) {
       const open = openOf(tile);
@@ -1496,21 +1500,18 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
       assert.equal(attribute(open, "id"), `icon-${name}`);
       // No library has it, the Mac's among them: it copies as its class and its markup, and is found by its name.
       assert.equal(attribute(open, "data-symbol"), undefined);
-      assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}`, html: `<span class="icon-${name}"></span>` });
+      assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}/24`, html: `<span class="icon-${name}/24"></span>` });
       assert.equal(attribute(open, "data-filter"), name);
-      const drawn = tile.match(/<span\b[^>]*\sdata-draw="16"[^>]*>/)?.[0];
+      const drawn = tile.match(/<span\b[^>]*\sdata-draw="24"[^>]*>/)?.[0];
       assert.ok(drawn, `${name} is not drawn`);
-      assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name)))}`);
+      assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name, 24)))}`);
       assert.ok(text(tile).includes(name));
     }
-    // The faces are one group to the arrow keys and the fruits another.
-    assert.equal([...section.matchAll(/<div\b[^>]*\sdata-rove(?=[\s=>])/g)].length, 2);
-    assert.ok(/seven faces/.test(text(section)) && /nine fruits/.test(text(section)), "the section doesn't say what it holds");
   });
 
   test("shows a face at work, large, in an empty state", () => {
     // A face is a solid, so it holds at any size. The page shows how one is drawn at 40px.
-    const section = sectionOf("faces-and-fruits");
+    const section = sectionOf("writing-one");
     assert.match(section, /<span class="icon-bruh-asleep\/24 size-10[^"]*"><\/span>/);
     assert.ok(decode(section).includes('class="icon-bruh-asleep/24 size-10'), "the demo's code doesn't show the class");
   });
@@ -1518,11 +1519,11 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   test("says whose drawings the core icons are, and how many of every icon Bruhs draws", () => {
     const ours = Object.keys(tables.core).filter((name) => [16, 20, 24].every((size) => tables.bruhs[name]?.[size])).length;
     assert.equal(ours, 47, "a core icon went back to Phosphor: the page must say which, and this test what it then says");
-    assert.ok(text(sectionOf("core")).includes("All 47 are Bruhs' own drawings"), text(sectionOf("core")).slice(0, 300));
+    assert.ok(text(sectionOf("writing-one")).includes("All 47 are Bruhs' own drawings"), text(sectionOf("writing-one")).slice(0, 300));
     // None is the exception, so no tile says it is Phosphor's.
-    for (const tile of tilesIn(sectionOf("core"))) assert.doesNotMatch(text(tile), /Phosphor/);
+    for (const tile of coreTiles()) assert.doesNotMatch(text(tile), /Phosphor/);
     // The page's lead: the 47 and the sixteen, and what is left of Phosphor's 1,512.
-    assert.ok(text(page()).includes("Bruhs draws 63 of them itself, and the other 1,465 are Phosphor's"), "the lead doesn't say how many are whose");
+    assert.ok(text(page()).includes("63 Bruhs icons and 1,465 from Phosphor"), "the credit doesn't give the counts");
   });
 
   test("each fruit sits beside its color on the Colors page, in that color", () => {
@@ -1549,7 +1550,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   });
 
   test("lists the 47 core icons, each drawn, named, and with its SF Symbol", () => {
-    const tiles = tilesIn(sectionOf("core"));
+    const tiles = coreTiles();
     assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")), Object.keys(tables.core));
     for (const tile of tiles) {
       const open = openOf(tile);
@@ -1557,20 +1558,15 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
       assert.equal(attribute(open, "id"), `icon-${name}`);
       assert.equal(attribute(open, "data-symbol"), tables.core[name]);
       // What it copies before the page's script has looked at its drawing: its class, its markup and its symbol.
-      assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}`, html: `<span class="icon-${name}"></span>`, swift: tables.core[name] });
+      assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}/24`, html: `<span class="icon-${name}/24"></span>`, swift: tables.core[name] });
       // A filter finds it by its name and by the Mac's name for it.
       assert.equal(attribute(open, "data-filter"), `${name} ${tables.core[name]}`.toLowerCase());
-      // Drawn in the page itself, at 16 and so in the bold cut, with no script and no class of its own in the site's CSS.
-      const drawn = tile.match(/<span\b[^>]*\sdata-draw="16"[^>]*>/)?.[0];
+      // Drawn in the page itself, at 24, with no script and no class of its own in the site's CSS.
+      const drawn = tile.match(/<span\b[^>]*\sdata-draw="24"[^>]*>/)?.[0];
       assert.ok(drawn, `${name} is not drawn`);
-      assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name)))}`);
+      assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name, 24)))}`);
       assert.ok(text(tile).includes(name) && text(tile).includes(tables.core[name]), `${name}'s tile doesn't say its name and its symbol`);
     }
-  });
-
-  test("has one tab stop into the core list, and arrows from there", () => {
-    const core = sectionOf("core");
-    assert.match(core, /<div\b[^>]*\sdata-rove(?=[\s=>])/);
   });
 
   test("offers three sizes and five formats, and names the Mac's one as what it is", () => {
@@ -1579,24 +1575,24 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     const formats = [...toolbar.matchAll(/<button\b[^>]*\sdata-set-format="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)].map((match) => [match[1], text(match[2])]);
     assert.deepEqual(formats, [["class", "Class"], ["html", "HTML"], ["svg", "SVG"], ["path", "Path"], ["swift", "SF Symbol"]]);
     const sizes = [...toolbar.matchAll(/<button\b[^>]*\sdata-set-icon-size="(\d+)"[^>]*>/g)].map(([tag, size]) => [size, attribute(tag, "aria-pressed")]);
-    assert.deepEqual(sizes, [["16", "true"], ["20", "false"], ["24", "false"]]);
+    assert.deepEqual(sizes, [["16", "false"], ["20", "false"], ["24", "true"]]);
     // The size control works by script, so it keeps out of sight until script has run.
     assert.match(region(toolbar, "data-icon-sizes").match(/^<[a-z]+\b[^>]*>/)[0], /\sdata-needs-script(?=[\s=>])/);
   });
 
   test("leaves the rest of Phosphor to be fetched, and says how many there are", () => {
-    const all = sectionOf("all-of-phosphor");
+    const all = library();
     const more = Object.keys(tables.phosphor).length - Object.keys(tables.core).length;
     assert.equal(more, 1465);
-    assert.ok(text(all).includes("1,512") && text(all).includes("1,465"), "the section doesn't say how many icons there are and how many it holds");
-    assert.equal(tilesIn(all).length, 0, "the page carries icons it should fetch");
+    assert.ok(text(all).includes("1,465"), "the credit should give the count");
+    assert.equal(tilesIn(all).length, 63, "the page carries icons it should fetch");
     assert.match(all, /<button\b[^>]*\sdata-icons-load(?=[\s=>])[^>]*>/);
-    assert.match(all, /<div\b[^>]*\sdata-icons-all(?=[\s=>])[^>]*\sdata-rove(?=[\s=>])|<div\b[^>]*\sdata-rove(?=[\s=>])[^>]*\sdata-icons-all(?=[\s=>])/);
+    assert.match(all, /<div\b[^>]*\sdata-icons-all(?=[\s=>])/);
     // The tile the script copies for each fetched icon is the page's own, so the two can't drift.
     const template = page().match(/<template\b[^>]*\sdata-icon-tile(?=[\s=>])[^>]*>([\s\S]*?)<\/template>/)?.[1];
     assert.ok(template, "the page has no tile for the script to copy");
     const classes = (tile) => attribute(openOf(tile), "class");
-    assert.equal(classes(template), classes(tilesIn(sectionOf("core"))[0]));
+    assert.equal(classes(template), classes(coreTiles()[0]));
   });
 
   test("is light: the page holds the core drawings once and none of the rest", () => {
@@ -1630,7 +1626,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   test("credits Phosphor on the page and serves its license beside the table", () => {
     // The drawings are Phosphor's, under the MIT license, which asks that its notice travel with them.
-    const rest = sectionOf("all-of-phosphor");
+    const rest = library();
     assert.match(rest, /<a\b[^>]*href="https:\/\/phosphoricons\.com"/);
     assert.match(rest, /<a\b[^>]*href="\/icons\/LICENSE-phosphor\.txt"/);
     assert.equal(readFileSync(new URL("icons/LICENSE-phosphor.txt", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/LICENSE-phosphor.txt"));
@@ -1638,7 +1634,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   test("offers the rest only where a script can fetch them", () => {
     // With no script nothing loads them, so the panel that says they load when asked for is not shown either.
-    const prompt = sectionOf("all-of-phosphor").match(/<div\b[^>]*\sdata-icons-prompt(?=[\s=>])[^>]*>/)?.[0] ?? "";
+    const prompt = library().match(/<div\b[^>]*\sdata-icons-prompt(?=[\s=>])[^>]*>/)?.[0] ?? "";
     assert.match(prompt, /\sdata-needs-script(?=[\s=>])/);
   });
 

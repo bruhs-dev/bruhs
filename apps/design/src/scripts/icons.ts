@@ -5,10 +5,11 @@
  * A tile copies what it shows. Its class and markup come from its name and the size it is drawn at, and its SVG and
  * path data are read back from the drawing on the screen, so the four can't disagree.
  */
-import { dataUrl, svgOf } from "@bruhs/theme/icons/table.mjs";
+import { allDrawings, coreDrawings, drawOn } from "@/scripts/icon-drawings";
+import { applyFilter } from "@/scripts/filter";
 import { onPage } from "@/scripts/page";
 import { ICON_SIZE_KEY, remember, remembered } from "@/site/appearance";
-import { type Drawing, type Drawn, ICON_SIZES, type IconSize, type IconTable, iconCopies, readMask } from "@/site/icons";
+import { type Drawn, ICON_SIZES, type IconSize, type IconTable, iconCopies, readMask } from "@/site/icons";
 
 function storage(): Storage | undefined {
   try {
@@ -18,9 +19,9 @@ function storage(): Storage | undefined {
   }
 }
 
-/** A stored size, or 16 for anything else. */
+/** A stored size, or 24 for anything else. */
 function readSize(stored: unknown): IconSize {
-  return ICON_SIZES.find((size) => String(size) === String(stored)) ?? 16;
+  return ICON_SIZES.find((size) => String(size) === String(stored)) ?? 24;
 }
 
 /**
@@ -29,49 +30,6 @@ function readSize(stored: unknown): IconSize {
  */
 let chosen: IconSize | undefined;
 const chosenSize = (): IconSize => chosen ?? readSize(remembered(storage(), ICON_SIZE_KEY));
-
-/** What an address serves, fetched once. A failure is forgotten, so the next try fetches again. */
-const fetched = new Map<string, Promise<unknown>>();
-function fileAt<T>(url: string): Promise<T> {
-  if (!fetched.has(url)) {
-    fetched.set(
-      url,
-      fetch(url).then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<unknown>;
-      }),
-    );
-    fetched.get(url)?.catch(() => fetched.delete(url));
-  }
-  return fetched.get(url) as Promise<T>;
-}
-
-/** The core icons as they are drawn at each size, Bruhs' own among them: small, and all the page needs for them. */
-export const coreDrawings = (): Promise<Readonly<Record<string, Drawn>>> => fileAt("/icons/core.json");
-/** Phosphor's table: every other icon's bold, regular and fill cuts. */
-const allDrawings = (): Promise<IconTable> => fileAt("/icons/phosphor.json");
-
-/** What the page has to draw from: the core icons as drawn, and Phosphor's table once it has been fetched. */
-interface Sources {
-  readonly core: Readonly<Record<string, Drawn>>;
-  readonly rest?: IconTable;
-}
-
-/** An icon's drawing at a size: as the theme draws a core icon there, or Phosphor's bold cut at 16 and regular above. */
-function drawingFor({ core, rest }: Sources, name: string, size: IconSize): Drawing | undefined {
-  const drawn = core[name]?.[size];
-  if (drawn) return drawn;
-  const cuts = rest?.[name];
-  return cuts ? { box: 256, paths: cuts[size === 16 ? 0 : 1] } : undefined;
-}
-
-/** Draws an element marked `data-draw` as an icon at a size. */
-function drawOn(element: HTMLElement, sources: Sources, name: string, size: IconSize): void {
-  const drawing = drawingFor(sources, name, size);
-  if (!drawing) return;
-  element.style.setProperty("--drawing", dataUrl(svgOf({ box: drawing.box, paths: [...drawing.paths] })));
-  element.dataset.draw = String(size);
-}
 
 const tiles = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-page-main] [data-icon]")];
 const drawnOf = (tile: HTMLElement): HTMLElement | null => tile.querySelector<HTMLElement>("[data-draw]");
@@ -96,7 +54,7 @@ function press(size: IconSize): void {
 }
 
 /** The size the tiles on the page are drawn at now. */
-const drawnSize = (): IconSize => readSize(tiles().map((tile) => drawnOf(tile)?.dataset.draw)[0]);
+const drawnSize = (): IconSize => readSize(document.querySelector<HTMLElement>("[data-icon-library] [data-draw]")?.dataset.draw);
 
 /**
  * Draws every tile on the page at a size, from whichever tables are to hand, and says so on the control. False when
@@ -105,7 +63,7 @@ const drawnSize = (): IconSize => readSize(tiles().map((tile) => drawnOf(tile)?.
 async function show(size: IconSize): Promise<boolean> {
   press(size);
   const all = document.querySelector<HTMLElement>("[data-icons-all]");
-  // The page draws its core icons at 16 itself. Anything else needs the table: the core's rows of it, or all of it.
+  // The page draws its core icons at 24 itself. Anything else needs the table: the core's rows of it, or all of it.
   const needed = tiles().some((tile) => readSize(drawnOf(tile)?.dataset.draw) !== size);
   if (!needed) return true;
   let core: Readonly<Record<string, Drawn>>;
@@ -144,18 +102,7 @@ async function choose(size: IconSize, keep: boolean): Promise<void> {
     press(before);
     return;
   }
-  if (keep) remember(storage(), ICON_SIZE_KEY, size === 16 ? null : String(size));
-}
-
-/** Draws the icons search found, each on the element that names it, once the core icons' drawings are in. */
-export function drawFound(root: ParentNode): void {
-  const waiting = [...root.querySelectorAll<HTMLElement>("[data-icon-drawing]")];
-  if (!waiting.length) return;
-  void coreDrawings()
-    .then((core) => {
-      for (const element of waiting) if (element.isConnected) drawOn(element, { core }, element.dataset.iconDrawing ?? "", 16);
-    })
-    .catch(() => undefined);
+  if (keep) remember(storage(), ICON_SIZE_KEY, size === 24 ? null : String(size));
 }
 
 /** Fetches the rest of Phosphor and adds a tile for each icon the page doesn't already show. Once for each visit. */
@@ -164,23 +111,28 @@ async function showAll(): Promise<void> {
   const blank = document.querySelector<HTMLTemplateElement>("[data-icon-tile]")?.content.querySelector<HTMLElement>("[data-icon]");
   if (!all || !blank || all.dataset.loaded !== undefined || all.dataset.loading !== undefined) return;
   // The button that asks for them goes away once they are here. Focus on it would be dropped with it.
-  const asked = document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-icons-load]");
+  const button = document.querySelector<HTMLButtonElement>("[data-icons-load]");
   const failed = document.querySelector<HTMLElement>("[data-icons-failed]");
-  all.dataset.loading = "";
-  all.setAttribute("aria-busy", "true");
+  const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
+  const loading = (busy: boolean) => {
+    all.toggleAttribute("data-loading", busy);
+    prompt?.setAttribute("aria-busy", String(busy));
+    button?.setAttribute("aria-disabled", String(busy));
+  };
+  if (failed) failed.hidden = true;
+  loading(true);
   let table: IconTable;
   try {
     table = await allDrawings();
   } catch {
-    delete all.dataset.loading;
-    all.removeAttribute("aria-busy");
+    loading(false);
     if (failed) failed.hidden = false;
     return;
   }
   // The page was swapped while the table was on its way.
   if (!all.isConnected) return;
   const started = performance.now();
-  const size = chosenSize();
+  const size = drawnSize();
   const shown = new Set(tiles().map((tile) => tile.dataset.icon));
   const built = document.createDocumentFragment();
   for (const name of Object.keys(table)) {
@@ -199,22 +151,19 @@ async function showAll(): Promise<void> {
     built.append(tile);
   }
   all.replaceChildren(built);
-  delete all.dataset.loading;
-  all.removeAttribute("aria-busy");
+  loading(false);
   all.dataset.loaded = "";
   all.hidden = false;
-  if (failed) failed.hidden = true;
-  const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
+  const asked = button && document.activeElement === button;
   if (prompt) prompt.hidden = true;
   performance.measure("icons:tiles", { start: started, end: performance.now() });
-  // The filter narrows the new tiles to what is typed, and the keyboard layer gives the new group its tab stop.
+  // Reapply the query without moving someone browsing the end of the grid back to the top.
   const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
-  if (field?.value) field.dispatchEvent(new Event("input", { bubbles: true }));
-  document.dispatchEvent(new CustomEvent("bruhs:filtered"));
-  land();
+  applyFilter(field?.value ?? "");
+  if (!field?.value && !asked && location.hash.startsWith("#icon-")) land();
   if (asked) {
     // Whoever pressed the button is put on the first of what it brought, and told how many came.
-    const first = all.querySelector<HTMLElement>("[data-icon]");
+    const first = all.querySelector<HTMLElement>("[data-icon]:not([hidden])");
     if (first && !location.hash.startsWith("#icon-")) first.focus();
     const status = document.getElementById("copy-status");
     if (status) status.textContent = `Showing ${all.childElementCount.toLocaleString("en-US")} more icons`;
@@ -233,7 +182,7 @@ function land(): void {
   if (!id.startsWith("icon-")) return;
   const tile = document.getElementById(id);
   if (!tile) return void showAll();
-  if (document.activeElement !== tile) {
+  if (!tile.hidden && document.activeElement !== tile) {
     tile.scrollIntoView({ block: "center" });
     tile.focus({ preventScroll: true });
   }
@@ -241,6 +190,12 @@ function land(): void {
 
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
+  const collection = target?.closest<HTMLElement>("[data-filter-scope]");
+  if (collection) {
+    for (const button of document.querySelectorAll("[data-filter-scope]")) button.setAttribute("aria-current", String(button === collection));
+    document.querySelector("[data-filter-input]")?.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
   const size = target?.closest<HTMLElement>("[data-set-icon-size]");
   if (size) {
     void choose(readSize(size.dataset.setIconSize), true);
@@ -251,10 +206,29 @@ document.addEventListener("click", (event) => {
 
 // The first thing typed into the page's filter asks for the rest: someone looking for an icon wants all of them searched.
 document.addEventListener("input", (event) => {
-  if (event.target instanceof HTMLInputElement && event.target.matches("[data-filter-input]") && event.target.value.trim()) void showAll();
+  if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-library-search] [data-filter-input]")) return;
+  // A search from the pinned toolbar should start at the first match, even deep in the grid.
+  const library = document.querySelector<HTMLElement>("[data-icon-library]");
+  const toolbar = event.target.closest<HTMLElement>("[data-toolbar]");
+  if (library && toolbar && library.getBoundingClientRect().top < toolbar.getBoundingClientRect().bottom) {
+    library.scrollIntoView({ block: "start" });
+  }
+  const scope = document.querySelector<HTMLElement>('[data-filter-scope][aria-current="true"]')?.dataset.filterScope;
+  const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
+  if (prompt) prompt.hidden = scope === "bruhs" || !!library?.querySelector("[data-icons-all][data-loaded]");
+  if (scope === "phosphor" || (scope !== "bruhs" && event.target.value.trim())) void showAll();
 });
 
-window.addEventListener("hashchange", land);
+window.addEventListener("hashchange", () => {
+  if (!document.querySelector("[data-icon-library]")) return;
+  if (location.hash.startsWith("#icon-")) {
+    const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
+    if (field) field.value = "";
+    document.querySelector<HTMLButtonElement>('[data-filter-scope="all"]')?.click();
+  }
+  land();
+  document.dispatchEvent(new CustomEvent("bruhs:filtered"));
+});
 
 onPage(() => {
   if (!document.querySelector("[data-icons-all]")) return;
@@ -262,4 +236,15 @@ onPage(() => {
   chosen = undefined;
   void choose(chosenSize(), false);
   land();
+  // Keep the initial page small. Continue the grid when a reader reaches the end of the bundled icons.
+  const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
+  if (prompt && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || !prompt.isConnected || !prompt.querySelector("[data-icons-failed][hidden]")) return;
+      observer.disconnect();
+      void showAll();
+    });
+    observer.observe(prompt);
+    document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+  }
 });

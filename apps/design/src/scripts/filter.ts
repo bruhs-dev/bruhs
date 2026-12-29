@@ -7,11 +7,15 @@
 import { onPage } from "@/scripts/page";
 import { matches } from "@/site/match";
 
-function apply(query: string): void {
+export function applyFilter(query: string): void {
   const items = [...document.querySelectorAll<HTMLElement>("[data-page-main] [data-filter]")];
+  const scope = document.querySelector<HTMLElement>('[data-filter-scope][aria-current="true"]')?.dataset.filterScope;
   const left = new Set<HTMLElement>();
+  let total = 0;
   for (const item of items) {
-    const fits = matches(query, item.dataset.filter ?? "");
+    const included = !scope || scope === "all" || item.dataset.scope === scope;
+    if (included) total++;
+    const fits = included && matches(query, item.dataset.filter ?? "");
     if (fits) left.add(item);
     if (item.hasAttribute("data-shade")) item.toggleAttribute("data-dimmed", !fits);
     else (item.closest<HTMLElement>("[data-filter-row]") ?? item).hidden = !fits;
@@ -23,13 +27,13 @@ function apply(query: string): void {
     if (inside.length) box.hidden = !inside.some((item) => left.has(item));
   }
   const count = document.querySelector<HTMLElement>("[data-filter-count]");
-  if (count) count.textContent = query.trim() ? `${left.size} of ${items.length}` : "";
+  if (count) count.textContent = query.trim() ? `${left.size} of ${total}` : "";
   // The keyboard layer keeps a tab stop on a row that is still there.
   document.dispatchEvent(new CustomEvent("bruhs:filtered"));
 }
 
 document.addEventListener("input", (event) => {
-  if (event.target instanceof HTMLInputElement && event.target.matches("[data-filter-input]")) apply(event.target.value);
+  if (event.target instanceof HTMLInputElement && event.target.matches("[data-filter-input]")) applyFilter(event.target.value);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -38,7 +42,7 @@ document.addEventListener("keydown", (event) => {
   // Escape clears what was typed. With nothing typed, it leaves the field.
   if (field.value) {
     field.value = "";
-    apply("");
+    applyFilter("");
   } else field.blur();
   event.preventDefault();
 });
@@ -46,5 +50,5 @@ document.addEventListener("keydown", (event) => {
 // A field the browser refilled on going back still filters.
 onPage(() => {
   const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
-  if (field?.value) apply(field.value);
+  if (field?.value) applyFilter(field.value);
 });

@@ -25,7 +25,7 @@ const inline = "block py-1 text-fg-secondary hover:text-fg pointer-coarse:py-3";
     {/* From lg to xl the contents column is not shown, so what it holds sits here: the sections in a fold, and the
         page's plain text. A page with one section has no fold. */}
     {
-      page.kind !== "home" && (sections.length >= 2 ? (
+      page.kind !== "home" && page.path !== "/icons" && (sections.length >= 2 ? (
         <details data-contents-inline class="mt-5 hidden rounded-grape bg-fill inset-ring inset-ring-hairline lg:block xl:hidden">
           <summary class="cursor-pointer rounded-grape px-3 py-2 text-label text-fg pointer-coarse:min-h-11 pointer-coarse:content-center">On this page</summary>
           <ol role="list" class="px-3 text-body-sm">

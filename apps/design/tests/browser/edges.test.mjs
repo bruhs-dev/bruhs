@@ -57,9 +57,9 @@ describe("one left edge", { skip }, () => {
     }
   });
 
-  test("on a phone the size of an icon starts where the filter over it does", async () => {
+  test("on a phone the collection tabs start where the search field does", async () => {
     await desk.open("/icons", { width: 390, height: 900 });
-    await lineUp(["[data-page-main] h1", "#icon-size"], ["[data-filter-input]"]);
+    await lineUp(["[data-page-main] h1"], ["[data-filter-input]", "[data-filter-scope=all]"]);
   });
 
   test("a breadcrumb, a list and a table that are set back start where the words around them do", async () => {
