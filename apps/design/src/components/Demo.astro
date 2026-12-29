@@ -104,7 +104,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       </details>
       <div class="relative col-span-full @2xs:col-span-1 @2xs:col-start-2 @2xs:row-start-1 mr-2 flex min-h-11 min-w-0 flex-wrap items-center justify-end gap-0.5">
         {markup && <button type="button" data-demo-appearance-toggle data-needs-script aria-label="Demo appearance" title="Demo appearance" aria-expanded="false"
-          class="flex size-11 items-center justify-center rounded-grape text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg aria-expanded:bg-fill aria-expanded:text-fg">
+          class="btn btn-ghost btn-sm btn-icon text-fg-secondary aria-expanded:bg-fill aria-expanded:text-fg">
           <span class="icon-sun" />
         </button>}
       <button type="button" data-demo-copy={markup || undefined} data-copy-text={source} data-needs-script

@@ -293,6 +293,69 @@
     letter-spacing: 0.025em;
   }
 
+  /*
+   * Input group: a text field paired with a leading icon, trailing shortcut key or action button, keeping the field's
+   * ring, invalid state and focus ring on the outer frame with no manual padding math.
+   */
+  .input-group {
+    display: flex;
+    width: 100%;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: --spacing(2);
+    padding-inline: --spacing(3);
+    border-radius: var(--radius-grape);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .input-group > input {
+    min-width: 0;
+    flex: 1 1 0%;
+    border: 0;
+    padding: 0;
+    background-color: transparent;
+    color: var(--role-text);
+    font: inherit;
+    outline: none;
+  }
+  .input-group > input::placeholder {
+    color: var(--role-text-tertiary);
+  }
+  .input-group > input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+  .input-group > :is([class^="icon-"], [class*=" icon-"], svg) {
+    flex-shrink: 0;
+  }
+  .input-group:has(> input:focus-visible) {
+    outline: 2px solid var(--role-accent);
+    outline-offset: -1px;
+  }
+  .input-group:has(> input[aria-invalid="true"]) {
+    background-color: color-mix(in oklab, var(--role-status-critical) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 40%, transparent);
+  }
+  .input-group:has(> input[aria-invalid="true"]:focus-visible) {
+    outline-color: var(--role-status-critical);
+  }
+  .input-group:has(> input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .input-group:has(> input:disabled) > input {
+    cursor: not-allowed;
+  }
+  .input-group-sm {
+    min-height: 2rem;
+    padding-inline: --spacing(2.5);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
   /* Field: a control with its label above and its help or its error below. A fieldset can be one. */
   .field {
     display: flex;
@@ -1340,6 +1403,41 @@
   }
 
   /*
+   * Avatar: a circular picture or one-to-two-letter initials on the neutral fill, at 32px by default, 24px with
+   * `avatar-sm` and 40px with `avatar-lg`. Pair with `tone-*` only when color carries meaning.
+   */
+  .avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    overflow: hidden;
+    border-radius: var(--radius-orb);
+    background-color: var(--tone-soft, var(--role-fill));
+    box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));
+    color: var(--tone-soft-text, var(--role-text-secondary));
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    object-fit: cover;
+    user-select: none;
+  }
+  .avatar-sm {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.6875rem;
+  }
+  .avatar-lg {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.875rem;
+  }
+
+  /*
    * In a row that can be highlighted or chosen, a badge takes the stronger of its two colors. On the row's fill the
    * secondary text of a neutral one is 4.17:1 and the ink of an outline one 3.27:1. The token check holds these.
    */
@@ -2297,6 +2395,13 @@
       font-size: 1rem;
       line-height: 1.5;
     }
+    .input-group {
+      min-height: 2.75rem;
+    }
+    .input-group-sm {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
     /* A date's padding and a file's button grow with the field, so each stays in the middle. */
     .input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
       padding-block: --spacing(2.5);
@@ -2405,6 +2510,7 @@
     .btn-danger,
     .btn-soft-danger,
     .input,
+    .input-group,
     .select,
     .surface-panel,
     .surface-card,
@@ -2423,6 +2529,7 @@
     .segmented,
     .badge,
     .badge-outline,
+    .avatar,
     .alert,
     .toast,
     .progress,
@@ -2442,6 +2549,7 @@
     .btn-primary,
     .btn-danger,
     .input[aria-invalid="true"],
+    .input-group:has(> input[aria-invalid="true"]),
     .select:has(> select[aria-invalid="true"]) {
       outline-width: 2px;
       outline-offset: -2px;
@@ -2474,6 +2582,7 @@
     .btn:disabled,
     .btn[aria-disabled="true"],
     .input:disabled,
+    .input-group:has(> input:disabled),
     .select:has(> select:disabled),
     :is(.checkbox, .radio, .toggle):disabled,
     .range:disabled,
@@ -2493,6 +2602,7 @@
      * layer, hence !important. */
     .btn:disabled *,
     .btn[aria-disabled="true"] *,
+    .input-group:has(> input:disabled) *,
     .select:has(> select:disabled) *,
     .menu-item:disabled *,
     .menu-item[aria-disabled="true"] *,
@@ -2562,6 +2672,9 @@
     .btn-soft-danger:focus-visible,
     .input:focus-visible,
     .input[aria-invalid="true"]:focus-visible,
+    .input-group:focus-visible,
+    .input-group:has(> input:focus-visible),
+    .input-group:has(> input[aria-invalid="true"]:focus-visible),
     .select:focus-visible,
     .select:has(> select:focus-visible),
     .select:has(> select[aria-invalid="true"]:focus-visible),
@@ -2583,6 +2696,7 @@
     .segmented-item:focus-visible,
     .badge:focus-visible,
     .badge-outline:focus-visible,
+    .avatar:focus-visible,
     .alert:focus-visible,
     .toast:focus-visible,
     .progress:focus-visible,
@@ -2593,6 +2707,8 @@
     }
     .input:focus-visible,
     .input[aria-invalid="true"]:focus-visible,
+    .input-group:has(> input:focus-visible),
+    .input-group:has(> input[aria-invalid="true"]:focus-visible),
     .select:has(> select:focus-visible),
     .select:has(> select[aria-invalid="true"]:focus-visible) {
       outline-offset: -1px;

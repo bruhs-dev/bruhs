@@ -9,18 +9,40 @@
  * A drawing names places on the 16 grid and the pen moves each to the nearest half pixel at the size it draws. So a
  * drawing places its anchors, and works the rest out from them: a slant drawn between two places moved separately
  * would stop being 45 degrees.
+ *
+ * After adding or editing a drawing, follow `packages/ui/docs/fonts-and-icons/icon-philosophy.md`: pass both the
+ * mathematical invariants (`pnpm --filter @bruhs/theme check`) and the blind monochrome open-ended recognition
+ * benchmark (`pnpm --filter @bruhs/theme benchmark:icons --help`).
  */
+import { COMMS } from "./comms.ts";
 import { CONTROLS } from "./controls.ts";
+import { EDITING } from "./editing.ts";
+import { FILES } from "./files.ts";
+import { FILL } from "./fills.ts";
 import { KINDS } from "./kinds.ts";
-import type { Draw } from "./pen.ts";
-import { after, arrow, before, chevron, type Point, shackle } from "./shapes.ts";
+import { MEDIA } from "./media.ts";
+import { NAVIGATION } from "./navigation.ts";
+import type { Draw, Pen } from "./pen.ts";
+import { after, arrow, before, caret, chevron, type Point, shackle } from "./shapes.ts";
 import { STATES } from "./states.ts";
+
+/** The gear's outer teeth and ring geometry, shared by its outline and fill cuts. */
+export function gearTeeth(p: Pen, ringRadius: number): void {
+  const { c, u, size } = p;
+  const m = size / 2;
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * Math.PI) / 3 + Math.PI / 6;
+    const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
+    const at = (radial: number, across: number): Point => [m + ux * radial - uy * across, m + uy * radial + ux * across];
+    p.poly([at(ringRadius - 0.5, u(1.25)), at(c(7), u(0.85)), at(c(7), -u(0.85)), at(ringRadius - 0.5, -u(1.25))]);
+  }
+}
 
 const FIRST: Record<string, Draw> = {
   check: (p) => {
     const { c } = p;
-    // The corner at the foot, a short stroke up to the left of it and a long one up to the right.
-    const [x, y] = [c(6), c(12)];
+    // The corner at the foot, a short stroke up to the left of it and a long one up to the right, centered vertically.
+    const [x, y] = [c(6), c(11.5)];
     p.stroke([[x - c(4), y - c(4)], [x, y], [x + c(8), y - c(8)]], { a: "corner", b: "corner" });
   },
 
@@ -31,8 +53,10 @@ const FIRST: Record<string, Draw> = {
     p.stroke([[hi, lo], [lo, hi]], { a: "corner", b: "corner" });
   },
 
-  "caret-down": (p) => chevron(p, [p.c(8), p.c(5.5) + p.c(5.5)], p.c(5.5), "down"),
-  "caret-right": (p) => chevron(p, [p.c(5.5) + p.c(5.5), p.c(8)], p.c(5.5), "right"),
+  "caret-down": (p) => caret(p, "down"),
+  "caret-up": (p) => caret(p, "up"),
+  "caret-right": (p) => caret(p, "right"),
+  "caret-left": (p) => caret(p, "left"),
 
   "caret-up-down": (p) => {
     const { c } = p;
@@ -107,16 +131,14 @@ const FIRST: Record<string, Draw> = {
     const R = 2;
     const [x1, y1] = [c(2.5), c(1.5)];
     const [x2, y2] = [size - x1, size - y1];
-    const fold = c(4);
-    // The page, its top right corner cut at 45 degrees, and the fold as a solid corner.
+    const fold = c(3.5);
+    // The page, its top right corner cut at 45 degrees, and a compact crisp dog-ear fold.
     p.raw(`M${x1 + R} ${y1}L${x2 - fold} ${y1}L${x2} ${y1 + fold}L${x2} ${y2 - R}A${R} ${R} 0 0 1 ${x2 - R} ${y2}L${x1 + R} ${y2}A${R} ${R} 0 0 1 ${x1} ${y2 - R}L${x1} ${y1 + R}A${R} ${R} 0 0 1 ${x1 + R} ${y1}Z`);
-    // The inside of the page, cut the same way so that it never reaches past the page's own corner.
     const r = R - w;
     const [ix1, iy1, ix2, iy2] = [x1 + w, y1 + w, x2 - w, y2 - w];
     p.raw(`M${ix1 + r} ${iy1}A${r} ${r} 0 0 0 ${ix1} ${iy1 + r}L${ix1} ${iy2 - r}A${r} ${r} 0 0 0 ${ix1 + r} ${iy2}L${ix2 - r} ${iy2}A${r} ${r} 0 0 0 ${ix2} ${iy2 - r}L${ix2} ${y1 + fold - w}L${x2 - fold + w} ${iy1}Z`);
     p.poly([[x2 - fold, y1], [x2, y1 + fold], [x2 - fold, y1 + fold]]);
-    // Two lines of text, 1px clear of the page's sides. A stroke and a half apart, so a whole row of pixels is empty
-    // between them on a standard screen, where a 1px gap between two 1.5px lines would be two grey rows.
+    // Two lines of text, 1px clear of the page's sides and a stroke-and-a-half apart.
     const [left, right] = [after(x1 + w), before(x2 - w)];
     const low = y2 - w - 1.5;
     p.rect(left, low - w, right, low);
@@ -132,8 +154,6 @@ const FIRST: Record<string, Draw> = {
     // The handle, the lid, the can and its two ribs.
     p.frame(middle - c(2.5), c(1), middle + c(2.5), lid + w, [1.5, 1.5, 0, 0]);
     p.rect(c(1.5), lid, size - c(1.5), lid + w);
-    // At 16 the can's walls stand on half pixels, so that its inside is a whole number of pixels wide: two ribs and
-    // three clear columns then fit it. A rib stops a clear row short of the floor.
     const wall = pick(2.5, c(3), c(3));
     p.frame(wall, lid, size - wall, foot, [0, 0, 2, 2]);
     const rib = pick(1.75, 1.75, 2.25);
@@ -144,28 +164,20 @@ const FIRST: Record<string, Draw> = {
   gear: (p) => {
     const { c, size } = p;
     const m = size / 2;
-    // A ring with six wide teeth, and the hub as a second ring.
-    p.ring(m, m, c(5.25));
-    for (let i = 0; i < 6; i++) {
-      const angle = (i * Math.PI) / 3 + Math.PI / 6;
-      const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
-      const at = (radial: number, across: number): Point => [m + ux * radial - uy * across, m + uy * radial + ux * across];
-      p.poly([at(c(5.25) - 0.4, p.u(1.75)), at(c(7), p.u(1.25)), at(c(7), -p.u(1.25)), at(c(5.25) - 0.4, -p.u(1.75))]);
-    }
+    const outer = c(5.25);
+    // A ring with six balanced teeth, and the hub as a second ring.
+    p.ring(m, m, outer);
+    gearTeeth(p, outer);
     p.ring(m, m, c(2.25));
   },
 
   warning: (p) => {
     const { c, o, w, axis, pick } = p;
-    // A triangle, its three corners cut flat where they would run past the picture's bounds. At 16 it stands a
-    // half pixel taller, since the mark inside it needs the room.
     const [top, foot] = [pick(1, c(1.5), c(1.5)), c(14.5)];
     const reach = o(6.75);
     const base = foot - w / 2;
     const corner = reach - 0.6;
     p.stroke([[axis, base], [axis - corner, base], [axis, top + 1.7], [axis + corner, base], [axis, base]], { clip: { minX: axis - reach, maxX: axis + reach, minY: top, maxY: foot } });
-    // The mark: a dot a clear row above the base, and a stem a clear row above the dot. The stem starts where the
-    // sides have opened three quarters of a pixel clear of it, so it does not close the triangle's top.
     const dot = before(foot - w);
     p.rect(axis - w / 2, dot - w, axis + w / 2, dot);
     p.vline(axis, pick(7, 8, 8.5), before(dot - w));
@@ -176,27 +188,15 @@ const FIRST: Record<string, Draw> = {
     const [x1, y1, x2, y2] = [axis - o(5.75), c(6.5), axis + o(5.75), c(14.5)];
     p.frame(x1, y1, x2, y2, 2);
     shackle(p, y1);
-    // The keyhole.
     const hole = c(10);
     p.rect(axis - w / 2, hole, axis + w / 2, hole + w);
   },
 };
 
 /** Every core icon's drawing, by the name its class takes. */
-export const CORE: Record<string, Draw> = { ...FIRST, ...KINDS, ...CONTROLS, ...STATES };
+export const CORE: Record<string, Draw> = { ...FIRST, ...KINDS, ...CONTROLS, ...STATES, ...EDITING, ...NAVIGATION, ...FILES, ...COMMS, ...MEDIA };
 
-/** The fill cut of an icon an app shows filled. */
-export const FILL: Record<string, Draw> = {
-  lock: (p) => {
-    const { c, o, w, axis } = p;
-    const [x1, y1, x2, y2] = [axis - o(5.75), c(6.5), axis + o(5.75), c(14.5)];
-    // A solid body, the keyhole cut out of it.
-    p.rbox(x1, y1, x2, y2, 2);
-    const hole = c(10);
-    p.rbox(axis - w / 2, hole, axis + w / 2, hole + w, 0, true);
-    shackle(p, y1);
-  },
-};
+export { FILL };
 
 /** The sizes of an icon that Phosphor still draws, because the drawing would not hold there. */
 export const LEFT_TO_PHOSPHOR: Record<string, readonly (20 | 24)[]> = {};

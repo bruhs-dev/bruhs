@@ -74,6 +74,7 @@
     "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && node scripts/finish-bundle.mjs && node scripts/build-script.mjs && rm -rf ./dist/fonts && cp -r ./fonts ./dist/fonts",
     "prepublishOnly": "node scripts/only-pnpm.mjs && pnpm run build",
     "test": "node --test 'tests/*.test.ts'",
+    "benchmark:icons": "node scripts/icons/benchmark.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && node scripts/tokens.mjs json --check && node scripts/tokens.mjs fonts-css --check && node scripts/tokens.mjs fonts-bundle-css --check && node scripts/tokens.mjs icons --check && node scripts/tokens.mjs icons-own --check && node scripts/tokens.mjs icons-module --check && node scripts/swift-tokens.mjs ../swift/Sources/BruhsTheme/BruhsTokens.swift --check && pnpm run typecheck && pnpm run test"
   },

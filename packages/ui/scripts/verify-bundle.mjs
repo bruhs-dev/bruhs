@@ -26,7 +26,7 @@ if (scriptSize > SCRIPT_LIMIT) {
 
 // The stylesheet is held to a size of its own, which every page on it pays. Each step of opacity added to the palette's
 // tints in bundle.css is about 80 KB, and 4 KB compressed.
-const STYLESHEET_LIMIT = { whole: 1_800_000, compressed: 160_000 };
+const STYLESHEET_LIMIT = { whole: 2_300_000, compressed: 200_000 };
 const stylesheet = { whole: Buffer.byteLength(css), compressed: gzipSync(css, { level: 9 }).length };
 for (const kind of ["whole", "compressed"]) {
   if (stylesheet[kind] <= STYLESHEET_LIMIT[kind]) continue;
@@ -52,8 +52,8 @@ const expected = [
   ...["dialog", "popover", "menu-item", "menu-item-danger", "tooltip", "kbd", "code-block", "code-inline", "spinner"],
   ...["segmented", "segmented-item", "empty-state"],
   ...["dither-rule", "braille-meter"],
-  ...["badge", "badge-outline", "link", "link-quiet"],
-  ...["field", "field-help", "field-error", "input-sm", "select", "select-sm", "checkbox", "radio", "toggle", "choice", "range"],
+  ...["badge", "badge-outline", "avatar", "avatar-sm", "avatar-lg", "link", "link-quiet"],
+  ...["field", "field-help", "field-error", "input-sm", "input-group", "input-group-sm", "select", "select-sm", "checkbox", "radio", "toggle", "choice", "range"],
   ...["tabs", "tab", "breadcrumb", "disclosure", "disclosure-group"],
   ...["table", "table-hover", "table-compact"],
   ...["alert", "alert-title", "progress", "meter", "skeleton"],

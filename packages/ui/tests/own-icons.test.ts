@@ -127,17 +127,32 @@ describe("Bruhs' own drawings", () => {
     // Each drawing's separate pieces of ink and the hollows its ink closes off. A hollow that fills, a cut wound as
     // ink, two parts that touch at one size and not at another: each changes a count here.
     const SHAPES: Record<string, [pieces: number, hollows: number]> = {
-      check: [1, 0], x: [1, 0], "caret-down": [1, 0], "caret-right": [1, 0], "caret-up-down": [2, 0],
+      check: [1, 0], x: [1, 0], "caret-down": [1, 0], "caret-up": [1, 0], "caret-right": [1, 0], "caret-left": [1, 0], "caret-up-down": [2, 0],
       "arrow-right": [1, 0], "arrow-left": [1, 0], "arrow-down": [1, 0], "arrow-up": [1, 0], "arrow-up-right": [1, 0],
       "magnifying-glass": [1, 1], copy: [2, 1], "link-simple": [3, 0], "file-text": [3, 1], trash: [3, 2], gear: [2, 2],
-      warning: [3, 1], lock: [2, 2], archive: [2, 2], binary: [4, 2], code: [3, 0], "film-strip": [1, 7], image: [2, 2],
-      "music-notes": [1, 0], question: [3, 1], "hard-drive": [2, 1], hash: [1, 1], "arrow-elbow-left-up": [1, 0],
-      "funnel-simple": [3, 0], list: [3, 0], "dots-three": [3, 0], keyboard: [5, 1], "text-aa": [2, 2], play: [1, 1],
-      pause: [2, 2], "clock-counter-clockwise": [2, 0], pulse: [1, 0], leaf: [1, 1], key: [1, 1], info: [3, 1],
-      "warning-circle": [3, 1], "shield-warning": [3, 1], "lock-open": [2, 1], "circle-half": [1, 1], monitor: [2, 1],
-      moon: [1, 1], sun: [9, 1], "lock-fill": [1, 2],
+      warning: [3, 1], lock: [2, 2], archive: [2, 2], binary: [4, 2], camera: [2, 3], code: [3, 0], "film-strip": [1, 7], image: [2, 2],
+      images: [2, 2], "music-notes": [1, 0], question: [3, 1], "hard-drive": [2, 2], hash: [1, 1], "arrow-elbow-left-up": [1, 0],
+      "arrow-u-up-left": [1, 0], "arrow-u-up-right": [1, 0], "arrows-clockwise": [2, 0], "calendar-blank": [1, 2], "download-simple": [2, 0], eraser: [1, 2],
+      "funnel-simple": [3, 0], list: [3, 0], "dots-three": [3, 0], "dots-six-vertical": [6, 0], keyboard: [10, 1], share: [2, 0], terminal: [3, 1], "text-aa": [2, 2],
+      timer: [3, 1], play: [1, 1], pause: [2, 2], "clock-counter-clockwise": [2, 0], pulse: [1, 0], leaf: [1, 1], key: [1, 1],
+      plus: [1, 0], minus: [1, 0], pencil: [1, 2], "check-circle": [2, 1], "x-circle": [2, 1], "plus-circle": [2, 1], "minus-circle": [2, 1],
+      "floppy-disk": [1, 3], scissors: [1, 2], clipboard: [1, 2], "upload-simple": [2, 0], "paper-plane": [1, 2], "sliders-horizontal": [2, 2],
+      house: [1, 2], "sidebar-simple": [1, 2], "squares-four": [4, 4], rows: [2, 2], "arrows-out": [2, 0], "arrows-in": [2, 0],
+      "arrows-left-right": [2, 0], "sort-ascending": [4, 0], "sort-descending": [4, 0], "dots-three-vertical": [3, 0], "sign-in": [2, 0], "sign-out": [2, 0],
+      folder: [1, 1], "folder-open": [1, 2], "folder-plus": [2, 1], file: [1, 1], "file-plus": [2, 1], "file-code": [3, 1],
+      paperclip: [1, 0], cloud: [1, 1], "cloud-arrow-up": [2, 0], database: [1, 3], "chart-bar": [4, 0], "chart-line": [2, 0], "trend-up": [1, 0], "trend-down": [1, 0],
+      user: [2, 2], users: [4, 2], envelope: [1, 2], "chat-circle": [1, 1], at: [1, 1], globe: [1, 6], bookmark: [1, 1], heart: [1, 1], "push-pin": [1, 1], flag: [1, 1], tag: [2, 1],
+      eye: [2, 2], "eye-slash": [1, 4], "shield-check": [2, 1], power: [2, 0], "wifi-high": [4, 0], "wifi-slash": [2, 0],
+      microphone: [2, 1], "microphone-slash": [1, 1], stop: [1, 1], "skip-back": [2, 1], "skip-forward": [2, 1], clock: [2, 1], "credit-card": [2, 2], sparkle: [1, 1], wrench: [1, 2],
+      bell: [2, 1], info: [3, 1], lightbulb: [2, 1], "warning-circle": [3, 1], "shield-warning": [3, 1], "lock-open": [2, 1],
+      "circle-half": [1, 1], monitor: [2, 1], moon: [1, 1], "speaker-high": [3, 1], "speaker-slash": [2, 1], star: [1, 1], sun: [9, 1],
+      "bell-fill": [2, 0], "bookmark-fill": [1, 0], "chat-circle-fill": [1, 0], "check-circle-fill": [1, 1], "clock-fill": [1, 1], "cloud-fill": [1, 0], "copy-fill": [2, 0],
+      "database-fill": [3, 0], "envelope-fill": [1, 1], "eye-fill": [1, 1], "flag-fill": [1, 0], "folder-fill": [1, 0], "folder-open-fill": [2, 0], "gear-fill": [1, 1], "heart-fill": [1, 0], "house-fill": [1, 0], "info-fill": [1, 2], "lightbulb-fill": [2, 0], "lock-fill": [1, 2],
+      "microphone-fill": [2, 0], "minus-circle-fill": [1, 1], "moon-fill": [1, 0], "paper-plane-fill": [1, 0], "play-fill": [1, 0], "plus-circle-fill": [1, 1], "push-pin-fill": [1, 0], "shield-check-fill": [1, 1], "shield-warning-fill": [1, 2], "sidebar-simple-fill": [1, 1],
+      "skip-back-fill": [2, 0], "skip-forward-fill": [2, 0], "sparkle-fill": [1, 0], "speaker-high-fill": [3, 0], "squares-four-fill": [4, 0], "star-fill": [1, 0], "stop-fill": [1, 0],
+      "sun-fill": [9, 0], "tag-fill": [1, 1], "trash-fill": [1, 3], "user-fill": [2, 0], "warning-fill": [1, 2], "warning-circle-fill": [1, 2], "x-circle-fill": [1, 1],
       bruh: [1, 3], "bruh-happy": [1, 3], "bruh-sad": [1, 3], "bruh-surprised": [1, 3], "bruh-wink": [1, 3], "bruh-asleep": [1, 3], "bruh-dead": [1, 3],
-      lychee: [1, 1], persimmon: [1, 1], durian: [1, 1], pandan: [1, 0], blueberry: [2, 1], mangosteen: [1, 1], dragonfruit: [1, 1], rambutan: [1, 1], longan: [2, 1],
+      lychee: [1, 1], persimmon: [1, 1], durian: [1, 1], pandan: [1, 0], blueberry: [4, 1], mangosteen: [6, 1], dragonfruit: [1, 1], rambutan: [1, 1], longan: [2, 3],
     };
     const drawn = new Set<string>();
     for (const [name, size, d] of all()) {
@@ -151,6 +166,44 @@ describe("Bruhs' own drawings", () => {
     const filled = glass.replace(/A([\d.]+) ([\d.]+) 0 1 0 /g, "A$1 $2 0 1 1 ");
     assert.notEqual(filled, glass);
     assert.deepEqual(shapeOf(filled, 16), [1, 0]);
+  });
+
+  test("have no zero-length line segments and exact directional symmetry on carets and arrows", () => {
+    for (const [name, size, d] of all()) {
+      const { lines } = outline(d);
+      for (const [[x1, y1], [x2, y2]] of lines) {
+        assert.ok(Math.hypot(x2 - x1, y2 - y1) > 1e-5, `${name} at ${size} has a zero-length segment at ${x1},${y1}`);
+      }
+    }
+    for (const size of SIZES) {
+      const r = (n: string) => inked(pathOf(CORE[n], size), size, size, 4);
+      const [cu, cd, cl, cr] = ["caret-up", "caret-down", "caret-left", "caret-right"].map(r);
+      const [au, ad, al, ar] = ["arrow-up", "arrow-down", "arrow-left", "arrow-right"].map(r);
+      const [ul, ur] = ["arrow-u-up-left", "arrow-u-up-right"].map(r);
+      const [d3h, d3v] = ["dots-three", "dots-three-vertical"].map(r);
+      const [aout, ain, alr] = ["arrows-out", "arrows-in", "arrows-left-right"].map(r);
+      const [tu, td] = ["trend-up", "trend-down"].map(r);
+      const [sb, sf] = ["skip-back", "skip-forward"].map(r);
+      const sp = r("sparkle");
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          assert.ok(Math.abs(cd.at(x, y) - cu.at(x, size - 1 - y)) < 1e-4, `caret-up/down mirror at ${size}`);
+          assert.ok(Math.abs(cr.at(x, y) - cl.at(size - 1 - x, y)) < 1e-4, `caret-left/right mirror at ${size}`);
+          assert.ok(Math.abs(cd.at(x, y) - cr.at(y, x)) < 1e-4, `caret 90-degree rotation at ${size}`);
+          assert.ok(Math.abs(ar.at(x, y) - al.at(size - 1 - x, y)) < 1e-4, `arrow-left/right mirror at ${size}`);
+          assert.ok(Math.abs(ad.at(x, y) - au.at(x, size - 1 - y)) < 1e-4, `arrow-up/down mirror at ${size}`);
+          assert.ok(Math.abs(ar.at(x, y) - ad.at(y, x)) < 1e-4, `arrow transpose symmetry at ${size}`);
+          assert.ok(Math.abs(ur.at(x, y) - ul.at(size - 1 - x, y)) < 1e-4, `u-turn arrow mirror at ${size}`);
+          assert.ok(Math.abs(d3h.at(x, y) - d3v.at(y, x)) < 1e-4, `dots-three transpose symmetry at ${size}`);
+          assert.ok(Math.abs(aout.at(x, y) - aout.at(size - 1 - x, size - 1 - y)) < 1e-4, `arrows-out 180-degree symmetry at ${size}`);
+          assert.ok(Math.abs(ain.at(x, y) - ain.at(size - 1 - x, size - 1 - y)) < 1e-4, `arrows-in 180-degree symmetry at ${size}`);
+          assert.ok(Math.abs(alr.at(x, y) - alr.at(size - 1 - x, size - 1 - y)) < 1e-4, `arrows-left-right 180-degree symmetry at ${size}`);
+          assert.ok(Math.abs(tu.at(x, y) - td.at(x, size - 1 - y)) < 1e-4, `trend-up/down mirror at ${size}`);
+          assert.ok(Math.abs(sb.at(x, y) - sf.at(size - 1 - x, y)) < 1e-4, `skip-back/forward mirror at ${size}`);
+          assert.ok(Math.abs(sp.at(x, y) - sp.at(y, x)) < 1e-4, `sparkle 90-degree symmetry at ${size}`);
+        }
+      }
+    }
   });
 
   test("the clock that runs back has its arrow's head where the ring opens, on the left", () => {
@@ -195,8 +248,8 @@ describe("the core icons", () => {
       assert.ok(name in CORE, `${name} has no drawing`);
       assert.equal(drawingOf(tables, name)?.box, 16, `${name} at 16 is not Bruhs' own`);
     }
-    // The two names the core list changed after the trial.
-    assert.ok(!("link" in CORE) && !("file" in CORE));
+    // The name the core list changed after the trial (`file` was later added as the blank page beside `file-text`).
+    assert.ok(!("link" in CORE));
   });
 
   test("every core icon is Bruhs' own at 16, and at 20 and 24 unless that size is left to Phosphor by name", () => {
@@ -221,11 +274,106 @@ describe("the core icons", () => {
     assert.ok(pairs[0][0] >= 0.4, `${pairs[0][1]} are ${pairs[0][0].toFixed(2)} apart`);
   });
 
-  test("the lock has a fill cut, which the disk map's padlock is", () => {
-    assert.deepEqual(Object.keys(FILL), ["lock"]);
-    for (const size of SIZES) assert.equal(drawingOf(tables, "lock", size, true)?.box, size);
-    // Solid: it inks far more of its box than the outline does.
+  test("hold balanced optical ink density, centered bounding boxes, and global 16px separation", () => {
+    const measure = (d: string, size: Size) => {
+      const ink = inked(d, size, size, 4);
+      let sum = 0;
+      let minX: number = size;
+      let maxX = -1;
+      let minY: number = size;
+      let maxY = -1;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const c = ink.at(x, y);
+          sum += c;
+          if (c > 0.05) {
+            if (x < minX) minX = x;
+            if (x + 1 > maxX) maxX = x + 1;
+            if (y < minY) minY = y;
+            if (y + 1 > maxY) maxY = y + 1;
+          }
+        }
+      }
+      const share = sum / (size * size);
+      const dx = (minX + maxX) / 2 - size / 2;
+      const dy = (minY + maxY) / 2 - size / 2;
+      return { share, drift: Math.hypot(dx, dy), minX, maxX, minY, maxY, ink };
+    };
+
+    // 1. Optical ink density bands at 16px so toolbar icons feel evenly weighted.
+    const checkBand = (set: Record<string, Draw>, min: number, max: number, label: string) => {
+      for (const [name, draw] of Object.entries(set)) {
+        const { share } = measure(pathOf(draw, 16), 16);
+        assert.ok(share >= min && share <= max, `${label} ${name} inks ${(share * 100).toFixed(1)}% at 16px (expected ${min * 100}%–${max * 100}%)`);
+      }
+    };
+    checkBand(CORE, 0.06, 0.4, "core");
+    checkBand(FILL, 0.2, 0.55, "fill");
+    checkBand(FACES, 0.48, 0.6, "face");
+    checkBand(FRUITS, 0.16, 0.38, "fruit");
+
+    // 2. Optical bounding-box centering across every size (prevents drifted silhouettes).
+    for (const [name, size, d] of all()) {
+      const { drift } = measure(d, size);
+      const limit = Math.max(1.0, size * 0.06);
+      assert.ok(drift <= limit + 1e-6, `${name} at ${size} has bounding-box drift ${drift.toFixed(2)}px (limit ${limit.toFixed(2)}px)`);
+    }
+
+    // 3. Fill cuts stay strictly heavier than their outlines and match outer bounds without shifting.
+    for (const [name, draw] of Object.entries(FILL)) {
+      const outline16 = measure(pathOf(CORE[name], 16), 16);
+      const fill16 = measure(pathOf(draw, 16), 16);
+      const outline24 = measure(pathOf(CORE[name], 24), 24);
+      const fill24 = measure(pathOf(draw, 24), 24);
+      assert.ok(fill16.share > outline16.share, `${name}-fill (${(fill16.share * 100).toFixed(1)}%) is not heavier than outline (${(outline16.share * 100).toFixed(1)}%) at 16px`);
+      assert.ok(fill24.share > outline24.share * 1.2, `${name}-fill (${(fill24.share * 100).toFixed(1)}%) is not clearly heavier than outline (${(outline24.share * 100).toFixed(1)}%) at 24px`);
+      for (const size of SIZES) {
+        const o = measure(pathOf(CORE[name], size), size);
+        const f = measure(pathOf(draw, size), size);
+        assert.ok(
+          Math.abs(f.minX - o.minX) <= 1 && Math.abs(f.maxX - o.maxX) <= 1 && Math.abs(f.minY - o.minY) <= 1 && Math.abs(f.maxY - o.maxY) <= 1,
+          `${name}-fill at ${size} shifts outer bounds relative to its outline`,
+        );
+      }
+    }
+
+    // 4. Global pairwise 16px silhouette separation across all non-fill Bruhs icons.
+    const CIRCLE_BADGES = new Set(["info", "warning-circle", "question", "check-circle", "x-circle", "plus-circle", "minus-circle"]);
+    const FILE_BADGES = new Set(["file", "file-text", "file-plus", "file-code"]);
+    const SIBLINGS = new Set(["lock::lock-open", "download-simple::upload-simple", "folder::folder-plus", "shield-check::shield-warning", "clock::clock-counter-clockwise"]);
+    const allIcons = Object.entries({ ...CORE, ...FACES, ...FRUITS }).map(([name, draw]) => ({
+      name,
+      ink: inked(pathOf(draw, 16), 16, 16, 4),
+    }));
+    for (let i = 0; i < allIcons.length; i++) {
+      for (let j = i + 1; j < allIcons.length; j++) {
+        const a = allIcons[i];
+        const b = allIcons[j];
+        if (a.name.startsWith("bruh") && b.name.startsWith("bruh")) continue;
+        const key = [a.name, b.name].sort().join("::");
+        const dist = apart(a.ink, b.ink);
+        const isSibling = SIBLINGS.has(key) || (CIRCLE_BADGES.has(a.name) && CIRCLE_BADGES.has(b.name)) || (FILE_BADGES.has(a.name) && FILE_BADGES.has(b.name));
+        const floor = isSibling ? 0.05 : 0.2;
+        assert.ok(dist >= floor, `${a.name} and ${b.name} are only ${dist.toFixed(3)} apart at 16px (floor ${floor})`);
+      }
+    }
+  });
+
+  test("the matched fill cuts share their outlines' grid and ink more of their boxes", () => {
+    const expected = [
+      "bell", "bookmark", "chat-circle", "check-circle", "clock", "cloud", "copy", "database", "envelope", "eye",
+      "flag", "folder", "folder-open", "gear", "heart", "house", "info", "lightbulb", "lock", "microphone",
+      "minus-circle", "moon", "paper-plane", "play", "plus-circle", "push-pin", "shield-check", "shield-warning",
+      "sidebar-simple", "skip-back", "skip-forward", "sparkle", "speaker-high", "squares-four", "star", "stop",
+      "sun", "tag", "trash", "user", "warning", "warning-circle", "x-circle",
+    ];
+    assert.deepEqual(Object.keys(FILL).toSorted(), expected);
     const share = (d: string) => inked(d, 16).cover.reduce((sum, value) => sum + value, 0) / 256;
+    for (const name of expected) {
+      for (const size of SIZES) assert.equal(drawingOf(tables, name, size, true)?.box, size, `${name}-fill at ${size}`);
+      // Solid fill cuts (except star where thin stroke envelope vs solid interior is closer) ink cleanly.
+      assert.ok(share(pathOf(FILL[name], 16)) > 0.18, `${name}-fill has too little ink`);
+    }
     assert.ok(share(pathOf(FILL.lock, 16)) > share(pathOf(CORE.lock, 16)) * 1.4);
   });
 
@@ -312,8 +460,8 @@ describe("the icons no library has", () => {
   test("the compiled stylesheet holds all sixteen at the three sizes, beside the core icons", () => {
     const bundle = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
-    // 47 core icons and these sixteen, each at three sizes, and no fill cut.
+    // 131 core icons and these sixteen, each at three sizes, and no fill cut.
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.length, 189);
+    assert.equal(classes.length, 441);
   });
 });

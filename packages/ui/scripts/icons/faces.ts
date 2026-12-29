@@ -104,10 +104,13 @@ export const FACES: Record<string, Draw> = {
   }),
 
   "bruh-surprised": face((p, f) => {
-    f.wide(-1);
-    f.wide(1);
-    // The mouth is round too, and a little larger than an eye.
-    p.circle(f.middle, p.pick(10.5, 13.5, 16), p.pick(1.75, 2.5, 3), true);
+    // Slightly smaller eyes than the mouth at 16px so the "o" expression reads immediately at small sizes.
+    for (const side of [-1, 1] as const) {
+      const cx = f.middle + side * p.pick(2.75, 3.5, 4.5);
+      const cy = p.pick(6.25, 8, 9.5);
+      p.circle(cx, cy, p.pick(1.15, 1.65, 2.1), true);
+    }
+    p.circle(f.middle, p.pick(10.75, 13.5, 16), p.pick(1.85, 2.5, 3), true);
   }),
 
   // A wink changes one eye, which at 16 is two pixels of difference. The mouth turns up on that side, so the face

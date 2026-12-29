@@ -30,20 +30,13 @@ Eight subjects have files of their own beside this one.
 
 ## Quick start
 
-From an app in the Bruhs workspace, link the local theme.
+Install the published theme from npm.
 
 ```sh
-pnpm add '@bruhs/theme@workspace:*'
+pnpm add @bruhs/theme
 ```
 
-For a separate project, run these commands from the Bruhs repository root.
-
-```sh
-pnpm --filter @bruhs/theme build
-pnpm --dir packages/ui pack --out bruhs-theme.tgz
-```
-
-Copy `packages/ui/bruhs-theme.tgz` into the project and run `pnpm add ./bruhs-theme.tgz`.
+Inside the Bruhs workspace, link the local theme with `pnpm add '@bruhs/theme@workspace:*'`.
 
 ```css
 @import "tailwindcss";
@@ -138,7 +131,7 @@ See Page frame in section 12 for why each part is there.
 |---|---|---|
 | Buttons | `btn`, with `btn-primary`, `btn-soft`, `btn-outline`, `btn-ghost`, `btn-danger` or `btn-soft-danger`, and `btn-sm` or `btn-icon` | 10.1 |
 | Copying | `copy-button`, `copy-idle`, `copy-done` | 10.30 |
-| Fields | `field`, `field-help`, `field-error`, `input`, `input-sm`, `select`, `select-sm`, `range` | 10.2, 10.13, 10.14, 10.32 |
+| Fields | `field`, `field-help`, `field-error`, `input`, `input-sm`, `input-group`, `input-group-sm`, `select`, `select-sm`, `range` | 10.2, 10.13, 10.14, 10.32 |
 | Choices | `choice` around `checkbox`, `radio` or `toggle`. `segmented`, `segmented-item` | 10.7, 10.15 to 10.17 |
 | Surfaces | `surface-panel`, `surface-card`, `surface-floating`, `surface-modal`, `surface-well`, `surface-interactive` | 6, 10.3 |
 | Over the page | `dialog`, `sheet`, `popover`, `tooltip` | 10.4 to 10.6, 10.25 |
@@ -146,7 +139,7 @@ See Page frame in section 12 for why each part is there.
 | Command palette | `palette`, `palette-field`, `palette-list`, `palette-heading`, `palette-status`, `palette-keys` | 10.27 |
 | Getting about | `sidebar`, `sidebar-heading`, `sidebar-item`, `tabs`, `tab`, `breadcrumb`, `link`, `link-quiet` | 10.12, 10.18, 10.19, 10.29 |
 | Lists and tables | `list-row`, `table`, `table-hover`, `table-compact`, `row-link`, `disclosure`, `disclosure-group` | 10.20, 10.21, 10.28 |
-| Status | `badge`, `badge-outline`, `alert`, `alert-title`, `toast`, `toaster`, `empty-state` | 10.10, 10.11, 10.22, 10.26 |
+| Status | `badge`, `badge-outline`, `avatar`, `avatar-sm`, `avatar-lg`, `alert`, `alert-title`, `toast`, `toaster`, `empty-state` | 10.10, 10.11, 10.22, 10.26, 10.34 |
 | Waiting | `skeleton`, `spinner`, `show-late`, `progress`, `meter` | 10.9, 10.23, 10.24, 16 |
 | Code and keys | `code-block`, `code-inline`, `kbd`, `key-hints` | 10.8 |
 | Long text | `prose`, `prose-sm` | 5 |
@@ -873,12 +866,13 @@ Add `input-sm` for a small field beside a small button.
 <input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm" />
 ```
 
-An icon inside a field sits over it. Move the field's text clear of the icon, and let a press on the icon reach the field.
+Pair an input with a leading icon or trailing key inside `input-group` (or `input-group-sm`).
 
 ```html
-<div class="relative">
-  <span class="icon-magnifying-glass pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-secondary"></span>
-  <input type="search" name="search" aria-label="Search orders" placeholder="Search orders" class="input pl-9" />
+<div class="input-group">
+  <span class="icon-magnifying-glass"></span>
+  <input type="search" name="search" aria-label="Search orders" placeholder="Search orders" />
+  <kbd class="kbd" aria-hidden="true">/</kbd>
 </div>
 ```
 
@@ -1843,14 +1837,14 @@ Set `autocomplete` on what a browser can fill. While it saves, the button is bus
 
 ### 10.34 Avatar
 
-A picture of a person is a circle, at 24, 32 or 40px. The name is beside it, so the picture has an empty `alt`.
+Put `avatar` on a person's picture or initials (32px, `avatar-sm` 24px, `avatar-lg` 40px). The name is beside it, so the picture has an empty `alt`.
 
 ```html
 <span class="flex items-center gap-2 text-body-sm">
-  <img src="/people/felix.jpg" alt="" width="32" height="32" class="size-8 rounded-orb object-cover" />Felix Brandt
+  <img src="/people/felix.jpg" alt="" width="32" height="32" class="avatar" />Felix Brandt
 </span>
 <span class="flex items-center gap-2 text-body-sm">
-  <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-orb bg-fill text-label-sm text-fg-secondary">FB</span>Felix Brandt
+  <span aria-hidden="true" class="avatar">FB</span>Felix Brandt
 </span>
 ```
 
@@ -1886,7 +1880,7 @@ The class comes with the theme. There is nothing to install and nothing to impor
 
 ### Whose drawing
 
-The 47 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and [Native apps](guide/native-apps.md) lists them with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
+The 131 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and [Native apps](guide/native-apps.md) lists them with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
 
 Phosphor draws every other icon. The names are those of [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. A core icon has the name Phosphor gives the same thing, so a name works whoever drew it.
 
@@ -1908,7 +1902,7 @@ A size utility on the same element wins. `icon-copy size-3.5` is the 16px drawin
 
 Add `-fill` for the solid cut, at any size: `icon-lock-fill`, `icon-lock-fill/24`. Use it for a selected state, beside the outline for the unselected one.
 
-The lock's fill cut is Bruhs' own. Every other fill cut is Phosphor's, with Phosphor's round ends, so look at one beside its outline before you pair the two.
+43 core icons (including `bell`, `bookmark`, `check-circle`, `clock`, `cloud`, `copy`, `envelope`, `eye`, `folder`, `gear`, `heart`, `house`, `info`, `lock`, `shield-check`, `sidebar-simple`, `squares-four`, `star`, `trash`, `user`, `warning` and `x-circle`) have Bruhs' own fill cuts matching their outlines. Every other fill cut is Phosphor's, with round ends.
 
 ### Faces and fruits
 
@@ -1965,7 +1959,7 @@ In forced colors an icon takes the color the system gives the text around it, wh
 
 ### On a canvas
 
-`@bruhs/theme/icons` exports the drawings of the 47 core icons, the ones [Native apps](guide/native-apps.md) lists. Use it for a canvas, or for an SVG you build yourself.
+`@bruhs/theme/icons` exports the drawings of the 131 core icons, the ones [Native apps](guide/native-apps.md) lists. Use it for a canvas, or for an SVG you build yourself.
 
 ```ts
 import { icon, lock } from "@bruhs/theme/icons";

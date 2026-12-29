@@ -72,6 +72,7 @@ const total = Object.keys(table).length;
 const collections = [
   ["all", "All", total + faces.length + fruits.length],
   ["bruhs", "Bruhs", core.length + faces.length + fruits.length],
+  ["brand", "Brand", faces.length + fruits.length],
   ["phosphor", "Phosphor", total - core.length],
 ] as const;
 const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr))] gap-1";
@@ -91,6 +92,10 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
         ))}
       </div>
       <div data-icon-sizes data-needs-script class="flex flex-wrap items-center gap-3 min-[23rem]:ml-auto">
+        <div class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-label="Style">
+          <button type="button" data-set-icon-style="outline" aria-pressed="true" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Outline</button>
+          <button type="button" data-set-icon-style="fill" aria-pressed="false" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Fill</button>
+        </div>
         <span id="icon-size" class="text-label text-fg-secondary min-[23rem]:max-sm:sr-only">Size</span>
         <div class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-labelledby="icon-size">
           {
@@ -108,8 +113,8 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
 
     <div id="library" data-icon-library class="mt-5 scroll-mt-40">
       <div data-rove class={grid}>
-        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} note={icon.note} />)}
-        {[...faces, ...fruits].map((icon) => <IconTile name={icon.name} drawing={icon.drawing} />)}
+        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} note={icon.note} group="core" />)}
+        {[...faces, ...fruits].map((icon) => <IconTile name={icon.name} drawing={icon.drawing} group="brand" noFill />)}
         {/* Keep one grid and one keyboard stop as the remaining drawings arrive. */}
         <div data-icons-all hidden class="contents *:[contain-intrinsic-size:auto_4.25rem] *:[content-visibility:auto]"></div>
       </div>

@@ -66,7 +66,7 @@ test("the drawn icons are the ones named, each as the theme draws it at each siz
   const core = drawnIcons(tables, Object.keys(tables.core));
   assert.deepEqual(Object.keys(core), Object.keys(tables.core));
   for (const name of Object.keys(tables.core)) for (const size of ICON_SIZES) assert.deepEqual(core[name][size], drawingOf(tables, name, size), `${name} at ${size}`);
-  assert.ok(JSON.stringify(core).length < 110_000, `${JSON.stringify(core).length} bytes`);
+  assert.ok(JSON.stringify(core).length < 150_000, `${JSON.stringify(core).length} bytes`);
 });
 
 test("a drawing of Bruhs' own is what is drawn, at each size it has, and Phosphor's at the rest", () => {

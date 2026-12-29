@@ -82,6 +82,20 @@ const alike = notices([toggle(true), toggle(true), toggle(false), toggle(true)])
 </div>`}
         />
         <Demo
+          note="Use input-group or input-group-sm to pair an input with a leading icon or trailing key hint."
+          previewClass={pair}
+          controls={[{ label: "Size", on: ".input-group", classes: ["", "input-group-sm"], names: ["Default", "Small"] }, { label: "Disabled", on: ".input-group > input", attribute: "disabled" }, { label: "Invalid", on: ".input-group > input", attribute: "aria-invalid", value: "true" }]}
+          code={`<div class="input-group">
+  <span class="icon-magnifying-glass"></span>
+  <input type="search" name="search" aria-label="Search orders" placeholder="Search orders" />
+  <kbd class="kbd" aria-hidden="true">/</kbd>
+</div>
+<div class="input-group">
+  <span class="icon-link-simple"></span>
+  <input type="url" name="website" aria-label="Website" placeholder="https://bruhs.dev" />
+</div>`}
+        />
+        <Demo
           note="Compact 32px row: input-sm, select-sm and btn-sm align at the same height."
           previewClass="flex flex-wrap items-center gap-2"
           code={`<input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm w-48" />

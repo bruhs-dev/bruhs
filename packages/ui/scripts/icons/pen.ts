@@ -73,7 +73,10 @@ export interface Pen {
 /** A drawing: what a pen is told to do. */
 export type Draw = (pen: Pen) => void;
 
-const num = (n: number): string => String(Math.round(n * 1000) / 1000);
+const num = (n: number): string => {
+  const v = Math.round(n * 100) / 100;
+  return String(Math.abs(v) < 1e-9 ? 0 : v);
+};
 const half = (n: number): number => Math.round(n * 2) / 2;
 
 /** Signed area in screen coordinates: positive when the points run clockwise as seen. */
@@ -116,9 +119,16 @@ export function pen(size: Size = 16, w = 1.5): Pen {
   const quarter = (n: number): number => Math.round(n * 2 - 0.5) / 2 + 0.25;
 
   const poly: Pen["poly"] = (points, hole = false) => {
-    if (points.length < 3) return;
-    const clockwise = area(points) > 0;
-    const run = clockwise !== hole ? points : [...points].reverse();
+    // Drop consecutive duplicate points (including wrap-around) so clipped runs never emit zero-length segments.
+    const clean: Point[] = [];
+    for (const point of points) {
+      const prev = clean[clean.length - 1];
+      if (!prev || Math.hypot(point[0] - prev[0], point[1] - prev[1]) > 1e-5) clean.push(point);
+    }
+    if (clean.length > 1 && Math.hypot(clean[0][0] - clean[clean.length - 1][0], clean[0][1] - clean[clean.length - 1][1]) <= 1e-5) clean.pop();
+    if (clean.length < 3 || Math.abs(area(clean)) < 1e-6) return;
+    const clockwise = area(clean) > 0;
+    const run = clockwise !== hole ? clean : [...clean].reverse();
     parts.push(`M${run.map(([x, y]) => `${num(x)} ${num(y)}`).join("L")}Z`);
   };
 
@@ -130,10 +140,44 @@ export function pen(size: Size = 16, w = 1.5): Pen {
   const rbox: Pen["rbox"] = (xa, ya, xb, yb, radius = 0, hole = false) => {
     // Whichever way round its corners are given: a box drawn backwards would wind the other way, and cut.
     const [x1, x2, y1, y2] = [Math.min(xa, xb), Math.max(xa, xb), Math.min(ya, yb), Math.max(ya, yb)];
+    if (x2 - x1 <= 1e-6 || y2 - y1 <= 1e-6) return;
     const [tl, tr, br, bl] = four(radius).map((v) => Math.max(0, Math.min(v, (x2 - x1) / 2, (y2 - y1) / 2)));
-    const arc = (r: number, x: number, y: number, sweep: 0 | 1): string => (r > 0 ? `A${num(r)} ${num(r)} 0 0 ${sweep} ${num(x)} ${num(y)}` : `L${num(x)} ${num(y)}`);
-    if (!hole) parts.push(`M${num(x1 + tl)} ${num(y1)}L${num(x2 - tr)} ${num(y1)}${arc(tr, x2, y1 + tr, 1)}L${num(x2)} ${num(y2 - br)}${arc(br, x2 - br, y2, 1)}L${num(x1 + bl)} ${num(y2)}${arc(bl, x1, y2 - bl, 1)}L${num(x1)} ${num(y1 + tl)}${arc(tl, x1 + tl, y1, 1)}Z`);
-    else parts.push(`M${num(x1 + tl)} ${num(y1)}${arc(tl, x1, y1 + tl, 0)}L${num(x1)} ${num(y2 - bl)}${arc(bl, x1 + bl, y2, 0)}L${num(x2 - br)} ${num(y2)}${arc(br, x2, y2 - br, 0)}L${num(x2)} ${num(y1 + tr)}${arc(tr, x2 - tr, y1, 0)}Z`);
+    const seg: string[] = [`M${num(x1 + tl)} ${num(y1)}`];
+    let [cx, cy] = [x1 + tl, y1];
+    const lineTo = (x: number, y: number): void => {
+      if (Math.abs(x - cx) > 1e-6 || Math.abs(y - cy) > 1e-6) {
+        seg.push(`L${num(x)} ${num(y)}`);
+        [cx, cy] = [x, y];
+      }
+    };
+    const arcTo = (r: number, x: number, y: number, sweep: 0 | 1): void => {
+      if (r > 1e-6) {
+        seg.push(`A${num(r)} ${num(r)} 0 0 ${sweep} ${num(x)} ${num(y)}`);
+        [cx, cy] = [x, y];
+      }
+    };
+    if (!hole) {
+      lineTo(x2 - tr, y1);
+      arcTo(tr, x2, y1 + tr, 1);
+      lineTo(x2, y2 - br);
+      arcTo(br, x2 - br, y2, 1);
+      lineTo(x1 + bl, y2);
+      arcTo(bl, x1, y2 - bl, 1);
+      if (tl > 1e-6) {
+        lineTo(x1, y1 + tl);
+        arcTo(tl, x1 + tl, y1, 1);
+      }
+    } else {
+      arcTo(tl, x1, y1 + tl, 0);
+      lineTo(x1, y2 - bl);
+      arcTo(bl, x1 + bl, y2, 0);
+      lineTo(x2 - br, y2);
+      arcTo(br, x2, y2 - br, 0);
+      lineTo(x2, y1 + tr);
+      arcTo(tr, x2 - tr, y1, 0);
+    }
+    seg.push("Z");
+    parts.push(seg.join(""));
   };
 
   const stroke: Pen["stroke"] = (points, { a = "butt", b = "butt", clip, width = w } = {}) => {

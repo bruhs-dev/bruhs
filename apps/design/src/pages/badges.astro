@@ -1,11 +1,9 @@
 ---
 import Demo from "@/components/Demo.astro";
-import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
-import { pageAt } from "@/site/pages";
 
 const row = "flex flex-wrap gap-2";
 
@@ -102,6 +100,27 @@ const people = (marked: (index: number) => boolean) =>
       />
     </Section>
 
-    <GuideBlocks addresses={pageAt("/badges").renders ?? []} folded />
+    <Section id="avatar" note="Use avatar (32px), avatar-sm (24px) or avatar-lg (40px) for a person's picture or neutral initials.">
+      <Demo
+        previewClass="flex flex-col gap-5"
+        controls={[{ label: "Size", on: "[data-size-demo] .avatar", classes: ["avatar-sm", "", "avatar-lg"], names: ["Small", "Default", "Large"] }]}
+        code={`<div data-size-demo class="flex flex-wrap items-center gap-4">
+  <span class="flex items-center gap-2 text-body-sm">
+    <span aria-hidden="true" class="avatar">FB</span>Felix Brandt
+  </span>
+  <span class="flex items-center gap-2 text-body-sm">
+    <span aria-hidden="true" class="avatar">AL</span>Ada Lin
+  </span>
+  <span class="flex items-center gap-2 text-body-sm">
+    <span aria-hidden="true" class="avatar"><span class="icon-bruh-happy"></span></span>Bruh
+  </span>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+  <span class="avatar avatar-sm" aria-label="Felix Brandt, 24px">FB</span>
+  <span class="avatar" aria-label="Felix Brandt, 32px">FB</span>
+  <span class="avatar avatar-lg" aria-label="Felix Brandt, 40px">FB</span>
+</div>`}
+      />
+    </Section>
   </Page>
 </Shell>

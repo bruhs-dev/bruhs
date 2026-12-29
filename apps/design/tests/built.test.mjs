@@ -762,7 +762,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   /** The theme's classes that size themselves for a finger. */
-  const THEMED = ["btn", "input", "range", "segmented-item", "menu-item"];
+  const THEMED = ["btn", "input", "input-group", "range", "segmented-item", "menu-item"];
 
   test("a control with a class of the theme's writes no height for a finger by hand", () => {
     // The theme sizes it. A height written beside the class would grow a button that is meant to keep its look.
@@ -849,7 +849,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const [tag] of header.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.ok(themed(tag));
     for (const [tag] of header.matchAll(/<button\b[^>]*\sdata-set-theme\b[^>]*>/g)) assert.ok(themed(tag), tag.slice(0, 80));
     const toolbar = region(html("/colors"), "data-toolbar");
-    assert.ok(themed(toolbar.match(/<input\b[^>]*>/)[0]));
+    assert.ok(themed(toolbar.match(/<div\b[^>]*\binput-group\b[^>]*>/)[0]));
     for (const [tag] of toolbar.matchAll(/<button\b[^>]*\sdata-set-format\b[^>]*>/g)) assert.ok(themed(tag), tag.slice(0, 80));
     for (const [tag] of region(html("/roles"), "data-page-main").matchAll(/<button\b[^>]*\sdata-copy=[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"), tag.slice(0, 80));
   });
@@ -1488,7 +1488,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.match(main(), /href="#usage"/);
     assert.equal([...library().matchAll(/\sdata-rove(?=[\s=>])/g)].length, 1);
     assert.deepEqual([...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]), ["writing-one", "emoji", "rules"]);
-    assert.deepEqual([...main().matchAll(/data-filter-scope="([^"]+)"/g)].map((match) => match[1]), ["all", "bruhs", "phosphor"]);
+    assert.deepEqual([...main().matchAll(/data-filter-scope="([^"]+)"/g)].map((match) => match[1]), ["all", "bruhs", "brand", "phosphor"]);
   });
 
   test("shows the Bruh's seven faces and the nine fruits, each drawn, named and copying its class", () => {
@@ -1518,12 +1518,12 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   test("says whose drawings the core icons are, and how many of every icon Bruhs draws", () => {
     const ours = Object.keys(tables.core).filter((name) => [16, 20, 24].every((size) => tables.bruhs[name]?.[size])).length;
-    assert.equal(ours, 47, "a core icon went back to Phosphor: the page must say which, and this test what it then says");
-    assert.ok(text(sectionOf("writing-one")).includes("All 47 are Bruhs' own drawings"), text(sectionOf("writing-one")).slice(0, 300));
+    assert.equal(ours, 131, "a core icon went back to Phosphor: the page must say which, and this test what it then says");
+    assert.ok(text(sectionOf("writing-one")).includes("All 131 are Bruhs' own drawings"), text(sectionOf("writing-one")).slice(0, 300));
     // None is the exception, so no tile says it is Phosphor's.
     for (const tile of coreTiles()) assert.doesNotMatch(text(tile), /Phosphor/);
-    // The page's lead: the 47 and the sixteen, and what is left of Phosphor's 1,512.
-    assert.ok(text(page()).includes("63 Bruhs icons and 1,465 from Phosphor"), "the credit doesn't give the counts");
+    // The page's lead: the 131 and the sixteen, and what is left of Phosphor's 1,512.
+    assert.ok(text(page()).includes("147 Bruhs icons and 1,381 from Phosphor"), "the credit doesn't give the counts");
   });
 
   test("each fruit sits beside its color on the Colors page, in that color", () => {
@@ -1549,7 +1549,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.match(writing, /aria-label=(?:"|&quot;)Settings(?:"|&quot;)/);
   });
 
-  test("lists the 47 core icons, each drawn, named, and with its SF Symbol", () => {
+  test("lists the 131 core icons, each drawn, named, and with its SF Symbol", () => {
     const tiles = coreTiles();
     assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")), Object.keys(tables.core));
     for (const tile of tiles) {
@@ -1583,9 +1583,9 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   test("leaves the rest of Phosphor to be fetched, and says how many there are", () => {
     const all = library();
     const more = Object.keys(tables.phosphor).length - Object.keys(tables.core).length;
-    assert.equal(more, 1465);
-    assert.ok(text(all).includes("1,465"), "the credit should give the count");
-    assert.equal(tilesIn(all).length, 63, "the page carries icons it should fetch");
+    assert.equal(more, 1381);
+    assert.ok(text(all).includes("1,381"), "the credit should give the count");
+    assert.equal(tilesIn(all).length, 147, "the page carries icons it should fetch");
     assert.match(all, /<button\b[^>]*\sdata-icons-load(?=[\s=>])[^>]*>/);
     assert.match(all, /<div\b[^>]*\sdata-icons-all(?=[\s=>])/);
     // The tile the script copies for each fetched icon is the page's own, so the two can't drift.
@@ -1596,7 +1596,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   });
 
   test("is light: the page holds the core drawings once and none of the rest", () => {
-    assert.ok(page().length < 200_000, `the page is ${page().length} bytes`);
+    assert.ok(page().length < 360_000, `the page is ${page().length} bytes`);
     assert.ok(!page().includes(tables.phosphor.acorn[0][0].slice(0, 60)), "the page holds an icon outside the core list");
     assert.ok(!page().includes(tables.phosphor.copy[1][0].slice(0, 60)), "the page holds a regular cut, which the script fetches when a size asks for it");
   });
@@ -1647,8 +1647,8 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   test("puts the core icons, the faces and the fruits in search", () => {
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     const icons = index.filter((record) => record.k === "icon");
-    assert.equal(icons.length, 63);
-    assert.deepEqual(icons.slice(47).map((record) => record.n), [...FACE_ICONS, ...FRUIT_ICONS]);
+    assert.equal(icons.length, 147);
+    assert.deepEqual(icons.slice(131).map((record) => record.n), [...FACE_ICONS, ...FRUIT_ICONS]);
   });
 });
 

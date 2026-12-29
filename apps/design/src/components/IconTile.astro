@@ -16,9 +16,13 @@ interface Props {
   drawing?: string;
   /** A line under the name for the exception: a core icon that Phosphor draws, at every size or at some. */
   note?: string;
+  /** Sub-group within Bruhs ("brand" for faces and fruits). */
+  group?: "core" | "brand";
+  /** True for icons with no fill cut (faces and fruits). */
+  noFill?: boolean;
 }
 
-const { name = "", symbol, drawing, note } = Astro.props;
+const { name = "", symbol, drawing, note, group, noFill = false } = Astro.props;
 ---
 
 <button
@@ -26,6 +30,8 @@ const { name = "", symbol, drawing, note } = Astro.props;
   id={name ? `icon-${name}` : undefined}
   data-icon={name}
   data-scope={name ? "bruhs" : "phosphor"}
+  data-group={group}
+  data-no-fill={noFill ? "" : undefined}
   data-symbol={symbol}
   data-copy={JSON.stringify(name ? iconCopies(name, 24, undefined, symbol) : {})}
   data-filter={`${name} ${symbol ?? ""}`.trim().toLowerCase()}

@@ -86,8 +86,17 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
         </select>
       </span>
     </div>
+    <div class="input-group">
+      <span class="icon-magnifying-glass"></span>
+      <input type="search" name="query" placeholder="Search files" aria-label={`Search files, ${label}`} />
+      <kbd class="kbd" aria-hidden="true">/</kbd>
+    </div>
     <div class="flex flex-wrap items-center gap-2">
-      <input class="input input-sm min-w-0 flex-1" name="filter" placeholder="Filter" aria-label={`Filter, ${label}`} />
+      <div class="input-group input-group-sm min-w-0 flex-1">
+        <span class="icon-funnel-simple"></span>
+        <input name="filter" placeholder="Filter" aria-label={`Filter, ${label}`} />
+      </div>
+      <input class="input input-sm w-28" name="limit" placeholder="Limit" aria-label={`Limit, ${label}`} />
       <span class="select select-sm">
         <select name="sort" aria-label={`Sort, ${label}`}>
           <option>By size</option>
@@ -220,6 +229,9 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <span class="badge tone-critical">Failed</span>
     <span class="badge badge-outline tone-accent">Beta</span>
     <span class="badge badge-outline">v0.8</span>
+    <span class="avatar avatar-sm" aria-label={`Felix, small, ${label}`}>FB</span>
+    <span class="avatar" aria-label={`Felix, ${label}`}>FB</span>
+    <span class="avatar avatar-lg" aria-label={`Felix, large, ${label}`}>FB</span>
   </div>
   <p class="text-body-sm text-fg-secondary">
     See <a href="/roles#tones" class="link">every tone</a>, or read the <a href="/start" class="link link-quiet">guide</a>.

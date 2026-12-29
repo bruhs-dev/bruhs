@@ -1,9 +1,9 @@
 /**
- * The Icons page: the size its icons are drawn at, the rest of Phosphor, fetched when it is asked for, and what a
- * tile copies. Listeners sit on `document`, so they survive the router swapping the page.
+ * The Icons page: the size and cut (outline/fill) its icons are drawn at, the rest of Phosphor fetched when asked for,
+ * and what a tile copies. Listeners sit on `document`, so they survive the router swapping the page.
  *
- * A tile copies what it shows. Its class and markup come from its name and the size it is drawn at, and its SVG and
- * path data are read back from the drawing on the screen, so the four can't disagree.
+ * A tile copies what it shows. Its class and markup come from its name, size and cut, and its SVG and path data are
+ * read back from the drawing on the screen, so the four can't disagree.
  */
 import { allDrawings, coreDrawings, drawOn } from "@/scripts/icon-drawings";
 import { applyFilter } from "@/scripts/filter";
@@ -25,20 +25,21 @@ function readSize(stored: unknown): IconSize {
 }
 
 /**
- * The size the page is asked to draw at. It is kept here, and storage only remembers it for the next visit: a browser
- * that refuses to store anything still has a size control that works.
+ * The size and cut the page is asked to draw at. Kept here so storage only remembers size for the next visit.
  */
 let chosen: IconSize | undefined;
+let chosenFill = false;
 const chosenSize = (): IconSize => chosen ?? readSize(remembered(storage(), ICON_SIZE_KEY));
 
 const tiles = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-page-main] [data-icon]")];
 const drawnOf = (tile: HTMLElement): HTMLElement | null => tile.querySelector<HTMLElement>("[data-draw]");
 
-/** What a tile copies right now: its class and markup at the size it is drawn at, and the drawing on the screen. */
+/** What a tile copies right now: its class and markup at the size/cut it is drawn at, and the drawing on the screen. */
 function copiesOf(tile: HTMLElement): string {
   const drawn = drawnOf(tile);
   const size = readSize(drawn?.dataset.draw);
-  return JSON.stringify(iconCopies(tile.dataset.icon ?? "", size, drawn ? readMask(drawn.style.getPropertyValue("--drawing")) : undefined, tile.dataset.symbol));
+  const fill = Boolean(drawn?.hasAttribute("data-draw-fill"));
+  return JSON.stringify(iconCopies(tile.dataset.icon ?? "", size, drawn ? readMask(drawn.style.getPropertyValue("--drawing")) : undefined, tile.dataset.symbol, fill));
 }
 
 /** Prepare the current drawing before the copy handler reads it. */
@@ -48,23 +49,32 @@ function prime(event: Event): void {
 }
 document.addEventListener("click", prime, { capture: true });
 
-/** Says on the control which size the page is drawn at. */
-function press(size: IconSize): void {
+/** Says on the controls which size and cut the page is drawn at. */
+function pressSize(size: IconSize): void {
   for (const button of document.querySelectorAll<HTMLElement>("[data-set-icon-size]")) button.setAttribute("aria-pressed", String(button.dataset.setIconSize === String(size)));
 }
 
-/** The size the tiles on the page are drawn at now. */
+function pressStyle(fill: boolean): void {
+  for (const button of document.querySelectorAll<HTMLElement>("[data-set-icon-style]")) button.setAttribute("aria-pressed", String(button.dataset.setIconStyle === (fill ? "fill" : "outline")));
+}
+
+/** The size and cut the tiles on the page are drawn at now. */
 const drawnSize = (): IconSize => readSize(document.querySelector<HTMLElement>("[data-icon-library] [data-draw]")?.dataset.draw);
+const drawnFill = (): boolean => Boolean(document.querySelector<HTMLElement>("[data-icon-library] [data-draw]")?.hasAttribute("data-draw-fill"));
 
 /**
- * Draws every tile on the page at a size, from whichever tables are to hand, and says so on the control. False when
- * the drawings for it could not be fetched, and the tiles are as they were.
+ * Draws every tile on the page at a size and cut, from whichever tables are to hand, and says so on the controls.
+ * False when the drawings for it could not be fetched, and the tiles are as they were.
  */
-async function show(size: IconSize): Promise<boolean> {
-  press(size);
+async function show(size: IconSize, fill: boolean): Promise<boolean> {
+  pressSize(size);
+  pressStyle(fill);
   const all = document.querySelector<HTMLElement>("[data-icons-all]");
-  // The page draws its core icons at 24 itself. Anything else needs the table: the core's rows of it, or all of it.
-  const needed = tiles().some((tile) => readSize(drawnOf(tile)?.dataset.draw) !== size);
+  const needed = tiles().some((tile) => {
+    if (fill && tile.hasAttribute("data-no-fill")) return false;
+    const d = drawnOf(tile);
+    return readSize(d?.dataset.draw) !== size || Boolean(d?.hasAttribute("data-draw-fill")) !== fill;
+  });
   if (!needed) return true;
   let core: Readonly<Record<string, Drawn>>;
   try {
@@ -72,37 +82,44 @@ async function show(size: IconSize): Promise<boolean> {
   } catch {
     return false;
   }
-  const rest = all?.dataset.loaded === undefined ? undefined : await allDrawings().catch(() => undefined);
+  // Fill mode needs Phosphor's fill cuts for icons without a custom Bruhs fill cut.
+  const needsRest = all?.dataset.loaded !== undefined || fill;
+  const rest = needsRest ? await allDrawings().catch(() => undefined) : undefined;
+  if (fill && !rest) return false;
   // The choice may have changed while the table was on its way.
-  if (chosenSize() !== size) return true;
+  if (chosenSize() !== size || chosenFill !== fill) return true;
   for (const tile of tiles()) {
+    if (fill && tile.hasAttribute("data-no-fill")) continue;
     const drawn = drawnOf(tile);
     const name = tile.dataset.icon;
-    if (drawn && name) drawOn(drawn, { core, rest }, name, size);
-    // What it copied was read at the old size.
+    if (drawn && name) drawOn(drawn, { core, rest }, name, size, fill);
     if (document.activeElement === tile) tile.dataset.copy = copiesOf(tile);
   }
   return true;
 }
 
 /**
- * Takes a size as the page's: draws at it and, when asked, remembers it. A size whose drawings will not come is given
- * up: the control goes back to the size on the screen, which is said beside it, and nothing is remembered.
+ * Takes a size and cut as the page's: draws at them and, when asked, remembers the size.
  */
-async function choose(size: IconSize, keep: boolean): Promise<void> {
-  const before = drawnSize();
+async function choose(size: IconSize, keepSize: boolean, fill = chosenFill): Promise<void> {
+  const beforeSize = drawnSize();
+  const beforeFill = drawnFill();
   const failed = document.querySelector<HTMLElement>("[data-icon-size-failed]");
   chosen = size;
-  const drawn = await show(size);
-  // Another size was chosen while this one was on its way, and it has the say now.
-  if (chosen !== size) return;
+  chosenFill = fill;
+  const drawn = await show(size, fill);
+  if (chosen !== size || chosenFill !== fill) return;
   if (failed) failed.hidden = drawn;
   if (!drawn) {
-    chosen = before;
-    press(before);
+    chosen = beforeSize;
+    chosenFill = beforeFill;
+    pressSize(beforeSize);
+    pressStyle(beforeFill);
     return;
   }
-  if (keep) remember(storage(), ICON_SIZE_KEY, size === 24 ? null : String(size));
+  if (keepSize) remember(storage(), ICON_SIZE_KEY, size === 24 ? null : String(size));
+  const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
+  applyFilter(field?.value ?? "");
 }
 
 /** Fetches the rest of Phosphor and adds a tile for each icon the page doesn't already show. Once for each visit. */
@@ -110,7 +127,6 @@ async function showAll(): Promise<void> {
   const all = document.querySelector<HTMLElement>("[data-icons-all]");
   const blank = document.querySelector<HTMLTemplateElement>("[data-icon-tile]")?.content.querySelector<HTMLElement>("[data-icon]");
   if (!all || !blank || all.dataset.loaded !== undefined || all.dataset.loading !== undefined) return;
-  // The button that asks for them goes away once they are here. Focus on it would be dropped with it.
   const button = document.querySelector<HTMLButtonElement>("[data-icons-load]");
   const failed = document.querySelector<HTMLElement>("[data-icons-failed]");
   const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
@@ -129,10 +145,10 @@ async function showAll(): Promise<void> {
     if (failed) failed.hidden = false;
     return;
   }
-  // The page was swapped while the table was on its way.
   if (!all.isConnected) return;
   const started = performance.now();
   const size = drawnSize();
+  const fill = chosenFill;
   const shown = new Set(tiles().map((tile) => tile.dataset.icon));
   const built = document.createDocumentFragment();
   for (const name of Object.keys(table)) {
@@ -141,13 +157,12 @@ async function showAll(): Promise<void> {
     tile.id = `icon-${name}`;
     tile.dataset.icon = name;
     tile.dataset.filter = name;
-    tile.dataset.copy = JSON.stringify(iconCopies(name, size, undefined));
-    // Only one tile of a group is a tab stop, and the keyboard layer picks which.
+    tile.dataset.copy = JSON.stringify(iconCopies(name, size, undefined, undefined, fill));
     tile.tabIndex = -1;
     const label = tile.querySelector<HTMLElement>("[data-icon-name]");
     if (label) label.textContent = name;
     const drawn = drawnOf(tile);
-    if (drawn) drawOn(drawn, { core: {}, rest: table }, name, size);
+    if (drawn) drawOn(drawn, { core: {}, rest: table }, name, size, fill);
     built.append(tile);
   }
   all.replaceChildren(built);
@@ -157,12 +172,10 @@ async function showAll(): Promise<void> {
   const asked = button && document.activeElement === button;
   if (prompt) prompt.hidden = true;
   performance.measure("icons:tiles", { start: started, end: performance.now() });
-  // Reapply the query without moving someone browsing the end of the grid back to the top.
   const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
   applyFilter(field?.value ?? "");
   if (!field?.value && !asked && location.hash.startsWith("#icon-")) land();
   if (asked) {
-    // Whoever pressed the button is put on the first of what it brought, and told how many came.
     const first = all.querySelector<HTMLElement>("[data-icon]:not([hidden])");
     if (first && !location.hash.startsWith("#icon-")) first.focus();
     const status = document.getElementById("copy-status");
@@ -193,12 +206,24 @@ document.addEventListener("click", (event) => {
   const collection = target?.closest<HTMLElement>("[data-filter-scope]");
   if (collection) {
     for (const button of document.querySelectorAll("[data-filter-scope]")) button.setAttribute("aria-current", String(button === collection));
+    // Brand icons have no fill cut, so switching to Brand returns to outline cleanly.
+    if (collection.dataset.filterScope === "brand" && chosenFill) void choose(chosenSize(), false, false);
     document.querySelector("[data-filter-input]")?.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
+  const style = target?.closest<HTMLElement>("[data-set-icon-style]");
+  if (style) {
+    const wantFill = style.dataset.setIconStyle === "fill";
+    const activeScope = document.querySelector<HTMLElement>('[data-filter-scope][aria-current="true"]')?.dataset.filterScope;
+    if (wantFill && activeScope === "brand") {
+      for (const button of document.querySelectorAll("[data-filter-scope]")) button.setAttribute("aria-current", String(button.getAttribute("data-filter-scope") === "bruhs"));
+    }
+    void choose(chosenSize(), false, wantFill);
     return;
   }
   const size = target?.closest<HTMLElement>("[data-set-icon-size]");
   if (size) {
-    void choose(readSize(size.dataset.setIconSize), true);
+    void choose(readSize(size.dataset.setIconSize), true, chosenFill);
     return;
   }
   if (target?.closest("[data-icons-load]")) void showAll();
@@ -207,7 +232,6 @@ document.addEventListener("click", (event) => {
 // The first thing typed into the page's filter asks for the rest: someone looking for an icon wants all of them searched.
 document.addEventListener("input", (event) => {
   if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-library-search] [data-filter-input]")) return;
-  // A search from the pinned toolbar should start at the first match, even deep in the grid.
   const library = document.querySelector<HTMLElement>("[data-icon-library]");
   const toolbar = event.target.closest<HTMLElement>("[data-toolbar]");
   if (library && toolbar && library.getBoundingClientRect().top < toolbar.getBoundingClientRect().bottom) {
@@ -215,8 +239,8 @@ document.addEventListener("input", (event) => {
   }
   const scope = document.querySelector<HTMLElement>('[data-filter-scope][aria-current="true"]')?.dataset.filterScope;
   const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
-  if (prompt) prompt.hidden = scope === "bruhs" || !!library?.querySelector("[data-icons-all][data-loaded]");
-  if (scope === "phosphor" || (scope !== "bruhs" && event.target.value.trim())) void showAll();
+  if (prompt) prompt.hidden = scope === "bruhs" || scope === "brand" || !!library?.querySelector("[data-icons-all][data-loaded]");
+  if (scope === "phosphor" || (scope !== "bruhs" && scope !== "brand" && event.target.value.trim())) void showAll();
 });
 
 window.addEventListener("hashchange", () => {
@@ -232,11 +256,10 @@ window.addEventListener("hashchange", () => {
 
 onPage(() => {
   if (!document.querySelector("[data-icons-all]")) return;
-  // Each arrival starts from what is remembered. It is already remembered, so it is not stored again.
   chosen = undefined;
-  void choose(chosenSize(), false);
+  chosenFill = false;
+  void choose(chosenSize(), false, false);
   land();
-  // Keep the initial page small. Continue the grid when a reader reaches the end of the bundled icons.
   const prompt = document.querySelector<HTMLElement>("[data-icons-prompt]");
   if (prompt && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver(([entry]) => {

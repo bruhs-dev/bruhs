@@ -37,10 +37,10 @@ test("no name ends in -fill, so the fill class can't be mistaken for a name", ()
   assert.deepEqual(Object.keys(phosphor).filter((name) => name.endsWith("-fill") || /\/|\s/.test(name)), []);
 });
 
-test("the core list is the design's 47, each in the table, each with a symbol", () => {
+test("the core list is the design's 131, each in the table, each with a symbol", () => {
   const design: [string, string, string][] = JSON.parse(readFileSync(new URL("../docs/fonts-and-icons/sketches/core-icons.json", import.meta.url), "utf8"));
   assert.deepEqual(core, Object.fromEntries(design.map(([name, symbol]) => [name, symbol]).toSorted(([a], [b]) => a.localeCompare(b))));
-  assert.equal(Object.keys(core).length, 47);
+  assert.equal(Object.keys(core).length, 131);
   for (const name of Object.keys(core)) assert.ok(name in phosphor, `${name} is not a Phosphor icon`);
 });
 
@@ -273,8 +273,8 @@ describe("the core icons, for a canvas", () => {
   });
 
   test("a drawing shared by two sizes is written once", () => {
-    // Phosphor's fill cut serves all three sizes. Written out for each, an importer would carry it three times over.
-    assert.equal(source().split(JSON.stringify(tables.phosphor.copy[2][0])).length - 1, 1, "copy's fill cut is written more than once");
+    // Phosphor's fill cut serves all three sizes on a core icon without a Bruhs fill cut. Written out for each, an importer would carry it three times over.
+    assert.equal(source().split(JSON.stringify(tables.phosphor.archive[2][0])).length - 1, 1, "archive's fill cut is written more than once");
     // And its regular cut serves 20 and 24, shown on tables with no drawing of Bruhs' own.
     const theirs = emitIconsModule({ ...tables, bruhs: {} });
     for (const cut of [1, 2] as const) assert.equal(theirs.split(JSON.stringify(tables.phosphor.copy[cut][0])).length - 1, 1, `copy's cut ${cut} is written more than once`);
@@ -284,7 +284,7 @@ describe("the core icons, for a canvas", () => {
     // No table object, no lookup by name: an import of one icon must not reach the others.
     assert.equal(source().match(/^export const [a-zA-Z0-9]+: Icon = /gm)?.length, Object.keys(core).length);
     assert.doesNotMatch(source(), /Record<string, Icon>|\[name\]/);
-    assert.ok(source().length < 120_000, `the module is ${source().length} bytes`);
+    assert.ok(source().length < 250_000, `the module is ${source().length} bytes`);
   });
 
   test("a drawing with several paths comes out of icon() whole", async () => {

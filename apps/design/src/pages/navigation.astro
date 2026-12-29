@@ -1,10 +1,8 @@
 ---
 import Demo from "@/components/Demo.astro";
-import GuideBlocks from "@/components/GuideBlocks.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
-import { pageAt } from "@/site/pages";
 
 const ROWS = [
   ["Macintosh HD", "Scanned yesterday"],
@@ -23,7 +21,7 @@ const ROWS = [
       <Demo
         previewClass="flex flex-col gap-4 @max-xs/page:px-3"
         code={`<p class="text-body-sm text-fg-secondary">
-  Bruhs draws 63 icons itself. The rest are <a href="/icons" class="link">Phosphor's<span class="icon-arrow-up-right ml-1 size-3.5"></span></a>.
+  Bruhs draws 147 icons itself. The rest are <a href="/icons" class="link">Phosphor's<span class="icon-arrow-up-right ml-1 size-3.5"></span></a>.
 </p>
 <p class="text-body-sm text-fg-secondary">
   We only use your email to sign you in. Read the <a href="/start" class="link link-quiet">privacy note</a>.
@@ -160,6 +158,24 @@ ${ROWS.map(
       </div>
     </Section>
 
-    <GuideBlocks addresses={pageAt("/navigation").renders ?? []} folded />
+    <Section id="pagination" note="Show which rows are visible beside Previous and Next links; drop href and add aria-disabled on ends.">
+      <Demo
+        previewClass="flex flex-col gap-5"
+        code={`<nav class="flex flex-wrap items-center justify-between gap-4" aria-label="Pages of orders">
+  <p class="text-body-sm text-fg-secondary tabular-nums">21 to 40 of 1,284</p>
+  <div class="flex flex-wrap gap-2">
+    <a href="?page=1" rel="prev" class="btn btn-outline btn-sm pl-2"><span class="icon-caret-left"></span>Previous</a>
+    <a href="?page=3" rel="next" class="btn btn-outline btn-sm pr-2">Next<span class="icon-caret-right"></span></a>
+  </div>
+</nav>
+<nav class="flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4" aria-label="First page of orders">
+  <p class="text-body-sm text-fg-secondary tabular-nums">1 to 20 of 1,284</p>
+  <div class="flex flex-wrap gap-2">
+    <a aria-disabled="true" class="btn btn-outline btn-sm pl-2"><span class="icon-caret-left"></span>Previous</a>
+    <a href="?page=2" rel="next" class="btn btn-outline btn-sm pr-2">Next<span class="icon-caret-right"></span></a>
+  </div>
+</nav>`}
+      />
+    </Section>
   </Page>
 </Shell>

@@ -10,10 +10,12 @@ import { matches } from "@/site/match";
 export function applyFilter(query: string): void {
   const items = [...document.querySelectorAll<HTMLElement>("[data-page-main] [data-filter]")];
   const scope = document.querySelector<HTMLElement>('[data-filter-scope][aria-current="true"]')?.dataset.filterScope;
+  const fillOnly = document.querySelector<HTMLElement>('[data-set-icon-style="fill"]')?.getAttribute("aria-pressed") === "true";
   const left = new Set<HTMLElement>();
   let total = 0;
   for (const item of items) {
-    const included = !scope || scope === "all" || item.dataset.scope === scope;
+    const scopeMatch = !scope || scope === "all" || item.dataset.scope === scope || (scope === "brand" && item.dataset.group === "brand");
+    const included = scopeMatch && (!fillOnly || !item.hasAttribute("data-no-fill"));
     if (included) total++;
     const fits = included && matches(query, item.dataset.filter ?? "");
     if (fits) left.add(item);

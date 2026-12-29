@@ -6,20 +6,13 @@ Bruhs uses Monaspace type, fruit palettes and warm neutrals. Use the theme with 
 
 ### Tailwind v4 project
 
-From an app in the Bruhs workspace, link the local theme.
+Install the published theme from npm.
 
 ```sh
-pnpm add '@bruhs/theme@workspace:*'
+pnpm add @bruhs/theme
 ```
 
-For a separate project, run these commands from the Bruhs repository root.
-
-```sh
-pnpm --filter @bruhs/theme build
-pnpm --dir packages/ui pack --out bruhs-theme.tgz
-```
-
-Copy `packages/ui/bruhs-theme.tgz` into the project and run `pnpm add ./bruhs-theme.tgz`.
+Inside the Bruhs workspace, link the local theme with `pnpm add '@bruhs/theme@workspace:*'`.
 
 ```css
 /* your-app.css */
@@ -48,7 +41,7 @@ Use roles like `bg-canvas`, `text-fg-secondary` and `border-hairline` to follow 
 - **Tones:** `tone-pandan` and `tone-critical` each set a fill, text, ink and ring.
 - **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in` have matching exits and respect reduced motion.
 - **Script:** The optional `@bruhs/theme/script` handles keyboard controls, menus, filtering and copying. It exports `toast()`, `copy()` and `leave()`. For plain HTML use `dist/bruhs.js`.
-- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. The compiled `bruhs.css` holds the 47 core icons, the seven faces and the nine fruits in three sizes. These are Bruhs' own drawings. Tailwind projects can also use the full Phosphor set.
+- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. The compiled `bruhs.css` holds the 131 core icons, the seven faces and the nine fruits in three sizes. These are Bruhs' own drawings. Tailwind projects can also use the full Phosphor set.
 
 ### Tokens in other forms
 

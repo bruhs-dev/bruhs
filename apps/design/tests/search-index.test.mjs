@@ -42,9 +42,9 @@ test("ordinary names for a control or technique lead to the relevant example", (
   })) assert.equal(search(index, query)[0]?.results[0]?.u, url, query);
 });
 
-test("finds the theme's 79 component classes, once each, before the forced-colors block", () => {
-  assert.equal(classes.length, 79);
-  assert.equal(new Set(classes).size, 79);
+test("finds the theme's 84 component classes, once each, before the forced-colors block", () => {
+  assert.equal(classes.length, 84);
+  assert.equal(new Set(classes).size, 84);
   assert.deepEqual(classes.slice(0, 3), ["btn", "btn-sm", "btn-icon"]);
 });
 
@@ -63,9 +63,9 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("page").length, pages.length);
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
-  assert.equal(of("class").length, 79 + utilities.length);
-  // The 47 core icons, the seven faces and the nine fruits.
-  assert.equal(of("icon").length, 63);
+  assert.equal(of("class").length, 84 + utilities.length);
+  // The 131 core icons, the seven faces and the nine fruits.
+  assert.equal(of("icon").length, 147);
 });
 
 test("an icon record is found by its name, its class and its symbol, and copies as either", () => {
@@ -81,7 +81,8 @@ test("a face and a fruit are found by name and by class, and copy as their class
   assert.deepEqual(of("icon").find((record) => record.n === "bruh-wink"), { k: "icon", n: "bruh-wink", a: ["icon-bruh-wink"], h: "Icons", u: "/icons#icon-bruh-wink", c: { class: "icon-bruh-wink" } });
   // A fruit shares its name with its color's section, and is marked as the one that follows.
   assert.deepEqual(of("icon").find((record) => record.n === "lychee"), { k: "icon", n: "lychee", a: ["icon-lychee"], h: "Icons", u: "/icons#icon-lychee", c: { class: "icon-lychee" }, s: 1 });
-  assert.deepEqual(of("icon").filter((record) => record.s).map((record) => record.n).toSorted(), ["bruh", ...FRUIT_ICONS].toSorted());
+  // Icons sharing a name with a page section (`bruh`, `file`, and the nine palette fruits) follow that section in search.
+  assert.deepEqual(of("icon").filter((record) => record.s).map((record) => record.n).toSorted(), ["bruh", "file", ...FRUIT_ICONS].toSorted());
   assert.equal(groupOf(search(index, "bruh-wink"), "icon")[0]?.n, "bruh-wink");
   assert.equal(groupOf(search(index, "icon-lychee"), "icon")[0]?.n, "lychee");
   // The fruit is found by the color's name too. The name is the color's first: its section leads, and the fruit follows.

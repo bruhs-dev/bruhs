@@ -20,8 +20,13 @@ export type IconTable = Readonly<Record<string, readonly [readonly string[], rea
 /** Bruhs' own drawings: for each name, the sizes it was drawn at, each on a grid of its own size. */
 export type OwnTable = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
 
-/** An icon as it is drawn at each size. */
-export type Drawn = Readonly<Record<IconSize, Drawing>>;
+/** An icon as it is drawn at each size, with its matched Bruhs fill cuts when drawn. */
+export interface Drawn {
+  readonly 16: Drawing;
+  readonly 20: Drawing;
+  readonly 24: Drawing;
+  readonly fill?: Readonly<Record<IconSize, Drawing>>;
+}
 
 /** The Bruh's faces, the plain one first. No other set has them: they are Bruhs' alone, with no SF Symbol to match. */
 export const FACE_ICONS = ["bruh", "bruh-happy", "bruh-sad", "bruh-surprised", "bruh-wink", "bruh-asleep", "bruh-dead"] as const;
@@ -51,8 +56,9 @@ export function coreWords(total: number, ours: number): string {
 }
 
 /** The class that writes an icon at a size. 16 is the class alone. */
-export function iconClass(name: string, size: IconSize = 16): string {
-  return size === 16 ? `icon-${name}` : `icon-${name}/${size}`;
+export function iconClass(name: string, size: IconSize = 16, fill = false): string {
+  const base = fill ? `icon-${name}-fill` : `icon-${name}`;
+  return size === 16 ? base : `${base}/${size}`;
 }
 
 /** A drawing as an SVG to paste: sized, and filled with the color of the text around it. */
@@ -64,8 +70,8 @@ export function iconSvg(drawing: Drawing, size: IconSize): string {
  * What an icon copies as in each format. `drawing` is what is drawn at that size, when it is to hand: without it the
  * icon copies as its class and its markup. `symbol` is its SF Symbol, which only a core icon has.
  */
-export function iconCopies(name: string, size: IconSize, drawing: Drawing | undefined, symbol?: string): Copies {
-  const written = iconClass(name, size);
+export function iconCopies(name: string, size: IconSize, drawing: Drawing | undefined, symbol?: string, fill = false): Copies {
+  const written = iconClass(name, size, fill);
   return {
     class: written,
     html: `<span class="${written}"></span>`,
@@ -102,12 +108,22 @@ export function drawnIcons(tables: { readonly phosphor: IconTable; readonly bruh
   const all = tables as unknown as Parameters<typeof drawingOf>[0];
   return Object.fromEntries(
     names.map((name) => {
-      const at = (size: IconSize): Drawing => {
-        const drawing = drawingOf(all, name, size);
+      const at = (size: IconSize, fill = false): Drawing => {
+        const drawing = drawingOf(all, name, size, fill);
         if (!drawing) throw new Error(`The icon ${name} has no drawing at ${size}.`);
         return drawing;
       };
-      return [name, { 16: at(16), 20: at(20), 24: at(24) }];
+      const own = Object.hasOwn(tables.bruhs, name) ? tables.bruhs[name] : undefined;
+      const hasOwnFill = Boolean(own && ICON_SIZES.every((size) => own[`fill-${size}`]));
+      return [
+        name,
+        {
+          16: at(16),
+          20: at(20),
+          24: at(24),
+          ...(hasOwnFill ? { fill: { 16: at(16, true), 20: at(20, true), 24: at(24, true) } } : {}),
+        },
+      ];
     }),
   );
 }

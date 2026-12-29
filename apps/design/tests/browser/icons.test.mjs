@@ -58,7 +58,7 @@ describe("the Icons page, in a browser", { skip }, () => {
 
   test("shows the core icons, the faces and the fruits at once and fetches nothing for them", async () => {
     await open();
-    assert.equal(await desk.run(`${shown}.length`), 63);
+    assert.equal(await desk.run(`${shown}.length`), 147);
     assert.deepEqual(await desk.run(fetchedTables), []);
     // Each is drawn: its picture has a size and a drawing to mask it.
     const drawn = await desk.run(`${shown}.map((tile) => { const picture = tile.querySelector('[data-draw]'); const style = getComputedStyle(picture); return [picture.getBoundingClientRect().width, style.maskImage.startsWith('url("data:image/svg+xml')]; })`);
@@ -180,7 +180,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     // Phosphor's 1,512 names, and the sixteen that are Bruhs' alone.
     assert.equal(await desk.run(`${shown}.length`), 1528);
     assert.equal(await desk.run(`document.querySelector('[data-icons-prompt]').hidden`), true);
-    assert.equal(await desk.run(`document.querySelectorAll('[data-icons-all] [data-icon]').length`), 1465);
+    assert.equal(await desk.run(`document.querySelectorAll('[data-icons-all] [data-icon]').length`), 1381);
     // A fetched tile is the same markup as one the page was built with, bar the symbol only a core icon has.
     const [fetched, built] = await desk.run(`['icon-acorn', 'icon-copy'].map((id) => { const tile = document.getElementById(id); return [tile.className, tile.children.length, tile.querySelector('[data-icon-name]').textContent]; })`);
     assert.equal(fetched[0], built[0]);
@@ -257,6 +257,21 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.click("#icon-check");
     assert.equal(await desk.until("window.__copied.at(-1)"), svgOf("check", 24));
     await desk.run("localStorage.clear()");
+  });
+
+  test("the Brand collection shows the 16 faces and fruits, and Fill switches to fill cuts and hides icons without one", async () => {
+    await open();
+    await desk.click('[data-filter-scope="brand"]');
+    assert.equal(await desk.run(`${shown}.length`), 16);
+    await desk.click('[data-set-icon-style="fill"]');
+    await desk.until(`document.querySelector('#icon-lock [data-draw]').hasAttribute('data-draw-fill')`);
+    // Brand icons have no fill cut, so Fill leaves Brand for Bruhs and hides faces and fruits.
+    assert.equal(await desk.run(`${shown}.length`), 131);
+    await desk.click("#icon-lock");
+    assert.equal(await desk.until("window.__copied.at(-1)"), "icon-lock-fill/24");
+    await desk.click('[data-set-icon-style="outline"]');
+    await desk.until(`!document.querySelector('#icon-lock [data-draw]').hasAttribute('data-draw-fill')`);
+    assert.equal(await desk.run(`${shown}.length`), 147);
   });
 
   test("a face and a fruit are drawn at every size from drawings of their own, and copy as their class", async () => {
@@ -495,7 +510,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     await loaded();
     const first = Object.keys(phosphor).find((name) => !(name in core));
     assert.equal(await desk.until("document.activeElement?.dataset?.icon"), first);
-    assert.match(await desk.run(`document.getElementById('copy-status').textContent`), /1,465/);
+    assert.match(await desk.run(`document.getElementById('copy-status').textContent`), /1,381/);
   });
 
   test("a size utility on an icon wins, in either order, and an icon in a narrow row keeps its size", async () => {

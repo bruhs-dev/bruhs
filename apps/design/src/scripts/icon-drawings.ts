@@ -29,20 +29,27 @@ interface Sources {
   readonly rest?: IconTable;
 }
 
-/** An icon's drawing at a size: as the theme draws a core icon there, or Phosphor's bold cut at 16 and regular above. */
-function drawingFor({ core, rest }: Sources, name: string, size: IconSize): Drawing | undefined {
+/** An icon's drawing at a size and cut: Bruhs' own where there is one, or Phosphor's bold/regular/fill cut. */
+function drawingFor({ core, rest }: Sources, name: string, size: IconSize, fill = false): Drawing | undefined {
+  if (fill) {
+    const ownFill = core[name]?.fill?.[size];
+    if (ownFill) return ownFill;
+    const cuts = rest?.[name];
+    return cuts ? { box: 256, paths: cuts[2] } : undefined;
+  }
   const drawn = core[name]?.[size];
   if (drawn) return drawn;
   const cuts = rest?.[name];
   return cuts ? { box: 256, paths: cuts[size === 16 ? 0 : 1] } : undefined;
 }
 
-/** Draws an element marked `data-draw` as an icon at a size. */
-export function drawOn(element: HTMLElement, sources: Sources, name: string, size: IconSize): void {
-  const drawing = drawingFor(sources, name, size);
+/** Draws an element marked `data-draw` as an icon at a size and cut. */
+export function drawOn(element: HTMLElement, sources: Sources, name: string, size: IconSize, fill = false): void {
+  const drawing = drawingFor(sources, name, size, fill);
   if (!drawing) return;
   element.style.setProperty("--drawing", dataUrl(svgOf({ box: drawing.box, paths: [...drawing.paths] })));
   element.dataset.draw = String(size);
+  element.toggleAttribute("data-draw-fill", fill);
 }
 
 /** Draws the icons search found, each on the element that names it, once the core icons' drawings are in. */

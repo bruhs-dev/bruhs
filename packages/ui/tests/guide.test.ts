@@ -245,7 +245,7 @@ test("the guide says of icons only what the classes do", () => {
 
 test("the readme says what the compiled stylesheet holds of icons, and what the linter checks of them", () => {
   const readme = read("README.md");
-  assert.match(readme, /`bruhs\.css` holds the 47 core icons, the seven faces and the nine fruits/);
+  assert.match(readme, /`bruhs\.css` holds the 131 core icons, the seven faces and the nine fruits/);
   assert.match(readme, /Bruhs' own drawings/);
   const lint = readme.slice(readme.indexOf("### Lint"), readme.indexOf("### Mascot geometry"));
   assert.ok(lint.includes("Lucide") && lint.includes("Heroicons") && /names no icon/.test(lint), "the lint paragraph leaves the icon rules out");
@@ -268,7 +268,7 @@ test("the guide says whose drawing an icon is, and by what rules Bruhs draws its
   // As the tables stand: every core icon is Bruhs' own at 16, 20 and 24. If one goes back to Phosphor, the guide says which.
   const ours = Object.keys(core).filter((name) => ["16", "20", "24"].every((size) => own[name]?.[size]));
   assert.equal(ours.length, Object.keys(core).length, "a core icon is Phosphor's at some size, and the guide must name it");
-  assert.match(whose, /The 47 core icons are Bruhs' own drawings/);
+  assert.match(whose, /The 131 core icons are Bruhs' own drawings/);
   // The rules a reader can see in them: one weight at every size, edges on the pixel grid, flat ends.
   for (const text of ["1.5px", "16, 20 and 24", "pixel grid", "flat"]) assert.ok(whose.includes(text), `Whose drawing doesn't have ${text}`);
   // Phosphor draws every other icon, and its size picks its cut.
@@ -276,9 +276,9 @@ test("the guide says whose drawing an icon is, and by what rules Bruhs draws its
   const sizes = section.slice(section.indexOf("### Sizes"), section.indexOf("### Fill"));
   assert.ok(sizes.includes("Bold") && sizes.includes("Regular"), "Sizes doesn't say which cut of Phosphor's each size draws");
   assert.match(sizes, /A drawing of Bruhs' own/);
-  // A fill cut is Phosphor's, apart from the one Bruhs drew.
+  // A fill cut is Phosphor's, apart from the ones Bruhs drew.
   const fill = section.slice(section.indexOf("### Fill"), section.indexOf("### Faces and fruits"));
-  assert.match(fill, /The lock's fill cut is Bruhs' own/);
+  assert.match(fill, /43 core icons .* have Bruhs' own fill cuts/);
 });
 
 test("the guide names the faces and the fruits, and says what they lack", () => {
