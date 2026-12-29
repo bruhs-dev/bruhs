@@ -313,7 +313,11 @@
     color: var(--role-text-secondary);
   }
 
-  .orchard-foot :is(a, button) {
+  .orchard-foot-links {
+    margin-inline-start: auto;
+  }
+
+  .orchard-foot a {
     min-width: 44px;
   }
 

@@ -31,7 +31,7 @@ It is the second game on `bruhs.io`, pairing with Longidude (timed, keyboard-hea
 - **Drag to mark:** Press and drag across empty tiles to lay down (or sweep-clear) pegs smoothly with one thumb.
 - **Plant mode & right-click:** A compact `Cycle | Plant` switch lets single taps plant/remove Bruhs directly; desktop right-click always toggles a Bruh.
 - **Optional Auto-peg:** Toggleable helper that automatically marks eliminated cells (row, column, patch, and 8 neighbors) whenever you plant a Bruh. Off by default.
-- **Undo, Hint, Clear:** Unlimited undo stack; smart logical Hint (flags a misplaced Bruh first, otherwise points to the most constrained unplanted patch); Clear resets the current board.
+- **Undo, Hint, Clear** are available while playing. Hint flags a misplaced Bruh first, then points to the most constrained unplanted patch. Clear removes the marks and keeps the elapsed time and hint count. Solved boards stay read-only, including past days.
 - **Keyboard accessible:** Arrow keys move a pixel focus frame, `Space`/`Enter` acts on the cell, `X` toggles a peg, `B` toggles a Bruh, `Cmd/Ctrl+Z` undoes.
 
 ## Pixel art & sound

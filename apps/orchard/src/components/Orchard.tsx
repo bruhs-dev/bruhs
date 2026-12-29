@@ -368,26 +368,18 @@ export default function Orchard({ inks }: Props) {
   }, [elapsedMs, hintsUsed, history, persistDay]);
 
   const clearBoard = useCallback(() => {
+    if (solvedRef.current) return;
     setHighlightPatch(-1);
     const clean = emptyBoard(puzzle.n);
     boardRef.current = clean;
-    solvedRef.current = false;
     setHistory([]);
     setStatusNote(null);
-    setCopyState("idle");
     hintCellRef.current = null;
     animsRef.current.clear();
     particlesRef.current = [];
-    if (solved) {
-      baseElapsedRef.current = 0;
-      sessionStartRef.current = 0;
-      setElapsedMs(0);
-      persistDay(clean, false, 0, 0);
-    } else {
-      persistDay(clean, false, elapsedMs, hintsUsed);
-    }
+    persistDay(clean, false, elapsedMs, hintsUsed);
     sfxErase();
-  }, [elapsedMs, hintsUsed, persistDay, puzzle.n, solved]);
+  }, [elapsedMs, hintsUsed, persistDay, puzzle.n]);
 
   const triggerHint = useCallback(() => {
     if (solvedRef.current) return;
@@ -719,9 +711,7 @@ export default function Orchard({ inks }: Props) {
       )}
 
       <footer className="orchard-foot">
-        {solved ? (
-          <button type="button" className="orchard-link-btn" onClick={clearBoard}>Clear</button>
-        ) : (
+        {!solved && (
           <label>
             <input className="checkbox" type="checkbox" checked={autoMark} onChange={(e) => updatePref("autoMark", e.currentTarget.checked)} />
             Auto-peg

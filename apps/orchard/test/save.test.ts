@@ -72,7 +72,24 @@ test("same-day edits reject stale boards, including stale clear and hint-only co
   await b.updateDay(1, cleared);
   assert.deepEqual(createSaveSession(storage).getSnapshot().days["1"], solved);
   await b.updateDay(1, cleared);
-  assert.deepEqual(createSaveSession(storage).getSnapshot().days["1"], cleared);
+  assert.deepEqual(b.getSnapshot().days["1"], solved);
+  assert.deepEqual(createSaveSession(storage).getSnapshot().days["1"], solved);
+});
+
+test("clear works until the winning move, even while the win is pending", async () => {
+  const storage = sharedStorage();
+  const tab = createSaveSession(storage);
+  const cleared = { ...peg, cells: Array<0>(49).fill(0) };
+  await tab.updateDay(1, peg);
+  await tab.updateDay(1, cleared);
+  assert.deepEqual(tab.getSnapshot().days["1"], cleared);
+
+  const solved = { ...peg, solved: true, late: true, hints: 2 };
+  const win = tab.updateDay(1, solved);
+  const clear = tab.updateDay(1, cleared);
+  assert.deepEqual(tab.getSnapshot().days["1"], solved);
+  await Promise.all([win, clear]);
+  assert.deepEqual(createSaveSession(storage).getSnapshot().days["1"], solved);
 });
 
 test("refresh picks up remote changes, and rapid local edits keep the final board", async () => {

@@ -178,6 +178,7 @@ export function createSaveSession(storage?: Pick<Storage, "getItem" | "setItem">
     },
     refresh,
     updateDay(day: number, record: DaySave) {
+      if (snapshot.days[day]?.solved) return pending ?? Promise.resolve();
       pendingDays.add(day);
       return schedule({ ...snapshot, days: { ...snapshot.days, [day]: record } });
     },
