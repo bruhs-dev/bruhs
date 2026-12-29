@@ -20,6 +20,23 @@ const peg: DaySave = {
   late: false,
 };
 
+test("the fruit guide is opt-in for new and existing saves and stays set across reloads", async () => {
+  const storage = sharedStorage();
+  assert.equal(createSaveSession(storage).getSnapshot().prefs.showFruitGuide, false);
+
+  const prefs = { sound: false, tapMode: "plant", autoMark: true };
+  storage.setItem(SAVE_KEY, JSON.stringify({ v: 1, days: { "1": peg }, prefs }));
+  const tab = createSaveSession(storage);
+  assert.equal(tab.getSnapshot().prefs.showFruitGuide, false);
+  await tab.updatePref("showFruitGuide", true);
+
+  const reload = createSaveSession(storage);
+  assert.deepEqual(reload.getSnapshot().prefs, { ...prefs, showFruitGuide: true });
+  assert.deepEqual(reload.getSnapshot().days["1"], peg);
+  await reload.updatePref("showFruitGuide", false);
+  assert.equal(createSaveSession(storage).getSnapshot().prefs.showFruitGuide, false);
+});
+
 test("muting a stale tab preserves the board and other preferences after reload", async () => {
   const storage = sharedStorage();
   const a = createSaveSession(storage);
@@ -30,7 +47,7 @@ test("muting a stale tab preserves the board and other preferences after reload"
 
   const reload = createSaveSession(storage).getSnapshot();
   assert.deepEqual(reload.days["1"], peg);
-  assert.deepEqual(reload.prefs, { sound: false, tapMode: "plant", autoMark: false });
+  assert.deepEqual(reload.prefs, { sound: false, tapMode: "plant", autoMark: false, showFruitGuide: false });
   assert.deepEqual(b.getSnapshot(), reload);
 });
 

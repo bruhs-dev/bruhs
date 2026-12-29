@@ -22,28 +22,51 @@
     min-height: 100dvh;
   }
 
+  .orchard-loading {
+    margin-top: 25svh;
+    text-align: center;
+    font: 700 1.5rem/1 var(--font-pixel);
+  }
+
+  @media (scripting: none) {
+    .orchard-loading {
+      display: none;
+    }
+  }
+
   .orchard-page {
     display: grid;
-    grid-template-columns: minmax(0, min(432px, max(344px, 100dvh - 380px)));
+    grid-template-columns: minmax(0, clamp(352px, 100svh - 268px, 432px));
     justify-content: center;
-    padding: clamp(0px, 6dvh - 40px, 44px) 14px 12px;
+    padding: max(env(safe-area-inset-top), clamp(12px, 40svh - 260px, 15svh))
+      max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
   .orchard-shell {
     container-type: inline-size;
-    min-width: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--role-text-secondary);
+    overflow-wrap: anywhere;
   }
 
   .orchard-shell :is(button, a, label) {
     min-height: 44px;
-    cursor: pointer;
     touch-action: manipulation;
+  }
+
+  .orchard-shell button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* The buttons already fill their touch targets. Keep the theme's extra
+     touch area out of adjacent rows when the player enlarges text. */
+  .orchard-shell .btn::after {
+    width: 100%;
+    height: 100%;
   }
 
   .orchard-page :is(button, a, input, canvas):focus-visible {
@@ -72,7 +95,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: min(2.25rem, 19cqw);
+    font-size: min(2.5rem, 10cqw);
   }
 
   .orchard-title canvas {
@@ -82,78 +105,76 @@
     margin-top: -8px;
   }
 
-  nav.orchard-top a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.8125rem;
-    color: var(--role-text-secondary);
-    text-decoration: none;
-  }
-
-  nav.orchard-top a:hover {
-    color: var(--role-accent);
-  }
-
   .orchard-tools {
     display: flex;
+    max-width: 100%;
+    flex-wrap: wrap;
     margin-right: -8px;
     margin-left: auto;
   }
 
   .orchard-tools button,
   .orchard-drawer-head button {
-    width: 44px;
-    display: grid;
-    place-items: center;
-  }
-
-  .orchard-rule {
-    color: var(--role-text);
-    text-wrap: balance;
-  }
-
-  .orchard-bar,
-  .orchard-sub,
-  .orchard-foot {
-    font-size: 0.75rem;
+    min-width: max(44px, 2.5rem);
     color: var(--role-text-secondary);
   }
 
+  .orchard-help-btn {
+    padding-inline: 8px;
+    font-size: inherit;
+  }
+
   .orchard-bar {
-    margin-top: 4px;
-  }
-
-  .orchard-bar-group,
-  .orchard-time,
-  .orchard-foot label,
-  .orchard-foot-links,
-  .orchard-foot a {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-  }
-
-  .orchard-bar-group:first-child span:first-child,
-  .orchard-time {
-    color: var(--role-text);
-  }
-
-  .orchard-time {
-    gap: 4px;
+    margin-block: -4px;
+    min-height: 44px;
     font-variant-numeric: tabular-nums;
   }
 
-  .orchard-bar [data-kind="count"],
+  .orchard-date,
+  .orchard-progress,
+  .orchard-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+  }
+
+  .orchard-date {
+    gap: 4px 8px;
+  }
+
+  .orchard-calendar {
+    margin-left: -8px;
+    padding-inline: 8px;
+    font-size: inherit;
+  }
+
+  .orchard-today {
+    min-width: 44px;
+    color: var(--role-accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .orchard-progress {
+    margin-left: auto;
+  }
+
+  .orchard-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--role-text);
+  }
+
+  .orchard-count,
   .orchard-status[data-tone="ok"] {
     color: var(--role-status-normal);
   }
 
-  .orchard-link-btn,
-  .orchard-foot a {
-    color: var(--role-text-secondary);
-    text-underline-offset: 4px;
+  .orchard-count[data-conflict="true"],
+  .orchard-status[data-tone="err"] {
+    color: var(--role-status-critical);
   }
 
   .orchard-board {
@@ -179,16 +200,26 @@
     max-width: 64px;
   }
 
-  /* Keep the last fruit from wrapping onto a line by itself. */
-  @media (width < 336px) {
+  /* Use the page gutters before splitting the patches into two balanced rows. */
+  @container (width < 352px) {
+    .orchard-title {
+      font-size: min(2.25rem, 9cqw);
+    }
+
     .orchard-legend {
+      margin-inline: -8px;
+    }
+  }
+
+  @container (width < 336px) {
+    .orchard-legend:has(:nth-child(8)) {
       width: min(100%, 216px);
       justify-self: center;
     }
   }
 
-  @media (width < 380px) {
-    .orchard-legend:has(:nth-child(8)) {
+  @container (width < 292px) {
+    .orchard-legend {
       width: min(100%, 216px);
       justify-self: center;
     }
@@ -200,21 +231,9 @@
     image-rendering: pixelated;
   }
 
-  .orchard-fruit::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    width: 24px;
-    height: 3px;
-    background: var(--patch-col);
-  }
-
   .orchard-fruit[data-lit="true"] {
-    background: var(--role-fill-hover);
-  }
-
-  .orchard-fruit[data-lit="true"]::after {
-    width: 100%;
+    background: color-mix(in oklab, var(--patch-col) 14%, transparent);
+    box-shadow: inset 0 -3px var(--patch-col);
   }
 
   .orchard-fruit span {
@@ -229,96 +248,93 @@
   }
 
   .orchard-status {
-    min-height: 2.5em;
+    min-height: 3em;
     display: grid;
     place-items: center;
     text-align: center;
     text-wrap: balance;
-  }
-
-  .orchard-status[data-tone="err"] {
-    color: var(--role-status-critical);
+    margin-block: -4px;
   }
 
   .orchard-status[data-tone="hint"] {
     color: var(--role-status-warning);
   }
 
-  .orchard-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
-
-  .orchard-mode,
-  .orchard-actions {
+  .orchard-settings {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .orchard-mode {
+    display: grid;
     grid-template-columns: 1fr 1fr;
-    flex: 1 1 9rem;
+    margin-block: 8px;
   }
 
   .orchard-mode-btn {
     justify-content: center;
     padding-inline: 6px;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 
-  .orchard-mode-btn[aria-pressed="true"] {
-    color: var(--role-accent-soft-text);
-    background: var(--role-accent-soft);
+  .orchard-settings .choice {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
 
-  .orchard-actions {
-    flex: 1 1 9.75rem;
+  .orchard-settings .choice > .toggle {
+    margin-top: 0;
+    /* Keep the moving thumb inside its track when text size changes. */
+    overflow: clip;
   }
 
-  .orchard-actions .orchard-btn {
-    min-width: 44px;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 0.75rem;
-    padding: 4px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  @media (hover: hover) {
-    .orchard-tools button:hover,
-    .orchard-actions button:hover:not(:disabled),
-    .orchard-drawer-head button:hover,
-    .orchard-link-btn:hover,
-    .orchard-foot a:hover,
-    .orchard-mode-btn[aria-pressed="false"]:hover {
-      color: var(--role-accent);
-    }
-    .orchard-foot a:hover {
-      text-decoration: underline;
-    }
-  }
-
-  .orchard-foot {
-    margin-top: 4px;
-    border-top: 1px solid var(--role-hairline);
-    padding-top: 4px;
-  }
-
-  .orchard-foot label {
-    gap: 8px;
+  .orchard-setting-note {
     color: var(--role-text-secondary);
   }
 
-  .orchard-foot-links {
-    margin-inline-start: auto;
+  .orchard-mode + .orchard-setting-note {
+    min-height: 3em;
+  }
+
+  .orchard-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 8px;
+    gap: 4px;
+  }
+
+  .orchard-legend + .orchard-actions {
+    border-top: 1px solid var(--role-hairline);
+  }
+
+  .orchard-actions .btn {
+    flex-wrap: wrap;
+    white-space: normal;
+    padding-inline: 4px;
+    font-size: inherit;
+  }
+
+  .orchard-foot {
+    border-top: 1px solid var(--role-hairline);
+    padding-top: 8px;
+    font-size: 0.75rem;
   }
 
   .orchard-foot a {
-    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--role-text-secondary);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .orchard-foot a:hover {
+      color: var(--role-accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
   }
 
   .orchard-win {
@@ -333,7 +349,7 @@
 
   .orchard-win-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
     gap: 8px;
   }
 
@@ -360,72 +376,104 @@
     overscroll-behavior: contain;
   }
 
+  .orchard-drawer-head {
+    flex-wrap: nowrap;
+  }
+
   .orchard-drawer,
   .orchard-help {
     display: grid;
     gap: 16px;
   }
 
-  .orchard-help strong {
-    color: var(--role-status-warning);
+  .orchard-help dl {
+    display: grid;
+    gap: 12px;
   }
 
-  .orchard-month h3 {
-    font-size: 0.75rem;
+  .orchard-help dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .orchard-help dt {
+    flex: 0 0 9ch;
+    font-weight: 600;
+  }
+
+  .orchard-help dd {
+    flex: 1 1 20ch;
     color: var(--role-text-secondary);
-    margin-bottom: 8px;
+  }
+
+  .orchard-keys {
+    border-top: 1px solid var(--role-hairline);
+    padding-top: 16px;
+    line-height: 2;
+  }
+
+  .orchard-month h3,
+  .orchard-stats {
+    font-size: 0.8125rem;
+    color: var(--role-text-secondary);
   }
 
   .orchard-day-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.5rem), 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+    gap: 8px;
+    margin-top: 8px;
   }
 
   .orchard-day-btn {
-    padding: 8px 6px;
-    display: grid;
+    flex-direction: column;
     gap: 2px;
-    justify-items: center;
-    cursor: pointer;
-    background: var(--role-canvas);
-    border: 2px solid var(--role-hairline);
-    color: var(--role-text);
-    font-family: var(--font-pixel);
-    font-size: 0.9375rem;
-    line-height: 1;
+    padding-inline: 4px;
+    font-size: 0.8125rem;
   }
 
   .orchard-day-btn small {
-    font-family: var(--font-neon), var(--font-fallback);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 0.75rem;
     color: var(--role-text-secondary);
   }
 
-  .orchard-day-btn[data-solved="true"] {
-    border-color: var(--color-pandan-600);
+  .orchard-day-date {
+    font-size: 0.75rem;
+    color: var(--role-text-secondary);
+  }
+
+  .orchard-day-btn[data-solved="true"] small {
     color: var(--role-status-normal);
   }
 
-  .orchard-day-btn[data-active="true"] {
-    border-color: var(--role-accent);
+  .orchard-day-btn[aria-current] {
+    outline: 2px solid var(--role-accent);
+    outline-offset: -2px;
   }
 
-  @media (max-height: 800px) {
-    .orchard-shell {
-      gap: 5px;
-    }
-    .orchard-status {
-      min-height: 1.75em;
-    }
+  @container (width < 320px) {
     .orchard-bar {
-      margin-top: 0;
+      font-size: 0.75rem;
+      column-gap: 4px;
+    }
+
+    .orchard-progress {
+      column-gap: 8px;
     }
   }
 
-  @media (max-width: 39rem) {
+  @media (max-height: 760px) {
     .orchard-shell {
-      overflow-wrap: anywhere;
+      gap: 4px;
+    }
+
+    .orchard-bar,
+    .orchard-status {
+      margin-block: 0;
     }
   }
 

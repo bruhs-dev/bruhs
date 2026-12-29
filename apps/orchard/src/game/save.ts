@@ -16,6 +16,7 @@ export interface DaySave {
 export interface SavePrefs {
   sound: boolean;
   autoMark: boolean;
+  showFruitGuide: boolean;
   tapMode: "cycle" | "plant";
 }
 
@@ -28,6 +29,7 @@ export interface Save {
 export const defaultPrefs = (): SavePrefs => ({
   sound: true,
   autoMark: false,
+  showFruitGuide: false,
   tapMode: "cycle",
 });
 
@@ -68,6 +70,7 @@ export function decodeSave(raw: string | null): Save {
     const prefs: SavePrefs = {
       sound: typeof parsed.prefs?.sound === "boolean" ? parsed.prefs.sound : true,
       autoMark: typeof parsed.prefs?.autoMark === "boolean" ? parsed.prefs.autoMark : false,
+      showFruitGuide: parsed.prefs?.showFruitGuide === true,
       tapMode: parsed.prefs?.tapMode === "plant" ? "plant" : "cycle",
     };
     const days: Record<string, DaySave> = {};

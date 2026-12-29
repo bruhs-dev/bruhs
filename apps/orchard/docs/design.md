@@ -43,7 +43,7 @@ Follows [packages/ui/guide/pixel-art.md](../../../packages/ui/guide/pixel-art.md
 - **High contrast on every patch:** Biome midtones sit in `-700`/`-800` ramps (with Durian tuned to golden-olive husk tones) so the bright yellow Bruh (`bruh-base`, `bruhGeometry`) with its `1px` dark ink outline and cast shadow pops cleanly on all 8 patches.
 - **Reactive Bruhs:** Planted Bruhs hop with squash-and-stretch, occasionally blink, subtly turn their eyes toward the hovered/focused tile (`bruhGeometry.faces.left/right`), glare with `strain` face and wobble on conflicts, and celebrate with `joy` face on solve.
 - **Win bloom:** On solve, pegs clear and each patch sprouts its authentic pixel fruit sprite (ported from Longidude's `fruit.ts`) on a clear tile inside its patch—never covering a Bruh's face—while fruit sparks fall.
-- **Fruit legend.** Each patch has an ink outline on the board and a fruit button below it. Hover or focus a fruit to preview its patch. Select it to keep the patch highlighted. The status line names the fruit and says how many Bruhs it has. Check marks and warning icons distinguish completed patches from duplicates.
+- **Fruit guide.** Each patch has an ink outline on the board. Turn on **Show fruit guide** in Settings to add fruit buttons below the board. The guide is off by default. Hover or focus a fruit to preview its patch. Select it to keep the patch highlighted. The status line names the fruit and says how many Bruhs it has. Check marks and warning icons distinguish completed patches from duplicates.
 - **Procedural Web Audio:** Zero audio files. Soft wooden tick for pegs, climbing pentatonic pluck for Bruhs 1→8, two-note bonk for conflicts, and a rising arpeggio on solve. Muted cleanly with one button and silent when hidden.
 - **Reduced motion:** Respects `prefers-reduced-motion: reduce` (no hops, wobbles, blinks, or particles).
 
@@ -61,7 +61,7 @@ bruhs.io/orchard
 ## Save format & accounts
 
 - Local save key: `bruhs:orchard` (never changes after launch).
-- Stores completed and in-progress days (board cells, elapsed ms, hints used, solved timestamp, and whether solved late) plus preferences (`sound`, `autoMark`, `tapMode`).
+- Stores completed and in-progress days (board cells, elapsed ms, hints used, solved timestamp, and whether solved late) plus preferences (`sound`, `autoMark`, `showFruitGuide`, `tapMode`).
 - Streak and stats are derived purely from solved non-late days, matching Longidude's architecture so the `bruhs.io` hub can read both `bruhs:longidude` and `bruhs:orchard` directly from shared same-origin storage.
 - Cross-device sync via `apps/accounts` (`orchardDays` table) follows the same pattern as `longidudeDays` in [apps/accounts/docs/design.md](../../accounts/docs/design.md), added when Orchard deploys alongside the hub.
 

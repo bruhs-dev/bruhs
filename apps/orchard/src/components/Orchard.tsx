@@ -43,6 +43,8 @@ interface Props {
   inks: Record<string, string>;
 }
 
+const panelTitles = { help: "How to play", settings: "Settings", archive: "Past days" };
+
 function OrchardMark() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -110,7 +112,7 @@ export default function Orchard({ inks }: Props) {
   const [highlightPatch, setHighlightPatch] = useState<number>(-1);
   const [previewPatch, setPreviewPatch] = useState(-1);
   const activePatch = previewPatch >= 0 ? previewPatch : highlightPatch;
-  const [panel, setPanel] = useState<"help" | "archive" | null>(null);
+  const [panel, setPanel] = useState<keyof typeof panelTitles | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (panel) dialogRef.current?.showModal();
@@ -120,7 +122,15 @@ export default function Orchard({ inks }: Props) {
 
   const soundOn = save.prefs.sound;
   const autoMark = save.prefs.autoMark;
+  const showFruitGuide = save.prefs.showFruitGuide;
   const tapMode = save.prefs.tapMode;
+
+  useLayoutEffect(() => {
+    if (!showFruitGuide) {
+      setHighlightPatch(-1);
+      setPreviewPatch(-1);
+    }
+  }, [showFruitGuide]);
 
   useEffect(() => {
     setSoundEnabled(soundOn);
@@ -531,128 +541,151 @@ export default function Orchard({ inks }: Props) {
       return { text: `Solved in ${clock(elapsedMs)} with ${hints}.`, tone: "ok" };
     }
     if (analysis.reason) return { text: analysis.reason, tone: "err" };
-    if (analysis.bruhs.length === 0) {
-      return {
-        text: tapMode === "plant" ? "Tap to plant or remove a Bruh." : "Tap once for a peg, twice for a Bruh.",
-        tone: "",
-      };
-    }
-    return { text: "Drag to mark or erase pegs.", tone: "" };
-  }, [activePatch, analysis, elapsedMs, hintsUsed, solved, statusNote, tapMode]);
+    return { text: "", tone: "" };
+  }, [activePatch, analysis, elapsedMs, hintsUsed, solved, statusNote]);
 
   const size = canvasSizeFor(puzzle.n);
   const hasArchive = Math.max(today, day) > 1;
   const isPast = day < today;
+  const hasMarks = board.some((row) => row.some((cell) => cell !== 0));
+  const dayLabel = `Day ${day}`;
+  const tapDescription = tapMode === "cycle"
+    ? "Tap once for a peg, twice for a Bruh and a third time to clear."
+    : "Tap to plant or remove a Bruh.";
 
   return (
     <div className="orchard-shell">
-      <nav className="orchard-top" aria-label="Game navigation">
-        <a href="/"><span className="icon-arrow-left" aria-hidden="true" />All games</a>
+      <header className="orchard-top">
+        <h1 className="orchard-title"><OrchardMark />Orchard</h1>
         <div className="orchard-tools">
-          {hasArchive && (
-            <button type="button" className="btn btn-ghost btn-icon" aria-label="Past days" title="Past days" onClick={() => setPanel("archive")}>
-              <span className="icon-calendar-blank/20" aria-hidden="true" />
-            </button>
-          )}
-          <button type="button" className="btn btn-ghost btn-icon" aria-label="How to play" title="How to play" onClick={() => setPanel("help")}>
+          <button
+            type="button"
+            className="btn btn-ghost orchard-help-btn"
+            title="How to play"
+            aria-haspopup="dialog"
+            onClick={() => setPanel("help")}
+          >
             <span className="icon-question/20" aria-hidden="true" />
+            Help
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-icon"
-            aria-pressed={soundOn}
-            aria-label={soundOn ? "Mute sound" : "Turn on sound"}
-            title={soundOn ? "Mute sound" : "Turn on sound"}
-            onClick={() => updatePref("sound", !soundOn)}
+            aria-label="Settings"
+            title="Settings"
+            aria-haspopup="dialog"
+            onClick={() => setPanel("settings")}
           >
-            <span className={soundOn ? "icon-speaker-high/20" : "icon-speaker-slash/20"} aria-hidden="true" />
+            <span className="icon-gear/20" aria-hidden="true" />
           </button>
         </div>
-      </nav>
-      <header className="orchard-top">
-        <h1 className="orchard-title"><OrchardMark />Orchard</h1>
-        <span className="orchard-sub">{isPast ? shortDate(day) : `Day ${day}`}</span>
       </header>
 
-      <p className="orchard-rule text-body-sm">One Bruh per row, column and patch. No touching, even diagonally.</p>
-
       <div className="orchard-bar">
-        <div className="orchard-bar-group">
-          {isPast && <button type="button" className="orchard-link-btn" onClick={() => setDay(today)}>Today</button>}
-          <span>{puzzle.n}×{puzzle.n}</span>
+        <div className="orchard-date">
+          {hasArchive ? (
+            <button
+              type="button"
+              className="btn btn-ghost orchard-calendar"
+              aria-label={`${dayLabel}, ${shortDate(day)}, past days`}
+              title="Past days"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("archive")}
+            >
+              <span className="icon-calendar-blank/20" aria-hidden="true" />
+              {dayLabel}
+            </button>
+          ) : <span>{dayLabel}</span>}
+          {isPast && !solved && <button type="button" className="orchard-today" onClick={() => setDay(today)}>Today</button>}
         </div>
-        <div className="orchard-bar-group">
-          <span data-kind="count" aria-label={`${analysis.bruhs.length} of ${puzzle.n} Bruhs planted`}>
-            {analysis.bruhs.length}/{puzzle.n} planted
+        <div className="orchard-progress">
+          <span className="orchard-count" data-conflict={analysis.badCells.size > 0}>
+            <span aria-hidden="true">{analysis.bruhs.length}/{puzzle.n} planted</span>
+            <span className="sr-only">{analysis.bruhs.length} of {puzzle.n} Bruhs planted</span>
           </span>
-          <span className="orchard-time" aria-label={`Elapsed time ${clock(elapsedMs)}`}>
-            <span className="icon-timer" aria-hidden="true" />
+          <span className="orchard-time">
+            <span className="icon-timer/20" aria-hidden="true" />
+            <span className="sr-only">Elapsed time </span>
             {clock(elapsedMs)}
           </span>
         </div>
       </div>
 
-      <div className="orchard-stage">
-        <canvas
-          ref={canvasRef}
-          className="orchard-board"
-          width={size}
-          height={size}
-          tabIndex={0}
-          aria-label={`Orchard day ${day}, ${puzzle.n} by ${puzzle.n} board. Arrow keys move. Space ${tapMode === "plant" ? "toggles a Bruh" : "cycles empty, peg, and Bruh"}.`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerLeave={() => {
-            hoverRef.current = null;
-          }}
-          onContextMenu={onContextMenu}
-          onKeyDown={onKeyDown}
-        />
-      </div>
+      <canvas
+        ref={canvasRef}
+        className="orchard-board"
+        width={size}
+        height={size}
+        tabIndex={0}
+        aria-label={`Orchard day ${day}, ${puzzle.n} by ${puzzle.n} board. Arrow keys move. Space ${tapMode === "plant" ? "toggles a Bruh" : "cycles empty, peg, and Bruh"}.`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={() => {
+          hoverRef.current = null;
+        }}
+        onContextMenu={onContextMenu}
+        onKeyDown={onKeyDown}
+      />
 
-      <div className="orchard-legend" role="group" aria-label="Fruit patches">
-        {BIOMES.slice(0, puzzle.n).map((b, reg) => {
-          const state = analysis.badPatches.has(reg)
-            ? "bad"
-            : analysis.donePatches.has(reg)
-              ? "done"
-              : "idle";
-          return (
-            <button
-              key={b.key}
-              type="button"
-              className="orchard-fruit"
-              data-state={state}
-              data-lit={activePatch === reg}
-              aria-pressed={highlightPatch === reg}
-              style={{ ["--patch-col" as string]: col(b.hi) }}
-              aria-label={`Highlight ${b.name} patch`}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") setPreviewPatch(reg);
-              }}
-              onPointerLeave={() => setPreviewPatch(-1)}
-              onFocus={(e) => {
-                if (e.currentTarget.matches(":focus-visible")) setPreviewPatch(reg);
-              }}
-              onBlur={() => setPreviewPatch(-1)}
-              onClick={() => {
-                setPreviewPatch(-1);
-                setHighlightPatch((cur) => (cur === reg ? -1 : reg));
-              }}
-            >
-              <FruitIcon biome={b.key} />
-              {state !== "idle" && <span className={state === "done" ? "icon-check" : "icon-warning-fill"} aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
+      {showFruitGuide && (
+        <div className="orchard-legend" role="group" aria-label="Fruit patches">
+          {BIOMES.slice(0, puzzle.n).map((b, reg) => {
+            const state = analysis.badPatches.has(reg)
+              ? "bad"
+              : analysis.donePatches.has(reg)
+                ? "done"
+                : "idle";
+            return (
+              <button
+                key={b.key}
+                type="button"
+                className="orchard-fruit"
+                data-state={state}
+                data-lit={activePatch === reg}
+                aria-pressed={highlightPatch === reg}
+                style={{ ["--patch-col" as string]: col(b.hi) }}
+                aria-label={`Highlight ${b.name} patch`}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setPreviewPatch(reg);
+                }}
+                onPointerLeave={() => setPreviewPatch(-1)}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) setPreviewPatch(reg);
+                }}
+                onBlur={() => setPreviewPatch(-1)}
+                onClick={() => {
+                  setPreviewPatch(-1);
+                  setHighlightPatch((cur) => (cur === reg ? -1 : reg));
+                }}
+              >
+                <FruitIcon biome={b.key} />
+                {state !== "idle" && <span className={state === "done" ? "icon-check" : "icon-warning-fill"} aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {!solved && (
+        <div className="orchard-actions">
+          <button type="button" className="btn btn-ghost" disabled={history.length === 0} onClick={undo}>
+            <span className="icon-arrow-u-up-left/20" aria-hidden="true" />Undo
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={triggerHint}>
+            <span className="icon-lightbulb/20" aria-hidden="true" />Hint
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={!hasMarks} onClick={clearBoard}>
+            <span className="icon-eraser/20" aria-hidden="true" />Clear
+          </button>
+        </div>
+      )}
 
       <p className="orchard-status" data-tone={derivedStatus.tone} role="status" aria-live="polite">
         {derivedStatus.text}
       </p>
 
-      {solved ? (
+      {solved && (
         <section className="orchard-win" aria-live="polite">
           <div className="orchard-win-actions">
             <button type="button" className="btn btn-primary" onClick={copyShare}>
@@ -675,52 +708,7 @@ export default function Orchard({ inks }: Props) {
             {!isPast && <span>Next orchard in {nextIn}</span>}
           </div>
         </section>
-      ) : (
-        <div className="orchard-controls">
-          <div className="segmented orchard-mode" role="group" aria-label="Tap action">
-            <button
-              type="button"
-              className="segmented-item orchard-mode-btn"
-              aria-pressed={tapMode === "cycle"}
-              onClick={() => updatePref("tapMode", "cycle")}
-            >
-              Cycle
-            </button>
-            <button
-              type="button"
-              className="segmented-item orchard-mode-btn"
-              aria-pressed={tapMode === "plant"}
-              onClick={() => updatePref("tapMode", "plant")}
-            >
-              Plant
-            </button>
-          </div>
-
-          <div className="orchard-actions">
-            <button type="button" className="btn btn-ghost orchard-btn" disabled={history.length === 0} onClick={undo}>
-              <span className="icon-arrow-u-up-left/20" aria-hidden="true" />Undo
-            </button>
-            <button type="button" className="btn btn-ghost orchard-btn" onClick={triggerHint}>
-              <span className="icon-lightbulb/20" aria-hidden="true" />Hint
-            </button>
-            <button type="button" className="btn btn-ghost orchard-btn" onClick={clearBoard}>
-              <span className="icon-eraser/20" aria-hidden="true" />Clear
-            </button>
-          </div>
-        </div>
       )}
-
-      <footer className="orchard-foot">
-        {!solved && (
-          <label>
-            <input className="checkbox" type="checkbox" checked={autoMark} onChange={(e) => updatePref("autoMark", e.currentTarget.checked)} />
-            Auto-peg
-          </label>
-        )}
-        <div className="orchard-foot-links">
-          <a href="https://bruhs.dev">by bruhs</a>
-        </div>
-      </footer>
 
       {panel && (
         <dialog
@@ -734,25 +722,97 @@ export default function Orchard({ inks }: Props) {
         >
           <div className="orchard-drawer">
             <div className="orchard-drawer-head">
-              <h2 id="orchard-panel-name">{panel === "help" ? "How to play" : "Past days"}</h2>
+              <h2 id="orchard-panel-name">{panelTitles[panel]}</h2>
               <button type="button" className="btn btn-ghost btn-icon" aria-label="Close" onClick={() => dialogRef.current?.close()}>
                 <span className="icon-x/20" aria-hidden="true" />
               </button>
             </div>
-            {panel === "help" ? (
+            {panel === "settings" ? (
+              <div className="orchard-settings">
+                <div>
+                  <h3 id="tap-action">Tap action</h3>
+                  <div className="segmented orchard-mode" role="group" aria-labelledby="tap-action">
+                    <button
+                      type="button"
+                      className="segmented-item orchard-mode-btn"
+                      aria-pressed={tapMode === "cycle"}
+                      onClick={() => updatePref("tapMode", "cycle")}
+                    >
+                      Cycle
+                    </button>
+                    <button
+                      type="button"
+                      className="segmented-item orchard-mode-btn"
+                      aria-pressed={tapMode === "plant"}
+                      onClick={() => updatePref("tapMode", "plant")}
+                    >
+                      Plant
+                    </button>
+                  </div>
+                  <p className="orchard-setting-note">{tapDescription}</p>
+                </div>
+                <div>
+                  <label className="choice">
+                    Auto-peg
+                    <input
+                      className="toggle"
+                      type="checkbox"
+                      role="switch"
+                      checked={autoMark}
+                      aria-describedby="auto-peg-note"
+                      onChange={(e) => updatePref("autoMark", e.currentTarget.checked)}
+                    />
+                  </label>
+                  <p className="orchard-setting-note" id="auto-peg-note">Mark tiles a new Bruh rules out.</p>
+                </div>
+                <div>
+                  <label className="choice">
+                    Show fruit guide
+                    <input
+                      className="toggle"
+                      type="checkbox"
+                      role="switch"
+                      checked={showFruitGuide}
+                      aria-describedby="fruit-guide-note"
+                      onChange={(e) => updatePref("showFruitGuide", e.currentTarget.checked)}
+                    />
+                  </label>
+                  <p className="orchard-setting-note" id="fruit-guide-note">Select a fruit below the board to highlight its patch.</p>
+                </div>
+                <label className="choice">
+                  Sound
+                  <input
+                    className="toggle"
+                    type="checkbox"
+                    role="switch"
+                    checked={soundOn}
+                    onChange={(e) => updatePref("sound", e.currentTarget.checked)}
+                  />
+                </label>
+                <footer className="orchard-foot">
+                  <a href="/"><span className="icon-arrow-left" aria-hidden="true" />All games</a>
+                  <a href="https://bruhs.dev">by bruhs</a>
+                </footer>
+              </div>
+            ) : panel === "help" ? (
               <div className="orchard-help">
-                <p>Put one Bruh in each row, column and fruit patch. Bruhs can’t touch, even at the corners. Select a fruit to see its patch.</p>
-                <p><strong>Cycle</strong> lets you tap once for a peg, twice for a Bruh and a third time to clear. Drag to mark or erase pegs.</p>
-                <p><strong>Plant</strong> adds or removes a Bruh in one tap. Right-click does the same in either mode.</p>
-                <p><strong>Auto-peg</strong> marks the tiles a new Bruh rules out.</p>
-                <p>Use the <strong>arrow keys</strong> to move, X for a peg, B for a Bruh and Space for the selected mode.</p>
+                <p>Place one Bruh in each row, column and fruit patch. Keep Bruhs apart, even at the corners.</p>
+                <dl>
+                  <div><dt>Tap</dt><dd>{tapDescription} Right-click toggles a Bruh.</dd></div>
+                  <div><dt>Drag</dt><dd>Mark tiles you’ve ruled out with pegs. Drag over pegs to erase them.</dd></div>
+                  {showFruitGuide && <div><dt>Fruit</dt><dd>Select a fruit below the board to highlight its patch.</dd></div>}
+                </dl>
+                <p>Open Settings to change how taps work, turn on Auto-peg or show the fruit guide.</p>
+                <p className="orchard-keys">
+                  Use the arrow keys to move, <kbd className="kbd">X</kbd> for a peg, <kbd className="kbd">B</kbd> for a Bruh and <kbd className="kbd">Space</kbd> for the selected mode.
+                </p>
               </div>
             ) : (
               <>
-                <div className="orchard-bar-group orchard-sub">
+                <div className="orchard-stats">
                   <span>{solvedTotal} solved</span>
-                  <span>streak {currentStreakCount}</span>
-                  <span>best {bestStreakCount}</span>
+                  <span>{currentStreakCount}-day streak</span>
+                  <span>Best {bestStreakCount}</span>
                 </div>
                 {monthList.map((m) => (
                   <div key={m.name} className="orchard-month">
@@ -764,16 +824,21 @@ export default function Orchard({ inks }: Props) {
                           <button
                             key={d}
                             type="button"
-                            className="orchard-day-btn"
+                            className="btn btn-outline orchard-day-btn"
                             data-solved={Boolean(rec?.solved)}
-                            data-active={d === day}
+                            aria-current={d === day ? "date" : undefined}
                             onClick={() => {
                               setDay(d);
                               dialogRef.current?.close();
                             }}
                           >
-                            <span>#{d}</span>
-                            <small>{rec?.solved ? clock(rec.elapsedMs) : isWeekend(d) ? "8×8" : "7×7"}</small>
+                            <span>{d === today ? "Today" : `Day ${d}`}</span>
+                            <span className="orchard-day-date">{shortDate(d)}</span>
+                            <small>
+                              {rec?.solved ? (
+                                <><span className="icon-check" aria-hidden="true" /><span className="sr-only">Solved in </span>{clock(rec.elapsedMs)}</>
+                              ) : isWeekend(d) ? "8×8" : "7×7"}
+                            </small>
                           </button>
                         );
                       })}
