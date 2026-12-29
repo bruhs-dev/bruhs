@@ -34,7 +34,7 @@ ${body}
 </div>
 `;
   return `<div data-snippet class="code-block overflow-hidden p-0">
-<div class="flex items-center justify-between py-1 pr-2 pl-4">
+<div class="flex flex-wrap items-center justify-between py-1 pr-2 pl-4">
 <span class="text-label-sm text-fg-tertiary">${label}</span>
 ${button}
 </div>

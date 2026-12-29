@@ -31,7 +31,7 @@ const choices = [
     </Fragment>
 
     <Section id="every-component" note="Same classes in four live appearance islands.">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 @2xl/page:grid-cols-2">
         {
           islands.map((island) => (
             <div data-theme={island.theme} data-contrast={island.contrast} class="min-w-0 overflow-hidden rounded-lychee border border-hairline">
@@ -46,7 +46,7 @@ const choices = [
       <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
         {
           choices.map((choice) => (
-            <li class="grid gap-x-6 gap-y-1 px-5 py-3.5 md:grid-cols-[minmax(0,18rem)_minmax(8rem,1fr)] md:items-baseline">
+            <li class="grid grid-cols-1 gap-x-6 gap-y-1 px-5 py-3.5 wrap-anywhere @2xl/page:grid-cols-[minmax(0,18rem)_minmax(8rem,1fr)] md:items-baseline">
               <code class="text-code text-fg">{choice.attribute}</code>
               <span class="text-body-sm text-pretty text-fg-secondary">{choice.result}</span>
             </li>
@@ -56,7 +56,7 @@ const choices = [
     </Section>
 
     <Section id="paper-and-forced-colors">
-      <div class="grid gap-4 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 wrap-anywhere @2xl/page:grid-cols-2">
         <div class="surface-panel flex flex-col gap-2 p-5">
           <p class="flex items-center gap-2 text-label text-fg"><span class="icon-file-text text-fg-secondary"></span>Paper and print</p>
           <p class="text-body-sm text-pretty text-fg-secondary">

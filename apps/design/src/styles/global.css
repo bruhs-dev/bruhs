@@ -77,10 +77,12 @@ body:has([data-icon-guide]:is(:target, :has(:target))) :is([data-library-intro],
 }
 
 /* When enlarged controls wrap onto several rows, let them scroll away with the title. */
-[data-page-main] > div:has(> [data-library-search]) {
-  container-type: inline-size;
+@container page (width < 42rem) {
+  [data-toolbar] {
+    position: static;
+  }
 }
-@container (width < 60rem) {
+@container page (width < 60rem) {
   [data-library-search] {
     position: static;
   }

@@ -107,12 +107,12 @@ const STAND_INS = [
           <label for="type-tester">Try your own text</label>
           <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input" />
         </div>
-        <ul role="list" class="-mx-6 border-b border-hairline md:-mx-10">
+        <ul role="list" class="-mx-(--page-gutter) border-b border-hairline">
           {
             families.map((font) => {
               const key = font.name.replace("font-", "");
               return (
-                <li data-filter-row class="border-t border-hairline px-6 py-6 md:px-10">
+                <li data-filter-row class="border-t border-hairline px-(--page-gutter) py-6">
                   <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                     <p class="text-display-lg wrap-anywhere text-fg" style={`font-family: var(--font-${key}), var(--font-fallback)`}>{family(key)}</p>
                     <button

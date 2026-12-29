@@ -712,7 +712,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // The link sits on the last shade of its row: 500 where the band folds in two, 950 where it runs in one.
     const link = band("durian").match(/<a\b[^>]*\shref="#durian"[^>]*>/)[0];
     assert.match(attribute(link, "style"), /--on-fold: var\(--color-durian-950\); --on-row: var\(--color-durian-50\)/);
-    assert.match(attribute(link, "class"), /(?:^| )text-\(--on-fold\) sm:text-\(--on-row\)(?: |$)/);
+    assert.match(attribute(link, "class"), /(?:^| )text-\(--on-fold\) @2xl\/band:text-\(--on-row\)(?: |$)/);
     // The use is kept over the four darkest shades, in the scale's lightest.
     const use = band("blueberry").match(/<p\b[^>]*class="[^"]*\babsolute\b[^"]*"[^>]*>/)[0];
     assert.match(attribute(use, "style"), /^color: var\(--color-blueberry-50\)$/);
@@ -913,7 +913,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(has(band.match(/<section\b[^>]*>/)[0], "forced-color-adjust-none"), "a band loses its shades");
     // What sits under the band is words, and follows the system again.
     assert.ok(has(band.match(/<div\b[^>]*\sdata-shade-panel\b[^>]*>/)[0], "forced-color-adjust-auto"));
-    assert.ok(has(band.match(/<p\b[^>]*class="[^"]*\bsm:hidden\b[^"]*"[^>]*>/)[0], "forced-color-adjust-auto"));
+    assert.ok(has(band.match(/<p\b[^>]*class="[^"]*@2xl\/band:hidden\b[^"]*"[^>]*>/)[0], "forced-color-adjust-auto"));
     for (const [tag] of region(colors, "data-shade-template").matchAll(/<span\b[^>]*\sdata-theme="(?:dark|light)"[^>]*>/g)) assert.ok(has(tag, "forced-color-adjust-none"), "a shade's sample as text loses its color");
     const chips = [...region(html("/roles"), 'id="canvas"').matchAll(/<span\b[^>]*\sdata-theme="(?:dark|light)"[^>]*>/g)];
     assert.equal(chips.length, 2);

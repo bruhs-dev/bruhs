@@ -80,8 +80,8 @@ const drawings: Record<string, string> = {
       A <a href="https://bnle.me" class="link">personal</a>
       design system with colors named after fruit and type set in Monaspace.
       <div class="mt-6 flex flex-wrap items-center gap-3">
-        <a href="/start" class="btn btn-primary">Get started</a>
-        <button type="button" data-copy-url="/agents.md" data-needs-script class="btn btn-outline copy-button">
+        <a href="/start" class="btn btn-primary max-w-full whitespace-normal">Get started</a>
+        <button type="button" data-copy-url="/agents.md" data-needs-script class="btn btn-outline copy-button max-w-full whitespace-normal">
           <span class="copy-idle">Copy UI rules</span>
           <span class="copy-done"><span class="icon-check text-status-normal"></span>Copied</span>
         </button>
@@ -89,17 +89,17 @@ const drawings: Record<string, string> = {
           type="button"
           data-copy-text="pnpm add '@bruhs/theme@workspace:*'"
           data-needs-script
-          class="btn btn-ghost copy-button pl-2.5 text-code text-fg-secondary hover:text-fg"
+          class="btn btn-ghost copy-button max-w-full pl-2.5 text-code whitespace-normal text-fg-secondary hover:text-fg"
         >
           <span class="copy-idle"><span class="icon-terminal"></span>pnpm add @bruhs/theme</span>
           <span class="copy-done"><span class="icon-check text-status-normal"></span>Copied install</span>
         </button>
       </div>
     </Fragment>
-    <canvas slot="art" class="aspect-square w-36 shrink-0 max-md:-ml-3 md:w-56 xl:w-64" data-dither-bruh aria-hidden="true"></canvas>
+    <canvas slot="art" class="aspect-square w-36 max-w-full shrink-0 max-md:-ml-3 md:w-56 xl:w-64" data-dither-bruh aria-hidden="true"></canvas>
 
     {/* From edge to edge, as the bands of the Colors page are. Three rows of three on a phone. */}
-    <nav aria-label="Colors" data-fruit class="-mx-6 mt-10 md:-mx-10">
+    <nav aria-label="Colors" data-fruit class="-mx-(--page-gutter) mt-10">
       <ul role="list" class="grid grid-cols-3 md:grid-cols-9">
         {
           fruit.map(({ key, icon, ground, ink }) => (
@@ -115,24 +115,24 @@ const drawings: Record<string, string> = {
     </nav>
 
     {/* Live interactive studio bento: real working controls, tabs, toasts, type and art. */}
-    <div data-home-showcase class="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div data-home-showcase class="mt-10 grid grid-cols-1 gap-4 wrap-anywhere @4xl/page:grid-cols-12">
       {/* Card 1: Interactive controls with its own Dark / Light island switch */}
-      <div data-home-island class="surface-panel flex flex-col justify-between gap-6 p-6 data-theme:bg-canvas lg:col-span-7">
+      <div data-home-island class="surface-panel flex flex-col justify-between gap-6 p-6 @max-xs/page:p-3 data-theme:bg-canvas @4xl/page:col-span-7">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-label text-fg">Controls</span>
             <span class="badge tone-accent">Live</span>
           </div>
-          <div data-needs-script class="segmented min-h-8 gap-0.5 p-0.5 pointer-coarse:min-h-11" role="group" aria-label="Card appearance">
+          <div data-needs-script class="segmented min-h-8 flex-wrap gap-0.5 p-0.5 pointer-coarse:min-h-11" role="group" aria-label="Card appearance">
             <button type="button" data-home-theme="auto" aria-pressed="true" class="segmented-item px-2 py-1 text-label-sm">Page</button>
             <button type="button" data-home-theme="dark" aria-pressed="false" class="segmented-item px-2 py-1 text-label-sm">Dark</button>
             <button type="button" data-home-theme="light" aria-pressed="false" class="segmented-item px-2 py-1 text-label-sm">Light</button>
           </div>
         </div>
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 @lg/page:grid-cols-2">
           <div class="flex flex-col gap-4">
             <div class="flex flex-wrap gap-2">
-              <button type="button" data-toast="stays" class="btn btn-soft btn-sm pl-2"><span class="icon-check"></span>Save settings</button>
+              <button type="button" data-toast="stays" class="btn btn-soft btn-sm max-w-full pl-2 whitespace-normal"><span class="icon-check"></span>Save settings</button>
               <a href="/buttons" class="btn btn-outline btn-sm">Buttons</a>
             </div>
             <div class="flex flex-wrap gap-1.5">
@@ -167,7 +167,7 @@ const drawings: Record<string, string> = {
       </div>
 
       {/* Card 2: Live Tabs + Typography & Custom Icons */}
-      <div class="surface-panel flex flex-col justify-between gap-5 p-6 lg:col-span-5">
+      <div class="surface-panel flex flex-col justify-between gap-5 p-6 @max-xs/page:p-3 @4xl/page:col-span-5">
         <div class="tabs" role="tablist" aria-label="Bruhs highlights">
           <button type="button" class="tab" role="tab" id="home-tab-type" aria-controls="home-panel-type" aria-selected="true">Type</button>
           <button type="button" class="tab" role="tab" id="home-tab-icons" aria-controls="home-panel-icons" aria-selected="false" tabindex="-1">Icons</button>
@@ -185,7 +185,7 @@ const drawings: Record<string, string> = {
         </div>
 
         <div role="tabpanel" id="home-panel-icons" aria-labelledby="home-tab-icons" hidden class="flex flex-1 flex-col justify-between gap-4">
-          <div class="grid grid-cols-6 gap-2 text-fg">
+          <div class="grid grid-cols-6 gap-2 text-fg @max-xs/page:grid-cols-3">
             {["icon-bruh-happy/24", "icon-bruh-wink/24", "icon-bruh-asleep/24", "icon-persimmon/24", "icon-lychee/24", "icon-pandan/24", "icon-durian/24", "icon-blueberry/24", "icon-mangosteen/24", "icon-dragonfruit/24", "icon-rambutan/24", "icon-longan/24"].map((icon) => (
               <span class="surface-card flex aspect-square items-center justify-center rounded-grape"><span class={icon}></span></span>
             ))}
@@ -194,7 +194,7 @@ const drawings: Record<string, string> = {
         </div>
 
         <div role="tabpanel" id="home-panel-art" aria-labelledby="home-tab-art" hidden class="flex flex-1 flex-col justify-between gap-4">
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 gap-2 @max-xs/page:grid-cols-1">
             <a href="/pixel-art" class="surface-card surface-interactive flex flex-col items-center gap-2 p-3 text-center">
               <span class="forced-color-adjust-none" aria-hidden="true" set:html={pixelIcon} />
               <span class="text-label-sm text-fg">Pixel</span>
@@ -217,13 +217,13 @@ const drawings: Record<string, string> = {
     {
       (["Start", "Foundations", "Components", "Guidelines", "Brand"] as const).map((group) => (
         <Section id={group.toLowerCase()}>
-          <ul role="list" class="-mx-3 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 xl:grid-cols-3">
+          <ul role="list" class="-mx-3 grid grid-cols-1 gap-x-6 gap-y-1 @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">
             {inGroup(group).map((page) => (
               <li class="min-w-0">
                 <a href={page.path} class="group list-row h-full gap-4">
                   {/* A drawing is cut at its own edge when the text is large enough to outgrow it. */}
                   {(page.path === "/bruhs" || drawings[page.path]) && (
-                    <span data-drawing class="flex h-8 w-24 shrink-0 items-center overflow-x-clip forced-color-adjust-none" aria-hidden="true">
+                    <span data-drawing class="flex h-8 w-24 shrink-0 items-center overflow-x-clip @max-xs/page:hidden forced-color-adjust-none" aria-hidden="true">
                       {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : <Fragment set:html={drawings[page.path]} />}
                     </span>
                   )}

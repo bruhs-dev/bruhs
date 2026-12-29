@@ -42,10 +42,10 @@ const rows: Row[] = tokens.map((token) => ({
     <Toolbar slot="toolbar" filter="Filter radii" formats={["class", "variable", "value", "swift"]} />
 
     <Section id="scale">
-      <div class="-mx-6 mb-8 grid grid-cols-3 border-y border-hairline sm:grid-cols-6 md:-mx-10" aria-hidden="true">
+      <div class="-mx-(--page-gutter) mb-8 grid grid-cols-2 gap-px border-y border-hairline bg-hairline @min-[17rem]/page:grid-cols-3 @xl/page:grid-cols-6" aria-hidden="true">
         {
           tokens.map((token) => (
-            <div class="border-hairline p-2 not-last:border-r max-sm:nth-[3n]:border-r-0 max-sm:nth-[-n+3]:border-b sm:p-4">
+            <div class="bg-canvas p-2 @xl/page:p-4">
               <div class:list={["grid aspect-square place-items-center bg-accent-soft p-2 inset-ring inset-ring-accent/40 forced-colors:outline forced-colors:-outline-offset-1", token.shape]}>
                 <span class="text-label-sm text-accent-soft-text">{token.name.replace("rounded-", "")}</span>
               </div>

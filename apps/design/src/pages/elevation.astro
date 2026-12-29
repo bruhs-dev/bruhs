@@ -32,11 +32,11 @@ const flat = order("surface-card [&>p+p]:text-fg-secondary", "btn-primary");
     </Fragment>
 
     <Section id="surface-levels" note="Add surface-interactive to clickable cards so their ring strengthens on hover.">
-      <ul role="list" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul role="list" class="grid grid-cols-1 gap-4 wrap-anywhere @md/page:grid-cols-2 @2xl/page:grid-cols-3">
         {
           steps.map((step) => (
             <li class:list={["flex flex-col justify-between gap-4 p-5", step.cls]}>
-              <div class="flex items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <span class="text-label text-fg">{step.name}</span>
                 <code class="text-code-sm text-fg-secondary">{step.label}</code>
               </div>

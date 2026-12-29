@@ -383,7 +383,8 @@ describe("the Icons page, in a browser", { skip }, () => {
     const inSight = `(() => { const box = document.activeElement.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; })()`;
     // Each arrival is from another page: an address that differs only after its # loads nothing, and is the last case.
     await desk.open("/colors");
-    await desk.open("/icons#icon-magnifying-glass", { height: 600 });
+    // Keep the end of the bundled grid off screen, where scrolling would trigger the next collection.
+    await desk.open("/icons#icon-magnifying-glass", { width: 1024, height: 600 });
     assert.equal(await desk.until("document.activeElement?.id"), "icon-magnifying-glass");
     assert.deepEqual(await desk.run(fetchedTables), []);
     // From another page, to an icon the page was not built with.

@@ -23,6 +23,21 @@ describe("with larger text", { skip }, () => {
     }
   });
 
+  test("opening a shade keeps its formats and contrast samples inside the page at double text size", async () => {
+    for (const width of [320, 390, 1280]) {
+      await desk.open("/colors", { width, height: 844, touch: true });
+      await desk.run('document.documentElement.style.fontSize = "200%"');
+      await desk.click("#dragonfruit-500", { touch: true });
+      await desk.until('document.querySelector("#dragonfruit-500").getAttribute("aria-expanded") === "true"');
+      const fits = await desk.run(`(() => {
+        const page = document.querySelector("[data-page-scroll]");
+        const panel = document.querySelector("[data-shade-panel]:not([hidden])");
+        return page.scrollWidth <= page.clientWidth && panel.scrollWidth <= panel.clientWidth;
+      })()`);
+      assert.ok(fits, `at ${width}px`);
+    }
+  });
+
   test("Show and Copy stay separate when the text doubles on a phone", async () => {
     for (const path of ["/forms", "/pixel-art", "/start"]) {
       await desk.open(path, { width: 390, height: 844, touch: true });
@@ -52,13 +67,17 @@ describe("with larger text", { skip }, () => {
     }
   });
 
-  for (const [width, size] of [[1280, 200], [390, 200], [320, 150]]) {
+  for (const [width, size] of [[1280, 200], [390, 200], [320, 150], [320, 200]]) {
     test(`no page scrolls sideways at ${width}px with text at ${size}%`, async () => {
       const wide = [];
       for (const page of pages) {
         await desk.open(page.path, { width, height: 900 });
-        const [need, room] = JSON.parse(await desk.run(`document.documentElement.style.fontSize = "${size}%"; JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])`));
-        if (need > room) wide.push(`${page.path} is ${need}px wide`);
+        const overflow = await desk.run(`(() => {
+          document.documentElement.style.fontSize = "${size}%";
+          const scroller = document.querySelector("[data-page-scroll]");
+          return Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, scroller.scrollWidth - scroller.clientWidth);
+        })()`);
+        if (overflow > 0) wide.push(`${page.path} overflows by ${overflow}px`);
       }
       assert.deepEqual(wide, []);
     });
