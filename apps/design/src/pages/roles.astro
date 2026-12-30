@@ -41,7 +41,7 @@ const rowsOf = (group: string): Row[] =>
       return {
         name: role.name,
         copies: role.copies,
-        filter: [role.name, role.copies.class, role.dark, role.light, use].join(" "),
+        filter: [role.name, role.group, ...Object.values(role.copies), role.dark, role.light, use].join(" "),
         cells: [
           { text: role.dark, swatch: role.copies.variable, theme: "dark" },
           { text: role.light, swatch: role.copies.variable, theme: "light" },
@@ -53,18 +53,18 @@ const rowsOf = (group: string): Row[] =>
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      Use roles such as <code class="code-inline">bg-canvas</code> and <code class="code-inline">text-fg-secondary</code> so colors adapt to the appearance.
-    </Fragment>
-    <Toolbar slot="toolbar" filter="Filter roles" formats={["class", "variable", "swift"]} />
+    <Toolbar slot="toolbar" filter="Search roles and tones" formats={["class", "variable", "swift"]} scopes={[
+      { id: "roles", label: "Roles", count: roles.length },
+      { id: "tones", label: "Tones", count: tones.length + 1 },
+    ]} />
 
     <div data-rove>
       {
         sections.map((section) => (
-          <Section id={section.id}>
+          <Section id={section.id} compact collection={section.id === "tones" ? "tones" : "roles"}>
             {section.id === "tones" ? (
               <>
-                <p class="mb-5 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">
+                <p class="mb-3 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">
                   Four adaptive colors per fruit (<code class="code-inline">--tone-soft</code>, <code class="code-inline">--tone-soft-text</code>, <code class="code-inline">--tone-ink</code>, <code class="code-inline">--tone-ring</code>). Select a row to copy.
                 </p>
                 {/* A grid, as every group arrows move through: a row per tone, its one cell the button that copies it. */}
@@ -81,12 +81,12 @@ const rowsOf = (group: string): Row[] =>
                       data-copy={JSON.stringify(tone.copies)}
                       data-filter={`${tone.name} ${tone.fruit} ${tone.words}`.toLowerCase()}
                       class:list={[
-                        "group/copy grid min-h-10 w-full scroll-mt-32 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection pointer-coarse:min-h-11",
+                        "group/copy grid min-h-10 w-full scroll-mt-40 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection pointer-coarse:min-h-11",
                         tonesTemplate,
                       ]}
                     >
                       <span class="flex min-w-0 items-center gap-2">
-                        <span class="truncate">{tone.name}</span>
+                        <span class="wrap-anywhere">{tone.name}</span>
                         <span class="icon-check hidden text-status-normal group-data-copied/copy:block" />
                       </span>
                       {(["dark", "light"] as const).map((theme) => (
@@ -111,12 +111,12 @@ const rowsOf = (group: string): Row[] =>
                     data-copy={JSON.stringify({ class: "tone-none" })}
                     data-filter="tone-none none neutral takes a tone away"
                     class:list={[
-                      "group/copy grid min-h-10 w-full scroll-mt-32 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection pointer-coarse:min-h-11",
+                      "group/copy grid min-h-10 w-full scroll-mt-40 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection pointer-coarse:min-h-11",
                       tonesTemplate,
                     ]}
                   >
                     <span class="flex min-w-0 items-center gap-2">
-                      <span class="truncate">tone-none</span>
+                      <span class="wrap-anywhere">tone-none</span>
                       <span class="icon-check hidden text-status-normal group-data-copied/copy:block" />
                     </span>
                     {(["dark", "light"] as const).map((theme) => (

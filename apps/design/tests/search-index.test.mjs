@@ -108,9 +108,9 @@ test("has a record for every page, section, token, class and core icon", () => {
 });
 
 test("an icon record is found by its name, its class and its symbol, and copies as either", () => {
-  assert.deepEqual(of("icon").find((record) => record.n === "magnifying-glass"), { k: "icon", n: "magnifying-glass", a: ["icon-magnifying-glass", "magnifyingglass"], h: "Icons", u: "/icons#icon-magnifying-glass", c: { class: "icon-magnifying-glass", swift: "magnifyingglass" } });
+  assert.deepEqual(of("icon").find((record) => record.n === "magnifying-glass"), { k: "icon", n: "magnifying-glass", a: ["icon-magnifying-glass", "magnifyingglass", "search", "find", "lookup"], h: "Icons", u: "/icons#icon-magnifying-glass", c: { class: "icon-magnifying-glass", swift: "magnifyingglass" } });
   // By the word someone would type, by the class as it is written, and by the Mac's name for it.
-  for (const query of ["magnifying", "icon-magnifying-glass", "magnifyingglass"]) assert.equal(groupOf(search(index, query), "icon")[0]?.n, "magnifying-glass", query);
+  for (const query of ["magnifying", "icon-magnifying-glass", "magnifyingglass", "find", "search"]) assert.equal(groupOf(search(index, query), "icon")[0]?.n, "magnifying-glass", query);
   // An icon whose symbol is its own name says it once.
   assert.deepEqual(of("icon").find((record) => record.n === "key").a, ["icon-key"]);
 });

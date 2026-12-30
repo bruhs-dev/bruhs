@@ -4,6 +4,7 @@
  * template, filled from the shade.
  */
 import type { Copies, FormatId } from "@/site/formats";
+import { onPage } from "@/scripts/page";
 import { currentFormat } from "@/scripts/copy";
 
 interface ShadeFacts {
@@ -103,4 +104,30 @@ document.addEventListener("keydown", (event) => {
   if (!inBand?.querySelector('[data-shade][aria-expanded="true"]')) return;
   close()?.focus();
   event.stopPropagation();
+});
+
+// Preview opens the same inspector without sending a click to the document's copy handler.
+onPage(() => {
+  const mode = document.querySelector<HTMLButtonElement>("[data-shade-preview]");
+  if (!mode) return;
+  const hint = document.querySelector<HTMLElement>("[data-shade-hint]")!;
+  const bands = document.querySelector<HTMLElement>("[data-rove]")!;
+  mode.onclick = () => {
+    close();
+    hint.hidden = !hint.hidden;
+    mode.setAttribute("aria-pressed", String(!hint.hidden));
+    for (const shade of bands.querySelectorAll("[data-shade]")) {
+      shade.setAttribute("aria-label", (hint.hidden ? "Copy " : "Preview ") + shade.id);
+    }
+  };
+  bands.addEventListener("click", event => {
+    const shade = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-shade]") : null;
+    if (hint.hidden || !shade) return;
+    event.stopPropagation();
+    if (close() !== shade) open(shade, false);
+  });
+});
+
+document.addEventListener("bruhs:filtered", () => {
+  if (document.querySelector('[data-shade][data-dimmed][aria-expanded="true"]')) close();
 });

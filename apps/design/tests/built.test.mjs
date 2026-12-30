@@ -9,6 +9,7 @@ import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/ta
 import { colorHtml } from "../src/site/color-html.ts";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
 import { highlight } from "../src/site/highlight.ts";
+import { iconRecord } from "../src/site/icon-search.ts";
 import { FACE_ICONS, FRUIT_ICONS } from "../src/site/icons.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 import { PUBLISHED, unpublished } from "../src/site/published.ts";
@@ -725,10 +726,13 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(shade("lychee", 500), /style="[^"]*color: black/);
     assert.match(shade("lychee", 900), /style="[^"]*color: var\(--color-lychee-50\)/);
     assert.doesNotMatch(shade("lychee", 500), /opacity-/);
-    // The link sits on the last shade of its row: 500 where the band folds in two, 950 where it runs in one.
+    // The link uses the note’s ink under a folded band and the lightest ink over 950 in a single row.
     const link = band("durian").match(/<a\b[^>]*\shref="#durian"[^>]*>/)[0];
-    assert.match(attribute(link, "style"), /--on-fold: var\(--color-durian-950\); --on-row: var\(--color-durian-50\)/);
-    assert.match(attribute(link, "class"), /(?:^| )text-\(--on-fold\) @2xl\/band:text-\(--on-row\)(?: |$)/);
+    assert.match(attribute(link, "style"), /--on-row: var\(--color-durian-50\)/);
+    const linkClasses = attribute(link, "class").split(" ");
+    for (const name of ["text-fg-secondary", "forced-color-adjust-auto", "@2xl/band:text-(--on-row)", "@2xl/band:forced-color-adjust-none"]) {
+      assert.ok(linkClasses.includes(name), name);
+    }
     // The use is kept over the four darkest shades, in the scale's lightest.
     const use = band("blueberry").match(/<p\b[^>]*class="[^"]*\babsolute\b[^"]*"[^>]*>/)[0];
     assert.match(attribute(use, "style"), /^color: var\(--color-blueberry-50\)$/);
@@ -934,7 +938,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const chips = [...region(html("/roles"), 'id="canvas"').matchAll(/<span\b[^>]*\sdata-theme="(?:dark|light)"[^>]*>/g)];
     assert.equal(chips.length, 2);
     for (const [tag] of chips) assert.ok(has(tag, "forced-color-adjust-none"), "a role's swatch loses its color");
-    const shapes = [...region(html("/radius"), 'aria-labelledby="scale-name"').matchAll(/<div\b[^>]*class="[^"]*\baspect-square\b[^"]*"[^>]*>/g)];
+    const shapes = [...region(html("/radius"), 'aria-labelledby="scale-name"').matchAll(/<span\b[^>]*class="[^"]*\baspect-square\b[^"]*"[^>]*>/g)];
     assert.equal(shapes.length, 6);
     for (const [tag] of shapes) assert.ok(has(tag, "forced-colors:outline"), "a corner's shape has nothing to show it");
     const bars = [...html("/spacing").matchAll(/<span\b[^>]*class="[^"]*\bbg-accent-soft\b[^"]*"[^>]*style="width: \d+px"[^>]*>/g)];
@@ -1499,11 +1503,13 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   const library = () => region(main(), "data-icon-library");
   const coreTiles = () => tilesIn(library()).filter((tile) => attribute(openOf(tile), "data-symbol"));
-  test("uses the full column for a continuous grid, with a linked usage guide", () => {
+  test("uses one keyboard grid across categories, with a preview and a linked usage guide", () => {
     assert.doesNotMatch(page(), /<aside\b|data-contents-inline/);
     assert.match(main(), /href="#usage"/);
+    assert.equal([...library().matchAll(/\sdata-icon-category(?=[\s=>])/g)].length, 11);
+    assert.match(library(), /<h2[^>]*>Common actions<\/h2>/);
     assert.equal([...library().matchAll(/\sdata-rove(?=[\s=>])/g)].length, 1);
-    assert.deepEqual([...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]), ["writing-one", "emoji", "rules"]);
+    assert.deepEqual([...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]), ["preview-name", "writing-one", "emoji", "rules"]);
     assert.deepEqual([...main().matchAll(/data-filter-scope="([^"]+)"/g)].map((match) => match[1]), ["all", "core", "brand"]);
   });
 
@@ -1517,7 +1523,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
       // No library has it, the Mac's among them: it copies as its class and its markup, and is found by its name.
       assert.equal(attribute(open, "data-symbol"), undefined);
       assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}/24`, html: `<span class="icon-${name}/24"></span>` });
-      assert.equal(attribute(open, "data-filter"), name);
+      assert.equal(attribute(open, "data-filter"), `${name} icon-${name}`);
       const drawn = tile.match(/<span\b[^>]*\sdata-draw="24"[^>]*>/)?.[0];
       assert.ok(drawn, `${name} is not drawn`);
       assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name, 24)))}`);
@@ -1564,7 +1570,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   test("lists the 131 core icons, each drawn, named, and with its SF Symbol", () => {
     const tiles = coreTiles();
-    assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")), Object.keys(tables.core));
+    assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")).sort(), Object.keys(tables.core).sort());
     for (const tile of tiles) {
       const open = openOf(tile);
       const name = attribute(open, "data-icon");
@@ -1573,7 +1579,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
       // What it copies before the page's script has looked at its drawing: its class, its markup and its symbol.
       assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}/24`, html: `<span class="icon-${name}/24"></span>`, swift: tables.core[name] });
       // A filter finds it by its name and by the Mac's name for it.
-      assert.equal(attribute(open, "data-filter"), `${name} ${tables.core[name]}`.toLowerCase());
+      assert.deepEqual(attribute(open, "data-filter").split(" "), [name, ...iconRecord(name, tables.core[name]).a]);
       // Drawn in the page itself, at 24, with no script and no class of its own in the site's CSS.
       const drawn = tile.match(/<span\b[^>]*\sdata-draw="24"[^>]*>/)?.[0];
       assert.ok(drawn, `${name} is not drawn`);

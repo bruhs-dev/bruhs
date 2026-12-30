@@ -2,6 +2,7 @@
 /**
  * One icon on the Icons page: a button that copies it in the chosen format.
  */
+import { iconRecord } from "@/site/icon-search";
 import { iconCopies } from "@/site/icons";
 
 interface Props {
@@ -24,12 +25,11 @@ const { name, symbol, drawing, group, noFill = false } = Astro.props;
   id={`icon-${name}`}
   data-icon={name}
   data-scope={group}
-  data-group={group}
   data-no-fill={noFill ? "" : undefined}
   data-symbol={symbol}
   data-copy={JSON.stringify(iconCopies(name, 24, undefined, symbol))}
-  data-filter={`${name} ${symbol ?? ""}`.trim().toLowerCase()}
-  class="group/copy relative flex min-h-23 scroll-mt-40 flex-col items-center gap-2 rounded-grape px-1 py-3 text-center transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection"
+  data-filter={[name, ...(iconRecord(name, symbol).a ?? [])].join(" ")}
+  class="group/copy relative flex min-h-20 scroll-mt-40 flex-col items-center gap-2 rounded-grape px-1 py-2 text-center transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection"
 >
   {/* A box as large as the largest size, so a tile keeps its shape when the size changes. */}
   <span class="grid size-6 shrink-0 place-items-center text-fg">

@@ -5,7 +5,7 @@ import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
 const steps = [
-  { name: "Canvas", cls: "rounded-lychee bg-canvas inset-ring inset-ring-hairline", label: "body", note: "The page background, set by the theme." },
+  { name: "Canvas", cls: "rounded-lychee bg-canvas inset-ring inset-ring-hairline", label: "bg-canvas", note: "The page background, set by the theme." },
   { name: "Panel", cls: "surface-panel", label: "surface-panel", note: "Containers for navigation and supporting content." },
   { name: "Card", cls: "surface-card", label: "surface-card", note: "Separate or interactive content above the panel tone." },
   { name: "Floating", cls: "surface-floating", label: "surface-floating", note: "Menus and popovers above the card tone." },
@@ -26,25 +26,25 @@ const flat = order("surface-card [&>p+p]:text-fg-secondary", "btn-primary");
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      Show depth with background tones and inset rings.
-      Choose a <code class="code-inline">surface-*</code> class to set both together.
-    </Fragment>
-
-    <Section id="surface-levels" note="Add surface-interactive to clickable cards so their ring strengthens on hover.">
-      <ul role="list" class="grid grid-cols-1 gap-4 wrap-anywhere @md/page:grid-cols-2 @2xl/page:grid-cols-3">
+    <Section id="surface-levels" compact note="Select a class to copy its background and inset ring.">
+      <ul role="list" class="grid grid-cols-1 gap-2 wrap-anywhere @md/page:grid-cols-2 @4xl/page:grid-cols-3">
         {
           steps.map((step) => (
-            <li class:list={["flex flex-col justify-between gap-4 p-5", step.cls]}>
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <li class:list={["flex flex-col gap-1 px-4 py-3", step.cls]}>
+              <div class="flex flex-wrap items-center justify-between gap-x-2">
                 <span class="text-label text-fg">{step.name}</span>
-                <code class="text-code-sm text-fg-secondary">{step.label}</code>
+                <button type="button" data-copy-text={step.label} aria-label={`Copy ${step.label}`} class="group/copy -mx-2 flex min-h-8 items-center gap-1.5 rounded-grape px-2 text-code-sm text-fg-secondary hover:bg-fill-hover hover:text-fg pointer-coarse:min-h-11">
+                  {step.label}
+                  <span class="icon-copy group-data-copied/copy:hidden"></span>
+                  <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
+                </button>
               </div>
               <p class="text-body-sm text-fg-secondary">{step.note}</p>
             </li>
           ))
         }
       </ul>
+      <p class="mt-3 text-body-sm text-fg-secondary">Add <code class="code-inline">surface-interactive</code> to a clickable card to strengthen its ring on hover.</p>
     </Section>
 
     <Section id="flat-color" note="Flat fills only. Flagged by the glow lint rule.">

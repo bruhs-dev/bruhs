@@ -57,7 +57,7 @@ const { labelledby, columns, rows, template } = Astro.props;
         ]}
       >
         <span class="flex min-w-0 items-center gap-2">
-          <span class="truncate">{row.name}</span>
+          <span class="wrap-anywhere">{row.name}</span>
           <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
         </span>
         {row.cells.map((cell, at) => (

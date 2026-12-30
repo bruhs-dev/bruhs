@@ -10,9 +10,12 @@ interface Props {
   id: string;
   /** Optional short 1-line summary under the heading. */
   note?: string;
+  compact?: boolean;
+  /** Several sections may belong to one filter, as on Roles. */
+  collection?: string;
 }
 
-const { id, note } = Astro.props;
+const { id, note, compact, collection = id } = Astro.props;
 const page = pageAt(Astro.url.pathname);
 const sections = outline(page);
 const top = sections.find((section) => section.id === id);
@@ -22,8 +25,8 @@ const Heading = top ? "h2" : "h3";
 ---
 
 {/* Named by the heading's words alone, in a span of their own: the heading's link would add "Link to" to the name. */}
-<section aria-labelledby={`${id}-name`} class={top ? "mt-12 first:mt-8 md:mt-14" : "mt-8"}>
-  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-7 items-center gap-x-2 wrap-anywhere text-fg", top ? (note ? "mb-2 text-h2" : "mb-5 text-h2") : (note ? "mb-1.5 text-h3" : "mb-3 text-h3")]}>
+<section aria-labelledby={`${id}-name`} data-collection={compact ? collection : undefined} class={compact ? "mt-4" : top ? "mt-12 first:mt-8 md:mt-14" : "mt-8"}>
+  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-7 items-center gap-x-2 wrap-anywhere text-fg", Astro.slots.has("action") && "flex-wrap", compact ? "mb-2 text-label-lg" : top ? (note ? "mb-2 text-h2" : "mb-5 text-h2") : (note ? "mb-1.5 text-h3" : "mb-3 text-h3")]}>
     <span id={`${id}-name`}>{entry.title}</span>
     <a
       href={`#${id}`}
@@ -32,7 +35,8 @@ const Heading = top ? "h2" : "h3";
     >
       <span class="icon-link-simple"></span>
     </a>
+    <slot name="action" />
   </Heading>
-  {note && <p class="mb-5 max-w-[65ch] wrap-anywhere text-body-sm text-pretty text-fg-secondary">{note}</p>}
+  {note && <p class:list={["max-w-[65ch] wrap-anywhere text-body-sm text-pretty text-fg-secondary", compact ? "mb-3" : "mb-5"]}>{note}</p>}
   <slot />
 </section>

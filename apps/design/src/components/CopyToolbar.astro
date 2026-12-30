@@ -1,0 +1,46 @@
+---
+/**
+ * Search a library and choose a copy format. The choice of format
+ * is the browser's, kept across pages. A page offers only the formats its tokens have, and may put a control of its
+ * own between the two.
+ */
+import { FORMAT_LABELS, type FormatId } from "@/site/formats";
+
+interface Props {
+  /** The filter's placeholder, such as "Filter colors". */
+  filter: string;
+  formats: readonly FormatId[];
+  /** A page's own name for a format: a page of colors calls Value "OKLCH". */
+  labels?: Partial<Record<FormatId, string>>;
+  /** A single collection can put search and the format selector on one line. */
+  inline?: boolean;
+}
+
+const { filter, formats, labels = {}, inline = false } = Astro.props;
+---
+
+<div data-toolbar data-library-search data-formats={formats.join(" ")} class="flex flex-wrap items-center gap-3 bg-canvas sm:mt-3 lg:sticky lg:top-0 lg:z-sticky lg:-mx-(--page-gutter) lg:border-b lg:border-hairline lg:px-(--page-gutter) lg:py-3">
+  <div class:list={["flex w-full min-w-0 flex-wrap items-center gap-2", inline && "flex-1 basis-60"]}>
+    <div data-needs-script class="input-group min-h-11 min-w-0 w-full flex-1 basis-36 pr-1.5">
+      <span class="icon-magnifying-glass/20 text-fg-tertiary" aria-hidden="true"></span>
+      <input type="search" data-filter-input placeholder={filter} aria-label={filter} autocomplete="off" spellcheck="false" />
+      <span data-filter-count aria-live="polite" class="shrink-0 text-label-sm tabular-nums text-fg-tertiary max-sm:sr-only"></span>
+      <kbd class="kbd pointer-events-none hidden shrink-0 lg:pointer-fine:inline-flex" aria-hidden="true">/</kbd>
+    </div>
+    <slot name="search-action" />
+  </div>
+  <slot />
+  {/* One format is no choice: the control stays out, and the page copies as that format. */}
+  <div data-needs-script class:list={["hidden min-w-0 flex-wrap items-center gap-x-3 gap-y-2", formats.length > 1 && "lg:flex"]}>
+    <span id="copy-as" class="text-label text-fg-secondary">Copy as</span>
+    <div class="segmented min-h-8 pointer-coarse:min-h-11 max-w-full flex-wrap gap-0.5 p-0.5 pointer-coarse:gap-y-2" role="group" aria-labelledby="copy-as">
+      {
+        formats.map((format, index) => (
+          <button type="button" data-set-format={format} aria-pressed={index === 0 ? "true" : "false"} class="segmented-item justify-center px-2.5 py-1 text-button-sm">
+            {labels[format] ?? FORMAT_LABELS[format]}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</div>

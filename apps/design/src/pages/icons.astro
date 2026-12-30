@@ -1,13 +1,14 @@
 ---
 import { dataUrl, drawingOf, fillNamesOf, svgOf } from "@bruhs/theme/icons/table.mjs";
 import Demo from "@/components/Demo.astro";
+import IconPreview from "@/components/IconPreview.astro";
 import IconTile from "@/components/IconTile.astro";
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
-import Toolbar from "@/components/Toolbar.astro";
+import CopyToolbar from "@/components/CopyToolbar.astro";
 import Shell from "@/layouts/Shell.astro";
-import { own, symbols } from "@/site/icon-data";
+import { categories, own, symbols } from "@/site/icon-data";
 import { coreWords, FACE_ICONS, FRUIT_ICONS, ICON_SIZES } from "@/site/icons";
 
 const count = (value: number): string => value.toLocaleString("en-US");
@@ -72,10 +73,15 @@ const drawn = (name: string): string => {
   if (!drawing) throw new Error(`The icon ${name} has no drawing in the theme's table.`);
   return dataUrl(svgOf(drawing));
 };
-const core = Object.entries(symbols).map(([name, symbol]) => ({ name, symbol, drawing: drawn(name), noFill: !fillSet.has(name) }));
-const faces = FACE_ICONS.map((name) => ({ name, drawing: drawn(name) }));
-const fruits = FRUIT_ICONS.map((name) => ({ name, drawing: drawn(name) }));
+const core = Object.keys(symbols);
+const faces = FACE_ICONS;
+const fruits = FRUIT_ICONS;
 const total = core.length + faces.length + fruits.length;
+const groups = [
+  ...categories.map(([label, names]) => ({ label, names: names.split(" "), scope: "core" as const })),
+  { label: "Bruh faces", names: faces, scope: "brand" as const },
+  { label: "Palette fruits", names: fruits, scope: "brand" as const },
+];
 const collections = [
   ["all", "All", total],
   ["core", "Core", core.length],
@@ -86,27 +92,29 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      <span data-library-intro class="inline-flex flex-wrap items-center gap-x-4 text-body-sm text-fg-secondary">Select an icon to copy. <a class="link inline-flex items-center gap-1 pointer-coarse:min-h-11" href="#usage">How to use <span class="icon-arrow-right"></span></a></span>
-    </Fragment>
-    <Toolbar slot="toolbar" filter={`Search ${count(total)} icons`} formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }} search>
-      <div class="tabs min-w-0 max-w-full gap-2 sm:gap-5" role="group" aria-label="Collection" data-needs-script>
+    <a slot="title-action" data-library-intro class="link hidden items-center gap-1 text-body-sm sm:inline-flex pointer-coarse:min-h-11" href="#usage">How to use <span class="icon-arrow-right"></span></a>
+    <CopyToolbar slot="toolbar" filter={`Search ${count(total)} icons`} formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }}>
+      <button slot="search-action" type="button" data-needs-script data-preview-mode aria-pressed="false" title="Preview icons before copying" class="btn btn-outline min-h-11 gap-2 pl-2.5 pr-3 max-[23rem]:px-3.5 aria-pressed:bg-selection aria-pressed:text-accent">
+        <span class="icon-eye"></span><span class="max-[23rem]:sr-only">Preview</span>
+      </button>
+      <div class="tabs min-w-0 max-w-full gap-2 @max-[10rem]/page:gap-1 sm:gap-5" role="group" aria-label="Collection" data-needs-script>
         {collections.map(([id, label, size]) => (
-          <button type="button" class="tab min-w-11 justify-center pointer-coarse:min-h-11" data-filter-scope={id} aria-current={id === "all" ? "true" : "false"}>
+          <button type="button" class="tab min-w-11 @max-[10rem]/page:min-w-[44px] justify-center pointer-coarse:min-h-11" data-filter-scope={id} aria-current={id === "all" ? "true" : "false"}>
             {label}<span class="hidden text-label-sm tabular-nums text-fg-tertiary sm:inline" aria-hidden="true">{count(size)}</span>
           </button>
         ))}
       </div>
-      <div data-icon-sizes data-needs-script class="flex flex-wrap items-center gap-3 min-[23rem]:ml-auto">
+      <a class="link ml-auto inline-flex min-h-11 items-center gap-1 text-body-sm sm:hidden" href="#usage">Guide <span class="icon-arrow-right"></span></a>
+      <div data-icon-sizes data-needs-script class="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between sm:ml-auto sm:gap-3">
         <div class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-label="Style">
-          <button type="button" data-set-icon-style="outline" aria-pressed="true" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Outline</button>
-          <button type="button" data-set-icon-style="fill" aria-pressed="false" class="segmented-item justify-center px-2.5 py-1 text-button-sm">Fill<span class="hidden text-label-sm tabular-nums text-fg-tertiary sm:inline" aria-hidden="true">{fillSet.size}</span></button>
+          <button type="button" data-set-icon-style="outline" aria-pressed="true" class="segmented-item justify-center px-1.5 sm:px-2.5 py-1 text-button-sm">Outline</button>
+          <button type="button" data-set-icon-style="fill" aria-pressed="false" class="segmented-item justify-center px-1.5 sm:px-2.5 py-1 text-button-sm">Fill<span class="hidden text-label-sm tabular-nums text-fg-tertiary sm:inline" aria-hidden="true">{fillSet.size}</span></button>
         </div>
-        <span id="icon-size" class="text-label text-fg-secondary min-[23rem]:max-sm:sr-only">Size</span>
+        <span id="icon-size" class="text-label text-fg-secondary max-sm:sr-only">Size</span>
         <div class="segmented min-h-8 pointer-coarse:min-h-11 gap-0.5 p-0.5" role="group" aria-labelledby="icon-size">
           {
             ICON_SIZES.map((size) => (
-              <button type="button" data-set-icon-size={size} aria-pressed={size === 24 ? "true" : "false"} class="segmented-item justify-center px-2.5 py-1 text-button-sm tabular-nums">
+              <button type="button" data-set-icon-size={size} aria-pressed={size === 24 ? "true" : "false"} class="segmented-item justify-center px-1.5 sm:px-2.5 py-1 text-button-sm tabular-nums @max-[10rem]/page:min-w-[44px]">
                 {size}
               </button>
             ))
@@ -114,15 +122,25 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,6.5rem),1fr
         </div>
         <span data-icon-size-failed hidden role="alert" class="text-label-sm text-status-critical">That size did not load</span>
       </div>
-    </Toolbar>
+    </CopyToolbar>
 
-    <div id="library" data-icon-library class="mt-5 scroll-mt-40">
-      <div data-rove class={grid}>
-        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} group="core" noFill={icon.noFill} />)}
-        {[...faces, ...fruits].map((icon) => <IconTile name={icon.name} drawing={icon.drawing} group="brand" noFill />)}
+    <div id="library" data-icon-library class="mt-3 scroll-mt-64 lg:scroll-mt-40">
+      <p data-preview-hint hidden class="mb-3 text-body-sm text-fg-secondary">Select an icon to preview it. Turn off Preview to copy in one click.</p>
+      <p data-similar hidden role="status" class="mb-3 text-label text-fg-secondary">Similar icons</p>
+      <div data-rove>
+        <div data-icon-results hidden class={grid}></div>
+        {groups.map(({ label, names, scope }) => (
+          <div data-icon-category class="mb-4">
+            <h2 class="mb-2 flex items-center gap-3 text-label text-fg-secondary after:h-px after:flex-1 after:bg-hairline">{label}</h2>
+            <div data-category-grid class={grid}>
+              {names.map((name) => <IconTile name={name} symbol={symbols[name]} drawing={drawn(name)} group={scope} noFill={!fillSet.has(name)} />)}
+            </div>
+          </div>
+        ))}
       </div>
+      <IconPreview />
       <p data-icons-empty role="status" class="py-8 text-center text-body-sm text-fg-secondary">No matching icons. Try another name or collection.</p>
-      <p class="mt-8 text-body-sm text-pretty text-fg-secondary">
+      <p class="mt-8 text-body-sm text-pretty text-fg-secondary" data-icon-credit>
         {total} Bruhs icons ({core.length} core UI icons with {fillSet.size} matched fill cuts, {faces.length} Bruh faces and {fruits.length} palette fruits), drawn in-house on a 1.5px pixel grid.
       </p>
     </div>

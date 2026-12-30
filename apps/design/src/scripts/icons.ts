@@ -5,7 +5,8 @@
  * A tile copies what it shows. Its class and markup come from its name, size and cut, and its SVG and path data are
  * read back from the drawing on the screen, so the four can't disagree.
  */
-import { applyFilter } from "@/scripts/filter";
+import { iconFilter } from "@/scripts/icon-filter";
+import { setupPreview } from "@/scripts/icon-preview";
 import { coreDrawings, drawOn } from "@/scripts/icon-drawings";
 import { onPage } from "@/scripts/page";
 import { ICON_SIZE_KEY, remember, remembered } from "@/site/appearance";
@@ -24,6 +25,7 @@ function readSize(stored: unknown): IconSize {
   return ICON_SIZES.find((size) => String(size) === String(stored)) ?? 24;
 }
 
+let filter: (() => void) | undefined;
 /** The size and cut the page is asked to draw at. Storage remembers size across visits. */
 let chosen: IconSize | undefined;
 let chosenFill = false;
@@ -55,8 +57,7 @@ function pressStyle(fill: boolean): void {
   for (const button of document.querySelectorAll<HTMLElement>("[data-set-icon-style]")) button.setAttribute("aria-pressed", String(button.dataset.setIconStyle === (fill ? "fill" : "outline")));
 }
 
-const drawnSize = (): IconSize => readSize(document.querySelector<HTMLElement>("[data-icon-library] [data-draw]")?.dataset.draw);
-const drawnFill = (): boolean => Boolean(document.querySelector<HTMLElement>("[data-icon-library] [data-draw]")?.hasAttribute("data-draw-fill"));
+const visibleDrawing = () => document.querySelector<HTMLElement>("[data-icon-library] [data-icon]:not([hidden]) [data-draw]");
 
 /**
  * Draws every tile on the page at a size and cut, and updates the controls.
@@ -89,8 +90,8 @@ async function show(size: IconSize, fill: boolean): Promise<boolean> {
 }
 
 async function choose(size: IconSize, keepSize: boolean, fill = chosenFill): Promise<void> {
-  const beforeSize = drawnSize();
-  const beforeFill = drawnFill();
+  const beforeSize = readSize(visibleDrawing()?.dataset.draw ?? chosenSize());
+  const beforeFill = chosenFill;
   const failed = document.querySelector<HTMLElement>("[data-icon-size-failed]");
   chosen = size;
   chosenFill = fill;
@@ -105,8 +106,7 @@ async function choose(size: IconSize, keepSize: boolean, fill = chosenFill): Pro
     return;
   }
   if (keepSize) remember(storage(), ICON_SIZE_KEY, size === 24 ? null : String(size));
-  const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
-  applyFilter(field?.value ?? "");
+  filter?.();
 }
 
 /** Arriving at an icon's address focuses it cleanly. */
@@ -154,6 +154,7 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("input", (event) => {
   if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-library-search] [data-filter-input]")) return;
+  filter?.();
   const library = document.querySelector<HTMLElement>("[data-icon-library]");
   const toolbar = event.target.closest<HTMLElement>("[data-toolbar]");
   if (library && toolbar && library.getBoundingClientRect().top < toolbar.getBoundingClientRect().bottom) {
@@ -161,19 +162,24 @@ document.addEventListener("input", (event) => {
   }
 });
 
-window.addEventListener("hashchange", () => {
+window.addEventListener("hashchange", async () => {
   if (!document.querySelector("[data-icon-library]")) return;
   if (location.hash.startsWith("#icon-")) {
     const field = document.querySelector<HTMLInputElement>("[data-filter-input]");
     if (field) field.value = "";
     document.querySelector<HTMLButtonElement>('[data-filter-scope="all"]')?.click();
+    // A link from the palette may lead to an outline-only icon while Fill is selected.
+    if (chosenFill && document.querySelector("[data-icon]:target[data-no-fill]")) await choose(chosenSize(), false, false);
   }
   land();
   document.dispatchEvent(new CustomEvent("bruhs:filtered"));
 });
 
 onPage(() => {
-  if (!document.querySelector("[data-icon-library]")) return;
+  const library = document.querySelector<HTMLElement>("[data-icon-library]");
+  filter = library ? iconFilter(library) : undefined;
+  if (!library) return;
+  setupPreview(library);
   chosen = undefined;
   chosenFill = false;
   void choose(chosenSize(), false, false);

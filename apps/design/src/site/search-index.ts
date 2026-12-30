@@ -6,6 +6,7 @@ import { CLASS_PAGES, UTILITY_PAGES } from "./classes.ts";
 import type { Copies } from "./formats.ts";
 import { type GuideBlock, outlineOf } from "./guide.ts";
 import { fuzzyMatcher } from "./fuzzy.ts";
+import { iconRecord } from "./icon-search.ts";
 import { score } from "./match.ts";
 import type { Scope } from "./search-scopes.ts";
 import type { PageEntry } from "./pages.ts";
@@ -168,10 +169,7 @@ export function buildIndex(input: {
   // the color or the mascot first, so the icon of the same name follows its section.
   const sections = new Set(input.pages.filter((page) => page.kind !== "home").flatMap((page) => outlineOf(page, input.blocks, input.changelog).flatMap((entry) => [entry, ...(entry.children ?? [])].map((section) => section.title.toLowerCase()))));
   for (const { name, symbol } of input.icons) {
-    // Found by its name, by its class as it is written, and by the Mac's name for it. The rest of Phosphor is found on
-    // the Icons page, with its own filter: 1,512 records would not travel to every visitor.
-    const written = `icon-${name}`;
-    records.push({ k: "icon", n: name, a: symbol && symbol !== name ? [written, symbol] : [written], h: named("/icons"), u: `/icons#${written}`, c: symbol ? { class: written, swift: symbol } : { class: written }, ...(sections.has(name) ? { s: 1 as const } : {}) });
+    records.push({ ...iconRecord(name, symbol), ...(sections.has(name) ? { s: 1 as const } : {}) });
   }
   for (const page of input.pages) {
     // Overview's sections are the sidebar's groups: nothing a search should land on.

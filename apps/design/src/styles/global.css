@@ -83,14 +83,18 @@ body:has([data-icon-guide]:is(:target, :has(:target))) :is([data-library-intro],
   }
 }
 @container page (width < 60rem) {
-  [data-library-search] {
+  [data-library-search]:has([data-filter-scope]) {
     position: static;
   }
 }
 
-/* A shade the filter left out: still part of its scale, but out of the way. */
-[data-dimmed] {
-  opacity: 0.2;
+/* Keep the ink legible across a filtered band. Mark the matching steps even on neutral scales. */
+[data-dimmed]:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  filter: grayscale(1);
+}
+[data-band]:has([data-dimmed]) [data-shade]:not([data-dimmed]) > :first-child {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
 }
 
 /*
@@ -101,7 +105,11 @@ body:has([data-icon-guide]:is(:target, :has(:target))) :is([data-library-intro],
   body:has([data-toolbar]) [data-heading] {
     scroll-margin-top: --spacing(19);
   }
-
+  @container page (width >= 42rem) {
+    body:has([data-token-scope]) :is([data-heading], [data-rove] [data-copy]) {
+      scroll-margin-top: --spacing(36);
+    }
+  }
 }
 
 /*

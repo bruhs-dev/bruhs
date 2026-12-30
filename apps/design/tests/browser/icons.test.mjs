@@ -65,7 +65,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     })()`);
     for (const width of [1280, 390]) {
       await open({ width, height: 800 });
-      assert.ok(await inView("icon-archive"), `first row at ${width}px`);
+      assert.ok(await inView("icon-magnifying-glass"), `first row at ${width}px`);
       await type("wrench");
       assert.ok(await inView("icon-wrench"), `search result at ${width}px`);
       await desk.key("ArrowDown");
@@ -128,7 +128,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await label(), "copy");
   });
 
-  test("filtering is instant with zero network requests and shows accurate match counts", async () => {
+  test("filtering reuses the bundled icon metadata and shows accurate match counts", async () => {
     await open();
     await type("arrow");
     assert.deepEqual(await desk.run(fetchedTables), []);
@@ -136,6 +136,56 @@ describe("the Icons page, in a browser", { skip }, () => {
     const coreArrows = Object.keys(core).filter((name) => name.includes("arrow") || core[name].includes("arrow"));
     assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 147`);
     assert.deepEqual([...names].sort(), [...coreArrows].sort());
+  });
+
+  test("search ranks actions and misspellings, then restores the original categories", async () => {
+    await open();
+    const order = await desk.run(`${shown}.map(tile => tile.id)`);
+    for (const [term, first] of [["home", "house"], ["settings", "gear"], ["search", "magnifying-glass"], ["edit", "pencil"], ["delete", "trash"], ["save", "floppy-disk"], ["icon-copy", "copy"], ["setitngs", "gear"]]) {
+      await type(term);
+      await desk.until(`${shown}[0]?.dataset.icon === "${first}"`);
+      assert.equal(await desk.run('document.querySelector("[data-similar]").checkVisibility()'), term === "setitngs");
+      assert.equal(await desk.run('document.querySelectorAll("[data-icon-category]:not([hidden])").length'), 0);
+      await desk.key("Escape");
+    }
+    assert.deepEqual(await desk.run(`${shown}.map(tile => tile.id)`), order);
+    assert.deepEqual(await desk.run(fetchedTables), []);
+    assert.equal(await desk.run('performance.getEntriesByType("resource").some(entry => entry.name.endsWith("/search.json"))'), false);
+  });
+
+  test("Preview compares optical sizes and fill cuts without changing quick copy", async () => {
+    await open();
+    await desk.click("[data-preview-mode]");
+    await type("heart");
+    await desk.key("ArrowDown");
+    await desk.key("Enter");
+    await desk.until('document.querySelector("[data-icon-preview]").open && !document.querySelector("[data-preview-options]").hidden');
+    assert.deepEqual(await desk.run("window.__copied"), []);
+    assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-preview-size] [data-draw]')].map(el => el.offsetWidth)`), [16, 20, 24]);
+    await desk.click('[data-preview-style="fill"]');
+    await desk.click('[data-preview-size="16"]');
+    for (const [format, expected] of [["class", "icon-heart-fill"], ["svg", svgOf("heart", 16, true)], ["swift", "heart"]]) {
+      await desk.click(`[data-preview-row="${format}"] button`);
+      assert.equal(await desk.run("window.__copied.at(-1)"), expected);
+    }
+    assert.equal(await desk.run('document.querySelector("[data-preview-feedback]").textContent'), "Copied");
+    await desk.key("Escape");
+    assert.equal(await desk.run("document.activeElement.id"), "icon-heart");
+    await desk.click("[data-preview-mode]");
+    await desk.click("#icon-heart");
+    assert.equal(await desk.run("window.__copied.at(-1)"), "icon-heart/24");
+  });
+
+  test("a failed preview keeps its drawing and lets the user close it and copy", async () => {
+    await open({ block: ["*/icons/core.json"] });
+    await desk.click("[data-preview-mode]");
+    await desk.click("#icon-house");
+    await desk.until('document.querySelector("[data-preview-status]").textContent.includes("try again")');
+    assert.equal(await desk.run('document.querySelector("[data-preview-options]").hidden'), true);
+    await desk.key("Escape");
+    await desk.click("[data-preview-mode]");
+    await desk.click("#icon-house");
+    assert.equal(await desk.run("window.__copied.at(-1)"), "icon-house/24");
   });
 
   test("a tile copies its class, and what else it copies is the drawing on the screen", async () => {
@@ -235,7 +285,7 @@ describe("the Icons page, in a browser", { skip }, () => {
   test("the filter finds the faces by the Bruh's name, and a fruit by its own", async () => {
     await open();
     await type("bruh");
-    assert.deepEqual(await desk.run(`${shown}.map((tile) => tile.dataset.icon)`), ["bruh", "bruh-happy", "bruh-sad", "bruh-surprised", "bruh-wink", "bruh-asleep", "bruh-dead"]);
+    assert.deepEqual(await desk.run(`${shown}.map((tile) => tile.dataset.icon)`), ["bruh", "bruh-sad", "bruh-dead", "bruh-wink", "bruh-happy", "bruh-asleep", "bruh-surprised"]);
     await desk.run(`(() => { const field = document.querySelector('[data-filter-input]'); field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await type("mangosteen");
     await desk.until(`${shown}.length === 1`);
@@ -284,16 +334,16 @@ describe("the Icons page, in a browser", { skip }, () => {
 
   test("arrows move through the grid, and Enter copies", async () => {
     await open();
-    await desk.run(`document.getElementById('icon-archive').focus()`);
+    await desk.run(`document.getElementById('icon-magnifying-glass').focus()`);
     await desk.key("ArrowRight");
-    assert.equal(await desk.run("document.activeElement.id"), "icon-arrow-down");
+    assert.equal(await desk.run("document.activeElement.id"), "icon-house");
     await desk.key("ArrowDown");
-    const below = await desk.run(`(() => { const from = document.getElementById('icon-arrow-down').getBoundingClientRect(); const to = document.activeElement.getBoundingClientRect(); return [document.activeElement.dataset.icon !== 'arrow-down', Math.abs(to.left - from.left) < 2, to.top > from.top]; })()`);
+    const below = await desk.run(`(() => { const from = document.getElementById('icon-house').getBoundingClientRect(); const to = document.activeElement.getBoundingClientRect(); return [document.activeElement.dataset.icon !== 'house', Math.abs(to.left - from.left) < 2, to.top > from.top]; })()`);
     assert.deepEqual(below, [true, true, true]);
     await desk.key("Home");
-    assert.equal(await desk.run("document.activeElement.id"), "icon-archive");
+    assert.equal(await desk.run("document.activeElement.id"), "icon-magnifying-glass");
     await desk.key("Enter");
-    assert.equal(await desk.until("window.__copied.at(-1)"), "icon-archive/24");
+    assert.equal(await desk.until("window.__copied.at(-1)"), "icon-magnifying-glass/24");
     assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-page-main] [data-rove]')].filter((group) => !group.hidden).map((group) => group.querySelectorAll('[data-icon][tabindex="0"]').length)`), [1]);
   });
 
@@ -316,6 +366,18 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.run(`location.hash = '#icon-longan'`);
     assert.equal(await desk.until(`document.activeElement?.id === 'icon-longan' && document.activeElement.id`), "icon-longan");
     assert.equal(await desk.run(inSight), true, "the icon is focused out of sight");
+  });
+
+  test("an outline-only icon link clears incompatible filters", async () => {
+    await open();
+    await desk.click('[data-set-icon-style="fill"]');
+    await desk.until(`${shown}.length === 43`);
+    await type("heart");
+    await desk.run("location.hash = '#icon-arrow-left'");
+    await desk.until("document.activeElement.id === 'icon-arrow-left'");
+    assert.equal(await desk.run(`${shown}.length`), 147);
+    await desk.key("Enter");
+    assert.deepEqual(await desk.run("window.__copied"), ["icon-arrow-left/24"]);
   });
 
   test("search finds a core icon, draws it, and Enter copies its class", async () => {
@@ -403,6 +465,29 @@ describe("the Icons page, in a browser", { skip }, () => {
       return out;
     })()`);
     assert.deepEqual(widths, [24, 24, 16, 0]);
+  });
+
+  test("collection and size choices stay in sight on a narrow touch screen at double text size", async () => {
+    await open({ width: 320, height: 800, touch: true });
+    const clipped = await desk.run(`document.documentElement.style.fontSize = "200%";
+      [...document.querySelectorAll("[data-filter-scope], [data-set-icon-size]")].filter(button => {
+        const box = button.getBoundingClientRect();
+        const parent = button.parentElement.getBoundingClientRect();
+        return box.width < 44 || box.left < Math.max(0, parent.left) || box.right > Math.min(innerWidth, parent.right);
+      }).map(button => button.innerText)`);
+    assert.deepEqual(clipped, []);
+  });
+
+  test("a brand preview on a small touch screen offers only supported options", async () => {
+    await open({ width: 320, height: 700, touch: true });
+    for (const selector of ["[data-preview-mode]", '[data-filter-scope="brand"]', "#icon-bruh"]) await desk.click(selector, { touch: true });
+    await desk.until('document.querySelector("[data-icon-preview]").open && !document.querySelector("[data-preview-options]").hidden');
+    assert.equal(await desk.run(`document.querySelector('[data-preview-row="swift"]').hidden && document.querySelector('[data-preview-styles]').hidden`), true);
+    assert.equal(await desk.run(`document.querySelector('[data-icon-preview]').scrollWidth <= document.querySelector('[data-icon-preview]').clientWidth`), true);
+    await desk.click('[data-preview-row="class"] button', { touch: true });
+    assert.deepEqual(await desk.run("window.__copied"), ["icon-bruh/24"]);
+    await desk.click('[aria-label="Close preview"]', { touch: true });
+    assert.equal(await desk.run("document.querySelector('[data-icon-preview]').open"), false);
   });
 
   test("on a phone every tile is large enough to press, and the page does not scroll sideways", async () => {

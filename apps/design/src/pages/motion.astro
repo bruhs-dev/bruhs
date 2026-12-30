@@ -37,25 +37,27 @@ const pairs = [
   { enter: "animate-drop-in", leave: "animate-drop-out", moves: "Opacity, and 8px down from above", use: "Something that opens under its button: a menu, a banner" },
   { enter: "animate-pop-in", leave: "animate-pop-out", moves: "Opacity, and a scale from 0.96", use: "Something that opens over the page: a dialog" },
 ] as const;
-const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start rounded-seed px-1 text-code text-fg transition-colors hover:bg-fill-hover data-copied:bg-selection pointer-coarse:min-h-11";
+const name = "group/copy -mx-1 flex max-w-full scroll-mt-40 text-left items-center gap-2 self-start rounded-seed px-1 text-code text-fg transition-colors hover:bg-fill-hover data-copied:bg-selection pointer-coarse:min-h-11";
 ---
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      Start with <code class="code-inline">duration-fast</code> and <code class="code-inline">ease-standard</code> for transitions.
-    </Fragment>
-    <Toolbar slot="toolbar" filter="Filter motion" formats={["class", "variable", "value", "swift"]} />
+    <Toolbar slot="toolbar" filter="Search motion" formats={["class", "variable", "value", "swift"]} scopes={[
+      { id: "durations", label: "Durations", count: durations.length },
+      { id: "easings", label: "Easing", count: easings.length },
+      { id: "enter-and-leave", label: "Effects", count: pairs.length * 2 },
+    ]} />
 
     <div data-rove>
-      <Section id="durations">
-        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+      <Section id="durations" compact>
+        <ul role="list" class="-mx-(--page-gutter) divide-y divide-hairline border-y border-hairline">
           {
             durations.map((token) => (
-              <li data-motion data-filter-row data-duration={Number.parseFloat(token.hint)} data-easing={standard} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
-                <span class="flex flex-col gap-0.5">
+              <li data-motion data-filter-row data-duration={Number.parseFloat(token.hint)} data-easing={standard} class="grid grid-cols-1 items-center @min-[16rem]/page:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 px-(--page-gutter) py-2 @2xl/page:grid-cols-[16rem_minmax(0,1fr)_auto]">
+                <span class="col-span-full flex min-w-0 flex-col gap-0.5 wrap-anywhere @2xl/page:col-span-1">
                   <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
                     {token.name}
+                    <span class="icon-copy text-fg-secondary group-data-copied/copy:hidden"></span>
                     <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                   </button>
                   <span class="text-body-sm tabular-nums text-fg-secondary">{token.hint}. {token.use}</span>
@@ -68,27 +70,28 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         </ul>
       </Section>
 
-      <Section id="easings" note="Played over 1s so the curve shape is clear. Drag any slider to scrub.">
-        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+      <Section id="easings" compact note="Each curve plays over 1s. Drag the slider to scrub.">
+        <ul role="list" class="-mx-(--page-gutter) divide-y divide-hairline border-y border-hairline">
           {
             easings.map((token) => (
-              <li data-motion data-filter-row data-duration={EASING_MS} data-easing={token.hint} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_4rem_minmax(0,1fr)_auto]">
-                <span class="flex flex-col gap-0.5">
+              <li data-motion data-filter-row data-duration={EASING_MS} data-easing={token.hint} class="grid grid-cols-1 items-center @min-[16rem]/page:grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-2 px-(--page-gutter) py-2 @2xl/page:grid-cols-[16rem_4rem_minmax(0,1fr)_auto]">
+                <span class="col-span-full flex min-w-0 flex-col gap-0.5 wrap-anywhere @2xl/page:col-span-1">
                   <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
                     {token.name}
+                    <span class="icon-copy text-fg-secondary group-data-copied/copy:hidden"></span>
                     <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                   </button>
                   <span class="text-body-sm text-fg-secondary">{token.use}</span>
                   <span class="text-code-sm text-fg-tertiary">{token.hint}</span>
                 </span>
-                <svg viewBox={`-8 -32 ${BOX + 16} ${BOX + 40}`} class="h-22 w-16 overflow-visible" fill="none" aria-hidden="true">
+                <svg viewBox={`-8 -32 ${BOX + 16} ${BOX + 40}`} class="h-18 w-14 overflow-visible" fill="none" aria-hidden="true">
                   <rect width={BOX} height={BOX} class="stroke-hairline" />
                   <path d={curvePath(parseCurve(token.hint), BOX)} class="stroke-accent" stroke-width="2" stroke-linecap="round" />
                   <g data-motion-across><circle data-motion-up cx="0" cy={BOX} r="3.5" class="fill-fg" /></g>
                 </svg>
-                <span class="flex flex-col gap-3">
+                <span class="flex min-w-0 flex-col gap-3">
                   <span class="relative h-2 rounded-orb bg-fill forced-colors:outline"><span data-motion-dot class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill forced-colors:bg-[Highlight]"></span></span>
-                  <input type="range" min="0" max="100" value="0" data-motion-scrub data-needs-script aria-label={`Move through ${token.name}`} class="range" />
+                  <input type="range" min="0" max="100" value="0" data-motion-scrub data-needs-script aria-label={`Move through ${token.name}`} class="range min-w-0" />
                 </span>
                 <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start pl-2"><span class="icon-play"></span>Play</button>
               </li>
@@ -97,16 +100,17 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         </ul>
       </Section>
 
-      <Section id="enter-and-leave" note={`${tokenFile.duration.standard} in on ease-entrance, ${tokenFile.duration.fast} out on ease-exit. Override with any duration-* token.`}>
-        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+      <Section id="enter-and-leave" compact note={`${tokenFile.duration.standard} in on ease-entrance, ${tokenFile.duration.fast} out on ease-exit. Override with any duration-* token.`}>
+        <ul role="list" class="-mx-(--page-gutter) divide-y divide-hairline border-y border-hairline">
           {
             pairs.map((pair) => (
-              <li data-enter={pair.enter} data-leave={pair.leave} data-filter-row class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
-                <span class="flex flex-col gap-0.5">
+              <li data-enter={pair.enter} data-leave={pair.leave} data-filter-row class="grid grid-cols-1 items-center @min-[16rem]/page:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 px-(--page-gutter) py-2 @2xl/page:grid-cols-[16rem_minmax(0,1fr)_auto]">
+                <span class="col-span-full flex min-w-0 flex-col gap-0.5 wrap-anywhere @2xl/page:col-span-1">
                   {[pair.enter, pair.leave].map((written) => (
                     // Both names carry the words of the pair, so a filter keeps the row or hides it as one.
                     <button type="button" id={written} data-copy={JSON.stringify({ class: written })} data-filter={`${pair.enter} ${pair.leave} ${pair.moves} ${pair.use}`.toLowerCase()} class={name}>
                       {written}
+                      <span class="icon-copy text-fg-secondary group-data-copied/copy:hidden"></span>
                       <span class="icon-check hidden text-status-normal group-data-copied/copy:block" />
                     </button>
                   ))}
@@ -114,7 +118,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
                     {pair.moves}. {pair.use}.
                   </span>
                 </span>
-                <span class="surface-well grid h-20 place-items-center overflow-hidden">
+                <span class="surface-well grid h-16 place-items-center overflow-hidden">
                   <span data-enter-sample class="surface-floating px-4 py-2 text-label text-fg">
                     Saved
                   </span>

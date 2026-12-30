@@ -1,48 +1,32 @@
 ---
-/**
- * What sits under a page of tokens' lead: a filter for its rows, and the format a copy takes. The choice of format
- * is the browser's, kept across pages. A page offers only the formats its tokens have, and may put a control of its
- * own between the two.
- */
-import { FORMAT_LABELS, type FormatId } from "@/site/formats";
+import CopyToolbar from "./CopyToolbar.astro";
+import type { ComponentProps } from "astro/types";
 
-interface Props {
-  /** The filter's placeholder, such as "Filter colors". */
-  filter: string;
-  formats: readonly FormatId[];
-  /** A page's own name for a format: a page of colors calls Value "OKLCH". */
-  labels?: Partial<Record<FormatId, string>>;
-  /** Give search its own row above the controls when browsing a library. */
-  search?: boolean;
-}
+type Props = Omit<ComponentProps<typeof CopyToolbar>, "inline"> & {
+  scopes?: readonly { id: string; label: string; count: number }[];
+};
 
-const { filter, formats, labels = {}, search = false } = Astro.props;
+const { scopes, ...props } = Astro.props;
+const total = scopes?.reduce((sum, group) => sum + group.count, 0);
 ---
 
-<div data-toolbar data-library-search={search || undefined} data-formats={formats.join(" ")} class="mt-7 flex flex-wrap items-center gap-3 bg-canvas lg:sticky lg:top-0 lg:z-sticky lg:-mx-(--page-gutter) lg:border-b lg:border-hairline lg:px-(--page-gutter) lg:py-3">
-  <div data-needs-script class:list={["input-group min-w-0 w-full pr-1.5", search ? "min-h-11" : "input-group-sm sm:w-64"]}>
-    <span class:list={["text-fg-tertiary", search ? "icon-magnifying-glass/20" : "icon-funnel-simple"]} aria-hidden="true"></span>
-    <input type="search" data-filter-input placeholder={filter} aria-label={filter} autocomplete="off" spellcheck="false" />
-    {search && <span data-filter-count aria-live="polite" class="shrink-0 text-label-sm tabular-nums text-fg-tertiary max-sm:sr-only"></span>}
-    <kbd class="kbd pointer-events-none hidden shrink-0 lg:pointer-fine:inline-flex" aria-hidden="true">/</kbd>
-  </div>
-  <slot />
-  {!search && <span data-filter-count class="text-label-sm tabular-nums text-fg-tertiary max-lg:order-last" aria-live="polite"></span>}
-  {/* One format is no choice: the control stays out, and the page copies as that format. */}
-  <div data-needs-script class:list={["hidden min-w-0 flex-wrap items-center gap-x-3 gap-y-2", !search && "lg:ml-auto", formats.length > 1 && "lg:flex"]}>
-    <span id="copy-as" class="text-label text-fg-secondary">Copy as</span>
-    <div class="segmented min-h-8 pointer-coarse:min-h-11 max-w-full flex-wrap gap-0.5 p-0.5 pointer-coarse:gap-y-2" role="group" aria-labelledby="copy-as">
-      {
-        formats.map((format, index) => (
-          <button type="button" data-set-format={format} aria-pressed={index === 0 ? "true" : "false"} class="segmented-item justify-center px-2.5 py-1 text-button-sm">
-            {labels[format] ?? FORMAT_LABELS[format]}
-          </button>
-        ))
-      }
+<CopyToolbar {...props} inline={!scopes}>
+  <slot name="search-action" slot="search-action" />
+  {scopes && (
+    <div class="tabs mr-auto min-w-0 max-w-full gap-x-2 @sm/page:gap-x-4" role="group" aria-label="Collection" data-needs-script>
+      {[{ id: "all", label: "All", count: total }, ...scopes].map(({ id, label, count }) => (
+        <button type="button" class="tab min-w-11 justify-center pointer-coarse:min-h-11" data-token-scope={id} aria-current={id === "all" ? "true" : "false"}>
+          {label}<span class="hidden text-label-sm tabular-nums text-fg-tertiary @3xl/page:inline" aria-hidden="true">{count}</span>
+        </button>
+      ))}
     </div>
-  </div>
+  )}
+</CopyToolbar>
+<p data-token-similar hidden role="status" class="mt-3 text-label text-fg-secondary">Similar matches</p>
+<div data-token-empty hidden class="empty-state py-10">
+  <p class="text-label text-fg">No matches in this collection</p>
+  <button type="button" data-token-reset class="btn btn-outline btn-sm mt-2">{scopes ? "Clear search and filters" : "Clear search"}</button>
 </div>
-
 <script>
   import "@/scripts/filter";
 </script>

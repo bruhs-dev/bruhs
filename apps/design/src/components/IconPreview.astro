@@ -1,0 +1,43 @@
+---
+import { ICON_SIZES } from "@/site/icons";
+---
+<dialog data-icon-preview class="dialog" aria-labelledby="preview-name" closedby="any">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="preview-name" class="min-w-0 text-h3 wrap-anywhere"></h2>
+    <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close preview"><span class="icon-x/20"></span></button></form>
+  </div>
+  <div class="my-4 grid min-h-36 place-items-center rounded-grape bg-canvas">
+    <span data-preview-large data-draw class="size-20!" aria-hidden="true"></span>
+  </div>
+  <p data-preview-status role="status" class="text-body-sm text-fg-secondary">Loading sizes</p>
+  <div data-preview-options hidden>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div data-preview-styles class="segmented min-h-8 gap-0.5 p-0.5 pointer-coarse:min-h-11" role="group" aria-label="Preview style">
+        {["Outline", "Fill"].map(label => (
+          <button type="button" class="segmented-item px-2.5 py-1 text-button-sm" data-preview-style={label.toLowerCase()}>{label}</button>
+        ))}
+      </div>
+      <div class="flex max-w-full flex-wrap gap-1" role="group" aria-label="Preview size">
+        {ICON_SIZES.map(size => (
+          <button type="button" data-preview-size={size} class="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-grape p-1 text-label-sm hover:bg-fill-hover aria-pressed:bg-selection aria-pressed:text-accent">
+            <span class="grid size-6 place-items-center"><span data-draw></span></span>{size}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="mt-4 divide-y divide-hairline border-y border-hairline">
+      {([["class", "Class"], ["svg", "SVG"], ["swift", "SF Symbol"]] as const).map(([format, label]) => (
+        <div class="flex min-w-0 items-center gap-3 py-2" data-preview-row={format}>
+          <div class="min-w-0 flex-1">
+            <p class="text-label-sm text-fg-secondary">{label}</p>
+            <code class:list={["block text-code wrap-anywhere", format === "svg" && "max-h-20 overflow-y-auto"]}></code>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon group" aria-label={`Copy ${label}`} title={`Copy ${label}`}>
+            <span class="icon-copy group-data-copied:hidden"></span><span class="icon-check hidden text-status-normal group-data-copied:inline-block"></span>
+          </button>
+        </div>
+      ))}
+    </div>
+    <p data-preview-feedback class="mt-2 min-h-5 text-body-sm text-fg-secondary" role="status"></p>
+  </div>
+</dialog>

@@ -11,12 +11,13 @@ function bind(): void {
   if (!page || !links.length || !headings.length || !("IntersectionObserver" in window)) return;
   /** The last heading that has passed the top third of the window is the section being read. */
   const mark = (): void => {
-    let current = headings[0];
-    for (const heading of headings) if (heading.getBoundingClientRect().top <= window.innerHeight / 3) current = heading;
+    const visible = headings.filter(heading => !heading.closest("[hidden]"));
+    let current = visible[0];
+    for (const heading of visible) if (heading.getBoundingClientRect().top <= window.innerHeight / 3) current = heading;
     const scroller = getComputedStyle(page).overflowY === "auto" ? page : document.scrollingElement;
-    if (scroller && scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) current = headings[headings.length - 1];
+    if (scroller && scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) current = visible[visible.length - 1];
     for (const link of links) {
-      if (decodeURIComponent(link.hash.slice(1)) === current.id) link.setAttribute("aria-current", "location");
+      if (decodeURIComponent(link.hash.slice(1)) === current?.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
   };

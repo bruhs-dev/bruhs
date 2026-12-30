@@ -26,12 +26,19 @@ const choices = [
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      Dark is the default. Switch to light or increase contrast with the same component classes.
-    </Fragment>
-
-    <Section id="every-component" note="Same classes in four live appearance islands.">
-      <div class="grid grid-cols-1 gap-4 @2xl/page:grid-cols-2">
+    <Section id="every-component" compact>
+      <div data-appearance-controls data-needs-script class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-canvas py-2 lg:@xl/page:sticky lg:top-0 lg:z-sticky">
+        <div class="segmented min-h-8 max-w-full flex-wrap gap-0.5 p-0.5 pointer-coarse:min-h-11" role="group" aria-label="Preview appearance">
+          {["Both", "Dark", "Light"].map((label) => (
+            <button type="button" data-preview-theme={label.toLowerCase()} aria-pressed={label === "Both" ? "true" : "false"} class="segmented-item justify-center px-2 py-1 text-button-sm @sm/page:px-3">{label}</button>
+          ))}
+        </div>
+        <label class="choice max-w-full wrap-anywhere">
+          <input type="checkbox" class="toggle" data-preview-contrast />
+          Increased contrast
+        </label>
+      </div>
+      <div data-appearances class="grid grid-cols-1 gap-4 @2xl/page:grid-cols-2">
         {
           islands.map((island) => (
             <div data-theme={island.theme} data-contrast={island.contrast} class="min-w-0 overflow-hidden rounded-lychee border border-hairline">
@@ -73,3 +80,29 @@ const choices = [
     </Section>
   </Page>
 </Shell>
+
+<script>
+  import { onPage } from "@/scripts/page";
+
+  onPage(() => {
+    const controls = document.querySelector("[data-appearance-controls]");
+    if (!controls) return;
+    const themes = controls.querySelectorAll<HTMLButtonElement>("[data-preview-theme]");
+    const contrast = controls.querySelector<HTMLInputElement>("[data-preview-contrast]")!;
+    const samples = document.querySelectorAll<HTMLElement>("[data-appearances] > [data-theme]");
+    const update = () => {
+      const theme = controls.querySelector<HTMLElement>('[aria-pressed="true"]')!.dataset.previewTheme;
+      for (const sample of samples) {
+        sample.hidden = (theme !== "both" && sample.dataset.theme !== theme)
+          || sample.dataset.contrast !== (contrast.checked ? "more" : "standard");
+        sample.classList.toggle("col-span-full", theme !== "both");
+      }
+    };
+    for (const button of themes) button.onclick = () => {
+      for (const item of themes) item.setAttribute("aria-pressed", String(item === button));
+      update();
+    };
+    contrast.onchange = update;
+    update();
+  });
+</script>

@@ -46,6 +46,17 @@ document.addEventListener("click", (event) => {
   if (event.target instanceof Element && event.target.closest("[data-open-keys]")) openKeys();
 });
 
+document.addEventListener("keydown", (event) => {
+  const field = event.target instanceof HTMLInputElement && event.target.matches("[data-filter-input]") ? event.target : null;
+  if (!field || event.key !== "Escape") return;
+  // Escape clears what was typed. With nothing typed, it leaves the field.
+  if (field.value) {
+    field.value = "";
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  } else field.blur();
+  event.preventDefault();
+});
+
 const ARROWS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
 
 document.addEventListener("keydown", (event) => {

@@ -22,29 +22,24 @@ const plain = list(ORDERS.map(([name, line], index) => order("", name, line, ind
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      Start with whitespace to separate content.
-      Use a card when content stands alone or has its own interaction.
-    </Fragment>
-
-    <Section id="hierarchy" note="From lightest to heaviest separation.">
-      <div class="grid gap-4 wrap-anywhere @xl/page:grid-cols-2">
-        <div class="rounded-lychee p-5 inset-ring inset-ring-hairline/0">
+    <Section id="hierarchy" compact note="Start with space. Use a card for content that stands alone or has its own interaction.">
+      <div class="grid gap-3 wrap-anywhere @xl/page:grid-cols-2">
+        <div class="px-4 py-3">
           <p class="mb-1 text-label text-fg">1. Whitespace only</p>
           <p class="text-body-sm text-fg-secondary">Related content separated by spacing and headings.</p>
         </div>
 
-        <div class="border-t border-hairline py-5">
+        <div class="border-t border-hairline px-4 py-3">
           <p class="mb-1 text-label text-fg">2. Divider</p>
           <p class="text-body-sm text-fg-secondary">Items sharing context, like rows in a list.</p>
         </div>
 
-        <div class="surface-well p-5">
+        <div class="surface-well px-4 py-3">
           <p class="mb-1 text-label text-fg">3. Well</p>
           <p class="text-body-sm text-fg-secondary"><code class="code-inline">surface-well</code> for recessed or supporting areas.</p>
         </div>
 
-        <div class="surface-card p-5">
+        <div class="surface-card px-4 py-3">
           <p class="mb-1 text-label text-fg">4. Card</p>
           <p class="text-body-sm text-fg-secondary"><code class="code-inline">surface-card</code> for standalone or interactive blocks.</p>
         </div>

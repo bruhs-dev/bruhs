@@ -2,7 +2,6 @@
 import Page from "@/components/Page.astro";
 import Pair from "@/components/Pair.astro";
 import Section from "@/components/Section.astro";
-import TokenRows, { type Row } from "@/components/TokenRows.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
 import { tokenFile } from "@/site/load";
@@ -26,35 +25,34 @@ const tokens = radiusRows(tokenFile).map((token) => {
   if (!known) throw new Error(`The radius ${token.name} has no use on the Radius page.`);
   return { ...token, ...known };
 });
-const rows: Row[] = tokens.map((token) => ({
-  name: token.name,
-  copies: token.copies,
-  filter: `${token.name} ${token.hint} ${token.use}`,
-  cells: [{ text: pixels(token.hint) }, { text: token.use, prose: true }],
-}));
 ---
 
 <Shell>
   <Page>
-    <Fragment slot="lead">
-      Use the same six corner sizes for controls and containers.
-    </Fragment>
-    <Toolbar slot="toolbar" filter="Filter radii" formats={["class", "variable", "value", "swift"]} />
+    <Toolbar slot="toolbar" filter="Search radii" formats={["class", "variable", "value", "swift"]} />
 
-    <Section id="scale">
-      <div class="-mx-(--page-gutter) mb-8 grid grid-cols-2 gap-px border-y border-hairline bg-hairline @min-[17rem]/page:grid-cols-3 @xl/page:grid-cols-6" aria-hidden="true">
-        {
-          tokens.map((token) => (
-            <div class="bg-canvas p-2 @xl/page:p-4">
-              <div class:list={["grid aspect-square place-items-center bg-accent-soft p-2 inset-ring inset-ring-accent/40 forced-colors:outline forced-colors:-outline-offset-1", token.shape]}>
-                <span class="text-label-sm text-accent-soft-text">{token.name.replace("rounded-", "")}</span>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-      <div data-rove>
-        <TokenRows labelledby="scale-name" columns={["Class", "Size", "Use for"]} rows={rows} template="@2xl/page:grid-cols-[minmax(0,11rem)_minmax(0,11rem)_minmax(8rem,1fr)]" />
+    <Section id="scale" compact>
+      <div data-rove role="grid" aria-labelledby="scale-name" class="-mx-(--page-gutter) divide-y divide-hairline border-y border-hairline">
+        {tokens.map((token) => (
+          <div role="row" data-filter-row><div role="gridcell">
+            <button
+              type="button"
+              id={token.name}
+              data-copy={JSON.stringify(token.copies)}
+              data-filter={`${token.name} ${pixels(token.hint)} ${token.use}`.toLowerCase()}
+              class="group/copy grid w-full scroll-mt-32 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-0.5 px-(--page-gutter) py-1.5 text-left wrap-anywhere transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection @xl/page:grid-cols-[auto_11rem_minmax(0,1fr)] @xl/page:gap-x-6"
+            >
+              <span aria-hidden="true" class:list={["row-span-3 aspect-square w-[min(80px,25cqw)] bg-accent-soft inset-ring inset-ring-accent/40 forced-colors:outline forced-colors:-outline-offset-1 @xl/page:row-span-2", token.shape]} />
+              <span class="flex min-w-0 items-center gap-2 self-end text-code text-fg">
+                {token.name}
+                <span class="icon-copy text-fg-secondary group-data-copied/copy:hidden"></span>
+                <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
+              </span>
+              <span class="text-code-sm tabular-nums text-fg-secondary @xl/page:col-start-2 @xl/page:self-start"><span class="sr-only">Size </span>{pixels(token.hint)}</span>
+              <span class="self-start text-body-sm text-fg-secondary @xl/page:col-start-3 @xl/page:row-span-2 @xl/page:row-start-1 @xl/page:self-center">{token.use}</span>
+            </button>
+          </div></div>
+        ))}
       </div>
     </Section>
 

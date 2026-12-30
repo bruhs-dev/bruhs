@@ -16,10 +16,6 @@ const { scale } = Astro.props;
  * is a token of the scale or, in the middle of a scale where neither end reads, black or white.
  */
 const colorOf = (ink: string) => (ink === "black" || ink === "white" ? ink : `var(--color-${ink})`);
-// A shade's focus ring is drawn inside it, in that same ink: the theme's accent ring is under 3:1 on most shades and
-// can't be seen at all on persimmon. A shade is never raised above its neighbours, so the band's name, use and link
-// stay on top of it when it is open or has focus.
-const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step === step)?.ink ?? "black");
 /**
  * The fruit each scale is named for. Each class is written out whole, since one put together from a name would draw
  * nothing. It is drawn from the largest drawing, in a box as large as the name's type, and in the color itself: the
@@ -37,6 +33,10 @@ const FRUIT: Readonly<Record<string, string>> = {
   longan: "icon-longan/40",
 };
 const fruit = FRUIT[scale.key];
+const hues: Record<string, string> = {
+  lychee: "red", persimmon: "orange", durian: "yellow", pandan: "green", blueberry: "blue",
+  mangosteen: "purple violet", dragonfruit: "pink", rambutan: "gray grey neutral", longan: "gray grey neutral",
+};
 ---
 
 {/* Forced colors replace every background, which would turn a band into eleven boxes of one gray. The shades are
@@ -44,7 +44,7 @@ const fruit = FRUIT[scale.key];
 <section data-band aria-labelledby={scale.key} class="@container/band relative -mx-(--page-gutter) forced-color-adjust-none">
   {/* The name starts on the lightest shades, at a size that reads on every shade it can reach. The size is the type
       role's own, held to the band's width for someone whose text is set large. */}
-  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-7 items-center gap-[0.3em] text-display-sm @2xl/band:top-3 @2xl/band:left-4" style={`color: ${colorOf(`${scale.key}-950`)}; font-size: min(clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem), 9cqw)`}>
+  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-7 items-center gap-[0.3em] text-display-sm @2xl/band:left-4" style={`color: ${colorOf(`${scale.key}-950`)}; font-size: min(clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem), 9cqw)`}>
     {/* The fruit the color is named for, in that color. A picture with its name beside it needs none of its own. */}
     {fruit && <span class:list={[fruit, "size-[1em]"]} style={`color: ${colorOf(`${scale.key}-700`)}`} />}
     {scale.name}
@@ -52,17 +52,17 @@ const fruit = FRUIT[scale.key];
   {/* The use is kept over the four darkest shades, 700 to 950, where the scale's lightest reads. Its width is those
       four shades of eleven, less the link at its right. */}
   <p
-    class="pointer-events-none absolute top-4 right-11 z-raised hidden max-w-[min(13rem,calc(400%/11_-_3.25rem))] text-right text-body-sm @2xl/band:block"
+    class="pointer-events-none absolute top-3 right-11 z-raised hidden max-w-[min(13rem,calc(400%/11_-_3.25rem))] text-right text-body-sm @2xl/band:block"
     style={`color: ${colorOf(`${scale.key}-50`)}`}
   >
     {scale.use}
   </p>
-  {/* The link sits on the last shade of its row: 500 where the band folds in two, 950 where it runs in one. */}
+  {/* On a folded band the link goes beside the note, leaving the 500 shade free for a tap. */}
   <a
     href={`#${scale.key}`}
     aria-label={`Link to ${scale.name}`}
-    class="absolute top-2 right-2 z-raised grid size-[min(1.75rem,44px)] place-items-center rounded-grape text-(--on-fold) @2xl/band:text-(--on-row) pointer-coarse:size-[44px]"
-    style={`--on-fold: ${inkOn(500)}; --on-row: ${inkOn(950)}`}
+    class="absolute top-36 right-2 z-raised grid size-[min(1.75rem,44px)] place-items-center rounded-grape text-fg-secondary forced-color-adjust-auto @2xl/band:top-1 @2xl/band:text-(--on-row) @2xl/band:forced-color-adjust-none pointer-coarse:size-[44px]"
+    style={`--on-row: ${colorOf(`${scale.key}-50`)}`}
   >
     <span class="icon-link-simple"></span>
   </a>
@@ -78,10 +78,10 @@ const fruit = FRUIT[scale.key];
           id={shade.name}
           data-copy={JSON.stringify(shade.copies)}
           data-shade={JSON.stringify({ onDark: Number(shade.onDark.toFixed(1)), onLight: Number(shade.onLight.toFixed(1)), usedBy: shade.usedBy })}
-          data-filter={[shade.name, shade.copies.hex, ...shade.usedBy].join(" ").toLowerCase()}
+          data-filter={[shade.name, hues[scale.key], scale.use, shade.copies.hex, ...shade.usedBy].join(" ").toLowerCase()}
           aria-label={`Copy ${shade.name}`}
           aria-expanded="false"
-          class="group/copy @container/shade relative h-18 w-full min-w-0 scroll-mt-32 outline-offset-[-3px] focus-visible:outline-current @2xl/band:h-26"
+          class="group/copy @container/shade relative h-18 w-full min-w-0 scroll-mt-40 outline-offset-[-3px] focus-visible:outline-current @2xl/band:h-22"
           style={`background: var(--color-${shade.name}); color: ${colorOf(shade.ink)}`}
         >
           <span class="absolute bottom-2 left-2 text-label-sm tabular-nums @max-[3.5rem]/shade:inset-x-0 @max-[3.5rem]/shade:text-center">{shade.step}</span>
@@ -94,6 +94,6 @@ const fruit = FRUIT[scale.key];
     }
   </div>
   </div>
-  <p class="px-(--page-gutter) pt-2 pb-2 text-body-sm text-fg-secondary forced-color-adjust-auto @2xl/band:hidden">{scale.use}</p>
+  <p class="min-h-11 content-center pr-14 pl-(--page-gutter) text-body-sm text-fg-secondary forced-color-adjust-auto @2xl/band:hidden">{scale.use}</p>
   <div data-shade-panel hidden class="px-(--page-gutter) pt-3 pb-5 forced-color-adjust-auto"></div>
 </section>
