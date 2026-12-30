@@ -124,7 +124,9 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-at` | `at` |
 | `icon-bell` | `bell` |
 | `icon-binary` | `memorychip` |
+| `icon-book-open` | `book` |
 | `icon-bookmark` | `bookmark` |
+| `icon-brain` | `brain` |
 | `icon-calendar-blank` | `calendar` |
 | `icon-camera` | `camera` |
 | `icon-caret-down` | `chevron.down` |
@@ -144,9 +146,11 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-cloud` | `cloud` |
 | `icon-cloud-arrow-up` | `icloud.and.arrow.up` |
 | `icon-code` | `chevron.left.forwardslash.chevron.right` |
+| `icon-command` | `command` |
 | `icon-copy` | `square.on.square` |
 | `icon-credit-card` | `creditcard` |
 | `icon-database` | `cylinder.split.1x2` |
+| `icon-device-mobile` | `iphone` |
 | `icon-dots-six-vertical` | `line.3.horizontal` |
 | `icon-dots-three` | `ellipsis` |
 | `icon-dots-three-vertical` | `ellipsis.circle` |
@@ -157,6 +161,7 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-eye-slash` | `eye.slash` |
 | `icon-file` | `doc` |
 | `icon-file-code` | `chevron.left.slash.chevron.right` |
+| `icon-file-diff` | `plus.forwardslash.minus` |
 | `icon-file-plus` | `doc.badge.plus` |
 | `icon-file-text` | `doc.text` |
 | `icon-film-strip` | `film` |
@@ -165,8 +170,11 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-folder` | `folder` |
 | `icon-folder-open` | `folder.fill` |
 | `icon-folder-plus` | `folder.badge.plus` |
+| `icon-folder-tree` | `list.bullet.indent` |
 | `icon-funnel-simple` | `line.3.horizontal.decrease` |
 | `icon-gear` | `gearshape` |
+| `icon-git-branch` | `arrow.triangle.branch` |
+| `icon-git-pull-request` | `arrow.triangle.pull` |
 | `icon-globe` | `globe` |
 | `icon-hard-drive` | `internaldrive` |
 | `icon-hash` | `number` |
@@ -196,6 +204,7 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-pause` | `pause` |
 | `icon-pencil` | `pencil` |
 | `icon-play` | `play` |
+| `icon-plug` | `powerplug` |
 | `icon-plus` | `plus` |
 | `icon-plus-circle` | `plus.circle` |
 | `icon-power` | `power` |
@@ -231,6 +240,7 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-trend-up` | `chart.line.uptrend.xyaxis` |
 | `icon-upload-simple` | `arrow.up.to.line` |
 | `icon-user` | `person` |
+| `icon-user-plus` | `person.badge.plus` |
 | `icon-users` | `person.2` |
 | `icon-warning` | `exclamationmark.triangle` |
 | `icon-warning-circle` | `exclamationmark.circle` |

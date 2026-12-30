@@ -43,6 +43,16 @@ import Testing
             BruhsSymbol.clock,
             BruhsSymbol.sparkle,
             BruhsSymbol.wrench,
+            BruhsSymbol.deviceMobile,
+            BruhsSymbol.gitBranch,
+            BruhsSymbol.gitPullRequest,
+            BruhsSymbol.fileDiff,
+            BruhsSymbol.brain,
+            BruhsSymbol.command,
+            BruhsSymbol.plug,
+            BruhsSymbol.folderTree,
+            BruhsSymbol.userPlus,
+            BruhsSymbol.bookOpen,
         ]
         for symbol in symbols {
             #expect(NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil, "Missing SF Symbol: \(symbol)")

@@ -25,6 +25,7 @@ import { NAVIGATION } from "./navigation.ts";
 import type { Draw, Pen } from "./pen.ts";
 import { after, arrow, before, caret, chevron, type Point, shackle } from "./shapes.ts";
 import { STATES } from "./states.ts";
+import { WORKSPACE } from "./workspace.ts";
 
 /** The gear's outer teeth and ring geometry, shared by its outline and fill cuts. */
 export function gearTeeth(p: Pen, ringRadius: number): void {
@@ -194,6 +195,6 @@ const FIRST: Record<string, Draw> = {
 };
 
 /** Every core icon's drawing, by the name its class takes. */
-export const CORE: Record<string, Draw> = { ...FIRST, ...KINDS, ...CONTROLS, ...STATES, ...EDITING, ...NAVIGATION, ...FILES, ...COMMS, ...MEDIA };
+export const CORE: Record<string, Draw> = { ...FIRST, ...KINDS, ...CONTROLS, ...STATES, ...EDITING, ...NAVIGATION, ...FILES, ...COMMS, ...MEDIA, ...WORKSPACE };
 
 export { FILL };

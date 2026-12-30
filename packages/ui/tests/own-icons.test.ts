@@ -146,6 +146,9 @@ describe("Bruhs' own drawings", () => {
       microphone: [2, 1], "microphone-slash": [1, 1], stop: [1, 1], "skip-back": [2, 1], "skip-forward": [2, 1], clock: [2, 1], "credit-card": [2, 2], sparkle: [1, 1], wrench: [1, 2],
       bell: [2, 1], info: [3, 1], lightbulb: [2, 1], "warning-circle": [3, 1], "shield-warning": [3, 1], "lock-open": [2, 1],
       "circle-half": [1, 1], monitor: [2, 1], moon: [1, 1], "speaker-high": [3, 1], "speaker-slash": [2, 1], star: [1, 1], sun: [9, 1],
+      "device-mobile": [2, 1], plug: [1, 1], "book-open": [1, 2], "git-branch": [1, 3], "git-pull-request": [2, 3],
+      "file-diff": [3, 1], command: [1, 5], "folder-tree": [1, 2], brain: [1, 2], "user-plus": [3, 2],
+      "device-mobile-fill": [1, 1], "plug-fill": [1, 0], "book-open-fill": [2, 0],
       "bell-fill": [2, 0], "bookmark-fill": [1, 0], "chat-circle-fill": [1, 0], "check-circle-fill": [1, 1], "clock-fill": [1, 1], "cloud-fill": [1, 0], "copy-fill": [2, 0],
       "database-fill": [3, 0], "envelope-fill": [1, 1], "eye-fill": [1, 1], "flag-fill": [1, 0], "folder-fill": [1, 0], "folder-open-fill": [2, 0], "gear-fill": [1, 1], "heart-fill": [1, 0], "house-fill": [1, 0], "info-fill": [1, 2], "lightbulb-fill": [2, 0], "lock-fill": [1, 2],
       "microphone-fill": [2, 0], "minus-circle-fill": [1, 1], "moon-fill": [1, 0], "paper-plane-fill": [1, 0], "play-fill": [1, 0], "plus-circle-fill": [1, 1], "push-pin-fill": [1, 0], "shield-check-fill": [1, 1], "shield-warning-fill": [1, 2], "sidebar-simple-fill": [1, 1],
@@ -352,9 +355,9 @@ describe("the core icons", () => {
 
   test("the matched fill cuts share their outlines' grid and ink more of their boxes", () => {
     const expected = [
-      "bell", "bookmark", "chat-circle", "check-circle", "clock", "cloud", "copy", "database", "envelope", "eye",
+      "bell", "book-open", "bookmark", "chat-circle", "check-circle", "clock", "cloud", "copy", "database", "device-mobile", "envelope", "eye",
       "flag", "folder", "folder-open", "gear", "heart", "house", "info", "lightbulb", "lock", "microphone",
-      "minus-circle", "moon", "paper-plane", "play", "plus-circle", "push-pin", "shield-check", "shield-warning",
+      "minus-circle", "moon", "paper-plane", "play", "plug", "plus-circle", "push-pin", "shield-check", "shield-warning",
       "sidebar-simple", "skip-back", "skip-forward", "sparkle", "speaker-high", "squares-four", "star", "stop",
       "sun", "tag", "trash", "user", "warning", "warning-circle", "x-circle",
     ];
@@ -451,6 +454,6 @@ describe("the icons no library has", () => {
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
     for (const name of FRUIT_NAMES) assert.ok(bundle.includes(`.icon-${name}\\/40{`), `the bundle has no icon-${name}/40`);
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.length, 450);
+    assert.equal(classes.length, 480);
   });
 });

@@ -195,6 +195,18 @@ export const COMMS: Record<string, Draw> = {
     p.rect(axis - shR, botY - w, axis + shR, botY);
   },
 
+  "user-plus": (p) => {
+    const { c, l, w, size } = p;
+    const x = c(5.5);
+    const bottom = size - c(1.5);
+    const radius = c(4.5);
+    p.ring(x, c(4.5), c(2.75));
+    p.arc(x, bottom, radius - w / 2, 180, 360);
+    p.rect(x - radius, bottom - w, x + radius, bottom);
+    p.hline(c(9.5), size - c(1), l(5.5));
+    p.vline(l(11.5), c(3.5), c(9));
+  },
+
   users: (p) => {
     const { c, w, size } = p;
     const botY = size - c(1.5);

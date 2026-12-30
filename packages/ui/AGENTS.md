@@ -1898,7 +1898,7 @@ The class comes with the theme. There is nothing to install and nothing to impor
 
 ### Whose drawing
 
-All 147 icons (131 core UI icons, 7 Bruh faces and 9 palette fruits) are Bruhs' own drawings. [Native apps](guide/native-apps.md) lists the 131 core icons with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with straight edges on the pixel grid and flat ends, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
+All 157 icons (141 core UI icons, 7 Bruh faces and 9 palette fruits) are Bruhs' own drawings. [Native apps](guide/native-apps.md) lists the 141 core icons with their SF Symbols. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with straight edges on the pixel grid and flat ends, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
 
 ### Sizes
 
@@ -1916,7 +1916,7 @@ A size utility on the same element wins. `icon-copy size-3.5` is the 16px drawin
 
 Add `-fill` for the solid cut, at any size: `icon-lock-fill`, `icon-lock-fill/24`. Use it for a selected state, beside the outline for the unselected one.
 
-43 core icons (including `bell`, `bookmark`, `check-circle`, `clock`, `cloud`, `copy`, `envelope`, `eye`, `folder`, `gear`, `heart`, `house`, `info`, `lock`, `shield-check`, `sidebar-simple`, `squares-four`, `star`, `trash`, `user`, `warning` and `x-circle`) have matched fill cuts on the same grid. Pure stroke icons, faces and fruits have no fill cut.
+46 core icons (including `bell`, `bookmark`, `check-circle`, `clock`, `cloud`, `copy`, `envelope`, `eye`, `folder`, `gear`, `heart`, `house`, `info`, `lock`, `shield-check`, `sidebar-simple`, `squares-four`, `star`, `trash`, `user`, `warning` and `x-circle`) have matched fill cuts on the same grid. Pure stroke icons, faces and fruits have no fill cut.
 
 ### Faces and fruits
 
@@ -1979,7 +1979,7 @@ In forced colors an icon takes the color the system gives the text around it, wh
 
 ### On a canvas
 
-`@bruhs/theme/icons` exports the drawings of the 131 core icons, the ones [Native apps](guide/native-apps.md) lists. Use it for a canvas, or for an SVG you build yourself.
+`@bruhs/theme/icons` exports the drawings of the 141 core icons, the ones [Native apps](guide/native-apps.md) lists. Use it for a canvas, or for an SVG you build yourself.
 
 ```ts
 import { icon, lock } from "@bruhs/theme/icons";

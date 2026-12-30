@@ -10,7 +10,7 @@ Bruhs draws its own icons so every glyph shares the same crisp, flat-cut, monosp
 2. **One concept, one silhouette.** Every icon owns a distinct silhouette at `16px`. If two unrelated icons read similarly at toolbar size, one of them is wrong.
 3. **Constant `1.5px` stroke across optical sizes.** Icons are drawn natively on `16`, `20`, and `24px` grids with a constant `1.5px` stroke weight. The picture grows with size; the stroke stays crisp and balanced next to Monaspace text.
 4. **Monochrome first.** Every icon takes `currentColor` and must be unmistakable in pure monochrome without relying on fruit color, labels, or surrounding context.
-5. **Curated completeness over sprawl.** Bruhs ships the deliberate set of icons real apps use (~125–140 core UI glyphs + brand icons), each with a verified SF Symbol counterpart for macOS/iOS parity, rather than an uncurated 1,500-icon catalog with visual seams.
+5. **Curated completeness over sprawl.** Bruhs draws the icons its apps use. Every core UI glyph has a verified SF Symbol counterpart for macOS and iOS.
 
 ---
 
@@ -64,7 +64,7 @@ Automated unit tests in `packages/ui/tests/own-icons.test.ts` verify:
 - Invariant `[pieces, hollows]` across `16 / 20 / 24px`
 - Directional family symmetry
 - Optical ink-density bands, bounding-box centering, fill-cut alignment, and global `16px` pairwise separation
-- Bundle gzip budget (`dist/bruhs.css <= 200 KB` compressed across all 147 Bruhs icons / 450 classes) and Swift SF Symbol validity
+- Bundle gzip budget (`dist/bruhs.css <= 200 KB` compressed across all 157 Bruhs icons / 480 classes) and Swift SF Symbol validity
 
 Inspect live metrics for any icon at any time:
 ```sh
@@ -93,10 +93,11 @@ pnpm --filter @bruhs/theme benchmark:icons grade /tmp/responses.json --manifest 
 
 ## 5. Phosphor Retired — 100% Bespoke Library
 
-All five expansion batches are shipped, mathematically proven, and cross-model blind-tested (`131` core icons + `43` matched fill cuts + `16` brand faces & fruits = `147` Bruhs icons / `190` drawings total). Phosphor (`@phosphor-icons/core`, `phosphor.json`, and all Phosphor fallbacks) has been completely removed from `@bruhs/theme` and `apps/design`, saving `1.7 MB` of package weight and making the icon catalog 100% native Bruhs.
+The first five expansion batches are shipped, mathematically proven, and cross-model blind-tested (`131` core icons + `43` matched fill cuts + `16` brand faces & fruits = `147` Bruhs icons / `190` drawings total). Phosphor (`@phosphor-icons/core`, `phosphor.json`, and all Phosphor fallbacks) has been completely removed from `@bruhs/theme` and `apps/design`, saving `1.7 MB` of package weight and making the icon catalog 100% native Bruhs.
 
 1. **Batch 1 — Editing & CRUD (shipped, `scripts/icons/editing.ts`):** `plus`, `minus`, `pencil`, `check-circle`, `x-circle`, `plus-circle`, `minus-circle`, `floppy-disk`, `scissors`, `clipboard`, `upload-simple`, `paper-plane`, `arrow-u-up-right`, `sliders-horizontal`, `dots-six-vertical` (+ 5 fills)
 2. **Batch 2 — Navigation & Layout (shipped, `scripts/icons/navigation.ts`):** `house`, `sidebar-simple`, `squares-four`, `rows`, `arrows-out`, `arrows-in`, `arrows-left-right`, `sort-ascending`, `sort-descending`, `dots-three-vertical`, `sign-in`, `sign-out` (+ 3 fills)
 3. **Batch 3 — Files & Data (shipped, `scripts/icons/files.ts`):** `folder`, `folder-open`, `folder-plus`, `file`, `file-plus`, `file-code`, `paperclip`, `cloud`, `cloud-arrow-up`, `database`, `chart-bar`, `chart-line`, `trend-up`, `trend-down` (+ 4 fills)
 4. **Batch 4 — People & Communication (shipped, `scripts/icons/comms.ts`):** `user`, `users`, `envelope`, `chat-circle`, `at`, `globe`, `bookmark`, `heart`, `push-pin`, `flag`, `tag` (+ 8 fills)
 5. **Batch 5 — Visibility, Security & Media (shipped, `scripts/icons/media.ts`):** `eye`, `eye-slash`, `shield-check`, `power`, `wifi-high`, `wifi-slash`, `microphone`, `microphone-slash`, `stop`, `skip-back`, `skip-forward`, `clock`, `credit-card`, `sparkle`, `wrench` (+ 8 fills)
+6. **Development and collaboration** (`scripts/icons/workspace.ts` and `scripts/icons/comms.ts`) adds `device-mobile`, `git-branch`, `git-pull-request`, `file-diff`, `brain`, `command`, `plug`, `folder-tree`, `user-plus` and `book-open`. The selected device, connected plug and open book have matched fills.

@@ -41,7 +41,7 @@ Use roles like `bg-canvas`, `text-fg-secondary` and `border-hairline` to follow 
 - **Tones:** `tone-pandan` and `tone-critical` each set a fill, text, ink and ring.
 - **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in` have matching exits and respect reduced motion.
 - **Script:** The optional `@bruhs/theme/script` handles keyboard controls, menus, filtering and copying. It exports `toast()`, `copy()` and `leave()`. For plain HTML use `dist/bruhs.js`.
-- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. Bruhs draws all 147 icons itself (131 core icons with 43 matched fill cuts, 7 faces and 9 fruits) at 16, 20 and 24px. The compiled `bruhs.css` holds all 147 outlines in three sizes.
+- **Icons:** Use a class such as `icon-copy`, `icon-copy/20` or `icon-lock-fill`. Bruhs draws all 157 icons itself (141 core icons with 46 matched fill cuts, 7 faces and 9 fruits) at 16, 20 and 24px. The compiled `bruhs.css` holds all 157 outlines in three sizes.
 
 ### Tokens in other forms
 

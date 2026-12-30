@@ -103,8 +103,8 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
   assert.equal(of("class").length, 84 + utilities.length);
-  // The 131 core icons, the seven faces and the nine fruits.
-  assert.equal(of("icon").length, 147);
+  // The 141 core icons, the seven faces and the nine fruits.
+  assert.equal(of("icon").length, 157);
 });
 
 test("an icon record is found by its name, its class and its symbol, and copies as either", () => {
@@ -113,6 +113,18 @@ test("an icon record is found by its name, its class and its symbol, and copies 
   for (const query of ["magnifying", "icon-magnifying-glass", "magnifyingglass", "find", "search"]) assert.equal(groupOf(search(index, query), "icon")[0]?.n, "magnifying-glass", query);
   // An icon whose symbol is its own name says it once.
   assert.deepEqual(of("icon").find((record) => record.n === "key").a, ["icon-key"]);
+});
+
+test("workspace icons are searchable by the task and link to their preview", () => {
+  const queries = {
+    smartphone: "device-mobile", branch: "git-branch", "pull request": "git-pull-request", "git diff": "file-diff",
+    reasoning: "brain", cmd: "command", plugin: "plug", "directory tree": "folder-tree", "add user": "user-plus", "open book": "book-open",
+  };
+  for (const [query, name] of Object.entries(queries)) {
+    const first = groupOf(search(index, query), "icon")[0];
+    assert.equal(first?.u, `/icons#icon-${name}`, query);
+    assert.equal(first.c.class, `icon-${name}`);
+  }
 });
 
 test("a face and a fruit are found by name and by class, and copy as their class alone", () => {

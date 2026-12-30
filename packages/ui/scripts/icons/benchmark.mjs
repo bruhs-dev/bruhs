@@ -42,7 +42,19 @@ const FRUIT_NAMES = new Set([
 
 /** Accepted open-ended concept patterns for every Bruhs icon (lowercase regexes). */
 export const CONCEPTS = {
-  // Core UI icons (64)
+  // Development tools, devices and reference material
+  "device-mobile": [/\b(smart\s*phone|cell\s*phone|phone|iphone|mobile)\b/],
+  "git-branch": [/\bbranch(es|ing)?\b/, /\bgit fork\b/],
+  "git-pull-request": [/\b(pull|merge)[ -]?request\b/, /\bpr\b/],
+  "file-diff": [/\bdiff(erence)?\b/, /\b(file|code|document) changes\b/, /\bpatch\b/],
+  "folder-tree": [/\b(folder|file|directory) (tree|hierarchy|structure)\b/, /\btree view\b/, /\bnested folders\b/],
+  "book-open": [/\bbook\b/, /\bmanual\b/, /\bdocumentation\b/],
+  "user-plus": [/\b(add|new|invite) (a )?(user|person|member|contact|friend)\b/, /\b(user|person) (plus|add)\b/],
+  brain: [/\bbrain\b/],
+  command: [/\b(command|cmd)\b/, /⌘/],
+  plug: [/\bplug(in)?\b/],
+
+  // Core UI icons
   archive: [/\barchive\b/, /\bstorage box\b/, /\bfile box\b/, /\bcardboard box\b/, /\bdocument box\b/, /\binbox\b/, /\bbox\b/],
   "arrow-down": [/\barrow\s+down\b/, /\bdown\s+arrow\b/, /\bmove\s+down\b/, /\bpoint(ing)?\s+down\b/, /\bscroll\s+down\b/, /\bsort\s+desc/],
   "arrow-elbow-left-up": [/\bparent\s+(folder|directory)\b/, /\bup\s+(one\s+)?level\b/, /\bgo\s+up\b/, /\blevel\s+up\b/, /\bturn\s+(left\s+and\s+)?up\b/, /\belbow\s+arrow\b/, /\breturn\s+up\b/, /\bup\s+left\b/, /\bleft[\s-]+up\b/, /\bnavigate\s+up\b/],

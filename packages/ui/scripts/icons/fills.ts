@@ -11,8 +11,13 @@ import { houseMetrics, sidebarMetrics, squaresFourCells } from "./navigation.ts"
 import type { Draw } from "./pen.ts";
 import { after, before, type Point, shackle } from "./shapes.ts";
 import { shieldPolygon, speakerCone, starPoints } from "./states.ts";
+import { mobile, openBook, plug } from "./workspace.ts";
 
 export const FILL: Record<string, Draw> = {
+  "book-open": (p) => openBook(p, true),
+  "device-mobile": (p) => mobile(p, true),
+  plug: (p) => plug(p, true),
+
   bell: (p) => {
     const { c, o, w, axis, size } = p;
     const radius = o(4.25);

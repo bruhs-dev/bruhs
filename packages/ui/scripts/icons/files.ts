@@ -4,12 +4,12 @@
 import type { Draw, Pen } from "./pen.ts";
 import { after, before, chevron, type Point } from "./shapes.ts";
 
-/** Shared dog-ear page outline (matching file-text 1:1). */
-export function dogEarPage(p: Pen): void {
+/** Shared dog-ear page outline. The diff needs a wider sheet to fit both signs. */
+export function dogEarPage(p: Pen, margin = p.c(2.5)): void {
   const { c, w, size } = p;
   const R = 2;
   const r = R - w;
-  const [x1, y1] = [c(2.5), c(1.5)];
+  const [x1, y1] = [margin, c(1.5)];
   const [x2, y2] = [size - x1, size - y1];
   const fold = c(3.5);
   p.raw(

@@ -50,9 +50,9 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.type(text);
   };
 
-  test("shows all 147 Bruhs icons at once and fetches nothing for them", async () => {
+  test("shows all 157 Bruhs icons at once and fetches nothing for them", async () => {
     await open();
-    assert.equal(await desk.run(`${shown}.length`), 147);
+    assert.equal(await desk.run(`${shown}.length`), 157);
     assert.deepEqual(await desk.run(fetchedTables), []);
     const drawn = await desk.run(`${shown}.map((tile) => { const picture = tile.querySelector('[data-draw]'); const style = getComputedStyle(picture); return [picture.getBoundingClientRect().width, style.maskImage.startsWith('url("data:image/svg+xml')]; })`);
     for (const [width, masked] of drawn) assert.deepEqual([width, masked], [24, true]);
@@ -86,7 +86,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.run(empty), true);
     await desk.key("Escape");
     assert.equal(await desk.run(empty), false);
-    assert.equal(await desk.run(`${shown}.length`), 147);
+    assert.equal(await desk.run(`${shown}.length`), 157);
   });
 
   test("collections preserve the search and the guide returns to the same results", async () => {
@@ -134,7 +134,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.deepEqual(await desk.run(fetchedTables), []);
     const names = await desk.run(`${shown}.map((tile) => tile.dataset.icon)`);
     const coreArrows = Object.keys(core).filter((name) => name.includes("arrow") || core[name].includes("arrow"));
-    assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 147`);
+    assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 157`);
     assert.deepEqual([...names].sort(), [...coreArrows].sort());
   });
 
@@ -245,19 +245,19 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.run("localStorage.clear()");
   });
 
-  test("the Brand collection shows the 16 faces and fruits, and Fill shows the 43 matched Bruhs fill cuts", async () => {
+  test("the Brand collection shows the 16 faces and fruits, and Fill shows the 46 matched Bruhs fill cuts", async () => {
     await open();
     await desk.click('[data-filter-scope="brand"]');
     assert.equal(await desk.run(`${shown}.length`), 16);
     await desk.click('[data-set-icon-style="fill"]');
     await desk.until(`document.querySelector('#icon-lock [data-draw]').hasAttribute('data-draw-fill')`);
-    // Brand icons have no fill cut, so Fill switches to Core and shows the 43 icons with matched Bruhs fill cuts.
-    assert.equal(await desk.run(`${shown}.length`), 43);
+    // Brand icons have no fill cut, so Fill switches to Core and shows the 46 icons with matched Bruhs fill cuts.
+    assert.equal(await desk.run(`${shown}.length`), 46);
     await desk.click("#icon-lock");
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-lock-fill/24");
     await desk.click('[data-set-icon-style="outline"]');
     await desk.until(`!document.querySelector('#icon-lock [data-draw]').hasAttribute('data-draw-fill')`);
-    assert.equal(await desk.run(`${shown}.length`), 131);
+    assert.equal(await desk.run(`${shown}.length`), 141);
   });
 
   test("a face and a fruit are drawn at every size from drawings of their own, and copy as their class", async () => {
@@ -371,11 +371,11 @@ describe("the Icons page, in a browser", { skip }, () => {
   test("an outline-only icon link clears incompatible filters", async () => {
     await open();
     await desk.click('[data-set-icon-style="fill"]');
-    await desk.until(`${shown}.length === 43`);
+    await desk.until(`${shown}.length === 46`);
     await type("heart");
     await desk.run("location.hash = '#icon-arrow-left'");
     await desk.until("document.activeElement.id === 'icon-arrow-left'");
-    assert.equal(await desk.run(`${shown}.length`), 147);
+    assert.equal(await desk.run(`${shown}.length`), 157);
     await desk.key("Enter");
     assert.deepEqual(await desk.run("window.__copied"), ["icon-arrow-left/24"]);
   });

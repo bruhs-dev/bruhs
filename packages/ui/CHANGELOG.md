@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Ten core icons for devices, development and collaboration. Use `icon-device-mobile`, `icon-git-branch`, `icon-git-pull-request`, `icon-file-diff`, `icon-brain`, `icon-command`, `icon-plug`, `icon-folder-tree`, `icon-user-plus` and `icon-book-open` at 16, 20 or 24px. The phone, plug and open book also have matched `-fill` cuts.
+
 ## 0.16.0 (2026-12-29)
 
 Every icon is Bruhs' own. The package now ships 147 icons (131 core UI glyphs with 43 matched fill cuts, plus 8 Bruh faces and 8 palette fruits), each drawn on 16, 20 and 24px grids and verified against mathematical proofs and blind open-ended recognition. Phosphor is gone, cutting 1.7 MB from the package. Read Removed before updating if an app used an icon outside the Bruhs set.
