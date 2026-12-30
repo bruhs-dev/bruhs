@@ -3,37 +3,12 @@
  * Visual-first hero strips for the seven guide pages rendered by `[guide].astro`.
  * Lets humans scan the core visual takeaway immediately while the full written spec stays below and in `/<page>.md`.
  */
-import Pair from "@/components/Pair.astro";
 
 interface Props {
   path: string;
 }
 
 const { path } = Astro.props;
-
-const writingGood = `<div class="flex flex-col gap-3">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <span class="text-label text-fg">Invite a member</span>
-    <button type="button" class="btn btn-primary btn-sm max-w-full whitespace-normal">Send invite</button>
-  </div>
-  <div class="alert tone-normal @max-xs/page:flex @max-xs/page:flex-col">
-    <span class="icon-check"></span>
-    <p>3 files moved to Trash.</p>
-  </div>
-</div>`;
-
-// bruhs-theme-ignore: "Submit" is the vague label this Don't example illustrates
-const vagueButton = `<button type="button" class="btn btn-soft btn-sm">Submit</button>`;
-const writingBad = `<div class="flex flex-col gap-3">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <span class="text-label text-fg">Invite a member</span>
-    ${vagueButton}
-  </div>
-  <div class="alert @max-xs/page:flex @max-xs/page:flex-col">
-    <span class="icon-info"></span>
-    <p>Success! Your files have been deleted from the workspace.</p>
-  </div>
-</div>`;
 
 const breakpoints = [
   { name: "sm", width: "640px", cols: "1 col", bar: "w-1/5" },
@@ -195,15 +170,6 @@ const breakpoints = [
         <span class="text-body-sm text-fg-secondary @xl/page:text-right">{bp.cols}</span>
       </div>
     ))}
-  </div>
-)}
-
-{path === "/writing" && (
-  <div class="mt-8">
-    <Pair
-      prefer={{ markup: writingGood, says: "Specific verb and object, plain sentence case, zero filler." }}
-      avoid={{ markup: writingBad, says: "Vague button label and a cheerful banner that adds no detail." }}
-    />
   </div>
 )}
 

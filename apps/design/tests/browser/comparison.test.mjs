@@ -74,3 +74,74 @@ describe("comparison controls on a phone", { skip: !findChrome() }, () => {
     }
   });
 });
+
+describe("writing for the behavior behind a control", { skip: !findChrome() }, () => {
+  let browser;
+  before(async () => { browser = await launch(); });
+  after(() => browser?.close());
+
+  // The same visible selection, recipient or file can call for different wording.
+  const cases = {
+    scope: [
+      ["Selected rows", "Export 4 selected rows", "Export all 280 matches"],
+      ["All matches", "Export all 280 matches", "Export 4 selected rows"],
+    ],
+    state: [
+      ["Request pending", "Sending to Lee", "Sent to Lee"],
+      ["Server accepted", "Sent to Lee", "Delivered to Lee"],
+      ["Delivery receipt", "Delivered to Lee", "Read by Lee"],
+    ],
+    recovery: [
+      ["Progress saved", "Resume upload", "Retry upload"],
+      ["File kept, progress lost", "Retry upload", "Resume upload"],
+      ["File too large", "Choose file", "Retry upload"],
+    ],
+  };
+
+  test("arrow keys change only the relevant examples and the words read aloud", async () => {
+    await browser.open("/writing");
+    const shown = () => browser.run(`[...document.querySelectorAll("[data-writing]")].map(group => ({
+      fact: group.querySelector(":checked").parentElement.innerText.trim(),
+      sides: [...group.querySelectorAll("figure")].filter(node => node.checkVisibility()).map(node => [
+        node.querySelector("[inert]").innerText,
+        node.querySelector("figcaption .sr-only").textContent,
+      ]),
+    }))`);
+    for (const [index, [section, variants]] of Object.entries(cases).entries()) {
+      await browser.run(`document.querySelector('[name="writing/${section}"]:checked').focus()`);
+      const before = await shown();
+      for (const [step, [fact, good, bad]] of variants.entries()) {
+        if (step) await browser.key("ArrowRight");
+        const groups = await shown();
+        const [{ fact: selected, sides }] = groups.splice(index, 1);
+        assert.deepEqual(groups, before.filter((_, i) => i !== index));
+        assert.equal(selected, fact);
+        assert.equal(sides.length, 2);
+        for (const [side, label] of [good, bad].entries()) {
+          for (const words of sides[side]) assert.ok(words.includes(label), `${fact} needs ${label} in ${words}`);
+        }
+        if (step) assert.ok(await browser.run('document.activeElement.matches("input:checked:focus-visible")'));
+      }
+    }
+  });
+
+  test("each choice works by touch with scripts off and double text", async () => {
+    await browser.open("/writing", { width: 320, height: 844, touch: true, script: false });
+    await browser.run('document.documentElement.style.fontSize = "200%"');
+    assert.ok(await browser.run("document.documentElement.scrollWidth <= 320"));
+    for (const [section, variants] of Object.entries(cases)) {
+      for (const [index, [fact, good]] of variants.entries()) {
+        const selector = `[name="writing/${section}"][value="${index}"]`;
+        await browser.click(selector, { touch: true });
+        assert.ok(await browser.run(`(() => {
+          const input = document.querySelector('${selector}');
+          const group = input.closest("[data-writing]");
+          const active = [...group.querySelectorAll("[data-case]")].filter(el => el.checkVisibility());
+          return input.checked && input.parentElement.offsetHeight >= 44 && active.length === 1 &&
+            active[0].querySelector("[inert]").innerText.includes("${good}") &&
+            [group, ...group.querySelectorAll("figure, [inert], button")].every(el => el.scrollWidth <= el.clientWidth + 1);
+        })()`), fact);
+      }
+    }
+  });
+});

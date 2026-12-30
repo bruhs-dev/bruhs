@@ -40,7 +40,7 @@ const transfer = (failed: boolean, keepFile: boolean) =>
       <span class="icon-file-text/20 text-fg-secondary"></span>
       <span class="text-label">${keepFile ? "Orchard.pdf" : "File upload"}</span>
     </div>
-    ${failed ? '<p class="field-error">Upload failed.</p>' : keepFile
+    ${failed ? `<p class="field-error">Upload failed.${keepFile ? " Retrying starts from the beginning." : ""}</p>` : keepFile
       ? '<div class="grid gap-2"><p class="text-body-sm tabular-nums">Uploading 60%</p><progress class="progress" max="100" value="60"></progress></div>'
       : '<p class="text-body-sm text-fg-secondary">Uploading</p>'}
     <div>${failed ? action(keepFile ? "Retry upload" : "Choose file") : keepFile ? action("Cancel", "btn-outline") : ""}</div>
@@ -55,7 +55,7 @@ const transfer = (failed: boolean, keepFile: boolean) =>
         prefer: { markup: transfer(false, true), says: "Show which file is 60% complete and let people cancel." },
         avoid: { markup: transfer(false, false), says: "A generic message gives no progress or way to stop the transfer." } },
       { name: "Failed",
-        prefer: { markup: transfer(true, true), says: "Retry the same file after a connection failure." },
+        prefer: { markup: transfer(true, true), says: "Keep the file and say that the transfer starts over." },
         avoid: { markup: transfer(true, false), says: "Starting over makes people find the file again." } },
     ]}
   />

@@ -1799,7 +1799,7 @@ Validate on submit. Focus the first error and clear each as soon as it’s fixed
   </div>
   <div class="alert tone-critical" role="alert" hidden>
     <span class="icon-warning-circle"></span>
-    <p>Couldn’t create your account. Check your connection and try again.</p>
+    <p>Couldn’t create your account. Your entries are still here.</p>
   </div>
   <button type="submit" class="btn btn-primary self-start">Create account</button>
 </form>
@@ -2156,52 +2156,56 @@ Going back also brings back the scroll position and what was typed in a form.
 
 ## 17. Writing
 
-Lead with the point. Use sentence case and one idea per paragraph. Name the thing in a heading. Use a verb and its object for an action, such as "Send invite".
+Help people predict what happens next. Check the handler and state changes. Write the controls first. Hide the description. What could someone still misunderstand? Restore only those facts at the point of choice. Flag any missing fact that could change the decision. Leave clear copy alone.
 
-| If you see | Try |
-|---|---|
-| A welcome, slogan or label above a heading | Start with the heading |
-| A heading and a sentence that repeat each other | Keep the heading |
-| Help that describes a press | Delete it or explain a consequence |
-| A list of features under a control | Show the control with a useful example |
-| An error | Say what failed and how to fix it |
+Name the thing in a heading. Start there, without a welcome, slogan or label. Use a verb and object for actions, such as "Send invite". Show an example in place of a feature list. Cut repeated instructions. The linter catches exact repeats (`repeated-copy`). Read for paraphrases too.
 
-Use a sentence for one thought, a list for separate choices, numbered steps for a sequence and a table for comparison. Leave bullets off ordinary paragraphs. The linter flags a paragraph that duplicates the heading above it (`repeated-copy`). Read the page once for paraphrases too.
+Use sentence case, one idea per paragraph, lists for choices, numbered steps for sequences and tables for comparisons. Preserve product names and code identifiers. Use lowercase for conversational replies outside the product.
 
-Keep product names and code identifiers as written. Use lowercase for conversational replies outside the product.
+### Scope
+
+Name the immediate action. Use "Request access" if approval is needed, "Join workspace" for immediate access.
+
+Check whether the action covers the selection, page or all matches. "Export 4 selected rows" and "Export all 280 matches" can appear over the same table. Disclose unexpected fields or recipients.
+
+Before cancellation, say when access ends, what renews, what's refunded and what's due. Verify amounts and dates.
+
+### State
+
+Report only confirmed progress. Use "Sending to Lee" while waiting, "Sent to Lee" after the server accepts it and "Delivered to Lee" after a delivery receipt. Distinguish first use, loading, no matches and failure.
+
+### Recovery
+
+Say what failed, what survived and how to continue. Use "Resume upload" for saved progress, "Retry upload" to restart with the same file and "Choose file" with the limit for an oversized file. Never guess a cause, guarantee or undo window.
 
 ### Plain characters
 
-Write UI copy with letters, numbers, commas and full stops. A mark that stands in for a word or for layout makes a person decode it.
+Use letters, numbers, commas and full stops.
 
 | Leave out | Write |
 |---|---|
-| A dash between clauses | A comma, or two sentences: "On your card in 3 days, often sooner" |
-| A bullet or a middle dot between facts | A gap, a label for each, or a list |
-| An ellipsis after a wait | What is happening: "Scanning your disk". To cut a long name use `truncate` |
-| An arrow, a check or a star as text | An icon |
+| A dash between clauses | A comma or two sentences |
+| A bullet or middle dot between facts | A gap, labels or a list |
+| An ellipsis after a wait | "Scanning your disk". Use `truncate` for long names |
+| An arrow, check or star | An icon |
 | `¶`, `§`, `†` | Nothing |
-| Quotes around a button's name | The name: Press Return next to your order |
+| Quotes around button names | Press Return next to your order |
 
-A key keeps its sign in `kbd`, and code and addresses keep theirs. The linter's `character` rule checks this. An app with a voice of its own turns it off with `--skip character`.
+Keep signs in `kbd`, code and addresses. Apps with their own voice can use `--skip character` for the linter's `character` rule.
 
 ### Numbers and dates
 
-Show a number only if it is true and someone can use it. "10,000 happy customers" and "10x faster" are claims, and nobody can check them. Show the thing itself: what is for sale and how many are left, what it costs, the day it comes. Until there is data, show an empty state and no sample figures.
-
-Write numbers, sizes and dates the same way everywhere.
+Show a number only if it is true and useful. Until there's data, show an empty state without sample figures. Use `Intl.NumberFormat`, `Intl.DateTimeFormat` and `<time datetime="2025-12-29">`.
 
 | Kind | Write |
 |---|---|
-| A count | `1,284`, with a separator. Use `tabular-nums` where it changes or sits in a column. |
-| A size or a measure | `38.7 GB`, with a space, and one decimal at most |
-| A share | `62%`, with no space |
-| A date | `Dec 29`, and `Dec 29, 2025` when the year isn't this one |
-| A time that has just passed | `3 minutes ago`, up to a day. After that, the date |
-| A range | `21 to 40` |
-| Nothing | `None`, or `0` for a count. Never an empty cell |
-
-Let `Intl.NumberFormat` and `Intl.DateTimeFormat` write them, so they follow the reader's language. Put a date in `<time datetime="2025-12-29">`.
+| Count | `1,284`. Use `tabular-nums` in columns and for changing values |
+| Size | `38.7 GB`, one decimal at most |
+| Share | `62%` |
+| Date | `Dec 29`. Use `Dec 29, 2025` for other years |
+| Recent time | `3 minutes ago`. After a day, the date |
+| Range | `21 to 40` |
+| Nothing | `None` or a count of `0`. Never a blank cell |
 
 ---
 
@@ -2216,6 +2220,8 @@ Build new patterns from the existing tokens. Use the classes in section 10 acros
 Look at how three real apps solve the same screen. Note what all three do, such as the total beside the button that pays it, and start from that. People know it already. Differ where Bruhs has a reason to.
 
 ### Before you ship
+
+Change one fact at a time. Check that the words still fit the result, including singular and plural counts.
 
 Read the screen at phone width. Hide each badge, icon, line of help and secondary action in turn. What decision gets harder? Restore only what helps. Keep labels, focus, warnings and error recovery available to everyone.
 

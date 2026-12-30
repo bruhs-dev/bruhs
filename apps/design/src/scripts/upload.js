@@ -62,7 +62,7 @@ export function connectUpload(root, send) {
     } catch {
       if (controller.signal.aborted) return;
       status.textContent = "";
-      error.textContent = "Upload failed. Retry or choose a different file.";
+      error.textContent = "Upload failed. Retrying starts from the beginning.";
       retry.hidden = false;
       stop.textContent = "Remove";
       if (document.activeElement === stop) retry.focus();

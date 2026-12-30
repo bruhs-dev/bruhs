@@ -229,7 +229,13 @@ describe("workflow patterns", { skip: !findChrome() }, () => {
     await desk.until('document.querySelector("#upload progress").value > 0');
     await desk.until('!document.querySelector("#upload [data-retry]").hidden');
     assert.equal(await read("#upload [data-name]", "textContent"), "sample <plan>.txt");
-    await desk.click("#upload [data-retry]");
+    assert.match(await read("#upload [role=alert]", "textContent"), /starts from the beginning/);
+    assert.equal(await read("#upload [data-retry]", "textContent"), "Retry upload");
+    assert.equal(await read("#upload progress", "value"), 50);
+    // Read synchronously before the simulator reports its first 5% tick.
+    assert.equal(await desk.run(`document.querySelector("#upload [data-retry]").click();
+      document.querySelector("#upload progress").value`), 0);
+    assert.equal(await read("#upload [data-name]", "textContent"), "sample <plan>.txt");
     await desk.until('document.querySelector("#upload [role=status]").textContent === "Upload complete"');
     assert.equal(await read("#upload progress", "value"), 100);
     await desk.click("#upload [data-stop]");

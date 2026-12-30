@@ -6,6 +6,8 @@
  */
 interface Side {
   readonly markup: string;
+  /** When the exact wording is the lesson, also read the text from the inert picture. */
+  readonly transcript?: string;
   /** One sentence: what is wrong, or what changed. */
   readonly says: string;
 }
@@ -30,7 +32,7 @@ const sides = [
         <div inert class="min-w-0 p-3 select-none @xs/page:p-6 @2xl/page:p-7" set:html={side.markup} />
         <figcaption class="flex items-start gap-2.5 border-t border-hairline bg-well px-4 py-3 text-body-sm text-fg-secondary">
           <span class:list={[side.icon, side.ink, "mt-0.5 shrink-0"]} />
-          <span><strong class="font-medium text-fg">{side.label}.</strong> {side.says}</span>
+          <span><strong class="font-medium text-fg">{side.label}.</strong> {side.transcript && <span class="sr-only">{side.transcript} </span>}{side.says}</span>
         </figcaption>
       </figure>
     ))

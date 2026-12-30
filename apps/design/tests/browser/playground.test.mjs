@@ -129,6 +129,7 @@ describe("component playgrounds", { skip: !findChrome() }, () => {
       ${form}.requestSubmit(); ${form}.requestSubmit()`);
     assert.equal(await desk.run(`${button}.matches('[aria-busy="true"][aria-disabled="true"]')`), true);
     await desk.until(`!${form}.querySelector(".alert").hidden`);
+    assert.match(await desk.run(`${form}.querySelector(".alert").textContent`), /Your entries are still here/);
     assert.equal(await desk.run(`${button}.textContent`), "Try again");
     assert.equal(await desk.run(`document.querySelector("#account-email").value`), "ada@example.com");
     assert.equal(await desk.run(`${form}.closest("[data-demo]").querySelector("[data-demo-copy]").dataset.copyText.includes("aria-busy")`), false);

@@ -1,0 +1,118 @@
+---
+import Pair from "@/components/Pair.astro";
+import { action } from "@/site/pattern-pictures";
+import { escape } from "@/site/playgrounds/text";
+
+interface Props {
+  address: string;
+}
+
+const { address } = Astro.props;
+
+// Hold the screen still and change one fact about the action behind it.
+function picture(message: string, says: string, button?: string) {
+  return {
+    markup: `<div class="grid min-w-0 justify-items-start gap-3 text-body-sm">
+      <p>${escape(message)}</p>
+      ${button ? action(button) : ""}
+    </div>`,
+    transcript: button ? `${message} Button, ${button}.` : `${message}.`,
+    says,
+  };
+}
+
+function exportRows(button: string, says: string) {
+  return picture("4 of 280 matching rows selected.", says, button);
+}
+
+type Case = { fact: string; prefer: ReturnType<typeof picture>; avoid: ReturnType<typeof picture> };
+const examples: Record<string, { question: string; cases: [Case, Case] | [Case, Case, Case] }> = {
+  "writing/scope": {
+    question: "Which rows go into the file?",
+    cases: [
+      {
+        fact: "Selected rows",
+        prefer: exportRows("Export 4 selected rows", "The file contains only the 4 checked rows."),
+        avoid: exportRows("Export all 280 matches", "The label promises 276 extra rows."),
+      },
+      {
+        fact: "All matches",
+        prefer: exportRows("Export all 280 matches", "The file includes all 280 matches, even the unchecked rows."),
+        avoid: exportRows("Export 4 selected rows", "Someone could share 276 more rows than they intended."),
+      },
+    ],
+  },
+  "writing/state": {
+    question: "What has the messaging app confirmed?",
+    cases: [
+      {
+        fact: "Request pending",
+        prefer: picture("Sending to Lee", "The request is still in progress."),
+        avoid: picture("Sent to Lee", "The request could still fail."),
+      },
+      {
+        fact: "Server accepted",
+        prefer: picture("Sent to Lee", "The server accepted the message."),
+        avoid: picture("Delivered to Lee", "The app has no delivery receipt yet."),
+      },
+      {
+        fact: "Delivery receipt",
+        prefer: picture("Delivered to Lee", "The message reached Lee’s device."),
+        avoid: picture("Read by Lee", "A delivery receipt says nothing about whether Lee opened it."),
+      },
+    ],
+  },
+  "writing/recovery": {
+    question: "What happened to the upload?",
+    cases: [
+      {
+        fact: "Progress saved",
+        prefer: picture("Upload paused at 60%.", "Resume continues from the saved 60%.", "Resume upload"),
+        avoid: picture("Upload failed.", "Retry leaves people guessing whether they’ll lose progress.", "Retry upload"),
+      },
+      {
+        fact: "File kept, progress lost",
+        prefer: picture("Upload failed. Retrying starts from the beginning.", "Retry sends the same file again from zero.", "Retry upload"),
+        avoid: picture("Upload paused at 60%.", "Resume promises progress the app lost.", "Resume upload"),
+      },
+      {
+        fact: "File too large",
+        prefer: picture("Choose a file no larger than 5 MB.", "The limit helps people pick a file that fits.", "Choose file"),
+        avoid: picture("Upload failed.", "Retrying the same oversized file will fail again.", "Retry upload"),
+      },
+    ],
+  },
+};
+
+const example = examples[address];
+---
+
+{example && (
+  <div data-writing class="mb-4 wrap-anywhere">
+    <fieldset class="mb-4 min-w-0">
+      <legend class="mb-2 text-body-sm text-fg-secondary">{example.question}</legend>
+      <div class="flex flex-wrap gap-x-5 gap-y-1">
+        {example.cases.map(({ fact }, index) => (
+          <label class="choice">
+            <input type="radio" class="radio" name={address} value={index} checked={index === 0} />
+            <span>{fact}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      {example.cases.map(({ prefer, avoid }, index) => (
+        <div data-case={index}><Pair {prefer} {avoid} /></div>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  /* Keep the examples usable without JavaScript. */
+  [data-writing]:has(:checked[value="0"]) [data-case]:not([data-case="0"]),
+  [data-writing]:has(:checked[value="1"]) [data-case]:not([data-case="1"]),
+  [data-writing]:has(:checked[value="2"]) [data-case]:not([data-case="2"]) {
+    display: none;
+  }
+</style>

@@ -25,6 +25,9 @@ const groupOf = (results, kind) => results.find((group) => group.kind === kind)?
 
 test("ordinary names for a control or technique lead to the relevant example", () => {
   for (const [query, url] of Object.entries({
+    microcopy: "/writing#scope",
+    "message delivery": "/writing#state",
+    "resume upload": "/writing#recovery",
     "forgot password": "/authentication#account-access",
     wizard: "/onboarding#workspace-setup",
     typeahead: "/search#project-search",

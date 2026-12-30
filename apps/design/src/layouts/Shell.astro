@@ -119,9 +119,9 @@ const column = "sticky top-0 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-aut
         )}
       </div>
       {/* Where the dock's first part leads when script is off. With script, the sheet does this job. */}
-      <nav id="pages" aria-label="All pages" class="border-t border-hairline px-6 py-6 md:px-10 lg:hidden">
+      <nav id="pages" aria-label="All pages" class="@container border-t border-hairline px-6 py-6 md:px-10 lg:hidden">
         <p class="mb-2 text-label-sm text-fg-tertiary">Pages</p>
-        <ul role="list" class="grid grid-cols-2 gap-x-2">
+        <ul role="list" class="grid grid-cols-1 gap-x-2 wrap-anywhere @min-[17rem]:grid-cols-2">
           {pages.map((entry) => <li><a href={entry.path} class="flex min-h-11 items-center text-body-sm text-fg-secondary hover:text-fg">{entry.name}</a></li>)}
         </ul>
       </nav>

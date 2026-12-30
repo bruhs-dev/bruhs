@@ -45,6 +45,9 @@ const TOKEN_PAGES: Readonly<Record<TokenKind, string>> = { color: "/colors", rol
 
 // Match the reader’s words without renaming a component or duplicating its search result.
 const sectionTerms: Readonly<Record<string, readonly string[]>> = {
+  "/writing#scope": ["microcopy", "button labels", "export scope"],
+  "/writing#state": ["status messages", "message delivery"],
+  "/writing#recovery": ["error copy", "resume upload"],
   "/start#scroll-bars": ["scrolling", "scrollbars", "scroll bar", "horizontal scroll", "overflow"],
   "/roles#scroll-bars": ["scrollbar", "scrolling"],
   "/authentication#account-access": ["login", "sign in", "registration", "sign up", "forgot password", "password reset"],
