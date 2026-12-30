@@ -4,7 +4,7 @@ import { col } from "./ink.ts";
 
 const FRUIT_ART: Record<BiomeKey, { ramp: readonly string[]; rows: readonly string[] }> = {
   pandan: {
-    ramp: ["persimmon-800", "persimmon-600", "persimmon-500", "persimmon-400", "durian-300"],
+    ramp: ["pandan-900", "pandan-700", "pandan-500", "pandan-400", "pandan-200"],
     rows: [
       "....gg.....",
       "..kkGgkk...",

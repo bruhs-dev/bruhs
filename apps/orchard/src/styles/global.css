@@ -69,9 +69,15 @@
     height: 100%;
   }
 
-  .orchard-page :is(button, a, input, canvas):focus-visible {
+  .orchard-page :is(button, a, input):focus-visible,
+  .orchard-bed:has(:focus-visible) {
     outline: 2px solid var(--role-accent);
     outline-offset: 2px;
+  }
+
+  .orchard-heading {
+    display: grid;
+    gap: inherit;
   }
 
   .orchard-top,
@@ -176,12 +182,25 @@
     color: var(--role-status-critical);
   }
 
-  .orchard-board {
-    display: block;
-    width: 100%;
+  /* Borrow up to 8px from each gutter before trimming any timber. Keep the
+     canvas rect intact so hit testing and drawing use the same coordinates. */
+  .orchard-bed {
+    position: relative;
+    justify-self: center;
+    width: clamp(100%, var(--ideal-size), 100% + 16px);
     aspect-ratio: 1;
+    overflow: clip;
+  }
+
+  .orchard-board {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: clamp(100%, var(--ideal-size), var(--frameless-size));
+    max-width: none;
     image-rendering: pixelated;
-    touch-action: none;
+    touch-action: pinch-zoom;
     cursor: pointer;
   }
 
@@ -193,10 +212,17 @@
 
   .orchard-fruit {
     display: grid;
+    grid-template-rows: 28px max(16px, 1rem);
     place-items: center;
-    position: relative;
     flex: 1 0 44px;
     max-width: 64px;
+  }
+
+  .orchard-fruit[data-state="idle"]::after {
+    content: "";
+    width: 20px;
+    height: 3px;
+    background: var(--patch-col);
   }
 
   /* Use the page gutters before splitting the patches into two balanced rows. */
@@ -232,13 +258,10 @@
 
   .orchard-fruit[data-lit="true"] {
     background: color-mix(in oklab, var(--patch-col) 14%, transparent);
-    box-shadow: inset 0 -3px var(--patch-col);
+    box-shadow: inset 0 0 0 2px var(--patch-col);
   }
 
   .orchard-fruit span {
-    position: absolute;
-    top: 0;
-    right: 0;
     color: var(--role-status-normal);
   }
 
@@ -468,6 +491,87 @@
     .orchard-bar,
     .orchard-status {
       margin-block: 0;
+    }
+  }
+
+  @media (max-height: 639px) {
+    .orchard-actions {
+      padding-top: 0;
+    }
+  }
+
+  /* Keep the guide and two lines of feedback in reach on short phones. */
+  @media (max-height: 639px) and (max-width: 539px) {
+    .orchard-shell:has(.orchard-legend) .orchard-heading {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+
+    .orchard-shell:has(.orchard-legend) :is(.orchard-title span, .orchard-help-label, .orchard-time [aria-hidden]) {
+      @apply sr-only;
+    }
+
+    .orchard-shell:has(.orchard-legend) .orchard-planted {
+      display: none;
+    }
+
+    .orchard-bar {
+      flex: 1 1 9rem;
+    }
+
+    .orchard-tools {
+      margin-right: 0;
+    }
+
+    .orchard-top {
+      column-gap: 4px;
+    }
+  }
+
+  /* Let the controls use spare width when the stack is too tall. */
+  @media (max-height: 639px) and (min-width: 540px) {
+    .orchard-page {
+      grid-template-columns: minmax(0, 820px);
+    }
+
+    .orchard-shell {
+      grid-template-columns: minmax(0, min(432px, 100svh - 24px, 53%)) minmax(0, 1fr);
+      column-gap: 16px;
+      grid-template-rows: 1fr repeat(4, auto) 1fr;
+    }
+
+    .orchard-shell::before {
+      content: "";
+      grid-column: 2;
+    }
+
+    .orchard-heading {
+      container-type: inline-size;
+    }
+
+    .orchard-bed {
+      grid-area: 1 / 1 / -1 / 2;
+      width: 100%;
+      align-self: center;
+    }
+
+    .orchard-legend {
+      margin-inline: 0;
+    }
+
+    @container (width < 660px) {
+      .orchard-legend {
+        width: min(100%, 216px);
+        justify-self: center;
+      }
+    }
+
+    @container (width < 282px) {
+      .orchard-help-label {
+        @apply sr-only;
+      }
     }
   }
 

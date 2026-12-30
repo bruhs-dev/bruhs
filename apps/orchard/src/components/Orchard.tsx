@@ -109,6 +109,11 @@ export default function Orchard({ inks }: Props) {
   const [elapsedMs, setElapsedMs] = useState<number>(() => record?.elapsedMs ?? 0);
   const hintsUsed = record?.hints ?? 0;
   const [statusNote, setStatusNote] = useState<{ text: string; tone: "" | "err" | "ok" | "hint" } | null>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    // Enlarged text can push a requested hint beyond the visible actions.
+    if (statusNote) statusRef.current?.scrollIntoView({ block: "nearest" });
+  }, [statusNote]);
   const [highlightPatch, setHighlightPatch] = useState<number>(-1);
   const [previewPatch, setPreviewPatch] = useState(-1);
   const activePatch = previewPatch >= 0 ? previewPatch : highlightPatch;
@@ -204,6 +209,7 @@ export default function Orchard({ inks }: Props) {
     animsRef.current.clear();
     particlesRef.current = [];
     focusRef.current = [0, 0];
+    hoverRef.current = null;
     baseElapsedRef.current = record?.elapsedMs ?? 0;
     sessionStartRef.current = 0;
     winTimeRef.current = record?.solved ? performance.now() - 2000 : 0;
@@ -419,7 +425,7 @@ export default function Orchard({ inks }: Props) {
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (e.button === 2 || solvedRef.current) return;
+    if (!e.isPrimary || e.button !== 0 || solvedRef.current) return;
     const cell = cellFromPointer(e);
     if (!cell) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -436,6 +442,7 @@ export default function Orchard({ inks }: Props) {
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary) return;
     const cell = cellFromPointer(e);
     hoverRef.current = cell;
     const drag = dragRef.current;
@@ -457,7 +464,8 @@ export default function Orchard({ inks }: Props) {
     }
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary) return;
     const drag = dragRef.current;
     if (!drag.active) return;
     drag.active = false;
@@ -482,7 +490,8 @@ export default function Orchard({ inks }: Props) {
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
     const n = puzzle.n;
-    let [r, c] = focusRef.current;
+    // Start at the visible tile, then keep keyboard focus until the pointer moves again.
+    let [r, c] = hoverRef.current ?? focusRef.current;
     if (e.key === "ArrowUp") {
       r = (r + n - 1) % n;
       e.preventDefault();
@@ -508,7 +517,10 @@ export default function Orchard({ inks }: Props) {
     } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       undo();
+    } else {
+      return;
     }
+    hoverRef.current = null;
     focusRef.current = [r, c];
   };
 
@@ -555,78 +567,93 @@ export default function Orchard({ inks }: Props) {
 
   return (
     <div className="orchard-shell">
-      <header className="orchard-top">
-        <h1 className="orchard-title"><OrchardMark />Orchard</h1>
-        <div className="orchard-tools">
-          <button
-            type="button"
-            className="btn btn-ghost orchard-help-btn"
-            title="How to play"
-            aria-haspopup="dialog"
-            onClick={() => setPanel("help")}
-          >
-            <span className="icon-question/20" aria-hidden="true" />
-            Help
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon"
-            aria-label="Settings"
-            title="Settings"
-            aria-haspopup="dialog"
-            onClick={() => setPanel("settings")}
-          >
-            <span className="icon-gear/20" aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      <div className="orchard-bar">
-        <div className="orchard-date">
-          {hasArchive ? (
+      <div className="orchard-heading">
+        <header className="orchard-top">
+          <h1 className="orchard-title"><OrchardMark /><span>Orchard</span></h1>
+          <div className="orchard-tools">
             <button
               type="button"
-              className="btn btn-ghost orchard-calendar"
-              aria-label={`${dayLabel}, ${shortDate(day)}, past days`}
-              title="Past days"
+              className="btn btn-ghost orchard-help-btn"
+              title="How to play"
               aria-haspopup="dialog"
-              onClick={() => setPanel("archive")}
+              onClick={() => setPanel("help")}
             >
-              <span className="icon-calendar-blank/20" aria-hidden="true" />
-              {dayLabel}
+              <span className="icon-question/20" aria-hidden="true" />
+              <span className="orchard-help-label">Help</span>
             </button>
-          ) : <span>{dayLabel}</span>}
-          {isPast && !solved && <button type="button" className="orchard-today" onClick={() => setDay(today)}>Today</button>}
-        </div>
-        <div className="orchard-progress">
-          <span className="orchard-count" data-conflict={analysis.badCells.size > 0}>
-            <span aria-hidden="true">{analysis.bruhs.length}/{puzzle.n} planted</span>
-            <span className="sr-only">{analysis.bruhs.length} of {puzzle.n} Bruhs planted</span>
-          </span>
-          <span className="orchard-time">
-            <span className="icon-timer/20" aria-hidden="true" />
-            <span className="sr-only">Elapsed time </span>
-            {clock(elapsedMs)}
-          </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon"
+              aria-label="Settings"
+              title="Settings"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("settings")}
+            >
+              <span className="icon-gear/20" aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+
+        <div className="orchard-bar">
+          <div className="orchard-date">
+            {hasArchive ? (
+              <button
+                type="button"
+                className="btn btn-ghost orchard-calendar"
+                aria-label={`${dayLabel}, ${shortDate(day)}, past days`}
+                title="Past days"
+                aria-haspopup="dialog"
+                onClick={() => setPanel("archive")}
+              >
+                <span className="icon-calendar-blank/20" aria-hidden="true" />
+                {dayLabel}
+              </button>
+            ) : <span>{dayLabel}</span>}
+            {isPast && !solved && <button type="button" className="orchard-today" onClick={() => setDay(today)}>Today</button>}
+          </div>
+          <div className="orchard-progress">
+            <span className="orchard-count" data-conflict={analysis.badCells.size > 0}>
+              <span aria-hidden="true">{analysis.bruhs.length}/{puzzle.n} <span className="orchard-planted">planted</span></span>
+              <span className="sr-only">{analysis.bruhs.length} of {puzzle.n} Bruhs planted</span>
+            </span>
+            <span className="orchard-time">
+              <span className="icon-timer/20" aria-hidden="true" />
+              <span className="sr-only">Elapsed time </span>
+              {clock(elapsedMs)}
+            </span>
+          </div>
         </div>
       </div>
 
-      <canvas
-        ref={canvasRef}
-        className="orchard-board"
-        width={size}
-        height={size}
-        tabIndex={0}
-        aria-label={`Orchard day ${day}, ${puzzle.n} by ${puzzle.n} board. Arrow keys move. Space ${tapMode === "plant" ? "toggles a Bruh" : "cycles empty, peg, and Bruh"}.`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={() => {
-          hoverRef.current = null;
-        }}
-        onContextMenu={onContextMenu}
-        onKeyDown={onKeyDown}
-      />
+      <div
+        className="orchard-bed"
+        style={{
+          // Scale the canvas up to a 44px tile, cropping only the decorative frame.
+          "--ideal-size": `${Math.ceil((44 * size) / tileSizeFor(puzzle.n))}px`,
+          "--frameless-size": `${(100 * size) / (size - 2 * PAD)}%`,
+        } as React.CSSProperties}
+      >
+        <canvas
+          ref={canvasRef}
+          className="orchard-board"
+          width={size}
+          height={size}
+          tabIndex={0}
+          aria-label={`Orchard day ${day}, ${puzzle.n} by ${puzzle.n} board. Arrow keys move. Space ${tapMode === "plant" ? "toggles a Bruh" : "cycles empty, peg, and Bruh"}.`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            dragRef.current.active = false;
+            hoverRef.current = null;
+          }}
+          onPointerLeave={() => {
+            hoverRef.current = null;
+          }}
+          onContextMenu={onContextMenu}
+          onKeyDown={onKeyDown}
+        />
+      </div>
 
       {showFruitGuide && (
         <div className="orchard-legend" role="group" aria-label="Fruit patches">
@@ -645,7 +672,7 @@ export default function Orchard({ inks }: Props) {
                 data-lit={activePatch === reg}
                 aria-pressed={highlightPatch === reg}
                 style={{ ["--patch-col" as string]: col(b.hi) }}
-                aria-label={`Highlight ${b.name} patch`}
+                aria-label={`Highlight ${b.name} patch${state === "done" ? ", planted" : state === "bad" ? ", multiple Bruhs" : ""}`}
                 onPointerEnter={(e) => {
                   if (e.pointerType === "mouse") setPreviewPatch(reg);
                 }}
@@ -681,7 +708,7 @@ export default function Orchard({ inks }: Props) {
         </div>
       )}
 
-      <p className="orchard-status" data-tone={derivedStatus.tone} role="status" aria-live="polite">
+      <p ref={statusRef} className="orchard-status" data-tone={derivedStatus.tone} role="status" aria-live="polite">
         {derivedStatus.text}
       </p>
 
@@ -777,7 +804,7 @@ export default function Orchard({ inks }: Props) {
                       onChange={(e) => updatePref("showFruitGuide", e.currentTarget.checked)}
                     />
                   </label>
-                  <p className="orchard-setting-note" id="fruit-guide-note">Select a fruit below the board to highlight its patch.</p>
+                  <p className="orchard-setting-note" id="fruit-guide-note">Select a fruit to highlight its patch.</p>
                 </div>
                 <label className="choice w-full flex-wrap items-center justify-between">
                   Sound
@@ -800,7 +827,7 @@ export default function Orchard({ inks }: Props) {
                 <dl>
                   <div><dt>Tap</dt><dd>{tapDescription} Right-click toggles a Bruh.</dd></div>
                   <div><dt>Drag</dt><dd>Mark tiles you’ve ruled out with pegs. Drag over pegs to erase them.</dd></div>
-                  {showFruitGuide && <div><dt>Fruit</dt><dd>Select a fruit below the board to highlight its patch.</dd></div>}
+                  {showFruitGuide && <div><dt>Fruit</dt><dd>Select a fruit to highlight its patch.</dd></div>}
                 </dl>
                 <p>Open Settings to change how taps work, turn on Auto-peg or show the fruit guide.</p>
                 <p className="orchard-keys">
