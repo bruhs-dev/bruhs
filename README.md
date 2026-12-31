@@ -9,6 +9,7 @@ The bruhs monorepo contains the shared design system, apps and backend.
 - [`apps/storage`](apps/storage/README.md): Pith, the Mac disk space app.
 - [`apps/longidude`](apps/longidude/README.md): Longidude, the daily word game.
 - [`apps/orchard`](apps/orchard/README.md) and [`apps/rollcall`](apps/rollcall/README.md) are the daily fruit puzzle and photo game on the [bruhs.io hub](apps/io/README.md).
+- [`apps/create`](apps/create/README.md) hosts Bruh Studio, the OG and pixel avatar editor at `create.bruhs.dev`.
 - `apps/www`: the landing page at `bruhs.dev`.
 - `apps/report`: the bug report form the apps link to.
 - `apps/design`: the design system's site at `design.bruhs.dev`.

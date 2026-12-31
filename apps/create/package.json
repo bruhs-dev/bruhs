@@ -1,0 +1,29 @@
+{
+  "name": "bruhs-create",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "bruhs-theme-fonts && portless run astro dev",
+    "build": "bruhs-theme-fonts && astro build",
+    "preview": "astro preview",
+    "check": "astro check && bruhs-theme-lint src --light && pnpm run brand --check && pnpm run build && pnpm run test",
+    "test": "node --test test/*.test.js",
+    "astro": "astro",
+    "brand": "bruhs-theme-brand public --name \"Bruh Studio\""
+  },
+  "portless": {
+    "name": "create-bruhs"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "@bruhs/theme": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "astro": "7.5.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

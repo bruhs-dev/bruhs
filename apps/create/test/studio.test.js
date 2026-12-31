@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { bruhFeatures, brandColors } from "@bruhs/theme/brand";
+import { avatar, face } from "../src/lib/vector.js";
+import { initial, ink, names, yellow } from "../src/lib/model.js";
+import { brief, propose, presets } from "../src/lib/guide.js";
+
+test("the original and small faces track the shared logo geometry", () => {
+  assert.equal(yellow, brandColors.base);
+  for (const [index, variant] of ["original", "left", "right"].entries()) {
+    for (const cut of ["small", "large"]) {
+      const expected = bruhFeatures(300, 300, 300, { variant, cut })
+        .map(({ cx, cy, rx, ry, fill }) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`)
+        .join("");
+      assert.equal(face(index, ink, cut === "small"), expected);
+    }
+  }
+});
+
+test("every built-in style renders on the same round body", () => {
+  for (const layer of ["Face", "Hats", "Extras"]) {
+    for (const i of names[layer].keys()) {
+      const state = initial();
+      state[layer].i = i;
+      const svg = avatar(state, new Map());
+      assert.ok(svg.startsWith(`<circle cx="300" cy="300" r="300" fill="${yellow}"/>`));
+      assert.doesNotMatch(svg, /NaN|undefined|<script/);
+    }
+  }
+});
+
+test("the order of suggested settings never overwrites custom colors", () => {
+  const state = initial();
+  const settings = { hatColor: ink, extraColor: yellow, hat: "Crown", extra: "Stars" };
+  const first = propose(state, JSON.stringify(settings));
+  const reversed = propose(state, JSON.stringify(Object.fromEntries(Object.entries(settings).reverse())));
+  assert.deepEqual(first, reversed);
+  assert.equal(first.draft.Hats.c, ink);
+  assert.equal(first.draft.Extras.c, yellow);
+  assert.deepEqual(state, initial());
+});
+
+test("the prompt excludes local images and marks, and previews keep both", () => {
+  const state = initial();
+  state.Image.id = 123456;
+  state.lines.push({ d: "M10 10", c: ink, w: 5 });
+  assert.doesNotMatch(brief(state, true, "New hat"), /123456|M10 10/);
+  for (const [, look] of presets) {
+    const { draft } = propose(state, JSON.stringify(look));
+    assert.deepEqual(draft.Image, state.Image);
+    assert.deepEqual(draft.lines, state.lines);
+  }
+});
+
+test("the AI guide rejects malformed or executable settings", () => {
+  for (const text of [
+    "no JSON",
+    "null",
+    "[]",
+    "{}",
+    '{"hat":"bad"}',
+    '{"color":"url(x)"}',
+    '{"face":[]}',
+    '{"Image":"secret"}',
+  ]) {
+    assert.throws(() => propose(initial(), text));
+  }
+});
+
+test("the static build loads shared components, local scripts and styles under the production policy", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  assert.doesNotMatch(html, /<style\b|<script(?![^>]* src="\/_astro\/)/);
+  assert.match(html, /<script [^>]*src="\/_astro\//);
+  assert.match(html, /rel="stylesheet" href="\/_astro\//);
+  assert.equal(html.match(/btn-primary/g)?.length, 1);
+  for (const name of ["segmented-item", "tabs", "tab", "input", "select", "disclosure"]) {
+    assert.ok(html.includes(`class="${name}`), name);
+  }
+  assert.ok(readFileSync("dist/fonts/MonaspaceArgonVariable.woff2").length > 0);
+});
