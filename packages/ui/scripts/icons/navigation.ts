@@ -85,7 +85,23 @@ function sortBars(p: Pen, direction: "up" | "down"): void {
   }
 }
 
+/** Keep the page edges fixed while the reading column expands. */
+function chatWidth(at16: number, at20: number, at24: number): Draw {
+  return (p) => {
+    const { size, pick, axis, w } = p;
+    const top = pick(2, 2.5, 3);
+    const inset = (size - pick(at16, at20, at24)) / 2;
+    const step = pick(3.5, 4, 5);
+    p.rect(1, top, 1 + w, size - top);
+    p.rect(size - 1 - w, top, size - 1, size - top);
+    for (const y of [axis - step, axis, axis + step]) p.hline(inset, size - inset, y);
+  };
+}
+
 export const NAVIGATION: Record<string, Draw> = {
+  "chat-width-comfortable": chatWidth(3, 4, 6),
+  "chat-width-wide": chatWidth(6, 8, 11),
+  "chat-width-full": chatWidth(8, 12, 16),
   house: (p) => {
     const { c, w, size, pick } = p;
     const { m, roofTop, eaveX, eaveY, x1, x2, bot, doorTop } = houseMetrics(p);

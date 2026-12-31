@@ -5,7 +5,7 @@ import { drawnIcons, FACE_ICONS, FRUIT_ICONS } from "@/site/icons";
 export const prerender = true;
 
 /**
- * All 157 Bruhs icons at 16, 20 and 24px (plus matched fill cuts). The page draws them at 24px in HTML and fetches
+ * All 160 Bruhs icons at 16, 20 and 24px (plus matched fill cuts). The page draws them at 24px in HTML and fetches
  * this file when switching sizes, switching to Fill, or rendering icons in search results.
  */
 export const GET: APIRoute = () =>

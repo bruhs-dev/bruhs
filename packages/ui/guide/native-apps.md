@@ -137,6 +137,9 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-chart-bar` | `chart.bar` |
 | `icon-chart-line` | `chart.xyaxis.line` |
 | `icon-chat-circle` | `bubble.left` |
+| `icon-chat-width-comfortable` | `arrow.right.and.line.vertical.and.arrow.left` |
+| `icon-chat-width-full` | `arrow.left.and.right` |
+| `icon-chat-width-wide` | `arrow.left.and.right.square` |
 | `icon-check` | `checkmark` |
 | `icon-check-circle` | `checkmark.circle` |
 | `icon-circle-half` | `circle.lefthalf.filled` |

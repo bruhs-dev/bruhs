@@ -43,7 +43,7 @@ test("emitSwift names the SF Symbol for each core icon", () => {
   assert.ok(body !== undefined, "the Swift file has no BruhsSymbol");
   // One line for each core icon, under the name its class takes on the web, in the list's order.
   assert.deepEqual(body.split("\n"), Object.entries(core).map(([name, symbol]) => `    public static let ${camel(name)} = ${JSON.stringify(symbol)}`));
-  assert.equal(body.split("\n").length, 141);
+  assert.equal(body.split("\n").length, 144);
   assert.ok(body.includes('    public static let copy = "square.on.square"'));
   assert.ok(body.includes('    public static let magnifyingGlass = "magnifyingglass"'));
 });

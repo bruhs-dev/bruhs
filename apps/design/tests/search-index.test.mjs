@@ -103,8 +103,8 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
   assert.equal(of("class").length, 84 + utilities.length);
-  // The 141 core icons, the seven faces and the nine fruits.
-  assert.equal(of("icon").length, 157);
+  // The 144 core icons, the seven faces and the nine fruits.
+  assert.equal(of("icon").length, 160);
 });
 
 test("an icon record is found by its name, its class and its symbol, and copies as either", () => {

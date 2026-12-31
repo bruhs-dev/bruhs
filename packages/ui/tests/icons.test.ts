@@ -12,8 +12,8 @@ const file = (name: string) => fileURLToPath(new URL(`../src/lib/icons/${name}`,
 const tables = loadTables();
 const { bruhs, core } = tables;
 
-test("it holds all 157 Bruhs icons, each in three sizes, with 46 matched fill cuts", () => {
-  assert.equal(Object.keys(bruhs).length, 157);
+test("it holds all 160 Bruhs icons, each in three sizes, with 46 matched fill cuts", () => {
+  assert.equal(Object.keys(bruhs).length, 160);
   for (const [name, cuts] of Object.entries(bruhs)) {
     for (const size of ["16", "20", "24"]) {
       const cut = cuts[size];
@@ -28,10 +28,10 @@ test("no name ends in -fill, so the fill class can't be mistaken for a name", ()
   assert.deepEqual(Object.keys(bruhs).filter((name) => name.endsWith("-fill") || /\/|\s/.test(name)), []);
 });
 
-test("the core list is the design's 141, each in the table, each with a symbol", () => {
+test("the core list is the design's 144, each in the table, each with a symbol", () => {
   const design: [string, string, string][] = JSON.parse(readFileSync(new URL("../docs/fonts-and-icons/sketches/core-icons.json", import.meta.url), "utf8"));
   assert.deepEqual(core, Object.fromEntries(design.map(([name, symbol]) => [name, symbol]).toSorted(([a], [b]) => a.localeCompare(b))));
-  assert.equal(Object.keys(core).length, 141);
+  assert.equal(Object.keys(core).length, 144);
   for (const name of Object.keys(core)) assert.ok(name in bruhs, `${name} is not in bruhs.json`);
 });
 
@@ -187,8 +187,8 @@ describe("a class for an icon", () => {
   test("the plugin the theme loads is that function on the package's own tables", () => {
     const calls: { values: Record<string, string> }[] = [];
     iconsPlugin({ matchUtilities: (_: never, options: never) => calls.push(options) });
-    // All 157 Bruhs icons plus the 46 matched fill cuts.
-    assert.equal(Object.keys(calls[0].values).length, 157 + 46);
+    // All 160 Bruhs icons plus the 46 matched fill cuts.
+    assert.equal(Object.keys(calls[0].values).length, 160 + 46);
     assert.ok("lock-fill" in calls[0].values && "bruh" in calls[0].values && !("bruh-fill" in calls[0].values) && !("check-fill" in calls[0].values));
   });
 

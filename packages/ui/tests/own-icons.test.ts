@@ -137,6 +137,7 @@ describe("Bruhs' own drawings", () => {
       timer: [3, 1], play: [1, 1], pause: [2, 2], "clock-counter-clockwise": [2, 0], pulse: [1, 0], leaf: [1, 1], key: [1, 1],
       plus: [1, 0], minus: [1, 0], pencil: [1, 2], "check-circle": [2, 1], "x-circle": [2, 1], "plus-circle": [2, 1], "minus-circle": [2, 1],
       "floppy-disk": [1, 3], scissors: [1, 2], clipboard: [1, 2], "upload-simple": [2, 0], "paper-plane": [1, 2], "sliders-horizontal": [2, 2],
+      "chat-width-comfortable": [5, 0], "chat-width-wide": [5, 0], "chat-width-full": [5, 0],
       house: [1, 2], "sidebar-simple": [1, 2], "squares-four": [4, 4], rows: [2, 2], "arrows-out": [2, 0], "arrows-in": [2, 0],
       "arrows-left-right": [2, 0], "sort-ascending": [4, 0], "sort-descending": [4, 0], "dots-three-vertical": [3, 0], "sign-in": [2, 0], "sign-out": [2, 0],
       folder: [1, 1], "folder-open": [1, 2], "folder-plus": [2, 1], file: [1, 1], "file-plus": [2, 1], "file-code": [3, 1],
@@ -210,6 +211,25 @@ describe("Bruhs' own drawings", () => {
           assert.ok(Math.abs(sb.at(x, y) - sf.at(size - 1 - x, y)) < 1e-4, `skip-back/forward mirror at ${size}`);
           assert.ok(Math.abs(sp.at(x, y) - sp.at(y, x)) < 1e-4, `sparkle 90-degree symmetry at ${size}`);
         }
+      }
+    }
+  });
+
+  test("chat widths expand three centered lines between fixed margins", () => {
+    for (const size of SIZES) {
+      const [comfortable, wide, full] = ["comfortable", "wide", "full"].map((mode) =>
+        outline(pathOf(CORE[`chat-width-${mode}`], size)).runs,
+      );
+      for (const runs of [wide, full]) assert.deepEqual(runs.slice(0, 2), comfortable.slice(0, 2));
+      let previous = 0;
+      for (const runs of [comfortable, wide, full]) {
+        const lines = runs.slice(2).map((run) => run.map(([x]) => x));
+        const left = Math.min(...lines[0]);
+        const right = Math.max(...lines[0]);
+        assert.equal(left + right, size);
+        assert.ok(right - left > previous);
+        for (const xs of lines) assert.deepEqual(xs, lines[0]);
+        previous = right - left;
       }
     }
   });
@@ -334,7 +354,7 @@ describe("the core icons", () => {
     // 4. Global pairwise 16px silhouette separation across all non-fill Bruhs icons.
     const CIRCLE_BADGES = new Set(["info", "warning-circle", "question", "check-circle", "x-circle", "plus-circle", "minus-circle"]);
     const FILE_BADGES = new Set(["file", "file-text", "file-plus", "file-code"]);
-    const SIBLINGS = new Set(["lock::lock-open", "download-simple::upload-simple", "folder::folder-plus", "shield-check::shield-warning", "clock::clock-counter-clockwise"]);
+    const SIBLINGS = new Set(["chat-width-comfortable::chat-width-wide", "chat-width-full::chat-width-wide", "lock::lock-open", "download-simple::upload-simple", "folder::folder-plus", "shield-check::shield-warning", "clock::clock-counter-clockwise"]);
     const allIcons = Object.entries({ ...CORE, ...FACES, ...FRUITS }).map(([name, draw]) => ({
       name,
       ink: inked(pathOf(draw, 16), 16, 16, 4),
