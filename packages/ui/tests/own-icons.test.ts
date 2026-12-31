@@ -474,6 +474,6 @@ describe("the icons no library has", () => {
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
     for (const name of FRUIT_NAMES) assert.ok(bundle.includes(`.icon-${name}\\/40{`), `the bundle has no icon-${name}/40`);
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.length, 480);
+    assert.equal(classes.length, 489);
   });
 });
