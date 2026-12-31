@@ -109,25 +109,37 @@ test("each export action pairs its format with the matching Bruhs file icon", ()
   }
 });
 
-test("the preview background is a single-choice Bruhs popover with a transparent default", () => {
+test("the AI guide puts both steps before quick looks and starts with a multiline prompt", () => {
   const html = readFileSync("dist/index.html", "utf8");
-  assert.match(html, /id="backdrop"[^>]*popovertarget="background-menu"[^>]*aria-haspopup="menu"/);
-  assert.match(html, /id="background-menu"[^>]*popover[^>]*role="menu"/);
-  const rows = html.match(/<button [^>]*role="menuitemradio"[^>]*>.*?<\/button>/gs);
-  assert.equal(rows.length, 4);
-  assert.equal(rows.filter((row) => row.includes('aria-checked="true"')).length, 1);
-  assert.match(rows[0], /aria-checked="true".*No background/s);
-  for (const row of rows) {
-    assert.match(row, /popovertarget="background-menu" popovertargetaction="hide"/);
-    assert.match(row, /icon-check/);
+  const guide = html.match(/<section id="guide".*?<\/section>/s)?.[0] ?? "";
+  assert.match(guide, /aria-controls="ask" aria-pressed="true"/);
+  assert.match(guide, /aria-controls="answer" aria-pressed="false"/);
+  assert.match(guide, /<textarea [^>]*id="idea".*?id="suggest".*?id="reply".*?id="use".*?id="ideas"/s);
+  assert.match(guide, /id="answer"[^>]* hidden/);
+  assert.doesNotMatch(guide, /<details/);
+});
+
+test("preview backgrounds are visible together with only None selected by default", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  const scenes = html.match(/<section id="backgrounds".*?<\/section>/s)?.[0] ?? "";
+  assert.match(scenes, /id="scenes" role="group" aria-labelledby="background-label"/);
+  const options = scenes.match(/<button\b.*?<\/button>/gs) ?? [];
+  assert.deepEqual(options.map((row) => row.replace(/<[^>]+>/g, "").trim()), ["None", "Day", "Night", "Grid"]);
+  for (const [i, option] of options.entries()) {
+    assert.ok(option.includes('aria-pressed="' + (i === 0) + '"'));
+    assert.match(option, /<svg .*?icon-check/s);
   }
+  assert.match(options[0], /value="3"/);
+  assert.match(scenes, /Exports stay transparent/);
 });
 
 test("the studio shares one preview and one pair of panels across screen sizes", () => {
   const html = readFileSync("dist/index.html", "utf8");
+  const dock = html.match(/<nav id="dock".*?<\/nav>/s)?.[0] ?? "";
   for (const id of ["library", "inspector"]) {
+    const open = id === "library";
     assert.equal(html.split(`id="${id}"`).length, 2);
-    assert.ok(html.includes(`aria-controls="${id}"`));
+    assert.ok(dock.includes(`aria-controls="${id}" aria-expanded="${open}" aria-pressed="${open}"`));
   }
   assert.equal(html.match(/role="tab"/g)?.length, 6);
   assert.equal(html.match(/id="world"/g)?.length, 1);

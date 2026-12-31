@@ -265,9 +265,6 @@ export function landscape(w, scene) {
   if (scene === 2)
     return (
       box(l, -200, w, 1000, 0, "longan-100") +
-      '<defs><pattern id="dots" patternUnits="userSpaceOnUse" width="50" height="50">' +
-      circle(25, 25, 3, "longan-300") +
-      "</pattern></defs>" +
       box(l, -200, w, 1000, 0, "url(#dots)")
     );
   let sky = night ? "mangosteen-900" : "blueberry-100",

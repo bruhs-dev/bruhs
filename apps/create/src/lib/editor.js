@@ -22,11 +22,11 @@ import { avatar, svg, od, face, hat, detail, landscape } from "./vector.js";
 import * as px from "./pixel.js";
 import { brief, propose, presets } from "./guide.js";
 const $ = (id) => document.getElementById(id);
-const backgrounds = $("background-menu");
+const backgrounds = $("scenes");
 let pixel = false,
   before = null,
   bg = null,
-  scene = Number(backgrounds.querySelector('[aria-checked="true"]').value);
+  scene = Number(backgrounds.querySelector('[aria-pressed="true"]').value);
 const photos = new Map();
 let tab = "Face",
   brush = ink,
@@ -42,7 +42,7 @@ const icons = {
   trash: "icon-trash/20",
   plus: "icon-plus/20",
   "x-circle": "icon-x-circle/24",
-  sparkle: "icon-sparkle/24",
+  brain: "icon-brain/24",
   image: "icon-image/24",
 };
 function icon(name) {
@@ -72,8 +72,7 @@ function showPanel(id) {
   for (const toggle of dock.children) {
     const open = toggle.getAttribute("aria-controls") === id;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.classList.toggle("btn-soft", open);
-    toggle.classList.toggle("btn-ghost", !open);
+    toggle.setAttribute("aria-pressed", String(open));
   }
 }
 for (const toggle of dock.children) {
@@ -172,12 +171,22 @@ $("reset").onclick = () => {
   bg = null;
   drawUI();
 };
+function sceneArt(value, drawing = false) {
+  return pixel ? px.background(1000, value, drawing) : landscape(1000, value);
+}
+function renderScenes() {
+  for (const option of backgrounds.children) {
+    const value = Number(option.value);
+    const art = option.querySelector("svg");
+    // Crop the patterns so the checks and dots remain legible at thumbnail size.
+    const pattern = value === 3 || (value === 2 && !pixel);
+    art.setAttribute("viewBox", pattern ? "0 0 250 200" : "-200 -200 1000 1000");
+    art.innerHTML = value === 3 ? '<rect width="250" height="200" fill="url(#checks)"/>' : sceneArt(value);
+  }
+}
 for (const option of backgrounds.children) {
   option.onclick = () => {
-    for (const row of backgrounds.children) {
-      row.setAttribute("aria-checked", String(row === option));
-    }
-    $("background-label").textContent = option.textContent.trim();
+    for (const row of backgrounds.children) active(row, row === option);
     scene = Number(option.value);
     bg = null;
     paint();
@@ -197,7 +206,7 @@ $("randomize").onclick = () => {
 };
 function mini(key) {
   if (key === "Image") return icon("image");
-  if (key === "AI guide") return icon("sparkle");
+  if (key === "AI guide") return icon("brain");
   if (key === "Face") return svg("0 0 600 600", od(yellow) + face(0, ink, true));
   if (key === "Hats") return svg("-55 -350 710 710", hat(1, coral));
   if (key === "Extras") return svg("0 -38 600 600", detail(4, "mangosteen-600"));
@@ -208,6 +217,7 @@ $("tabs").addEventListener("bruhs:select", (event) => {
   leaveGuide();
   tab = event.detail.item.title;
   $("inspector").scrollTop = 0;
+  $("controls").scrollTop = 0;
   bg = null;
   drawUI();
 });
@@ -552,6 +562,7 @@ function setMode(value) {
   active($("pixel"), pixel);
   active($("og"), !pixel);
   $("vector").hidden = pixel;
+  renderScenes();
   bg = null;
   drawUI();
 }
@@ -660,7 +671,9 @@ function cancelPreview() {
     state = before;
     before = null;
   }
+  $("reply").removeAttribute("aria-invalid");
   $("review").hidden = true;
+  $("workflow").hidden = false;
   for (const idea of $("ideas").children) active(idea, false);
 }
 function leaveGuide() {
@@ -675,17 +688,20 @@ function previewText(str, preset) {
     paint();
     $("result").textContent = "";
     for (const idea of $("ideas").children) active(idea, idea === preset);
+    $("workflow").hidden = true;
+    $("review-name").textContent = preset?.title ?? "AI preview";
     $("review").hidden = false;
     const parts = [faces[draft.Face.i], hats[draft.Hats.i], extras[draft.Extras.i]].filter((s) => s !== "None");
     $("summary").textContent = parts.join(", ") + (tip ? ". " + tip : "");
-    if (!preset) {
-      $("keep").focus({ preventScroll: true });
-    }
+    $("keep").focus({ preventScroll: true });
     $("review").scrollIntoView({ block: "nearest" });
   } catch (e) {
     cancelPreview();
     paint();
     $("result").textContent = e.message;
+    $("reply").setAttribute("aria-invalid", "true");
+    $("reply").focus();
+    $("result").scrollIntoView({ block: "nearest" });
   }
 }
 $("keep").onclick = () => {
@@ -694,7 +710,7 @@ $("keep").onclick = () => {
   mark();
   state = draft;
   drawUI();
-  $("result").textContent = "Applied. You can refine this look or undo it.";
+  $("result").textContent = "Look applied. Undo to revert.";
 };
 $("discard").onclick = () => {
   finishReview();
@@ -710,36 +726,52 @@ function renderIdeas() {
   for (const [name, look] of presets) {
     const json = JSON.stringify(look);
     const { draft } = propose(initial(), json);
-    const b = button(
-      "ideas",
-      name,
-      () => previewText(json, b),
-      "btn btn-outline whitespace-normal px-1 @min-[21rem]:flex-col @min-[36rem]:flex-row",
-    );
+    const b = button("ideas", name, () => previewText(json, b), "tile");
     b.innerHTML = svg("-200 -260 1000 1000", pixel ? px.art(draft, photos) : avatar(draft, photos));
-    textTo(b, name);
+    const caption = document.createElement("span");
+    caption.textContent = name;
+    b.append(caption);
     active(b, name === selected);
   }
 }
+function guideStep(step, message = "") {
+  active($("describe"), step !== "answer");
+  active($("paste"), step === "answer");
+  for (const id of ["ask", "fallback", "answer"]) $(id).hidden = step !== id;
+  $("reply").removeAttribute("aria-invalid");
+  $("result").textContent = message;
+}
+$("describe").onclick = () => guideStep("ask");
+$("paste").onclick = () => guideStep("answer");
+function startReply(message) {
+  guideStep("answer", message);
+  $("reply").focus();
+  $("reply").select();
+  if (message) $("result").scrollIntoView({ block: "nearest" });
+}
+$("continue").onclick = () => startReply();
+$("reply").oninput = () => {
+  $("reply").removeAttribute("aria-invalid");
+  $("result").textContent = "";
+};
 $("ask").onsubmit = async (e) => {
   e.preventDefault();
-  const s = brief(state, pixel, $("idea").value);
-  $("manual").open = true;
-  $("fallback").hidden = true;
+  const prompt = brief(state, pixel, $("idea").value);
   try {
-    await navigator.clipboard.writeText(s);
-    $("result").textContent = "Copied. Send the prompt to your AI chat.";
+    await navigator.clipboard.writeText(prompt);
+    startReply("Copied. Send the prompt to your AI chat.");
   } catch {
-    $("transfer").value = s;
-    $("fallback").hidden = false;
+    guideStep("fallback");
+    $("transfer").value = prompt;
+    $("transfer").focus();
     $("transfer").select();
-    $("result").textContent = "Copy the selected text into your AI chat.";
+    $("fallback").scrollIntoView({ block: "nearest" });
   }
 };
 
 function paint() {
   if (bg === null) {
-    bg = pixel ? px.background(1000, scene, tab === "Draw") : landscape(1000, scene);
+    bg = sceneArt(scene, tab === "Draw");
     $("scenery").innerHTML = bg;
   }
   $("avatar").innerHTML = pixel ? px.art(state, photos) : avatar(state, photos);
@@ -774,4 +806,5 @@ function saveData() {
   );
 }
 
+renderScenes();
 drawUI();
