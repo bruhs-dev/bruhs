@@ -162,6 +162,67 @@ function trend(p: Pen, up: boolean): void {
   ]);
 }
 
+/** The fold stops above the extension so the letters can use the full width at 16px. */
+function formatFile(p: Pen, format: "png" | "svg"): void {
+  const { size, pick, w } = p;
+  const left = pick(2, 2.5, 3);
+  const right = size - left;
+  const top = pick(1, 1.5, 1.5);
+  const stop = pick(6, 8.5, 11);
+  const width = pick(4, 5, 6);
+  const foldX = right - width;
+  const foldY = top + width;
+  p.raw(
+    `M${left} ${stop}L${left} ${top + 2}A2 2 0 0 1 ${left + 2} ${top}L${foldX} ${top}L${right} ${foldY}L${right} ${stop}` +
+    `L${right - w} ${stop}L${right - w} ${foldY}L${foldX} ${foldY}L${foldX} ${top + w}L${left + 2} ${top + w}` +
+    `A0.5 0.5 0 0 0 ${left + w} ${top + 2}L${left + w} ${stop}Z`,
+  );
+
+  const y = pick(7.5, 10.5, 13);
+  const mid = pick(10.5, 14, 17.5);
+  const bottom = size - 1;
+  const x = 1;
+  const end = x + width;
+  const centerLeft = (size - width) / 2;
+  const centerRight = centerLeft + width;
+  // At 16px two 2px corners meet directly. Skip the zero-length line between them.
+  const across = (to: number, at: number) => width === 4 ? "" : `L${to} ${at}`;
+  if (format === "png") {
+    p.frame(x, y, end, mid + w, [0, 2, 2, 0]);
+    p.rect(x, mid + w, x + w, bottom);
+    p.rect(centerLeft, y, centerLeft + w, bottom);
+    p.rect(centerRight - w, y, centerRight, bottom);
+    p.stroke([[centerLeft + w / 2, y + 0.5], [centerRight - w / 2, bottom - 0.5]], {
+      a: "h", b: "h", clip: { minX: centerLeft, maxX: centerRight },
+    });
+  } else {
+    // The S has two continuous bends to distinguish it from a 5.
+    p.raw(
+      `M${end} ${y}L${end} ${y + w}L${x + 2} ${y + w}A0.5 0.5 0 0 0 ${x + w} ${y + 2}L${x + w} ${mid - 0.5}` +
+      `A0.5 0.5 0 0 0 ${x + 2} ${mid}${across(end - 2, mid)}A2 2 0 0 1 ${end} ${mid + 2}L${end} ${bottom - 2}` +
+      `A2 2 0 0 1 ${end - 2} ${bottom}L${x} ${bottom}L${x} ${bottom - w}L${end - 2} ${bottom - w}` +
+      `A0.5 0.5 0 0 0 ${end - w} ${bottom - 2}L${end - w} ${mid + 2}A0.5 0.5 0 0 0 ${end - 2} ${mid + w}` +
+      `${across(x + 2, mid + w)}A2 2 0 0 1 ${x} ${mid - 0.5}L${x} ${y + 2}A2 2 0 0 1 ${x + 2} ${y}Z`,
+    );
+    p.stroke([[centerLeft + w / 2, y], [size / 2, bottom - w], [centerRight - w / 2, y]], {
+      a: "h", b: "h", clip: { minX: centerLeft, maxX: centerRight, maxY: bottom },
+    });
+  }
+
+  // Both extensions end in the same G. Lower its bar half a pixel at 16px to keep the opening clear.
+  const g = size - 1 - width;
+  const last = size - 1;
+  const bar = pick(11, 14, 17.5);
+  const notch = last - pick(2, 2, 3);
+  p.raw(
+    `M${last} ${y}L${last} ${y + w}L${g + 2} ${y + w}A0.5 0.5 0 0 0 ${g + w} ${y + 2}L${g + w} ${bottom - 2}` +
+    `A0.5 0.5 0 0 0 ${g + 2} ${bottom - w}${across(last - 2, bottom - w)}A0.5 0.5 0 0 0 ${last - w} ${bottom - 2}` +
+    `L${last - w} ${bar + w}L${notch} ${bar + 1}L${notch} ${bar + 0.5}L${notch + 0.5} ${bar}L${last} ${bar}` +
+    `L${last} ${bottom - 2}A2 2 0 0 1 ${last - 2} ${bottom}${across(g + 2, bottom)}A2 2 0 0 1 ${g} ${bottom - 2}` +
+    `L${g} ${y + 2}A2 2 0 0 1 ${g + 2} ${y}Z`,
+  );
+}
+
 export const FILES: Record<string, Draw> = {
   folder: (p) => folderShape(p, false),
 
@@ -228,35 +289,8 @@ export const FILES: Record<string, Draw> = {
     chevron(p, [size - tip, cy], reach, "right");
   },
 
-  "file-png": (p) => {
-    const { c, size, w } = p;
-    const edge = c(1.5);
-    dogEarPage(p, edge);
-    // A sun and a mountain that meets the sheet at the bottom and right.
-    const peak: Point = [c(9.5), c(8)];
-    const drop = size - edge - peak[1];
-    p.stroke([[peak[0] - drop, peak[1] + drop], peak, [peak[0] + drop, peak[1] + drop]], {
-      clip: { maxX: size - edge - w, maxY: size - edge - w },
-    });
-    p.circle(c(5.5), c(5.5), p.pick(1.25, 1.5, 1.75));
-  },
-
-  "file-svg": (p) => {
-    // Round control handles on a tangent, three square anchor points on the curve.
-    const { c, size, pick } = p;
-    const mid = size / 2;
-    const top = p.l(4);
-    const radius = pick(4.75, 6.25, 7.25);
-    const base = top + radius;
-    const side = pick(4.5, 5.5, 6.5);
-    const handle = pick(1.5, 1.75, 2);
-    const left = c(1) + handle;
-    p.hline(left, size - left, top);
-    for (const x of [left, size - left]) p.circle(x, top, handle);
-    p.arc(mid, base, radius, 180, 360);
-    for (const x of [mid - radius, mid + radius]) p.frame(x - side / 2, base, x + side / 2, base + side);
-    p.rect(mid - c(2), top - 2.25, mid + c(2), top + 2.25);
-  },
+  "file-png": (p) => formatFile(p, "png"),
+  "file-svg": (p) => formatFile(p, "svg"),
 
   paperclip: (p) => {
     const { u, size } = p;
