@@ -3,10 +3,21 @@
 
 @layer components {
   #world {
-    height: clamp(13rem, 38vw, 21rem);
+    height: clamp(12rem, min(58vw, 32svh), 24rem);
+  }
+  @container (width >= 36rem) {
+    #world {
+      height: clamp(15rem, 40svh, 24rem);
+    }
+  }
+  #world.movable,
+  #world.paint {
+    touch-action: none;
+  }
+  #world.movable {
     cursor: grab;
   }
-  #world:active {
+  #world.movable:active {
     cursor: grabbing;
   }
   #world.paint {
@@ -31,6 +42,26 @@
   #placement {
     max-width: 100%;
     flex-wrap: wrap;
+  }
+  #ideas svg {
+    width: 3.5rem;
+    flex: none;
+  }
+  #image-actions:has(#removeImage[hidden]) {
+    @apply flex-col justify-center rounded-lychee border border-dashed border-hairline px-4 py-6 text-center;
+  }
+  @container (width < 12rem) {
+    #image-actions:has(#removeImage[hidden]) {
+      padding-inline: --spacing(1);
+    }
+  }
+  @container (width < 36rem) {
+    #move-tip {
+      order: -1;
+    }
+    #label {
+      order: -2;
+    }
   }
   #tabs svg {
     width: 1.5rem;
@@ -59,12 +90,14 @@
     background: var(--role-fill-hover);
   }
   .tile[aria-pressed="true"],
+  #ideas button[aria-pressed="true"],
   #extra button[aria-pressed="true"] {
     background: var(--role-accent-soft);
     outline: 2px solid var(--role-accent);
     outline-offset: -2px;
   }
   .tile:focus-visible,
+  #ideas button:focus-visible,
   #extra button:focus-visible {
     outline: 2px solid var(--role-text);
     outline-offset: 2px;
@@ -110,8 +143,12 @@
     outline: 2px solid var(--role-accent);
   }
   .setting {
-    flex: 1 1 12rem;
     min-width: 0;
+  }
+  @container (width >= 36rem) {
+    #props:has(.setting:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .setting output {
     min-width: 4ch;
@@ -125,9 +162,6 @@
     }
   }
   @container (width < 36rem) {
-    #props .setting {
-      flex-basis: 100%;
-    }
     #save,
     #shuffle {
       padding-inline: --spacing(3);

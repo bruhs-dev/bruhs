@@ -74,8 +74,22 @@ test("the static build loads shared components, local scripts and styles under t
   assert.match(html, /<script [^>]*src="\/_astro\//);
   assert.match(html, /rel="stylesheet" href="\/_astro\//);
   assert.equal(html.match(/btn-primary/g)?.length, 1);
-  for (const name of ["segmented-item", "tabs", "tab", "input", "select", "disclosure"]) {
+  for (const name of ["segmented-item", "tabs", "tab", "input", "popover", "menu-item", "disclosure"]) {
     assert.ok(html.includes(`class="${name}`), name);
   }
   assert.ok(readFileSync("dist/fonts/MonaspaceArgonVariable.woff2").length > 0);
+});
+
+test("the preview background is a single-choice Bruhs popover with a transparent default", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  assert.match(html, /id="backdrop"[^>]*popovertarget="background-menu"[^>]*aria-haspopup="menu"/);
+  assert.match(html, /id="background-menu"[^>]*popover[^>]*role="menu"/);
+  const rows = html.match(/<button [^>]*role="menuitemradio"[^>]*>.*?<\/button>/gs);
+  assert.equal(rows.length, 4);
+  assert.equal(rows.filter((row) => row.includes('aria-checked="true"')).length, 1);
+  assert.match(rows[0], /aria-checked="true".*No background/s);
+  for (const row of rows) {
+    assert.match(row, /popovertarget="background-menu" popovertargetaction="hide"/);
+    assert.match(row, /icon-check/);
+  }
 });

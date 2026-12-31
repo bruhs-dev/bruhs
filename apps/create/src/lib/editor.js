@@ -22,11 +22,12 @@ import { avatar, svg, od, face, hat, detail, landscape } from "./vector.js";
 import * as px from "./pixel.js";
 import { brief, propose, presets } from "./guide.js";
 const $ = (id) => document.getElementById(id);
+const backgrounds = $("background-menu");
 let pixel = false,
   before = null,
   bg = null,
   prev = 0,
-  scene = 3;
+  scene = Number(backgrounds.querySelector('[aria-checked="true"]').value);
 const photos = new Map();
 let tab = "Face",
   brush = ink,
@@ -131,13 +132,17 @@ $("reset").onclick = () => {
   bg = null;
   drawUI();
 };
-function updatePreview() {
-  scene = Number($("backdrop").value);
-  $("stage").toggleAttribute("data-empty", scene === 3);
-  bg = null;
-  paint();
+for (const option of backgrounds.children) {
+  option.onclick = () => {
+    for (const row of backgrounds.children) {
+      row.setAttribute("aria-checked", String(row === option));
+    }
+    $("background-label").textContent = option.textContent.trim();
+    scene = Number(option.value);
+    bg = null;
+    paint();
+  };
 }
-$("backdrop").onchange = updatePreview;
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 $("shuffle").onclick = () => {
   leaveGuide();
@@ -323,7 +328,14 @@ function drawUI() {
   }
   $("props").replaceChildren();
   $("extra").replaceChildren();
-  $("world").classList.toggle("paint", tab === "Draw");
+  const movable = ["Face", "Hats", "Extras"].includes(tab)
+    ? !["None", "Blank"].includes(names[tab][state[tab].i])
+    : tab === "Image" && !!state.Image.id;
+  $("move-tip").hidden = !movable;
+  world.classList.toggle("paint", tab === "Draw");
+  world.classList.toggle("movable", movable);
+  world.tabIndex = movable ? 0 : -1;
+  world.setAttribute("aria-label", movable ? "Your Bruh. Use the arrow keys to move the selected layer." : "Your Bruh");
   $("guide").hidden = tab !== "AI guide";
   $("media").hidden = tab !== "Image";
   $("styles").hidden = !$("guide").hidden || !$("media").hidden;
@@ -333,12 +345,13 @@ function drawUI() {
     return;
   }
   if (tab === "AI guide") {
+    renderIdeas();
     paint();
     return;
   }
   options();
   const none = tab !== "Draw" && names[tab][state[tab].i] === "None";
-  $("swatches").hidden = none;
+  $("colors").hidden = none;
   if (tab === "Draw") {
     for (let [id, n, ic, fn] of [
       [
@@ -370,7 +383,7 @@ function drawUI() {
         },
       ],
     ]) {
-      let b = button("extra", n, fn, "btn btn-outline");
+      const b = button("extra", n, fn, id === "clear" ? "btn btn-ghost ml-auto" : "btn btn-outline");
       b.id = id;
       b.innerHTML = icon(ic) + n;
     }
@@ -385,10 +398,6 @@ function drawUI() {
       if (tab !== "Face" || state.Face.i !== 7) {
         range("s", tab === "Face" ? "Face size" : "Size", 60, 125, 5, "%");
         range("r", "Tilt", -45, 45, 1, "°");
-        let tip = document.createElement("span");
-        tip.className = "text-body-sm text-fg-secondary";
-        tip.textContent = "Drag to move";
-        $("props").append(tip);
       }
     }
   }
@@ -407,14 +416,7 @@ function line(x2, y2) {
 }
 const world = $("world");
 world.onpointerdown = (e) => {
-  if (
-    e.button !== 0 ||
-    drag ||
-    tab === "AI guide" ||
-    (tab === "Image" && !state.Image.id) ||
-    (tab !== "Draw" && ["None", "Blank"].includes(names[tab][state[tab].i]))
-  )
-    return;
+  if (e.button !== 0 || drag || (tab !== "Draw" && !world.classList.contains("movable"))) return;
   let [x, y] = point(e);
   if (tab === "Draw" && (x < -180 || y < -180 || x > 780 || y > 780)) return;
   world.setPointerCapture(e.pointerId);
@@ -447,8 +449,7 @@ world.onpointermove = (e) => {
 };
 world.onlostpointercapture = () => (drag = null);
 world.onkeydown = (e) => {
-  if (tab === "Draw" || tab === "AI guide" || (tab === "Image" && !state.Image.id) || !e.key.startsWith("Arrow"))
-    return;
+  if (!world.classList.contains("movable") || !e.key.startsWith("Arrow")) return;
   e.preventDefault();
   mark();
   let q = state[tab];
@@ -457,7 +458,7 @@ world.onkeydown = (e) => {
   paint();
 };
 document.addEventListener("keydown", (e) => {
-  if (drag || e.target.matches("input,textarea,select")) return;
+  if (drag || e.target.matches("input,textarea")) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
     e.preventDefault();
     $(e.shiftKey ? "redo" : "undo").click();
@@ -484,7 +485,9 @@ function mediaUI() {
     yes = !!q.id;
   $("imageLabel").textContent = yes ? "Replace" : "Choose image";
   $("removeImage").hidden = $("placement").hidden = !yes;
-  $("statusImage").textContent = yes ? "Drag the image to move it." : "PNG, JPEG or WebP. Stays on this device.";
+  $("imageHelp").hidden = yes;
+  $("imageMove").hidden = !yes;
+  $("statusImage").textContent = yes ? photos.get(q.id).name : "";
   if (yes) {
     Array.from($("placement").children).forEach((b, i) => active(b, i === q.mode));
     range("s", "Size", 10, 250, 5, "%");
@@ -516,7 +519,7 @@ async function loadPhoto(f) {
     let el = cv(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
     el.getContext("2d").drawImage(src, 0, 0, el.width, el.height);
     let id = ++seq;
-    photos.set(id, { el, url: el.toDataURL(), w: el.width, h: el.height });
+    photos.set(id, { el, name: f.name, url: el.toDataURL(), w: el.width, h: el.height });
     mark();
     state.Image = { ...fresh(0, ink), id, mode: 0, alpha: 100, x: 128, y: 120 };
     drawUI();
@@ -565,26 +568,39 @@ document.addEventListener("drop", (e) => {
 });
 
 // Preview changes without committing them to the history until Apply.
+function finishReview() {
+  const target = $("ideas").querySelector('[aria-pressed="true"]') || $("use");
+  cancelPreview();
+  target.focus();
+}
 function cancelPreview() {
   if (before) {
     state = before;
     before = null;
   }
   $("review").hidden = true;
+  for (const idea of $("ideas").children) active(idea, false);
 }
 function leaveGuide() {
   cancelPreview();
   $("result").textContent = "";
 }
-function previewText(str) {
+function previewText(str, preset) {
   try {
     const { draft, tip } = propose(before || state, str);
     before ??= state;
     state = draft;
     paint();
+    $("result").textContent = "";
+    for (const idea of $("ideas").children) active(idea, idea === preset);
     $("review").hidden = false;
     const parts = [faces[draft.Face.i], hats[draft.Hats.i], extras[draft.Extras.i]].filter((s) => s !== "None");
-    $("result").textContent = parts.join(", ") + (tip ? ". " + tip : "");
+    $("summary").textContent = parts.join(", ") + (tip ? ". " + tip : "");
+    if (!preset) {
+      $("keep").focus({ preventScroll: true });
+      world.scrollIntoView({ block: "start" });
+    }
+    $("review").scrollIntoView({ block: "nearest" });
   } catch (e) {
     cancelPreview();
     paint();
@@ -593,20 +609,37 @@ function previewText(str) {
 }
 $("keep").onclick = () => {
   let draft = state;
-  cancelPreview();
+  finishReview();
   mark();
   state = draft;
   drawUI();
   $("result").textContent = "Applied. You can refine this look or undo it.";
 };
 $("discard").onclick = () => {
-  cancelPreview();
+  finishReview();
   paint();
   $("result").textContent = "Preview discarded.";
 };
 $("use").onclick = () => previewText($("reply").value);
-for (let [name, look] of presets)
-  button("ideas", name, () => previewText(JSON.stringify(look)), "btn btn-outline").textContent = name;
+function renderIdeas() {
+  if ($("ideas").dataset.mode === String(pixel)) return;
+  $("ideas").dataset.mode = String(pixel);
+  const selected = $("ideas").querySelector('[aria-pressed="true"]')?.title;
+  $("ideas").replaceChildren();
+  for (const [name, look] of presets) {
+    const json = JSON.stringify(look);
+    const { draft } = propose(initial(), json);
+    const b = button(
+      "ideas",
+      name,
+      () => previewText(json, b),
+      "btn btn-outline flex-col whitespace-normal px-1 @min-[36rem]:flex-row",
+    );
+    b.innerHTML = svg("-200 -260 1000 1000", pixel ? px.art(draft, photos) : avatar(draft, photos));
+    textTo(b, name);
+    active(b, name === selected);
+  }
+}
 $("ask").onsubmit = async (e) => {
   e.preventDefault();
   const s = brief(state, pixel, $("idea").value);
@@ -624,16 +657,17 @@ $("ask").onsubmit = async (e) => {
 };
 
 function paint() {
-  let el = $("world"),
-    w = (1000 * el.clientWidth) / Math.max(1, el.clientHeight);
+  if (!world.clientWidth || !world.clientHeight) return;
+  const w = (1000 * world.clientWidth) / world.clientHeight;
   if (bg === null || w !== prev) {
     prev = w;
-    el.setAttribute("viewBox", 300 - w / 2 + " -200 " + w + " 1000");
+    world.setAttribute("viewBox", 300 - w / 2 + " -200 " + w + " 1000");
     bg = pixel ? px.background(w, scene, tab === "Draw") : landscape(w, scene);
     $("scenery").innerHTML = bg;
   }
   $("avatar").innerHTML = pixel ? px.art(state, photos) : avatar(state, photos);
   $("reset").hidden = unchanged();
+  if (tab === "Draw") $("clear").disabled = !state.lines.length;
 }
 function saveData() {
   let b = $("avatar").getBBox();
@@ -653,6 +687,5 @@ function saveData() {
   );
 }
 
-updatePreview();
 drawUI();
 new ResizeObserver(paint).observe(world);
