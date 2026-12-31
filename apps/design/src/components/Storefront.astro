@@ -1,0 +1,49 @@
+---
+import { pixelPaths, type Drawing } from "@/site/pixel-art";
+import { lightsOff, storefront, street } from "@/site/storefront";
+
+interface Props { persimmon: Drawing }
+const { persimmon } = Astro.props;
+const colors = new Map([...persimmon.colors, ...Object.entries(street)]);
+const letters = new Map([...colors.keys()].map(key => [key, key]));
+const layers = Object.entries(storefront(persimmon.rows)).map(([name, rows]) =>
+  ({ name, ...pixelPaths(rows, letters) })
+);
+const { width, height } = layers[0];
+---
+<figure data-storefront class="mb-6">
+  <div class="-mx-2 grid place-items-center sm:mx-0">
+    <div class="grid max-w-full place-items-center" style={`width:max(${width}px,round(down,100%,${width}px));aspect-ratio:${width}/${height}`}>
+      <svg class="block forced-color-adjust-none" role="img" shape-rendering="crispEdges"
+        aria-label="A shopper with a green backpack stands in the doorway of a fruit shop under a persimmon sign."
+        viewBox={`0 0 ${width} ${height}`} width={width}>
+        {layers.map(({ name, paths }) => (
+          <g data-part={name}>
+            {paths.filter(path => path.d).map(({ color, d }) => (
+              <path fill={`var(--color-${colors.get(color)})`} d={d}
+                data-lit={lightsOff[color] ? color : undefined}
+                style={lightsOff[color] && `--unlit:var(--color-${lightsOff[color]})`} />
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <label class="choice"><input class="checkbox" type="checkbox" data-awning checked />Awning</label>
+    <label class="choice"><input class="checkbox" type="checkbox" data-stock checked />Stock</label>
+    <label class="choice"><input class="checkbox" type="checkbox" data-shop-light checked />Shop lights</label>
+    <label class="choice"><input class="checkbox" type="checkbox" data-grayscale />Grayscale</label>
+    <label class="choice"><input class="checkbox" type="checkbox" data-actual />Actual size</label>
+  </div>
+  <figcaption class="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
+    The 16-pixel shopper has four pixels of headroom. Hide the stock to compare the window frames. Switch off the lights and follow the change down to the pavement.
+  </figcaption>
+</figure>
+<style>
+  figure:has([data-awning]:not(:checked)) [data-part="awning"],
+  figure:has([data-stock]:not(:checked)) [data-part="stock"] { display: none; }
+  figure:has([data-shop-light]:not(:checked)) [data-lit] { fill: var(--unlit); }
+  figure:has([data-grayscale]:checked) svg { filter: grayscale(1); }
+  figure:has([data-actual]:not(:checked)) svg { width: 100%; }
+</style>

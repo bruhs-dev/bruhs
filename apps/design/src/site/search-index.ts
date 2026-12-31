@@ -88,6 +88,7 @@ const sectionTerms: Readonly<Record<string, readonly string[]>> = {
   "/pixel-art#pixel-cleanup": ["clusters", "orphan pixels", "jaggies", "curves", "banding", "anti-aliasing", "outlines"],
   "/pixel-art#color-and-light": ["shading", "hue shift", "form shadow", "bounce light"],
   "/pixel-art#materials": ["texture", "wood grain", "glass", "cloth", "metal"],
+  "/pixel-art#environment-art": ["storefront", "fruit shop", "modular buildings", "character scale", "grayscale"],
   "/pixel-art#lantern-on-the-lake": ["lighting", "cast shadow", "reflection"],
   "/pixel-art#wind": ["gust", "motion", "compare frames", "changed pixels"],
   "/pixel-art#layering": ["layers", "parallax", "foreground", "background", "robin"],

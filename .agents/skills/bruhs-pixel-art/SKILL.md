@@ -1,6 +1,6 @@
 ---
 name: bruhs-pixel-art
-description: Draw, animate or review Bruhs 2D pixel sprites and layered scenes using fruit tokens, letter grids and contact checks. Use for pixel artwork and its design system examples. Use the separate icon or voxel guides for those assets.
+description: Draw, animate or review Bruhs 2D pixel sprites, storefronts and layered environments using fruit tokens, letter grids and contact checks. Use for pixel artwork and its design system examples. Use the separate icon or voxel guides for those assets.
 ---
 
 # Bruhs pixel art
@@ -12,6 +12,16 @@ Start with [Pixel art](../../../packages/ui/guide/pixel-art.md) and the target a
 - Identify the smallest displayed size and the hardest detail to read there. For an item, start with the guide's 16 by 16 drawing. Block the silhouette in ink, then place broad clusters before highlights. Redraw for smaller grids.
 - Keep the letter grid as the source. Use a dot for transparency and a separate letter for every part that changes independently, even if two parts share a token. Check the palette against `packages/ui/src/lib/tokens.json`. For SVG, follow `pixelPaths` in `apps/design/src/site/pixel-art.ts`.
 - For moving light, order each material's shades from dark to light. Move reflections across the shape while grain, seams and the outline stay attached. For a working study see `apps/design/src/site/materials.ts`.
+
+## Build an environment
+
+Follow [Environment art](../../../packages/ui/guide/pixel-art.md#environment-art). See the fruit shop in `apps/design/src/site/storefront.ts`.
+
+- Place the actual character on the ground line at native size. Check the inside width and height of entrances against the tallest and widest poses, including held props. Use the shop's 16-pixel shopper and 20-pixel doorway only as an example.
+- Plan reusable parts with grid positions, dimensions and draw order. Snap joins to the target tile grid where needed. Check bounds and unintended overlaps before detailing. Draw repeated parts once, then vary their contents.
+- Study a photo or concept sketch for supports, seams and contact shadows. Redraw on the destination grid. At the smallest size, merge details that compete with the silhouette.
+- Hide each removable part and its shadow together. Check the uncovered surface. Switch lights off and verify that nearby reflections change while unrelated colors stay fixed.
+- Compare matching areas at actual size, in color and grayscale. For a numerical check, read `colors[token].oklch` from the tokens file. Compare average chroma (second value) and average absolute difference in lightness (first value) across horizontal and vertical neighbors. Skip transparent pixels. Inspect unusually busy or dull patches by eye and keep intentional accents.
 
 ## Inspect and correct
 

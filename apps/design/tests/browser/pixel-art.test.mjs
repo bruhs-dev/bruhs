@@ -17,6 +17,19 @@ describe("pixel art exercises", { skip }, () => {
     return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height, scale: 1 };
   })()`);
 
+  test("shop lights change the glass and pavement independently of the sign", async () => {
+    await desk.open("/pixel-art");
+    const colors = () => desk.run(`Array.from(document.querySelectorAll("[data-storefront] path"),
+      path => ({ lit: path.dataset.lit, fill: getComputedStyle(path).fill }))`);
+    const lit = await colors();
+    await desk.run('document.querySelector("[data-shop-light]").focus()');
+    await desk.key(" ");
+    const dark = await colors();
+    assert.deepEqual(lit.filter((p, i) => p.fill !== dark[i].fill).map(p => p.lit).sort(), ["H", "L", "P", "R", "T"]);
+    await desk.key(" ");
+    assert.deepEqual(await colors(), lit);
+  });
+
   test("pin a feather, trace the layer underneath and step the robin out of the way", async () => {
     await desk.open("/pixel-art");
     const inspector = '[data-pixel-inspector=robin]';
@@ -69,9 +82,11 @@ describe("pixel art exercises", { skip }, () => {
     const left = await gold();
     await desk.run('document.querySelector("[data-bead-light]").focus()');
     await desk.key("End");
+    // The first input loads the drawing code on demand.
+    await desk.until('document.querySelector("[data-direction]").textContent === "Right"');
     assert.notEqual(await gold(), left);
-    assert.equal(await desk.run('document.querySelector("[data-direction]").textContent'), "Right");
     await desk.key("Home");
+    await desk.until('document.querySelector("[data-direction]").textContent === "Left"');
     assert.equal(await gold(), left);
   });
 
@@ -319,6 +334,36 @@ describe("material, light and wind studies on a touch screen", { skip }, () => {
     assert.equal(new Set(await fills()).size, 1);
     await tap("[data-size]");
     assert.deepEqual(await phone.run(`Array.from(document.querySelectorAll('[data-materials] svg'), svg => svg.getBoundingClientRect().width)`), [16,16,16,16,16]);
+  });
+
+  test("the storefront layers toggle independently at native size without moving the controls", async () => {
+    await phone.open("/pixel-art", { width: 320, touch: true });
+    const size = () => phone.run('document.querySelector("[data-storefront] svg").getBoundingClientRect().width');
+    const visible = () => phone.run(`Array.from(document.querySelectorAll("[data-storefront] g"))
+      .filter(g => getComputedStyle(g).display !== "none").map(g => g.dataset.part)`);
+    const full = await size();
+    assert.equal(full, 288);
+    const position = () => phone.run(`document.querySelector("[data-actual]").getBoundingClientRect().top -
+      document.querySelector("[data-storefront]").getBoundingClientRect().top`);
+    const before = await position();
+    await tap("[data-actual]");
+    assert.equal(await size(), 96);
+    assert.equal(await position(), before);
+    await tap("[data-awning]");
+    assert.deepEqual(await visible(), ["shop", "stock"]);
+    await tap("[data-stock]");
+    assert.deepEqual(await visible(), ["shop"]);
+    await tap("[data-awning]");
+    assert.deepEqual(await visible(), ["shop", "awning"]);
+    await tap("[data-storefront] [data-grayscale]");
+    assert.equal(await phone.run('getComputedStyle(document.querySelector("[data-storefront] svg")).filter'), "grayscale(1)");
+    await tap("[data-actual]");
+    assert.equal(await size(), full);
+    assert.ok(await phone.run(`document.documentElement.style.fontSize="200%";
+      [...document.querySelectorAll("[data-storefront] :is(svg, label)")].every(el => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 0 && box.right <= 320 && box.height >= 44;
+      })`));
   });
 
   test("the lamp changes the branch, pier and reflection but leaves the moon alone", async () => {

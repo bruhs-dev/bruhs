@@ -10,6 +10,7 @@ import SpecDisclosure from "@/components/SpecDisclosure.astro";
 import Wind from "@/components/Wind.astro";
 import Materials from "@/components/Materials.astro";
 import Lantern from "@/components/Lantern.astro";
+import Storefront from "@/components/Storefront.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -93,6 +94,7 @@ const caption = "text-label-sm text-fg-tertiary";
         {address === "pixel-art/color-and-light" && <Persimmon drawing={drawing} lighting />}
         {address === "pixel-art/silhouette-and-pose" && <PixelStudies persimmon={drawing} />}
         {address === "pixel-art/materials" && <Materials />}
+        {address === "pixel-art/environment-art" && <Storefront persimmon={drawing} />}
         {address === "pixel-art/wind" && <Wind />}
         {address === "pixel-art/layering" && <Robin />}
         <SpecDisclosure label="Read craft notes" markdown={markdown} foldCode />

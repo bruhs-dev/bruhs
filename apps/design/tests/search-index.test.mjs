@@ -42,6 +42,7 @@ test("ordinary names for a control or technique lead to the relevant example", (
     "pixel density": "/painterly-3d-pixel-art#camera-and-grid",
     isometric: "/voxel-art#the-orchard",
     parallax: "/pixel-art#layering",
+    storefront: "/pixel-art#environment-art",
     scrolling: "/start#scroll-bars",
     "drop down": "/forms#select",
     accordion: "/navigation#disclosure",

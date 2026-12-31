@@ -120,6 +120,27 @@ Give distant hills a narrow range of tones. Save the deepest shadows and sharpes
 
 Let distant edges fade toward the sky. Vary repeated details so the grid disappears. Leave a patch of grass bare, group two flowers and turn a third toward the light.
 
+## Environment art
+
+Stand a character in the doorway before drawing the shop. In this fruit shop the shopper measures 16 pixels from cap to soles. The opening is 20 pixels high. With both feet on the threshold, four rows of light show above the cap. Try the tallest walking pose and check the width with a bag in hand.
+
+Sketch a front view on the scene grid. Mark the ground, the clear opening and the bottom of the awning. On this 96 by 60 grid, the pavement starts at row 50. Count back 20 rows to place the top of the opening at row 30. Measure inside the frame. If the street uses tiles, line up the parts that join the next building.
+
+| Part | What to draw | What to check |
+|---|---|---|
+| Wall and door | Fill the wall behind the awning. Leave room for the shopper. | Hide the awning. Its shadow should go with it. |
+| Windows | Draw one frame and place it twice at the same height. | Follow the sills across the shop. Both should sit on the same row. |
+| Stock | Set a crate under each window. Vary the fruit and the height of each pile. | Hide the stock. Both windows should be complete. |
+| Light | Give the panes and the light on the pavement their own letters. | Switch off the shop lights. The sign keeps its color. |
+
+Look at a shop photo to see how the cloth hangs between supports and where the crates rest. Use a generated sketch the same way. Redraw those shapes on the final grid. Shrinking a picture can turn a row of folds into a fuzzy stripe.
+
+Try Actual size. The big fruit on the sign has room for leaves and a highlight. In the crates, a few patches of orange and green describe a whole pile. On a smaller grid, keep the scalloped hem and merge stripes before sacrificing the gap above the cap.
+
+Turn on Grayscale. Can you still pick out the shopper against the doorway with the lights off? Bring back the color. Does a bright seam draw your eye away from the shopper?
+
+Compare the shop with a neighboring building at the same size and time of day. If you measure chroma or the change in lightness between neighboring pixels, compare similar areas such as two walls. Check both dull and busy patches by eye before changing the palette.
+
 ## Layering
 
 Separate what moves, hides or changes color independently. Work from back to front on a shared grid.

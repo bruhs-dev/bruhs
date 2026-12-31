@@ -103,7 +103,7 @@ export const pages: readonly PageEntry[] = [
     sections: sections("Expressions and palettes", "Sizes"),
   },
   { path: "/dither", name: "Dither", group: "Brand", kind: "specimen", line: "The dot Bruh, a level meter and a dotted rule", guide: ["dither/*"], renders: ["dither/page-transitions", "dither/rules"], sections: sections("Bruh", "Level meter", "Rule") },
-  { path: "/pixel-art", name: "Pixel art", group: "Brand", kind: "specimen", line: "Draw materials, light a scene and animate a hop or a gust of wind", guide: ["pixel-art/*"], renders: ["pixel-art/the-grid", "pixel-art/a-drawing", "pixel-art/pixel-cleanup", "pixel-art/silhouette-and-pose", "pixel-art/materials", "pixel-art/color-and-light", "pixel-art/depth-and-composition", "pixel-art/layering", "pixel-art/motion-and-loops", "pixel-art/wind", "pixel-art/frames", "pixel-art/lettering"], sections: sections("Lantern on the lake", "Up close") },
+  { path: "/pixel-art", name: "Pixel art", group: "Brand", kind: "specimen", line: "Draw materials, light a scene and animate a hop or a gust of wind", guide: ["pixel-art/*"], renders: ["pixel-art/the-grid", "pixel-art/a-drawing", "pixel-art/pixel-cleanup", "pixel-art/silhouette-and-pose", "pixel-art/materials", "pixel-art/color-and-light", "pixel-art/depth-and-composition", "pixel-art/environment-art", "pixel-art/layering", "pixel-art/motion-and-loops", "pixel-art/wind", "pixel-art/frames", "pixel-art/lettering"], sections: sections("Lantern on the lake", "Up close") },
   {
     path: "/voxel-art",
     name: "Voxel art",

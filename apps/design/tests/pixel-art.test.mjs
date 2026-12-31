@@ -11,6 +11,7 @@ import { materials, lightBead } from "../src/site/materials.ts";
 import { shading, sketches } from "../src/site/persimmon.ts";
 import { changes, frameCount, strong, windColors, windFrame } from "../src/site/wind.ts";
 import { hop, landscape, plumage } from "../src/site/robin.ts";
+import { lightsOff, shopper, storefront, street } from "../src/site/storefront.ts";
 import { drawingOf, drawingSvg, fenced, pixelPaths } from "../src/site/pixel-art.ts";
 
 const { blocks } = cutGuide(guideText);
@@ -82,6 +83,33 @@ test("the frame's CSS names only colors the palette has", () => {
   const named = [...css.matchAll(/var\(--color-([\w-]+)\)/g)].map(([, name]) => name);
   assert.ok(named.length);
   for (const name of named) assert.ok(tokens.colors[name], `the palette has no ${name}`);
+});
+
+test("the fruit shop fits the shopper, reuses its windows and keeps the sign independent of the lights", () => {
+  const sign = drawingOf(words("pixel-art/a-drawing"));
+  const layers = storefront(sign.rows);
+  const colors = new Map([...sign.colors, ...Object.entries(street)]);
+  for (const rows of Object.values(layers)) {
+    const art = pixelPaths(rows, colors);
+    assert.deepEqual([art.width, art.height], [96, 60]);
+    assert.ok(!checkPixels(rows, { ink: null }).some(finding => finding.kind === "gap"));
+  }
+  for (const token of [...colors.values(), ...Object.values(lightsOff)]) assert.ok(tokens.colors[token], token);
+  const { shop, awning, stock } = layers;
+  assert.ok(shop.every(row => !row.includes(".")));
+  assert.deepEqual(shop.slice(28, 46).map(row => row.slice(14, 38)), shop.slice(28, 46).map(row => row.slice(58, 82)));
+  assert.notDeepEqual(stock.map(row => row.slice(14, 38)), stock.map(row => row.slice(58, 82)));
+  assert.equal(awning[27][20], "d", "the cast shadow belongs to the awning");
+  assert.equal(shop[27][20], "t", "the wall continues behind it");
+  assert.equal(shopper.length, 16);
+  assert.equal(shop[29][48], "f", "lintel");
+  assert.ok(shop.slice(30, 34).every(row => /^[RL]{14}$/.test(row.slice(41, 55))));
+  shopper.forEach((row, y) => [...row].forEach((letter, x) => {
+    if (letter !== ".") assert.equal(shop[y + 34][x + 42], letter);
+  }));
+  assert.equal(shop[50][45], "T", "lit pavement under the left foot");
+  for (const key of sign.colors.keys()) assert.ok(!(key in lightsOff));
+  for (const key of ["P", "T"]) assert.equal(lightsOff[key], street.E, "light disappears into the pavement");
 });
 
 test("each lantern palette paints every letter with a theme color", () => {
