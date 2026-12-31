@@ -101,7 +101,7 @@ function chatWidth(at16: number, at20: number, at24: number): Draw {
 export const NAVIGATION: Record<string, Draw> = {
   "chat-width-comfortable": chatWidth(3, 4, 6),
   "chat-width-wide": chatWidth(6, 8, 11),
-  "chat-width-full": chatWidth(8, 12, 16),
+  "chat-width-full": chatWidth(11, 15, 19),
   house: (p) => {
     const { c, w, size, pick } = p;
     const { m, roofTop, eaveX, eaveY, x1, x2, bot, doorTop } = houseMetrics(p);

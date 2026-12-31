@@ -194,9 +194,9 @@ const chatWidthComfortable_2: Drawing = { box: 20, paths: ["M1 2.5L2.5 2.5L2.5 1
 const chatWidthComfortable_3: Drawing = { box: 24, paths: ["M1 3L2.5 3L2.5 21L1 21ZM21.5 3L23 3L23 21L21.5 21ZM9 6.5L15 6.5L15 8L9 8ZM9 11.5L15 11.5L15 13L9 13ZM9 16.5L15 16.5L15 18L9 18Z"] };
 export const chatWidthComfortable: Icon = { 16: chatWidthComfortable_1, 20: chatWidthComfortable_2, 24: chatWidthComfortable_3 };
 
-const chatWidthFull_1: Drawing = { box: 16, paths: ["M1 2L2.5 2L2.5 14L1 14ZM13.5 2L15 2L15 14L13.5 14ZM4 4L12 4L12 5.5L4 5.5ZM4 7.5L12 7.5L12 9L4 9ZM4 11L12 11L12 12.5L4 12.5Z"] };
-const chatWidthFull_2: Drawing = { box: 20, paths: ["M1 2.5L2.5 2.5L2.5 17.5L1 17.5ZM17.5 2.5L19 2.5L19 17.5L17.5 17.5ZM4 5.5L16 5.5L16 7L4 7ZM4 9.5L16 9.5L16 11L4 11ZM4 13.5L16 13.5L16 15L4 15Z"] };
-const chatWidthFull_3: Drawing = { box: 24, paths: ["M1 3L2.5 3L2.5 21L1 21ZM21.5 3L23 3L23 21L21.5 21ZM4 6.5L20 6.5L20 8L4 8ZM4 11.5L20 11.5L20 13L4 13ZM4 16.5L20 16.5L20 18L4 18Z"] };
+const chatWidthFull_1: Drawing = { box: 16, paths: ["M1 2L2.5 2L2.5 14L1 14ZM13.5 2L15 2L15 14L13.5 14ZM2.5 4L13.5 4L13.5 5.5L2.5 5.5ZM2.5 7.5L13.5 7.5L13.5 9L2.5 9ZM2.5 11L13.5 11L13.5 12.5L2.5 12.5Z"] };
+const chatWidthFull_2: Drawing = { box: 20, paths: ["M1 2.5L2.5 2.5L2.5 17.5L1 17.5ZM17.5 2.5L19 2.5L19 17.5L17.5 17.5ZM2.5 5.5L17.5 5.5L17.5 7L2.5 7ZM2.5 9.5L17.5 9.5L17.5 11L2.5 11ZM2.5 13.5L17.5 13.5L17.5 15L2.5 15Z"] };
+const chatWidthFull_3: Drawing = { box: 24, paths: ["M1 3L2.5 3L2.5 21L1 21ZM21.5 3L23 3L23 21L21.5 21ZM2.5 6.5L21.5 6.5L21.5 8L2.5 8ZM2.5 11.5L21.5 11.5L21.5 13L2.5 13ZM2.5 16.5L21.5 16.5L21.5 18L2.5 18Z"] };
 export const chatWidthFull: Icon = { 16: chatWidthFull_1, 20: chatWidthFull_2, 24: chatWidthFull_3 };
 
 const chatWidthWide_1: Drawing = { box: 16, paths: ["M1 2L2.5 2L2.5 14L1 14ZM13.5 2L15 2L15 14L13.5 14ZM5 4L11 4L11 5.5L5 5.5ZM5 7.5L11 7.5L11 9L5 9ZM5 11L11 11L11 12.5L5 12.5Z"] };
