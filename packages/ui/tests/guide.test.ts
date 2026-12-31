@@ -144,7 +144,7 @@ const carried = (name: string): boolean => name in core || alone.includes(name) 
 
 test("the guide's icons section describes the classes, and no other set", () => {
   const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
-  for (const text of ['<span class="icon-copy"></span>', "`icon-<name>`", "`icon-<name>/20`", "`icon-<name>/24`", "`icon-lock-fill`", "160", "`btn btn-icon`", "`aria-label`", "`@bruhs/theme/icons`", "icon(lock, { fill: true })", "`dist/bruhs.css`", "`bruhs-theme-lint`"]) {
+  for (const text of ['<span class="icon-copy"></span>', "`icon-<name>`", "`icon-<name>/20`", "`icon-<name>/24`", "`icon-lock-fill`", "161", "`btn btn-icon`", "`aria-label`", "`@bruhs/theme/icons`", "icon(lock, { fill: true })", "`dist/bruhs.css`", "`bruhs-theme-lint`"]) {
     assert.ok(section.includes(text), `section 11 doesn't have ${text}`);
   }
   // The set it described before, and the markup that went with it.
@@ -196,7 +196,7 @@ test("the 0.10.0 entry tells an app on 0.9.0 to write its brand files once more,
 test("the readme and the changelog say what icons the package brings", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   assert.match(readme, /- \*\*Icons:\*\* /);
-  assert.ok(readme.includes("`icon-copy`") && readme.includes("160 icons"));
+  assert.ok(readme.includes("`icon-copy`") && readme.includes("161 icons"));
   const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
   const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
   for (const text of ["`icon-<name>`", "`@bruhs/theme/icons`", "`BruhsSymbol`", "`icon-unknown`", "`icon-set`", "Phosphor"]) assert.ok(entry.includes(text), `the 0.7.0 entry doesn't have ${text}`);
@@ -243,8 +243,8 @@ test("the guide says of icons only what the classes do", () => {
 
 test("the readme says what the compiled stylesheet holds of icons, and what the linter checks of them", () => {
   const readme = read("README.md");
-  assert.match(readme, /144 core icons with 46 matched fill cuts, 7 faces and 9 fruits/);
-  assert.match(readme, /Bruhs draws all 160 icons itself/);
+  assert.match(readme, /145 core icons with 46 matched fill cuts, 7 faces and 9 fruits/);
+  assert.match(readme, /Bruhs draws all 161 icons itself/);
   const lint = readme.slice(readme.indexOf("### Lint"), readme.indexOf("### Mascot geometry"));
   assert.ok(lint.includes("Lucide") && lint.includes("Heroicons") && /names no icon/.test(lint), "the lint paragraph leaves the icon rules out");
 });
@@ -265,7 +265,7 @@ test("the guide says whose drawing an icon is, and by what rules Bruhs draws its
   const whose = section.slice(section.indexOf("### Whose drawing"), section.indexOf("### Sizes"));
   const ours = Object.keys(core).filter((name) => ["16", "20", "24"].every((size) => own[name]?.[size]));
   assert.equal(ours.length, Object.keys(core).length, "every core icon must be Bruhs' own at 16, 20 and 24");
-  assert.match(whose, /All 160 icons \(144 core UI icons, 7 Bruh faces and 9 palette fruits\) are Bruhs' own drawings/);
+  assert.match(whose, /All 161 icons \(145 core UI icons, 7 Bruh faces and 9 palette fruits\) are Bruhs' own drawings/);
   // The rules a reader can see in them: one weight at every size, edges on the pixel grid, flat ends.
   for (const text of ["1.5px", "16, 20 and 24", "pixel grid", "flat"]) assert.ok(whose.includes(text), `Whose drawing doesn't have ${text}`);
   const sizes = section.slice(section.indexOf("### Sizes"), section.indexOf("### Fill"));

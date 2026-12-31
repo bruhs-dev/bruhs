@@ -80,6 +80,14 @@ test("the static build loads shared components, local scripts and styles under t
   assert.ok(readFileSync("dist/fonts/MonaspaceArgonVariable.woff2").length > 0);
 });
 
+test("Randomize keeps its accessible name when only the die is visible", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  const button = html.match(/<button id="randomize"[^>]*>.*?<\/button>/s)?.[0] ?? "";
+  assert.match(button, /aria-label="Randomize"/);
+  assert.match(button, /class="icon-dice\/20"/);
+  assert.match(button, /<span>Randomize<\/span>/);
+});
+
 test("the preview background is a single-choice Bruhs popover with a transparent default", () => {
   const html = readFileSync("dist/index.html", "utf8");
   assert.match(html, /id="backdrop"[^>]*popovertarget="background-menu"[^>]*aria-haspopup="menu"/);

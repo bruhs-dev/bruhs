@@ -80,5 +80,5 @@ test("the faces and the fruits are every icon outside the core list, the fruits 
 });
 
 test("the Core section's words say all icons are Bruhs' own drawings", () => {
-  assert.equal(coreWords(144), "All 144 are Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.");
+  assert.equal(coreWords(145), "All 145 are Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.");
 });

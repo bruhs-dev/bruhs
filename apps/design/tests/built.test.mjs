@@ -1540,9 +1540,9 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
 
   test("says whose drawings the core icons are, and how many of every icon Bruhs draws", () => {
     const ours = Object.keys(tables.core).filter((name) => [16, 20, 24].every((size) => tables.bruhs[name]?.[size])).length;
-    assert.equal(ours, 144);
-    assert.ok(text(sectionOf("writing-one")).includes("All 144 are Bruhs' own drawings"), text(sectionOf("writing-one")).slice(0, 300));
-    assert.ok(text(page()).includes("160 Bruhs icons (144 core UI icons with 46 matched fill cuts, 7 Bruh faces and 9 palette fruits)"), "the credit doesn't give the counts");
+    assert.equal(ours, 145);
+    assert.ok(text(sectionOf("writing-one")).includes("All 145 are Bruhs' own drawings"), text(sectionOf("writing-one")).slice(0, 300));
+    assert.ok(text(page()).includes("161 Bruhs icons (145 core UI icons with 46 matched fill cuts, 7 Bruh faces and 9 palette fruits)"), "the credit doesn't give the counts");
   });
 
   test("each fruit sits beside its color on the Colors page, in that color", () => {
@@ -1568,7 +1568,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.match(writing, /aria-label=(?:"|&quot;)Settings(?:"|&quot;)/);
   });
 
-  test("lists the 144 core icons, each drawn, named, and with its SF Symbol", () => {
+  test("lists the 145 core icons, each drawn, named, and with its SF Symbol", () => {
     const tiles = coreTiles();
     assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")).sort(), Object.keys(tables.core).sort());
     for (const tile of tiles) {
@@ -1599,14 +1599,14 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.match(region(toolbar, "data-icon-sizes").match(/^<[a-z]+\b[^>]*>/)[0], /\sdata-needs-script(?=[\s=>])/);
   });
 
-  test("renders all 160 Bruhs icons upfront with no external fallback table", () => {
+  test("renders all 161 Bruhs icons upfront with no external fallback table", () => {
     const all = library();
-    assert.equal(tilesIn(all).length, 160);
+    assert.equal(tilesIn(all).length, 161);
     assert.doesNotMatch(all, /data-icons-load|data-icons-all|phosphor/i);
     assert.ok(page().length < 360_000, `the page is ${page().length} bytes`);
   });
 
-  test("serves all 160 Bruhs drawings at 16, 20 and 24px (plus fill cuts) at /icons/core.json", () => {
+  test("serves all 161 Bruhs drawings at 16, 20 and 24px (plus fill cuts) at /icons/core.json", () => {
     const core = JSON.parse(readFileSync(new URL("icons/core.json", OUT), "utf8"));
     assert.deepEqual(Object.keys(core), [...Object.keys(tables.core), ...FACE_ICONS, ...FRUIT_ICONS]);
     assert.equal(core.bruh[24].box, 24);
@@ -1626,15 +1626,15 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   });
 
   test("says what the page says in its list of pages", () => {
-    assert.equal(pageAt("/icons").line, "160 bespoke Bruhs icons drawn on a 1.5px pixel grid");
+    assert.equal(pageAt("/icons").line, "161 bespoke Bruhs icons drawn on a 1.5px pixel grid");
     assert.doesNotMatch(page(), /Heroicons|Phosphor/i);
   });
 
   test("puts the core icons, the faces and the fruits in search", () => {
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     const icons = index.filter((record) => record.k === "icon");
-    assert.equal(icons.length, 160);
-    assert.deepEqual(icons.slice(144).map((record) => record.n), [...FACE_ICONS, ...FRUIT_ICONS]);
+    assert.equal(icons.length, 161);
+    assert.deepEqual(icons.slice(145).map((record) => record.n), [...FACE_ICONS, ...FRUIT_ICONS]);
   });
 });
 

@@ -184,7 +184,7 @@ for (const option of backgrounds.children) {
   };
 }
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-$("shuffle").onclick = () => {
+$("randomize").onclick = () => {
   leaveGuide();
   mark();
   let a = pick([1, 2, 3, 4, 5, 6, 7]),

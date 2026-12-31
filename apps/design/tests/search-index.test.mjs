@@ -103,8 +103,8 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
   assert.equal(of("class").length, 84 + utilities.length);
-  // The 144 core icons, the seven faces and the nine fruits.
-  assert.equal(of("icon").length, 160);
+  // The 145 core icons, the seven faces and the nine fruits.
+  assert.equal(of("icon").length, 161);
 });
 
 test("an icon record is found by its name, its class and its symbol, and copies as either", () => {
@@ -117,6 +117,7 @@ test("an icon record is found by its name, its class and its symbol, and copies 
 
 test("workspace icons are searchable by the task and link to their preview", () => {
   const queries = {
+    randomize: "dice", shuffle: "dice",
     smartphone: "device-mobile", branch: "git-branch", "pull request": "git-pull-request", "git diff": "file-diff",
     reasoning: "brain", cmd: "command", plugin: "plug", "directory tree": "folder-tree", "add user": "user-plus", "open book": "book-open",
   };

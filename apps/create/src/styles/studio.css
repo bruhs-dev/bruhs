@@ -130,7 +130,7 @@
   @keyframes panel-enter {
     from { transform: translateY(--spacing(5)); opacity: 0; }
   }
-  @container page (width < 51rem) {
+  @container page (width < 54rem) {
     .bar-group { display: contents; }
     #topbar {
       grid-template-columns: auto 1fr auto;
@@ -163,7 +163,7 @@
     .download-symbol { display: none; }
   }
   @container page (width < 24rem) {
-    #export > span:nth-child(2), #shuffle span:last-child, .brand-name {
+    #export > span:nth-child(2), #randomize span:last-child, .brand-name {
       display: none;
     }
   }

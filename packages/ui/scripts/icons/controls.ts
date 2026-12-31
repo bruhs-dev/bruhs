@@ -44,6 +44,19 @@ export const CONTROLS: Record<string, Draw> = {
     p.rect(size - inset - w, pinTop, size - inset, y1 + w);
   },
 
+  dice: (p) => {
+    // The five face reads as a die even at 16px. Keep a whole pixel clear around each pip.
+    const edge = p.c(1.5);
+    const mid = p.size / 2;
+    const offset = p.pick(3, 3.5, 4.5);
+    const radius = p.pick(1, 1.25, 1.5);
+    p.frame(edge, edge, p.size - edge, p.size - edge, 2);
+    p.circle(mid, mid, radius);
+    for (const x of [mid - offset, mid + offset]) {
+      for (const y of [mid - offset, mid + offset]) p.circle(x, y, radius);
+    }
+  },
+
   "download-simple": (p) => {
     const { c, o, w, axis, size } = p;
     // Open tray along the bottom.

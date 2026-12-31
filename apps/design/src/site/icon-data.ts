@@ -18,6 +18,6 @@ export const categories = [
   ["Communication", "users user-plus chat-circle at paper-plane share push-pin tag flag globe hash"],
   ["Media", "image images camera film-strip play pause stop skip-back skip-forward music-notes microphone microphone-slash speaker-high speaker-slash"],
   ["Status and security", "check-circle x-circle info question warning warning-circle shield-check shield-warning sign-in sign-out key lock-open eye-slash wifi-high wifi-slash pulse"],
-  ["Tools and devices", "calendar-blank clock clock-counter-clockwise timer monitor device-mobile keyboard command terminal code git-branch git-pull-request binary brain power plug wrench credit-card"],
+  ["Tools and devices", "calendar-blank clock clock-counter-clockwise timer monitor device-mobile keyboard command terminal code git-branch git-pull-request binary brain power plug wrench dice credit-card"],
   ["Appearance", "sun moon circle-half star sparkle lightbulb leaf"],
 ] as const;

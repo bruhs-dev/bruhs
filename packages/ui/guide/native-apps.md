@@ -154,6 +154,7 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-credit-card` | `creditcard` |
 | `icon-database` | `cylinder.split.1x2` |
 | `icon-device-mobile` | `iphone` |
+| `icon-dice` | `die.face.5` |
 | `icon-dots-six-vertical` | `line.3.horizontal` |
 | `icon-dots-three` | `ellipsis` |
 | `icon-dots-three-vertical` | `ellipsis.circle` |

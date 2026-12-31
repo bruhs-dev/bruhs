@@ -26,6 +26,7 @@ const aliases: Record<string, string[]> = {
   brain: ["thinking", "reasoning", "intelligence"],
   command: ["cmd", "⌘", "shortcut"],
   plug: ["plugin", "extension", "connector"],
+  dice: ["die", "roll", "randomize", "shuffle"],
   heart: ["like", "favorite"],
   star: ["favorite", "rating"],
   eye: ["show", "visible", "preview"],

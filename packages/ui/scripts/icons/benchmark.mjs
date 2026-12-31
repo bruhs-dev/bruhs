@@ -97,6 +97,7 @@ export const CONCEPTS = {
   copy: [/\bcopy\b/, /\bduplicate\b/, /\bclone\b/, /\bclipboard\b/, /\blayers?\b/],
   "credit-card": [/\bcredit\s*card\b/, /\bcard\b/, /\bpay(ment)?\b/, /\bbilling\b/, /\bcheckout\b/, /\bwallet\b/, /\bdebit\b/],
   database: [/\bdatabase\b/, /\bdata\b/, /\bstorage\b/, /\bserver\b/, /\bsql\b/, /\bcylinder\b/, /\bstack\b/],
+  dice: [/\b(?:die|dice)\b/, /\brandomi[sz]e\b/],
   "dots-six-vertical": [/\bdrag\b/, /\bgrip\b/, /\breorder\b/, /\bhandle\b/, /\bmove\b/, /\bsix\s+dots\b/, /\bgrab\b/],
   "dots-three": [/\bmore\b/, /\bellipsis\b/, /\bthree\s+dots\b/, /\bmenu\b/, /\boptions\b/, /\boverflow\b/, /\bactions\b/],
   "dots-three-vertical": [/\bmore\b/, /\bellipsis\b/, /\bthree\s+dots\b/, /\bmenu\b/, /\boptions\b/, /\boverflow\b/, /\bactions\b/, /\bkebab\b/, /\bvertical\s+(dots|menu|ellipsis)\b/],

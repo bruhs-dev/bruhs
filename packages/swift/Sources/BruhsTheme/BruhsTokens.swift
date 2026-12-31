@@ -274,6 +274,7 @@ public enum BruhsSymbol {
     public static let creditCard = "creditcard"
     public static let database = "cylinder.split.1x2"
     public static let deviceMobile = "iphone"
+    public static let dice = "die.face.5"
     public static let dotsSixVertical = "line.3.horizontal"
     public static let dotsThree = "ellipsis"
     public static let dotsThreeVertical = "ellipsis.circle"

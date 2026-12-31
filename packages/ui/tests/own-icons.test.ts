@@ -132,7 +132,7 @@ describe("Bruhs' own drawings", () => {
       "magnifying-glass": [1, 1], copy: [2, 1], "link-simple": [3, 0], "file-text": [3, 1], trash: [3, 2], gear: [2, 2],
       warning: [3, 1], lock: [2, 2], archive: [2, 2], binary: [4, 2], camera: [2, 3], code: [3, 0], "film-strip": [1, 7], image: [2, 2],
       images: [2, 2], "music-notes": [1, 0], question: [3, 1], "hard-drive": [2, 2], hash: [1, 1], "arrow-elbow-left-up": [1, 0],
-      "arrow-u-up-left": [1, 0], "arrow-u-up-right": [1, 0], "arrows-clockwise": [2, 0], "calendar-blank": [1, 2], "download-simple": [2, 0], eraser: [1, 2],
+      "arrow-u-up-left": [1, 0], "arrow-u-up-right": [1, 0], "arrows-clockwise": [2, 0], "calendar-blank": [1, 2], dice: [6, 1], "download-simple": [2, 0], eraser: [1, 2],
       "funnel-simple": [3, 0], list: [3, 0], "dots-three": [3, 0], "dots-six-vertical": [6, 0], keyboard: [10, 1], share: [2, 0], terminal: [3, 1], "text-aa": [2, 2],
       timer: [3, 1], play: [1, 1], pause: [2, 2], "clock-counter-clockwise": [2, 0], pulse: [1, 0], leaf: [1, 1], key: [1, 1],
       plus: [1, 0], minus: [1, 0], pencil: [1, 2], "check-circle": [2, 1], "x-circle": [2, 1], "plus-circle": [2, 1], "minus-circle": [2, 1],
@@ -194,8 +194,10 @@ describe("Bruhs' own drawings", () => {
       const [tu, td] = ["trend-up", "trend-down"].map(r);
       const [sb, sf] = ["skip-back", "skip-forward"].map(r);
       const sp = r("sparkle");
+      const die = r("dice");
       for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
+          assert.equal(die.at(x, y), die.at(size - 1 - y, x), `dice quarter-turn symmetry at ${size}`);
           assert.ok(Math.abs(cd.at(x, y) - cu.at(x, size - 1 - y)) < 1e-4, `caret-up/down mirror at ${size}`);
           assert.ok(Math.abs(cr.at(x, y) - cl.at(size - 1 - x, y)) < 1e-4, `caret-left/right mirror at ${size}`);
           assert.ok(Math.abs(cd.at(x, y) - cr.at(y, x)) < 1e-4, `caret 90-degree rotation at ${size}`);
@@ -474,6 +476,6 @@ describe("the icons no library has", () => {
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
     for (const name of FRUIT_NAMES) assert.ok(bundle.includes(`.icon-${name}\\/40{`), `the bundle has no icon-${name}/40`);
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.length, 489);
+    assert.equal(classes.length, 492);
   });
 });

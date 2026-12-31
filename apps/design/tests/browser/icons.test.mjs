@@ -50,9 +50,9 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.type(text);
   };
 
-  test("shows all 160 Bruhs icons at once and fetches nothing for them", async () => {
+  test("shows all 161 Bruhs icons at once and fetches nothing for them", async () => {
     await open();
-    assert.equal(await desk.run(`${shown}.length`), 160);
+    assert.equal(await desk.run(`${shown}.length`), 161);
     assert.deepEqual(await desk.run(fetchedTables), []);
     const drawn = await desk.run(`${shown}.map((tile) => { const picture = tile.querySelector('[data-draw]'); const style = getComputedStyle(picture); return [picture.getBoundingClientRect().width, style.maskImage.startsWith('url("data:image/svg+xml')]; })`);
     for (const [width, masked] of drawn) assert.deepEqual([width, masked], [24, true]);
@@ -86,7 +86,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.run(empty), true);
     await desk.key("Escape");
     assert.equal(await desk.run(empty), false);
-    assert.equal(await desk.run(`${shown}.length`), 160);
+    assert.equal(await desk.run(`${shown}.length`), 161);
   });
 
   test("collections preserve the search and the guide returns to the same results", async () => {
@@ -134,7 +134,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.deepEqual(await desk.run(fetchedTables), []);
     const names = await desk.run(`${shown}.map((tile) => tile.dataset.icon)`);
     const coreArrows = Object.keys(core).filter((name) => name.includes("arrow") || core[name].includes("arrow"));
-    assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 160`);
+    assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 161`);
     assert.deepEqual([...names].sort(), [...coreArrows].sort());
   });
 
@@ -257,7 +257,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-lock-fill/24");
     await desk.click('[data-set-icon-style="outline"]');
     await desk.until(`!document.querySelector('#icon-lock [data-draw]').hasAttribute('data-draw-fill')`);
-    assert.equal(await desk.run(`${shown}.length`), 144);
+    assert.equal(await desk.run(`${shown}.length`), 145);
   });
 
   test("a face and a fruit are drawn at every size from drawings of their own, and copy as their class", async () => {
@@ -375,7 +375,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     await type("heart");
     await desk.run("location.hash = '#icon-arrow-left'");
     await desk.until("document.activeElement.id === 'icon-arrow-left'");
-    assert.equal(await desk.run(`${shown}.length`), 160);
+    assert.equal(await desk.run(`${shown}.length`), 161);
     await desk.key("Enter");
     assert.deepEqual(await desk.run("window.__copied"), ["icon-arrow-left/24"]);
   });
