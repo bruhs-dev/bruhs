@@ -96,6 +96,7 @@
     display: none;
   }
   @container page (width < 60rem) {
+    #studio { min-height: 32rem; }
     #workspace {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) var(--tray-height);
@@ -206,7 +207,10 @@
   @container page (27.5rem <= width < 60rem) {
     #workspace { --tray-height: 19.5rem; }
   }
-  @container page (20rem <= width < 60rem) {
+  /* Allow for a classic scrollbar during first paint on 320px screens. */
+  @container page (19rem <= width < 60rem) {
+    /* Keep panel entry motion from adding a scrollbar and changing the layout. */
+    #workspace { overflow: clip; }
     @media (height < 44rem) {
       #workspace {
         --tray-height: 13.5rem;
@@ -214,7 +218,10 @@
         padding-top: --spacing(2);
       }
       #library { padding-top: --spacing(2); }
-      #controls { padding-top: --spacing(1); }
+      #controls {
+        padding-top: --spacing(1);
+        padding-bottom: max(env(safe-area-inset-bottom), --spacing(2));
+      }
       #list .tile { padding-block: --spacing(1); }
       #ask, #answer { grid-template-columns: minmax(0, 1fr) 7rem; }
       #ask p { grid-column: 1 / -1; }
@@ -444,7 +451,7 @@
     flex-shrink: 0;
     text-align: end;
   }
-  @container page (width < 20rem) {
+  @container page (width < 19rem) {
     #studio { height: auto; min-height: 100dvh; }
     #topbar, #canvas-tools, #dock {
       display: flex;
