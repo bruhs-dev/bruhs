@@ -110,7 +110,7 @@ describe("the installed package", () => {
   });
 
   /** What an app imports that is code, by the name it imports it under. */
-  const modules = ["logo", "brand", "brand/card", "dither", "feedback", "oklch", "semantic", "icons", "script", "lint-native", "icons/table.mjs", "icons/load.mjs", "icons/plugin.mjs"].map((name) => `@bruhs/theme/${name}`);
+  const modules = ["logo", "brand", "brand/card", "dither", "pixel-art", "feedback", "oklch", "semantic", "icons", "script", "lint-native", "icons/table.mjs", "icons/load.mjs", "icons/plugin.mjs"].map((name) => `@bruhs/theme/${name}`);
 
   test("loads in plain Node, every export of it", () => {
     const listed = Object.entries<string | Record<string, string>>(manifest.exports).filter(([name, entry]) => !name.includes("*") && name !== "./dist/bruhs.js" && /\.m?js$/.test(typeof entry === "string" ? entry : entry.default)).map(([name]) => name.replace(/^\./, "@bruhs/theme"));
@@ -141,6 +141,7 @@ describe("the installed package", () => {
       `import { bruhGeometry } from "@bruhs/theme/logo";
 import { bruhSvg, brandColors } from "@bruhs/theme/brand";
 import * as dither from "@bruhs/theme/dither";
+import { checkPixels, checkContacts } from "@bruhs/theme/pixel-art";
 import { vibrationPattern } from "@bruhs/theme/feedback";
 import { toRgb } from "@bruhs/theme/oklch";
 import { semanticColors } from "@bruhs/theme/semantic";
@@ -153,7 +154,7 @@ export const face: string = bruhSvg() + brandColors.base;
 export const paths: readonly string[] = icon(lock, { fill: true }).paths;
 // @ts-expect-error A type that had fallen back to any would take this.
 export const wrong: number = bruhSvg();
-export const all = [bruhGeometry, dither, vibrationPattern("select"), toRgb, semanticColors, THEME_RULES, toast, svgOf];
+export const all = [bruhGeometry, dither, checkPixels(["k"]), checkContacts([{ toe: [1, 2] }, {}]), vibrationPattern("select"), toRgb, semanticColors, THEME_RULES, toast, svgOf];
 `,
     );
     // The card's fonts are Node's buffers, so an app that draws one has Node's types.

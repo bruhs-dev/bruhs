@@ -9,7 +9,7 @@ const first = pixelPaths(windFrame(still, 0, true), new Map(names.map(key => [ke
 const palette = Object.entries(windColors).map(([key, token]) => `--wind-${key}:var(--color-${token})`).join(";");
 const contrast = Object.entries(strong).map(([key, token]) => `--wind-${key}:var(--color-${token})`).join(";");
 ---
-<figure data-wind={grid.trim()} data-inks={names.join("")} class="mb-6" style={palette}>
+<figure data-wind={grid.trim()} data-frames={frameCount} data-inks={names.join("")} class="mb-6" style={palette}>
   <svg role="img" aria-label="An orange pennant hangs from a tree above a lake. Grass grows on both banks."
     class="mx-auto block forced-color-adjust-none" shape-rendering="crispEdges"
     viewBox="0 0 112 56" width="112" style="width:round(down,100%,112px)">
@@ -54,47 +54,28 @@ const contrast = Object.entries(strong).map(([key, token]) => `--wind-${key}:var
 </figure>
 <script>
   import { onPage } from "@/scripts/page";
-  import { pixelPaths } from "@/site/pixel-art";
-  import { changes, frameCount, windFrame } from "@/site/wind";
 
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-wind]");
     if (!root) return;
-    const still = root.dataset.wind!.split("\n");
-    const colors = new Map([...root.dataset.inks!].map(key => [key, key]));
+    const frameCount = Number(root.dataset.frames);
     const modes = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
     const play = root.querySelector<HTMLButtonElement>("[data-start]")!;
     const step = root.querySelector<HTMLButtonElement>("[data-advance]")!;
-    const count = root.querySelector("[data-frame]")!;
     const contrast = root.querySelector<HTMLInputElement>("[data-distance]")!;
     const compare = root.querySelector<HTMLInputElement>("[data-compare]")!;
-    const inspector = root.querySelector<HTMLElement>("[data-inspector]")!;
-    const captions = root.querySelectorAll("[data-caption]");
-    const [scene, before, after, diff] = Array.from(root.querySelectorAll("svg"), svg => svg.querySelectorAll("path"));
     const palette = root.style.cssText;
     let frame = 0;
     let shared = true;
     let timer: number | undefined;
 
-    function paint(target: NodeListOf<SVGPathElement>, paths: ReturnType<typeof pixelPaths>["paths"]) {
-      paths.forEach(({ d }, i) => target[i].setAttribute("d", d));
-    }
-    function show() {
-      const rows = windFrame(still, frame, shared);
-      const current = pixelPaths(rows, colors);
-      paint(scene, current.paths);
-      count.textContent = `${frame + 1} of ${frameCount}`;
-      inspector.hidden = !compare.checked;
-      if (!compare.checked) return;
-      const last = (frame + frameCount - 1) % frameCount;
-      const previous = windFrame(still, last, shared);
-      const delta = changes(previous, rows);
-      paint(before, pixelPaths(previous, colors).paths);
-      paint(after, current.paths);
-      paint(diff, pixelPaths(delta, new Map([["x", "mark"]])).paths);
-      captions[0].textContent = `Frame ${last + 1}`;
-      captions[1].textContent = `Frame ${frame + 1}`;
-      captions[2].textContent = `${delta.join("").replaceAll(".", "").length} changed pixels`;
+    let draw: ((frame: number, shared: boolean) => void) | undefined;
+    async function show() {
+      if (!draw) {
+        const { windPainter } = await import("@/scripts/pixel-frames");
+        draw ??= windPainter(root!);
+      }
+      draw(frame, shared);
     }
     function pause() {
       clearInterval(timer);

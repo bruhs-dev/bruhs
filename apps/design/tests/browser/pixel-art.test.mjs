@@ -17,6 +17,64 @@ describe("pixel art exercises", { skip }, () => {
     return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height, scale: 1 };
   })()`);
 
+  test("pin a feather, trace the layer underneath and step the robin out of the way", async () => {
+    await desk.open("/pixel-art");
+    const inspector = '[data-pixel-inspector=robin]';
+    const button = inspector + " button";
+    const reading = () => desk.run(`document.querySelector('${inspector} [data-reading]').innerText`);
+    await desk.run(`document.querySelector('${button}').focus()`);
+    await desk.key("Enter");
+    assert.match(await reading(), /Pinned at \(56, 28\).*persimmon-500.*Robin, Rest.*Feathers.*"o" at \(17, 13\)/s);
+    await desk.click("[data-block]");
+    assert.match(await reading(), /bruh-eye/);
+    await desk.click("[data-show=Robin]");
+    assert.match(await reading(), /Valley/);
+    await desk.click("[data-show=Valley]");
+    assert.match(await reading(), /Transparent/);
+    await desk.click("[data-show=Robin]");
+    await desk.click("[data-next]");
+    assert.match(await reading(), /Robin, Crouch/);
+    await desk.click("[data-next]");
+    await desk.click("[data-next]");
+    assert.match(await reading(), /Transparent/);
+    assert.deepEqual(desk.logs, []);
+  });
+
+  test("hover, pin and move by one source pixel on the guide drawing", async () => {
+    await desk.open("/pixel-art");
+    const root = 'document.querySelector("[data-pixel-inspector=persimmon]")';
+    const read = () => desk.run(`${root}.querySelector("[data-reading]").innerText`);
+    const at = await desk.run(`(() => {
+      const b = ${root}.querySelector('button');
+      b.scrollIntoView({ block: "center" });
+      const r = b.getBoundingClientRect();
+      return { x: r.left + r.width / 32, y: r.top + r.height / 32 };
+    })()`);
+    await desk.send("Input.dispatchMouseEvent", {type: "mouseMoved", ...at});
+    assert.match(await read(), /Transparent/);
+    await desk.click("[data-pixel-inspector=persimmon] button");
+    const pinned = await read();
+    assert.match(pinned, /Pinned.*pandan.*Leaves/s);
+    await desk.send("Input.dispatchMouseEvent", {type: "mouseMoved", ...at});
+    assert.equal(await read(), pinned);
+    await desk.key("ArrowLeft");
+    assert.notEqual(await read(), pinned);
+    await desk.key("Enter");
+    assert.match(await read(), /^Pixel/);
+  });
+
+  test("the light moves the glint and returns to the authored drawing", async () => {
+    await desk.open("/pixel-art");
+    const gold = () => desk.run('document.querySelectorAll("[data-materials] svg")[2].innerHTML');
+    const left = await gold();
+    await desk.run('document.querySelector("[data-bead-light]").focus()');
+    await desk.key("End");
+    assert.notEqual(await gold(), left);
+    assert.equal(await desk.run('document.querySelector("[data-direction]").textContent'), "Right");
+    await desk.key("Home");
+    assert.equal(await gold(), left);
+  });
+
   test("the art scales in whole pixels, including at 320px", async () => {
     for (const width of [320, 390, 768, 1440]) {
       await desk.open("/pixel-art", { width });
@@ -239,6 +297,17 @@ describe("material, light and wind studies on a touch screen", { skip }, () => {
       return right.left - left.right;
     })()`);
     assert.ok(gap > 0, "the fruits touch");
+  });
+
+  test("inspect by touch and move the light on a narrow screen", async () => {
+    await phone.open("/pixel-art", { width: 320, touch: true });
+    await tap("[data-pixel-inspector=persimmon] button");
+    assert.match(await phone.run('document.querySelector("[data-pixel-inspector=persimmon] [data-reading]").innerText'), /Pinned.*Leaves/s);
+    await tap("[data-bead-light]");
+    assert.equal(await phone.run('document.querySelector("[data-direction]").textContent'), "Center");
+    await phone.run('document.documentElement.style.fontSize = "200%"');
+    assert.ok(await phone.run('document.querySelector("[data-bead-light]").getBoundingClientRect().width >= 120'));
+    assert.ok(await phone.run("document.documentElement.scrollWidth <= innerWidth"));
   });
 
   test("the same five drawings can share one palette at native size", async () => {

@@ -1,0 +1,110 @@
+---
+interface Props {
+  name: string;
+  width: number;
+  height: number;
+  class: string;
+}
+const { name, width, height, class: style } = Astro.props;
+---
+<div data-pixel-inspector={name} class={style}>
+  <div class="relative">
+    <slot />
+    <button data-needs-script type="button" aria-label={`Pin a pixel on the ${name}`} aria-pressed="false"
+      aria-describedby={`${name}-help ${name}-pixel`} class="absolute inset-0 size-full cursor-crosshair">
+      <span hidden class="absolute forced-color-adjust-none" style={`width:${100 / width}%;height:${100 / height}%`}></span>
+    </button>
+  </div>
+  <div data-needs-script data-demo-controls class="mt-3 text-body-sm text-fg-secondary">
+    <p id={`${name}-help`}>Point or use the arrow keys. Press to pin or release.</p>
+    <div id={`${name}-pixel`} class="mt-2 flex items-start gap-2 text-label-sm text-fg tabular-nums">
+      <span data-chip aria-hidden="true" class="mt-0.5 size-4 shrink-0 border border-hairline forced-color-adjust-none"></span>
+      <span data-reading class="grid grow grid-cols-[repeat(auto-fit,minmax(min(100%,17ch),1fr))] gap-y-1 wrap-anywhere" aria-live="polite" aria-atomic="true"></span>
+    </div>
+  </div>
+</div>
+<style>
+  /* Keep controls below the readout still as short layer names replace longer ones. */
+  [data-reading] { grid-auto-rows: 1fr; }
+  button span {
+    outline: 1px solid var(--color-bruh-eye);
+    box-shadow: 0 0 0 3px var(--color-durian-50), 0 0 0 4px var(--color-bruh-eye);
+  }
+</style>
+<script>
+  import { onPage } from "@/scripts/page";
+  onPage(() => {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-pixel-inspector]")) {
+      const scene = root.querySelector<SVGSVGElement>("svg")!;
+      const { width, height } = scene.viewBox.baseVal;
+      const button = root.querySelector("button")!;
+      const mark = button.querySelector("span")!;
+      const chip = root.querySelector<HTMLElement>("[data-chip]")!;
+      const reading = root.querySelector<HTMLElement>("[data-reading]")!;
+      function describe(...values: string[]) {
+        reading.replaceChildren(...values.map(value => {
+          const part = document.createElement("span");
+          part.textContent = value;
+          return part;
+        }));
+      }
+      const layers = Array.from(scene.querySelectorAll<SVGGElement>("[data-source]")).reverse();
+      let x = Math.floor(width / 2), y = Math.floor(height / 2);
+      let pinned = false;
+      const read = () => {
+        mark.style.left = `${100 * x / width}%`;
+        mark.style.top = `${100 * y / height}%`;
+        const position = `${pinned ? "Pinned at" : "Pixel"} (${x}, ${y})`;
+        // Hit-test the center in each visible layer's local grid, front to back.
+        for (const group of layers) {
+          if (group.closest('[display="none"]')) continue;
+          const translation = group.transform.baseVal[0]?.matrix;
+          const col = x - (translation?.e ?? 0), row = y - (translation?.f ?? 0);
+          const point = new DOMPoint(col + 0.5, row + 0.5);
+          const path = Array.from(group.querySelectorAll("path")).find(p => p.isPointInFill(point));
+          if (!path) continue;
+          const solid = group.hasAttribute("data-pose") && root.closest("[data-rough]");
+          const token = solid ? "bruh-eye" : path.dataset.token;
+          chip.style.backgroundColor = `var(--color-${token})`;
+          describe(position, token!, group.dataset.source!, path.dataset.material!, `"${path.dataset.letter}" at (${col}, ${row})`);
+          return;
+        }
+        chip.style.backgroundColor = "transparent";
+        describe(position, "Transparent", "", "", "");
+      };
+      const move = (a: number, b: number) => {
+        x = Math.max(0, Math.min(width - 1, Math.floor(a)));
+        y = Math.max(0, Math.min(height - 1, Math.floor(b)));
+        mark.hidden = false;
+        read();
+      };
+      const locate = (event: MouseEvent) => {
+        const box = button.getBoundingClientRect();
+        const a = Math.floor((event.clientX - box.left) * width / box.width);
+        const b = Math.floor((event.clientY - box.top) * height / box.height);
+        if (x !== a || y !== b || mark.hidden) move(a, b);
+      };
+      button.onpointermove = event => {
+        if (!pinned && event.pointerType !== "touch") locate(event);
+      };
+      button.onclick = event => {
+        const oldX = x, oldY = y;
+        if (event.detail) locate(event);
+        pinned = !pinned || x !== oldX || y !== oldY;
+        button.setAttribute("aria-pressed", String(pinned));
+        mark.hidden = false;
+        read();
+      };
+      button.onfocus = () => { mark.hidden = false; };
+      button.onkeydown = event => {
+        const arrows: Record<string, number[]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        const delta = arrows[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        move(x + delta[0], y + delta[1]);
+      };
+      root.addEventListener("redraw", read);
+      read();
+    }
+  });
+</script>

@@ -3,6 +3,7 @@
 import pixelify from "../../../outside/assets/fonts/PixelifySans-Bold.ttf?url";
 import silkscreen from "../../../outside/assets/fonts/Silkscreen-Regular.ttf?url";
 import Persimmon from "@/components/Persimmon.astro";
+import PixelInspector from "@/components/PixelInspector.astro";
 import PixelStudies from "@/components/PixelStudies.astro";
 import Robin from "@/components/Robin.astro";
 import SpecDisclosure from "@/components/SpecDisclosure.astro";
@@ -24,6 +25,7 @@ const face = (family: string, src: string) => `@font-face{font-family:"${family}
 const css = [face("Pixelify Sans", pixelify), face("Silkscreen", silkscreen), fenced(words("pixel-art/frames"), "css")].join("\n");
 /** Lines between the pixels, one screen pixel wide at any size. */
 const lines = Array.from({ length: drawing.width + 1 }, (_, at) => `M${at} 0v${drawing.height}M0 ${at}h${drawing.width}`).join("");
+const letters = [...drawing.colors.keys()];
 const caption = "text-label-sm text-fg-tertiary";
 ---
 
@@ -42,12 +44,17 @@ const caption = "text-label-sm text-fg-tertiary";
       {/* It wraps by its own room, so the two halves stack on a phone and with large text. */}
       <div class="surface-panel flex flex-wrap gap-8 p-[min(1.5rem,6vw)] md:gap-10">
         {/* A whole number of screen pixels to each of the drawing's, as the guide asks. */}
-        <div data-sprite class="relative w-[min(20rem,round(down,100%,16px))] forced-color-adjust-none">
-          <div class="[&>svg]:h-auto [&>svg]:w-full" set:html={drawingSvg(drawing, 320)} />
-          <svg viewBox={`0 0 ${drawing.width} ${drawing.height}`} shape-rendering="crispEdges" class="absolute inset-0 size-full overflow-visible fill-none stroke-hairline" aria-hidden="true">
-            <path d={lines} vector-effect="non-scaling-stroke" />
+        <PixelInspector name="persimmon" width={drawing.width} height={drawing.height} class="w-[min(20rem,round(down,100%,16px))]">
+          <svg data-sprite viewBox={`0 0 ${drawing.width} ${drawing.height}`} shape-rendering="crispEdges" class="block w-full forced-color-adjust-none" aria-hidden="true">
+            <g data-source="Persimmon">
+              {drawing.paths.map(({color, d}, i) => (
+                <path data-letter={letters[i]} data-token={color} data-material={letters[i] === "k" ? "Ink" : "lgn".includes(letters[i]) ? "Leaves" : "Skin"}
+                  fill={`var(--color-${color})`} d={d} />
+              ))}
+            </g>
+            <path d={lines} vector-effect="non-scaling-stroke" class="fill-none stroke-hairline" />
           </svg>
-        </div>
+        </PixelInspector>
         <div class="flex min-w-0 grow basis-72 flex-col justify-between gap-8">
           <div class="flex flex-wrap items-end gap-6" data-sizes>
             {

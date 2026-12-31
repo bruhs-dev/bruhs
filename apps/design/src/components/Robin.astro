@@ -1,4 +1,5 @@
 ---
+import PixelInspector from "./PixelInspector.astro";
 import valley from "@/data/valley.txt?raw";
 import perch from "@/data/perch.txt?raw";
 import flowers from "@/data/flowers.txt?raw";
@@ -8,8 +9,15 @@ import { pixelPaths } from "@/site/pixel-art";
 
 const paints = new Map(Object.entries(landscape));
 const bird = new Map(Object.entries(plumage));
+const inks = [...paints.keys()];
+const feathers = [...bird.keys()];
 const still = (grid: string) => pixelPaths(grid.trim().split("\n"), paints).paths;
 const poses = hop(robin.trim().split("\n")).map(({ rows, ...pose }) => ({ ...pose, ...pixelPaths(rows, bird) }));
+function surface(layer: string, ink: string) {
+  if (layer === "Valley") return "EFG".includes(ink) ? "Rock" : "Sky and lake";
+  if (layer === "Flowers" && "DNO".includes(ink)) return "Petals";
+  return "LM".includes(ink) ? "Wood" : "Foliage";
+}
 const layers = [
   { name: "Valley", paths: still(valley) },
   { name: "Perch", paths: still(perch) },
@@ -18,19 +26,23 @@ const layers = [
 ];
 ---
 <figure data-hop class="mb-6">
-  <svg role="img" aria-label="A robin on a branch above a mountain lake, with flowers in front."
-    class="mx-auto block max-w-full bg-canvas forced-color-adjust-none" data-theme="light" shape-rendering="crispEdges"
-    viewBox="0 0 112 56" width="112" style="width:round(down,100%,112px)">
-    {layers.map(({ name, paths }) => (
-      <g data-layer={name}>
-        {paths === null ? poses.map(({paths, y, ms, name}, index) => (
-          <g data-pose={name} data-ms={ms} transform={`translate(39 ${y})`} display={index ? "none" : "inline"}>
-            {paths.map(({color, d}) => <path fill={`var(--color-${color})`} d={d} />)}
-          </g>
-        )) : paths.map(({color, d}) => <path fill={`var(--color-${color})`} d={d} />)}
-      </g>
-    ))}
-  </svg>
+  <PixelInspector name="robin" width={112} height={56} class="mx-auto w-[round(down,100%,112px)]">
+    <svg role="img" aria-label="A robin on a branch above a mountain lake, with flowers in front."
+      class="block w-full bg-canvas forced-color-adjust-none" data-theme="light" shape-rendering="crispEdges"
+      viewBox="0 0 112 56" width="112">
+      {layers.map(({ name, paths }) => (
+        <g data-layer={name} data-source={paths ? name : undefined}>
+          {paths === null ? poses.map(({paths, y, ms, name}, index) => (
+            <g data-source={`Robin, ${name}`} data-pose={name} data-ms={ms} transform={`translate(39 ${y})`} display={index ? "none" : "inline"}>
+              {paths.map(({color, d}, i) => <path data-letter={feathers[i]} data-token={color}
+                data-material={feathers[i] === "k" ? "Ink" : feathers[i] === "y" ? "Beak" : "Feathers"} fill={`var(--color-${color})`} d={d} />)}
+            </g>
+          )) : paths.map(({color, d}, i) => <path data-letter={inks[i]} data-token={color}
+            data-material={surface(name, inks[i])} fill={`var(--color-${color})`} d={d} />)}
+        </g>
+      ))}
+    </svg>
+  </PixelInspector>
   <div data-needs-script class="my-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-label text-fg" role="group" aria-label="Visible layers">
     {layers.map(({ name }) => (
       <label class="choice py-1">
@@ -61,6 +73,9 @@ const layers = [
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-hop]");
     if (!root) return;
+    const inspector = root.querySelector("[data-pixel-inspector]")!;
+    const reading = inspector.querySelector("[data-reading]")!;
+    const redraw = () => inspector.dispatchEvent(new Event("redraw"));
     const play = root.querySelector<HTMLButtonElement>("[data-run]")!;
     const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
     const block = root.querySelector<HTMLInputElement>("[data-block]")!;
@@ -76,12 +91,14 @@ const layers = [
     const pause = () => {
       clearTimeout(timer);
       timer = undefined;
+      reading.setAttribute("aria-live", "polite");
       play.textContent = "Play hop";
     };
     const step = () => {
       poses[frame].setAttribute("display", "none");
       frame = (frame + 1) % poses.length;
       poses[frame].setAttribute("display", "inline");
+      redraw();
       phase.textContent = `${frame + 1} of ${poses.length}, ${poses[frame].dataset.pose}`;
     };
     const schedule = () => {
@@ -93,15 +110,17 @@ const layers = [
     };
     play.onclick = () => {
       if (timer !== undefined) return pause();
+      reading.setAttribute("aria-live", "off");
       play.textContent = "Pause";
       schedule();
     };
     next.onclick = () => { pause(); step(); };
     even.onchange = () => { if (timer !== undefined) schedule(); };
-    block.onchange = () => root.toggleAttribute("data-rough", block.checked);
+    block.onchange = () => { root.toggleAttribute("data-rough", block.checked); redraw(); };
     root.querySelectorAll<HTMLInputElement>("[data-show]").forEach((input, i) => {
       input.onchange = () => {
         layers[i].setAttribute("display", input.checked ? "inline" : "none");
+        redraw();
         if (input.dataset.show === "Robin") {
           if (!input.checked) pause();
           play.disabled = next.disabled = block.disabled = even.disabled = !input.checked;

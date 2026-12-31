@@ -57,6 +57,17 @@ Review the drawing at actual size. Zoom in to make one change, then shrink it ag
 - **Ink.** Check where lines meet. Trim a doubled corner. If the line inside a leaf competes with its edge, draw the vein in dark green.
 - **Size.** Set the item beside its neighbors on light and dark backgrounds. Can you still tell what it is and where it ends?
 
+Review a letter grid with `checkPixels` from `@bruhs/theme/pixel-art`. It flags a letter with no matching neighbor, even diagonally. It also marks fill exposed along a side and enclosed gaps of one or two pixels. Set `ink` to the outline letter or use `null` for a scene without outlines. Set `maxGap` to change the largest hole to flag.
+
+```ts
+import { checkPixels } from "@bruhs/theme/pixel-art";
+
+const rows = ["kkkkk", "kaaak", "ka.ak", "kaaak", "kkkkk"];
+const findings = checkPixels(rows); // One gap at (2, 2).
+```
+
+Count from zero at the top left, across first and then down. Check each finding before editing. The persimmon keeps a single dark green pixel at (14, 4) at the tip of a leaf.
+
 Keep small sprites crisp. On a long curve inside a larger drawing, try a few pixels of an intermediate tone to soften a step by hand. Undo the anti-aliasing if the edge looks fuzzy at actual size.
 
 For more practice, see Saint11's [cluster sketches](https://saint11.art/pixel_art_articles/article2/) and [examples of banding](https://saint11.art/pixel_art_articles/article5/).
@@ -80,6 +91,8 @@ Keep the outline and the light source fixed. Draw the same bead five ways.
 | Gold | Give the bright band a sharp glint. Step from yellow into a warm brown shadow. |
 | Glass | Keep the center pale. Catch the light on the near rim and again on the opposite edge. |
 | Cloth | Use a broad, soft patch of color. Break a seam into short stitches that follow the curve. |
+
+Move the light from left to right across the beads. Keep a ramp of five shades per material, from deep shadow to glint. Move the cross of light on gold as one shape. On cloth, move a broad patch of light across the stitches and leave each stitch in place.
 
 Try one palette for all five. At actual size, look for the grain, the rim and the seam. If two items still look alike, change the shape of a highlight or give each a distinct detail.
 
@@ -118,6 +131,8 @@ Separate what moves, hides or changes color independently. Work from back to fro
 | Subject | Place the wing in front of or behind the body as the pose requires. |
 | Foreground | Let a leaf cover part of the perch. Keep the face clear. |
 
+Use the pixel inspector to trace a mark back to its drawing. Pin a feather on the robin, then step through the hop. The first pair of coordinates stays fixed in the scene. The second pair gives the letter's position in the visible layer. Hide the bird to see what the valley contributes there.
+
 Check overlaps at both ends of the movement. For parallax, move nearby scenery farther than distant scenery. Keep touching parts together and check the edges for gaps.
 
 Keep texture with its layer. Draw the weave on the cloth before bending it. When a hill scrolls, its dither moves with it. Step forward one pixel and check that the dots stay on the same part of the hill.
@@ -129,6 +144,20 @@ Block the action in solid shapes. Crouch before a hop, stretch on lift and bend 
 Keep the same sense of volume through the squash and stretch. Spread the robin's breast and wing as it crouches. Draw them narrower as it rises. Compare the two silhouettes with the bird at rest. If it seems to shrink, give the body back some width.
 
 Move in whole pixels. For a ripple, split a reflection into short horizontal strokes. Let one grow and shrink while the next holds. For traveling light, cycle colors along a fixed path.
+
+Use `checkContacts` to find jitter. Give each pose the scene coordinates of points that should stay still. Leave a foot out while it is in the air. A shift tells you which point moved and where it went. Set `loop` to compare the last pose with the first too.
+
+```ts
+import { checkContacts } from "@bruhs/theme/pixel-art";
+
+const poses = [
+  { toe: [49, 38] },
+  { toe: [50, 38] },
+  {},
+  { toe: [49, 38] },
+] as const;
+const shifts = checkContacts(poses, { loop: true }); // The toe slips in frame 1.
+```
 
 Check the last frame against the first. A duplicate adds a pause. A jump can suggest another action.
 

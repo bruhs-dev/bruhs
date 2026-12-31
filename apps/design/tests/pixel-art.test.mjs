@@ -6,7 +6,8 @@ import { guideText } from "./guide-text.mjs";
 import { cutGuide, expand } from "../src/site/guide.ts";
 import { paints, palettes, reflections } from "../src/site/lantern.ts";
 import { pageAt } from "../src/site/pages.ts";
-import { materials } from "../src/site/materials.ts";
+import { checkContacts, checkPixels } from "@bruhs/theme/pixel-art";
+import { materials, lightBead } from "../src/site/materials.ts";
 import { shading, sketches } from "../src/site/persimmon.ts";
 import { changes, frameCount, strong, windColors, windFrame } from "../src/site/wind.ts";
 import { hop, landscape, plumage } from "../src/site/robin.ts";
@@ -145,6 +146,7 @@ test("the robin clears the branch in flight and lands on the same two feet", () 
   const perch = grid("perch");
   assert.equal(new Set(poses.map(p => p.rows.join(""))).size, 7);
   const contacts = [];
+  const anchors = [];
   const area = pose => pose.rows.join("").replaceAll(".", "").length;
   for (const pose of poses) {
     // Keep the silhouette within half a body row of its resting area, even in a crouch.
@@ -157,12 +159,39 @@ test("the robin clears the branch in flight and lands on the same two feet", () 
       assert.equal(perch[y][x], ".", pose.name);
       if (perch[y + 1][x] !== ".") touching.push(x);
     }));
+    anchors.push(touching.length ? { left: [touching[0], pose.y + pose.rows.length - 1], right: [touching.at(-1), pose.y + pose.rows.length - 1] } : {});
     if (touching.length) {
       assert.deepEqual(touching, [49, 50, 51, 54, 55, 56]);
       contacts.push(pose.name);
     }
   }
+  assert.deepEqual(checkContacts(anchors, { loop: true }), []);
   assert.deepEqual(contacts, ["Rest", "Crouch", "Land", "Settle"]);
+});
+
+test("the four stray highlights disappear while the single dark leaf tip stays", () => {
+  const { rows } = drawingOf(words("pixel-art/a-drawing"));
+  assert.deepEqual(checkPixels(rows), [{ kind: "isolated", letter: "n", x: 14, y: 4, size: 1 }]);
+  const draft = checkPixels(sketches(rows)[0].rows);
+  assert.deepEqual(draft.filter(f => f.kind === "isolated" && f.letter === "c").map(f => [f.x, f.y]),
+    [[1, 6], [3, 8], [1, 10], [5, 11]]);
+});
+
+test("the light crosses each bead without gaps, exposed fill or a moving contour", () => {
+  for (const bead of materials) {
+    const mask = rows => rows.join("").replace(/[abcde]/g, "_");
+    assert.deepEqual(lightBead(bead, 0), bead.rows);
+    assert.notDeepEqual(lightBead(bead, 8), bead.rows);
+    for (let step = 0; step <= 8; step++) {
+      const rows = lightBead(bead, step);
+      assert.equal(mask(rows), mask(bead.rows));
+      assert.deepEqual(checkPixels(rows).filter(f => f.kind !== "isolated"), []);
+      if (bead.name === "Gold") {
+        assert.equal(rows[4].indexOf("eeeee"), 4 + Math.round(3 * step / 8));
+        assert.equal(rows.join("").split("e").length, 10);
+      }
+    }
+  }
 });
 
 test("five 16px beads share one contour and differ even on the same ramp", () => {

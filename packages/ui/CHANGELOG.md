@@ -4,6 +4,8 @@
 
 ### Added
 
+- `@bruhs/theme/pixel-art` checks letter grids for isolated pixels, exposed edges and small gaps. It also checks for movement at planted points across poses. The pixel art guide shows how to trace layers and move light across five materials.
+
 - Ten core icons for devices, development and collaboration. Use `icon-device-mobile`, `icon-git-branch`, `icon-git-pull-request`, `icon-file-diff`, `icon-brain`, `icon-command`, `icon-plug`, `icon-folder-tree`, `icon-user-plus` and `icon-book-open` at 16, 20 or 24px. The phone, plug and open book also have matched `-fill` cuts.
 
 ## 0.16.0 (2026-12-29)

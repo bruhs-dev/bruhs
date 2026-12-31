@@ -1,11 +1,11 @@
 ---
-import { materials } from "@/site/materials";
+import { beadColors, materials } from "@/site/materials";
 import { pixelPaths } from "@/site/pixel-art";
 
 const tones = ["bruh-eye", "longan-900", "longan-700", "longan-500", "longan-300", "longan-100"];
 const studies = materials.map(({ name, rows, shades }) => ({
   name,
-  ...pixelPaths(rows, new Map([..."kabcde"].map((letter, i) => [letter, i ? shades[i - 1] : "bruh-eye"]))),
+  ...pixelPaths(rows, beadColors(shades)),
 }));
 ---
 <figure data-materials class="mb-6">
@@ -21,15 +21,33 @@ const studies = materials.map(({ name, rows, shades }) => ({
       </div>
     ))}
   </div>
-  <div data-needs-script class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+  <div data-needs-script class="mt-4 @container flex flex-wrap items-center gap-x-6 gap-y-2">
+    <label class="flex min-w-0 grow basis-60 flex-wrap items-center justify-between gap-x-4 text-label @min-[16rem]:flex-nowrap">
+      Light
+      <input class="range order-last min-h-11 min-w-0 @min-[16rem]:order-none" type="range" data-bead-light aria-valuetext="4 steps left of center" min="0" max="8" value="0" />
+      <span data-direction class="w-[6ch] shrink-0 text-fg-secondary" aria-hidden="true">Left</span>
+    </label>
     <label class="choice"><input class="checkbox" type="checkbox" data-tones />One palette</label>
     <label class="choice"><input class="checkbox" type="checkbox" data-size />Actual size</label>
   </div>
   <figcaption class="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
-    The gold bead shifts from yellow to brown. <span data-needs-script>Choose One palette to see how the glint survives the loss of color.</span>
+    The gold bead shifts from yellow to brown. <span data-needs-script>Drag the light across the beads. Follow the glint on gold and the seam on cloth. Try One palette to compare their shapes.</span>
   </figcaption>
 </figure>
 <style>
   figure:has([data-tones]:checked) path { fill: var(--tone); }
   figure:has([data-size]:checked) svg { width: 16px; }
 </style>
+<script>
+  import { onPage } from "@/scripts/page";
+
+  onPage(() => {
+    const light = document.querySelector<HTMLInputElement>("[data-bead-light]");
+    if (!light) return;
+    light.oninput = async () => {
+      const { lightStudy } = await import("@/scripts/pixel-frames");
+      lightStudy(light);
+    };
+    if (light.valueAsNumber) light.dispatchEvent(new Event("input"));
+  });
+</script>
