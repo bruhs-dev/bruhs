@@ -1,6 +1,6 @@
 /**
- * Draws src/assets/worlds: the pictures the home page puts behind the Bruh. They're the products' own scenes, so
- * this takes them from the products: bruhs.io's and Outside's from this repo, and bruhs.ai's from its own on GitHub.
+ * Draws the homepage scenes in src/assets/worlds using the products' own artwork.
+ * Create Bruh, bruhs.io and Outside live in this repo. The bruhs.ai scene comes from its GitHub repo.
  * Look at them before committing them. The face's place in each one is written down in src/lib/worlds.ts.
  *
  *   node scripts/worlds.mjs
@@ -34,16 +34,60 @@ async function bundle(name, code) {
 }
 
 /** What Chrome shows of a page, as a picture. */
-async function picture(name, html, { width, height }) {
+async function picture(name, html, { width, height, transparent = false }) {
 	const [page, shot] = [path.join(temporary, `${name}.html`), path.join(temporary, `${name}.png`)];
 	writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style>${html}`);
-	await run(chrome, ["--headless=new", `--user-data-dir=${path.join(temporary, `chrome-${name}`)}`, "--hide-scrollbars", "--force-prefers-reduced-motion", "--force-device-scale-factor=1", `--window-size=${width},${height}`, "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(page).href], { timeout: 120_000 });
+	await run(chrome, [
+		"--headless=new", `--user-data-dir=${path.join(temporary, `chrome-${name}`)}`, "--hide-scrollbars",
+		...(transparent ? ["--default-background-color=00000000"] : []),
+		"--force-prefers-reduced-motion", "--force-device-scale-factor=1", `--window-size=${width},${height}`,
+		"--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(page).href,
+	], { timeout: 120_000 });
 	return sharp(shot);
 }
 
 const script = (code) => `<script type="module">${code.replaceAll("</script", "<\\/script")}</script>`;
 
 const worlds = {
+	/** Use the same preset and accessories as the editor. Both faces occupy the middle half of their image. */
+	async create() {
+		const { avatar, hat, detail } = await import("../../create/src/lib/vector.js");
+		const { initial, hatColor } = await import("../../create/src/lib/model.js");
+		const { propose, presets } = await import("../../create/src/lib/guide.js");
+		const [, look] = presets.find(([name]) => name === "Frog scout");
+		const { draft } = propose(initial(), JSON.stringify(look));
+		const svg = (width, height, view, art) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${view}">${art}</svg>\n`;
+		writeFileSync(path.join(out, "create-og.svg"), svg(1200, 1200, "-300 -300 1200 1200", avatar(draft, new Map())));
+
+		// Render at the editor's native 36 pixels per face, preserving the transparent corners.
+		const code = await bundle("create", `
+			import { art } from ${JSON.stringify(path.join(apps, "create/src/lib/pixel.js"))};
+			document.querySelector("svg")!.innerHTML = art(${JSON.stringify(draft)}, new Map());
+		`);
+		const shot = await picture("create", svg(72, 72, "-300 -300 1200 1200", "") + script(code), { width: 72, height: 72, transparent: true });
+		await shot.png({ palette: true }).toFile(path.join(out, "create-pixel.png"));
+
+		// Scatter the wardrobe around the face's origin. Even the short phone crop gets a hat on either side.
+		const place = (x, y, angle, size, art, cx = 300, cy = 0) =>
+			`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size}) translate(${-cx} ${-cy})">${art}</g>`;
+		const wardrobe = [
+			place(-520, -346, -16, 0.46, hat(1, hatColor[1])),
+			place(475, -380, 16, 0.54, hat(3, hatColor[3])),
+			place(-565, 180, 13, 0.5, detail(4, inks["mangosteen-400"]), 300, 250),
+			place(545, 132, -13, 0.47, hat(6, hatColor[6])),
+			place(-240, -950, 11, 0.48, hat(4, hatColor[4]), 300, 185),
+			place(290, -870, -8, 0.57, hat(7, hatColor[7]), 300, -90),
+			place(-230, 705, -12, 0.52, hat(5, hatColor[5])),
+			place(346, 682, 14, 1.9, detail(7, inks["dragonfruit-400"]), 482, 319),
+			place(-1010, -75, -21, 0.48, detail(3, inks["blueberry-300"]), 300, 224),
+			place(-902, -892, 12, 2, detail(7, inks["dragonfruit-400"]), 482, 319),
+			place(-910, 640, 15, 0.54, hat(7, hatColor[7]), 300, -90),
+		];
+		const checks = `<pattern id="checks" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="${inks["longan-900"]}"/><path fill="${inks["longan-800"]}" d="M0 0h50v50H0zM50 50h50v50H50z"/></pattern>`;
+		writeFileSync(path.join(out, "create.svg"), svg(3000, 2300, "-1920 -1300 3000 2300",
+			checks + '<rect x="-1920" y="-1300" width="3000" height="2300" fill="url(#checks)"/>' + wardrobe.join("")));
+	},
+
 	/** A strip from each daily game, with the middle hotel window lined up with the stage's face. */
 	async io() {
 		const code = await bundle("io", `

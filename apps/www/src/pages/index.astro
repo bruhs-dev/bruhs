@@ -41,12 +41,21 @@ import { products } from "@/lib/worlds";
   .product[data-here] > a, .product > a:hover { color: var(--role-text); }
   .words { position: relative; z-index: 1; }
 
+  /* Leave the focused row below the sticky illustration, including when tabbing back up. */
+  @media (width < 40rem), (aspect-ratio < 1/1) {
+    .words a { scroll-margin-block: calc(var(--stage-height) + 1rem) 3rem; }
+  }
+  main { --stage-height: 44dvh; }
+  @media (min-width: 40rem) and (aspect-ratio < 1/1) {
+    main { --stage-height: 58dvh; }
+  }
+
   @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
     .words { width: min(27rem, 54vw); padding: 2.5rem 0 1.5rem 2.5rem; }
     .product { margin-right: 1.5rem; }
   }
   /* A laptop's window: close the rows up, so the whole list is there without scrolling. */
-  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) and (max-height: 50rem) {
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) and (max-height: 55rem) {
     .words { gap: 1rem; padding-block: 1.5rem 0.75rem; }
     .product { gap: 0; padding-block: 0.375rem; }
   }

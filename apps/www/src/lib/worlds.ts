@@ -1,6 +1,7 @@
 import type { ImageMetadata } from "astro";
 import aiDay from "@/assets/worlds/ai-day.webp";
 import aiNight from "@/assets/worlds/ai-night.webp";
+import create from "@/assets/worlds/create.svg";
 import games from "@/assets/worlds/io.png";
 import outside from "@/assets/worlds/outside.png";
 
@@ -16,7 +17,7 @@ export interface Scene {
 }
 
 export interface Product {
-	readonly id: "ai" | "io" | "outside" | "design" | "skills";
+	readonly id: "ai" | "io" | "outside" | "create" | "design" | "skills";
 	readonly name: string;
 	readonly href: string;
 	readonly about: string;
@@ -46,6 +47,13 @@ export const products: readonly Product[] = [
 		href: "https://outside.bruhs.app",
 		about: "A pixel adventure that runs on your steps.",
 		scene: { picture: outside, face: { x: 48, y: 31.4, d: 15 }, pixelated: true },
+	},
+	{
+		id: "create",
+		name: "Create Bruh",
+		href: "https://create.bruhs.dev",
+		about: "Make your own Bruh in OG or pixel style.",
+		scene: { picture: create, face: { x: 1920, y: 1300, d: 600 }, pixelated: false },
 	},
 	{
 		id: "design",

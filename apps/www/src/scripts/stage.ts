@@ -59,6 +59,20 @@ for (const link of links) {
 	link.addEventListener("focusin", (event) => { if ((event.target as Element).matches(":focus-visible")) go(); });
 }
 
+// Sweep across the face to see how the same look renders in OG and pixel styles.
+const compare = stage.querySelector<HTMLElement>(".compare")!;
+stage.addEventListener("pointermove", (event) => {
+	if (current !== "create" || still.matches || event.pointerType !== "mouse") return;
+	const { left, width } = compare.getBoundingClientRect();
+	const split = Math.max(0, Math.min(100, (event.clientX - left) * 100 / width));
+	compare.style.setProperty("--split", `${split}%`);
+	compare.toggleAttribute("data-whole", split < 21 || split > 79);
+});
+stage.addEventListener("pointerleave", () => {
+	compare.style.removeProperty("--split");
+	compare.removeAttribute("data-whole");
+});
+
 // Poking the Bruh takes him to the next world. A tablet on its side has nothing to scroll, so there it's the way to see them.
 stage.addEventListener("click", () => {
 	const all = [...worlds.keys()];
@@ -68,7 +82,7 @@ stage.addEventListener("click", () => {
 /** Which words the reader has come to: a line that goes from the top of them to the bottom as the page does. */
 function read() {
 	const far = document.documentElement.scrollHeight - innerHeight;
-	if (pointing.matches || far < 120) return;
+	if (pointing.matches || far < 120 || document.activeElement?.matches(".product > a:focus-visible")) return;
 	const along = Math.min(1, Math.max(0, scrollY / far));
 	const [first, last] = [links[0]!.getBoundingClientRect(), links.at(-1)!.getBoundingClientRect()];
 	const line = first.top + (last.bottom - first.top) * along;
