@@ -80,6 +80,17 @@ test("the static build loads shared components, local scripts and styles under t
   assert.ok(readFileSync("dist/fonts/MonaspaceArgonVariable.woff2").length > 0);
 });
 
+test("Create Bruh has a consistent name in the editor, browser, link previews and install manifest", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  const manifest = JSON.parse(readFileSync("dist/manifest.webmanifest", "utf8"));
+  assert.equal(manifest.name, "Create Bruh");
+  assert.equal(manifest.short_name, manifest.name);
+  assert.match(html, /<title>Create Bruh \| Bruhs<\/title>/);
+  assert.match(html, /property="og:title" content="Create Bruh"/);
+  const heading = html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1];
+  assert.equal(heading?.replace(/<[^>]+>/g, "").trim(), manifest.name);
+});
+
 test("Randomize keeps its accessible name when only the die is visible", () => {
   const html = readFileSync("dist/index.html", "utf8");
   const button = html.match(/<button id="randomize"[^>]*>.*?<\/button>/s)?.[0] ?? "";

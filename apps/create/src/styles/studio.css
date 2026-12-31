@@ -163,7 +163,7 @@
     .download-symbol { display: none; }
   }
   @container page (width < 24rem) {
-    #export > span:nth-child(2), #randomize span:last-child, .brand-name {
+    #export > span:nth-child(2), #randomize span:last-child {
       display: none;
     }
   }

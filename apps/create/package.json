@@ -12,7 +12,7 @@
     "check": "astro check && bruhs-theme-lint src --light && pnpm run brand --check && pnpm run build && pnpm run test",
     "test": "node --test test/*.test.js",
     "astro": "astro",
-    "brand": "bruhs-theme-brand public --name \"Bruh Studio\""
+    "brand": "bruhs-theme-brand public --name \"Create Bruh\""
   },
   "portless": {
     "name": "create-bruhs"

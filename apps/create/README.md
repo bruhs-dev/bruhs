@@ -1,4 +1,4 @@
-# Bruh Studio
+# Create Bruh
 
 The static avatar editor at [create.bruhs.dev](https://create.bruhs.dev). OG and Pixel share one round Bruh, its accessories, uploaded image, drawing and undo history. The background is only for preview. Both modes export transparent PNG, and OG also exports SVG.
 
