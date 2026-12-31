@@ -74,7 +74,7 @@ test("the static build loads shared components, local scripts and styles under t
   assert.match(html, /<script [^>]*src="\/_astro\//);
   assert.match(html, /rel="stylesheet" href="\/_astro\//);
   assert.equal(html.match(/btn-primary/g)?.length, 1);
-  for (const name of ["segmented-item", "tabs", "tab", "input", "popover", "menu-item", "disclosure"]) {
+  for (const name of ["segmented-item", "surface-card", "input", "popover", "menu-item", "disclosure"]) {
     assert.ok(html.includes(`class="${name}`), name);
   }
   assert.ok(readFileSync("dist/fonts/MonaspaceArgonVariable.woff2").length > 0);
@@ -92,4 +92,16 @@ test("the preview background is a single-choice Bruhs popover with a transparent
     assert.match(row, /popovertarget="background-menu" popovertargetaction="hide"/);
     assert.match(row, /icon-check/);
   }
+});
+
+test("the studio shares one preview and one pair of panels across screen sizes", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  for (const id of ["library", "inspector"]) {
+    assert.equal(html.split(`id="${id}"`).length, 2);
+    assert.ok(html.includes(`aria-controls="${id}"`));
+  }
+  assert.equal(html.match(/role="tab"/g)?.length, 6);
+  assert.equal(html.match(/id="world"/g)?.length, 1);
+  assert.match(html, /id="zoom-layer">\s*<g id="avatar"/);
+  assert.match(html, /id="export" popovertarget="export-menu"/);
 });

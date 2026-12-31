@@ -28,111 +28,179 @@ const description = "Make a Bruh in OG or pixel style. Pick a face, add a hat, d
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/MonaspaceArgonVariable.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
-    <main class="@container isolate mx-auto min-h-dvh max-w-4xl px-2.5 py-4 min-[384px]:px-4 sm:px-6 sm:py-6 lg:py-8">
-      <header class="flex flex-wrap items-center justify-between gap-x-1 gap-y-3 @min-[46rem]:grid @min-[46rem]:grid-cols-[1fr_auto_1fr]">
-        <h1 class="flex items-center gap-2 text-h4 sm:text-h2">
-          <img src="/favicon.svg" width="32" height="32" alt="" class="size-6 sm:size-8" />
-          <span><span class="brand-name">Bruh </span>Studio</span>
-        </h1>
-        <div id="modes" class="segmented order-last w-full @min-[46rem]:order-none @min-[46rem]:w-auto" role="group" aria-label="Bruh style">
+  <body class="@container/page">
+    <main id="studio" data-panel="library">
+      <header id="topbar" class="border-b border-hairline">
+        <div class="bar-group">
+          <h1 class="flex items-center gap-2 text-h4">
+            <img src="/favicon.svg" width="28" height="28" alt="" />
+            <span><span class="brand-name">Bruh </span>Studio</span>
+          </h1>
+          <div id="history" class="flex gap-1">
+            <button class="btn btn-ghost btn-icon" id="undo" disabled aria-label="Undo" title="Undo"><span class="icon-arrow-u-up-left/20"></span></button>
+            <button class="btn btn-ghost btn-icon" id="redo" disabled aria-label="Redo" title="Redo"><span class="icon-arrow-u-up-right/20"></span></button>
+          </div>
+        </div>
+        <div id="modes" class="segmented" role="group" aria-label="Bruh style">
           <button class="segmented-item" id="og" aria-pressed="true"><img src="/favicon.svg" width="20" height="20" alt="" />OG</button>
           <button class="segmented-item" id="pixel" aria-pressed="false">Pixel</button>
         </div>
-        <div class="actions flex flex-wrap items-center justify-self-end gap-1 @max-[13rem]:grid @max-[13rem]:grid-cols-2">
-          <button class="btn btn-ghost btn-icon" id="undo" disabled aria-label="Undo" title="Undo"><span class="icon-arrow-u-up-left/20"></span></button>
-          <button class="btn btn-ghost btn-icon" id="redo" disabled aria-label="Redo" title="Redo"><span class="icon-arrow-u-up-right/20"></span></button>
-          <button class="btn btn-ghost min-w-11 px-2" id="vector" title="Save SVG" aria-label="Save SVG">SVG</button>
-          <button class="btn btn-primary" id="save" aria-label="Save transparent PNG" title="Save transparent PNG">
-            <span class="icon-download-simple/20"></span><span class="hidden sm:inline">Save PNG</span>
+        <div class="bar-group">
+          <div id="looks" class="flex items-center gap-1">
+            <button id="reset" class="btn btn-ghost btn-icon" title="Restore original Bruh" aria-label="Restore original Bruh" disabled>
+              <span class="icon-clock-counter-clockwise/20"></span>
+            </button>
+            <button id="shuffle" class="btn btn-outline" title="Shuffle look" aria-label="Shuffle look">
+              <span class="icon-arrows-clockwise/20"></span><span>Shuffle</span>
+            </button>
+          </div>
+          <button class="btn btn-primary" id="export" popovertarget="export-menu" aria-haspopup="menu" aria-label="Export">
+            <span class="download-symbol"><span class="icon-download-simple/20"></span></span><span>Export</span><span class="icon-caret-down"></span>
           </button>
+        </div>
+        <div id="export-menu" popover class="popover [position-area:block-end_span-inline-start]" role="menu" aria-label="Export transparent image">
+          <button class="menu-item" role="menuitem" id="save" popovertarget="export-menu" popovertargetaction="hide"><span class="icon-image"></span>Save PNG</button>
+          <button class="menu-item" role="menuitem" id="vector" popovertarget="export-menu" popovertargetaction="hide"><span class="icon-file-code"></span>Save SVG</button>
         </div>
       </header>
       <noscript><p class="alert tone-warning">Turn on JavaScript to edit your Bruh.</p></noscript>
-      <div id="stage" class="my-3">
-        <svg id="world" class="block w-full rounded-lychee" role="img" aria-label="Your Bruh" tabindex="0" viewBox="-200 -200 1000 1000">
-          <g id="scenery"></g><g id="avatar" set:html={avatar(initial(), new Map())} />
-        </svg>
-        <div class="mt-3 flex flex-wrap items-center gap-1">
-          <button id="shuffle" class="btn btn-soft" title="Shuffle look" aria-label="Shuffle look">
-            <span class="icon-arrows-clockwise/20"></span><span class="hidden sm:inline">Shuffle</span>
-          </button>
-          <button id="reset" class="btn btn-ghost btn-icon" title="Restore original Bruh" aria-label="Restore original Bruh" hidden>
-            <span class="icon-clock-counter-clockwise/20"></span>
-          </button>
-          <button id="backdrop" type="button" class="btn btn-outline ml-auto max-w-full pr-2.5 whitespace-normal" popovertarget="background-menu" aria-haspopup="menu">
-            <span class="sr-only">Preview background </span>
-            <span id="background-label">{backgrounds[0].label}</span>
-            <span class="icon-caret-down" aria-hidden="true"></span>
-          </button>
-          <div id="background-menu" popover class="popover w-56 [position-area:block-end_span-inline-start]" role="menu" aria-label="Preview background">
-            {backgrounds.map(({ value, label, icon }, index) => (
-              <button type="button" class="menu-item group" role="menuitemradio" aria-checked={index === 0 ? "true" : "false"}
-                value={value} popovertarget="background-menu" popovertargetaction="hide">
-                <span class:list={[icon, "@max-[12rem]:hidden"]} aria-hidden="true"></span>
-                {label}
-                <span class="icon-check invisible ml-auto group-aria-checked:visible" aria-hidden="true"></span>
+      <p id="saveError" role="alert" class="field-error" hidden></p>
+
+      <div id="workspace">
+        <aside id="library" class="surface-card studio-panel" tabindex="-1" aria-label="Customize">
+          <div id="tabs" class="segmented grid grid-cols-2 @min-[14rem]:grid-cols-3 @min-[18.5rem]:grid-cols-6" role="tablist" aria-label="Edit your Bruh">
+            {Object.keys(names).map((name, i) => (
+              <button class="segmented-item flex-col justify-center gap-1 px-0 text-label-sm" role="tab" id={`tab-${i}`} aria-controls="controls" aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} title={name} aria-label={name}>
+                {name === "AI guide" ? <><span class="@min-[18.5rem]:hidden">AI guide</span><span class="hidden @min-[18.5rem]:inline">AI</span></> : name}
               </button>
             ))}
           </div>
-        </div>
-      </div>
-      <p id="saveError" role="alert" class="field-error" hidden></p>
-      <div class="tabs gap-0" id="tabs" role="tablist" aria-label="Edit your Bruh">
-        {Object.keys(names).map((name, i) => (
-          <button class="tab min-w-11 grow @min-[24rem]:basis-0 @min-[42rem]:min-w-max justify-center @max-[42rem]:flex-col @max-[42rem]:gap-1 @max-[42rem]:text-label-sm" role="tab" id={`tab-${i}`} aria-controls="controls" aria-selected={i===0?"true":"false"} tabindex={i===0?0:-1} title={name} aria-label={name}>
-            {name==="AI guide"? <><span class="sm:hidden">AI</span><span class="hidden sm:inline">{name}</span></>: name}
-          </button>
-        ))}
-      </div>
-      <div id="controls" role="tabpanel" aria-labelledby="tab-0" tabindex="0" class="mt-4 flex flex-col gap-4">
-        <section id="styles" class="flex flex-col gap-3" aria-label="Style">
-          <div id="list" class="grid grid-cols-2 gap-2 @min-[14rem]:grid-cols-4 @min-[36rem]:grid-cols-8"></div>
-          <div id="extra" class="flex flex-wrap gap-2 empty:hidden"></div>
-          <div id="colors" class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="text-label" id="label" aria-live="polite"></span>
-            <div class="grid grid-cols-2 justify-items-center @min-[11rem]:grid-cols-4 @min-[22rem]:grid-cols-8 @max-[36rem]:w-full" id="swatches" role="group" aria-label="Colors"></div>
-            <span id="move-tip" class="text-body-sm text-fg-secondary ml-auto" hidden>Drag to move</span>
+          <div id="controls" role="tabpanel" aria-labelledby="tab-0" tabindex="0" class="mt-4">
+            <section id="styles" aria-label="Style">
+              <div id="list" class="grid grid-cols-2 gap-2 @min-[18.5rem]:grid-cols-4"></div>
+              <div id="extra" class="flex flex-wrap gap-2 empty:hidden"></div>
+              <p id="draw-help" hidden class="mt-3 text-body-sm text-fg-secondary">Draw on the canvas. Erase removes only your strokes.</p>
+            </section>
+            <section id="media" class="flex flex-col gap-3" aria-label="Image" hidden>
+              <div id="image-actions" class="flex flex-wrap items-center gap-3">
+                <button class="btn btn-soft max-w-full whitespace-normal" id="addImage" aria-describedby="imageHelp"><span class="icon-upload-simple @max-[12rem]:hidden"></span><span id="imageLabel">Choose image</span></button>
+                <button class="btn btn-soft-danger" id="removeImage" hidden><span class="icon-trash"></span>Remove</button>
+                <span class="text-body-sm text-fg-secondary" id="imageHelp">Drop or paste a PNG, JPEG or WebP up to 12 MB. Your image stays on this device.</span>
+                <span class="text-body-sm text-fg-secondary ml-auto" id="imageMove" hidden>Drag to move</span>
+              </div>
+              <p class="text-body-sm wrap-anywhere empty:hidden" id="statusImage" role="status"></p>
+              <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+              <div class="segmented w-full" id="placement" role="group" aria-label="Image placement" hidden>
+                <button class="segmented-item px-1">Sticker</button><button class="segmented-item px-1">Fill circle</button><button class="segmented-item px-1">Behind</button>
+              </div>
+            </section>
+            <section id="guide" class="flex flex-col gap-3" aria-label="AI guide" hidden>
+              <div class="grid grid-cols-1 gap-2 @min-[21rem]:grid-cols-3" id="ideas" role="group" aria-label="Preview a preset"></div>
+              <div id="review" class="flex flex-wrap items-center gap-2" hidden>
+                <span class="text-body-sm wrap-anywhere flex-auto @max-[36rem]:basis-full" id="summary" role="status"></span>
+                <button class="btn btn-soft max-w-full whitespace-normal" id="keep"><span class="icon-check"></span>Apply look</button>
+                <button class="btn btn-ghost" id="discard">Discard</button>
+              </div>
+              <label class="text-label" for="idea">Design with your AI chat</label>
+              <form id="ask" class="flex flex-wrap gap-2">
+                <input class="input min-w-0 w-full @min-[32rem]:flex-1" aria-label="Describe your Bruh" id="idea" maxlength="500" placeholder="A sleepy wizard with stars" />
+                <button class="btn btn-soft max-w-full whitespace-normal @max-[32rem]:w-full" id="suggest" type="submit"><span class="icon-copy"></span>Copy prompt</button>
+              </form>
+              <p class="text-body-sm text-fg-secondary">Paste the prompt into your AI chat, then bring the reply back here. The prompt leaves out images and drawings.</p>
+              <div id="fallback" hidden><textarea readonly id="transfer" class="input" rows="4" aria-label="Prompt to copy"></textarea></div>
+              <details id="manual" class="disclosure">
+                <summary>Paste an AI reply</summary>
+                <div class="flex flex-col items-start gap-2 py-2">
+                  <textarea class="input" rows="3" id="reply" aria-label="AI reply" maxlength="3500" placeholder="Paste JSON from your AI chat"></textarea>
+                  <button class="btn btn-outline max-w-full whitespace-normal" id="use">Preview reply</button>
+                </div>
+              </details>
+              <p role="status" class="text-body-sm wrap-anywhere empty:hidden" id="result"></p>
+            </section>
+          </div>
+        </aside>
+
+        <section id="stage" aria-label="Canvas">
+          <div id="viewport">
+            <svg id="world" class="rounded-lychee" role="img" aria-label="Your Bruh" tabindex="0" viewBox="-200 -200 1000 1000">
+              <defs>
+                <pattern id="checks" width="50" height="50" patternUnits="userSpaceOnUse">
+                  <path d="M0 0h25v25H0zM25 25h25v25H25z" fill="var(--role-fill)" />
+                </pattern>
+              </defs>
+              <rect x="-200" y="-200" width="1000" height="1000" fill="url(#checks)" />
+              <g id="scenery"></g>
+              <g id="zoom-layer"><g id="avatar" set:html={avatar(initial(), new Map())} /></g>
+            </svg>
+          </div>
+          <div id="zoom" class="surface-card flex items-center" role="group" aria-label="Preview zoom">
+            <button id="zoom-out" class="btn btn-ghost btn-icon" aria-label="Zoom out" title="Zoom out"><span class="icon-minus/20"></span></button>
+            <button id="zoom-reset" class="btn btn-ghost w-18 tabular-nums" title="Reset zoom" aria-label="Reset zoom, currently 100%">100%</button>
+            <button id="zoom-in" class="btn btn-ghost btn-icon" aria-label="Zoom in" title="Zoom in"><span class="icon-plus/20"></span></button>
           </div>
         </section>
-        <section id="media" class="flex flex-col gap-3" aria-label="Image" hidden>
-          <div id="image-actions" class="flex flex-wrap items-center gap-3">
-            <button class="btn btn-soft max-w-full whitespace-normal" id="addImage" aria-describedby="imageHelp"><span class="icon-upload-simple @max-[12rem]:hidden"></span><span id="imageLabel">Choose image</span></button>
-            <button class="btn btn-soft-danger" id="removeImage" hidden><span class="icon-trash"></span>Remove</button>
-            <span class="text-body-sm text-fg-secondary" id="imageHelp">Drop or paste a PNG, JPEG or WebP up to 12 MB. Your image stays on this device.</span>
-            <span class="text-body-sm text-fg-secondary ml-auto" id="imageMove" hidden>Drag to move</span>
+
+        <aside id="inspector" class="surface-card studio-panel" tabindex="-1" aria-label="Adjust">
+          <div class="disclosure-group">
+            <details open id="colors" class="disclosure">
+              <summary><span id="label" aria-live="polite">Bruh color</span></summary>
+              <div class="px-0">
+                <div id="swatches" class="grid grid-cols-2 justify-items-center gap-y-1 @min-[12rem]:grid-cols-4 @min-[22rem]:grid-cols-8" role="group" aria-label="Colors"></div>
+                <label class="mt-3 flex items-center justify-between gap-2">
+                  Hex
+                  <input id="hex" class="input min-w-0 w-32 uppercase" spellcheck="false" maxlength="7" aria-label="Hex color" aria-describedby="color-error" />
+                </label>
+                <p id="color-error" class="field-error mt-2" hidden>Enter six hex digits.</p>
+              </div>
+            </details>
+            <details open id="transform" class="disclosure">
+              <summary id="layer">Face</summary>
+              <div class="px-0">
+                <div id="props" class="grid gap-2"></div>
+                <div id="position" class="mt-2">
+                  <div class="grid grid-cols-1 @min-[14rem]:grid-cols-2 gap-3">
+                    {["x", "y"].map(axis => (
+                      <label class="flex items-center gap-2">
+                        {axis.toUpperCase()}
+                        <input class="input min-w-0 tabular-nums" id={`offset-${axis}`} type="number" step="1" aria-label={`${axis.toUpperCase()} position`} />
+                      </label>
+                    ))}
+                  </div>
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-body-sm">Drag to move</span>
+                    <button id="center" class="btn btn-ghost" title="Center selected layer"><span class="icon-arrows-in"></span>Center</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="disclosure" open>
+              <summary>Preview background</summary>
+              <div class="px-0 pb-1">
+                <button id="backdrop" type="button" class="btn btn-outline w-full justify-between whitespace-normal" popovertarget="background-menu" aria-haspopup="menu">
+                  <span class="sr-only">Preview background </span>
+                  <span id="background-label">{backgrounds[0].label}</span>
+                  <span class="icon-caret-down" aria-hidden="true"></span>
+                </button>
+                <div id="background-menu" popover class="popover w-56 [position-area:block-end_span-inline-start]" role="menu" aria-label="Preview background">
+                  {backgrounds.map(({ value, label, icon }, index) => (
+                    <button type="button" class="menu-item group" role="menuitemradio" aria-checked={index === 0 ? "true" : "false"}
+                      value={value} popovertarget="background-menu" popovertargetaction="hide">
+                      <span class:list={[icon, "@max-[12rem]:hidden"]} aria-hidden="true"></span>
+                      {label}
+                      <span class="icon-check invisible ml-auto group-aria-checked:visible" aria-hidden="true"></span>
+                    </button>
+                  ))}
+                </div>
+                <p class="mt-2 text-body-sm">Exports stay transparent.</p>
+              </div>
+            </details>
           </div>
-          <p class="text-body-sm wrap-anywhere empty:hidden" id="statusImage" role="status"></p>
-          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
-          <div class="segmented w-full @min-[32rem]:w-auto @min-[32rem]:self-start" id="placement" role="group" aria-label="Image placement" hidden>
-            <button class="segmented-item">Sticker</button><button class="segmented-item">Fill circle</button><button class="segmented-item">Behind</button>
-          </div>
-        </section>
-        <div id="props" class="grid grid-cols-1 gap-x-6 gap-y-1 empty:hidden @min-[36rem]:grid-cols-2"></div>
-        <section id="guide" class="flex flex-col gap-3" aria-label="AI guide" hidden>
-          <div class="grid grid-cols-1 gap-2 @min-[18rem]:grid-cols-3" id="ideas" role="group" aria-label="Preview a preset"></div>
-          <div id="review" class="flex flex-wrap items-center gap-2" hidden>
-            <span class="text-body-sm wrap-anywhere flex-auto @max-[36rem]:basis-full" id="summary" role="status"></span>
-            <button class="btn btn-soft max-w-full whitespace-normal" id="keep"><span class="icon-check"></span>Apply look</button>
-            <button class="btn btn-ghost" id="discard">Discard</button>
-          </div>
-          <label class="text-label" for="idea">Design with your AI chat</label>
-          <form id="ask" class="flex flex-wrap gap-2">
-            <input class="input min-w-0 w-full @min-[32rem]:flex-1" aria-label="Describe your Bruh" id="idea" maxlength="500" placeholder="A sleepy wizard with stars" />
-            <button class="btn btn-soft max-w-full whitespace-normal @max-[32rem]:w-full" id="suggest" type="submit"><span class="icon-copy"></span>Copy prompt</button>
-          </form>
-          <p class="text-body-sm text-fg-secondary">Paste the prompt into your AI chat, then bring the reply back here. The prompt leaves out images and drawings.</p>
-          <div id="fallback" hidden><textarea readonly id="transfer" class="input" rows="4" aria-label="Prompt to copy"></textarea></div>
-          <details id="manual" class="disclosure">
-            <summary>Paste an AI reply</summary>
-            <div class="flex flex-col items-start gap-2 py-2">
-              <textarea class="input" rows="3" id="reply" aria-label="AI reply" maxlength="3500" placeholder="Paste JSON from your AI chat"></textarea>
-              <button class="btn btn-outline max-w-full whitespace-normal" id="use">Preview reply</button>
-            </div>
-          </details>
-          <p role="status" class="text-body-sm wrap-anywhere empty:hidden" id="result"></p>
-        </section>
+        </aside>
       </div>
+      <nav id="dock" class="border-t border-hairline" aria-label="Editor panels">
+        <button class="btn btn-soft" aria-controls="library" aria-expanded="true"><span class="icon-squares-four"></span>Customize</button>
+        <button class="btn btn-ghost" aria-controls="inspector" aria-expanded="false"><span class="icon-sliders-horizontal"></span>Adjust</button>
+      </nav>
     </main>
     <script>
       import "@bruhs/theme/script";

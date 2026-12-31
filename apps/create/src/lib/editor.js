@@ -26,7 +26,6 @@ const backgrounds = $("background-menu");
 let pixel = false,
   before = null,
   bg = null,
-  prev = 0,
   scene = Number(backgrounds.querySelector('[aria-checked="true"]').value);
 const photos = new Map();
 let tab = "Face",
@@ -65,6 +64,48 @@ function active(b, yes) {
 function textTo(el, t) {
   el.append(document.createTextNode(t));
 }
+// Narrow screens reuse the two desktop panels, with only one tray open at a time.
+const studio = $("studio");
+const dock = $("dock");
+function showPanel(id) {
+  studio.dataset.panel = id;
+  for (const toggle of dock.children) {
+    const open = toggle.getAttribute("aria-controls") === id;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.classList.toggle("btn-soft", open);
+    toggle.classList.toggle("btn-ghost", !open);
+  }
+}
+for (const toggle of dock.children) {
+  const id = toggle.getAttribute("aria-controls");
+  toggle.onclick = (event) => {
+    const open = studio.dataset.panel !== id;
+    showPanel(open ? id : "");
+    if (open && event.detail === 0) $(id).focus({ preventScroll: true });
+  };
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !dock.offsetWidth || !studio.dataset.panel) return;
+  if (document.querySelector(":popover-open")) return;
+  const toggle = dock.querySelector('[aria-expanded="true"]');
+  showPanel("");
+  toggle.focus();
+});
+
+// Scale only the preview. Drawing coordinates follow this transform, exports don't.
+let zoom = 100;
+function setZoom(value) {
+  zoom = Math.max(50, Math.min(150, value));
+  $("zoom-layer").setAttribute("transform", `translate(300 300) scale(${zoom / 100}) translate(-300 -300)`);
+  $("zoom-reset").textContent = zoom + "%";
+  $("zoom-reset").setAttribute("aria-label", `Reset zoom, currently ${zoom}%`);
+  $("zoom-in").disabled = zoom >= 150;
+  $("zoom-out").disabled = zoom <= 50;
+}
+$("zoom-in").onclick = () => setZoom(zoom + 10);
+$("zoom-out").onclick = () => setZoom(zoom - 10);
+$("zoom-reset").onclick = () => setZoom(100);
+
 const original = JSON.stringify(initial());
 function unchanged() {
   return !state.lines.length && !state.Image.id && JSON.stringify(state) === original;
@@ -104,12 +145,10 @@ function download(url, ext) {
   a.href = url;
   a.click();
 }
-$("vector").onclick = (e) => {
-  e.preventDefault();
+$("vector").onclick = () => {
   download(saveData(), "svg");
 };
-$("save").onclick = async (e) => {
-  e.preventDefault();
+$("save").onclick = async () => {
   $("saveError").hidden = true;
   try {
     if (pixel) return download(px.png(state, photos), "png");
@@ -128,6 +167,7 @@ $("reset").onclick = () => {
   leaveGuide();
   mark();
   state = initial();
+  setZoom(100);
   tab = "Face";
   bg = null;
   drawUI();
@@ -167,6 +207,7 @@ for (const item of $("tabs").children) item.insertAdjacentHTML("afterbegin", min
 $("tabs").addEventListener("bruhs:select", (event) => {
   leaveGuide();
   tab = event.detail.item.title;
+  $("inspector").scrollTop = 0;
   bg = null;
   drawUI();
 });
@@ -203,8 +244,12 @@ function options() {
       },
       "tile",
     );
-    if (n === "None") b.innerHTML = icon("x-circle");
+    if (n === "None") b.innerHTML = '<span class="empty-art">' + icon("x-circle") + "</span>";
     else b.append(thumbnail(tab, i));
+    const caption = document.createElement("span");
+    caption.className = "caption";
+    caption.textContent = n;
+    b.append(caption);
     active(b, state[tab].i === i);
   });
 }
@@ -220,8 +265,24 @@ function setColor(c) {
   paint();
   highlight();
 }
+const hex = $("hex");
+hex.onchange = () => {
+  const digits = hex.value.trim().replace(/^#/, "");
+  const valid = /^[a-f0-9]{6}$/i.test(digits);
+  $("color-error").hidden = valid;
+  hex.setAttribute("aria-invalid", String(!valid));
+  if (!valid) return;
+  if (tab !== "Draw") mark();
+  setColor("#" + digits.toLowerCase());
+};
+hex.onkeydown = (event) => {
+  if (event.key === "Enter") hex.blur();
+};
 function highlight() {
   const curr = tab === "Draw" ? brush : tab === "Face" ? state.color : state[tab].c;
+  hex.value = curr;
+  hex.removeAttribute("aria-invalid");
+  $("color-error").hidden = true;
   let found = false;
   for (let b of $("swatches").querySelectorAll("button")) {
     active(b, b.dataset.c === curr);
@@ -283,11 +344,11 @@ function palette() {
 }
 function range(key, label, lo, hi, step, suffix) {
   let l = document.createElement("label");
-  l.className = "setting flex items-center gap-2 text-label";
+  l.className = "setting flex flex-wrap items-center justify-between text-body-sm";
   textTo(l, label);
   let input = document.createElement("input");
   input.type = "range";
-  input.className = "range min-w-0 grow";
+  input.className = "range min-w-0 w-full";
   input.min = lo;
   input.max = hi;
   input.step = step;
@@ -296,7 +357,7 @@ function range(key, label, lo, hi, step, suffix) {
   let out = document.createElement("output");
   out.className = "text-fg-secondary tabular-nums";
   out.value = input.value + suffix;
-  l.append(input, out);
+  l.append(out, input);
   $("props").append(l);
   let changing = false;
   input.oninput = () => {
@@ -331,7 +392,11 @@ function drawUI() {
   const movable = ["Face", "Hats", "Extras"].includes(tab)
     ? !["None", "Blank"].includes(names[tab][state[tab].i])
     : tab === "Image" && !!state.Image.id;
-  $("move-tip").hidden = !movable;
+  $("colors").hidden = tab !== "Face" && tab !== "Draw" && (!movable || tab === "Image");
+  $("transform").hidden = !movable && tab !== "Draw";
+  $("position").hidden = !movable;
+  $("layer").textContent = { Draw: "Drawing", Hats: "Hat", Extras: "Accessory" }[tab] ?? tab;
+  $("draw-help").hidden = tab !== "Draw";
   world.classList.toggle("paint", tab === "Draw");
   world.classList.toggle("movable", movable);
   world.tabIndex = movable ? 0 : -1;
@@ -351,7 +416,6 @@ function drawUI() {
   }
   options();
   const none = tab !== "Draw" && names[tab][state[tab].i] === "None";
-  $("colors").hidden = none;
   if (tab === "Draw") {
     for (let [id, n, ic, fn] of [
       [
@@ -392,11 +456,11 @@ function drawUI() {
     palette();
     range("pen", "Brush", 3, 60, 1, "");
   } else {
-    $("label").textContent = tab === "Face" ? "Bruh color" : names[tab][state[tab].i];
+    $("label").textContent = tab === "Face" ? "Bruh color" : names[tab][state[tab].i] + " color";
     if (!none) {
       palette();
       if (tab !== "Face" || state.Face.i !== 7) {
-        range("s", tab === "Face" ? "Face size" : "Size", 60, 125, 5, "%");
+        range("s", "Size", 60, 125, 5, "%");
         range("r", "Tilt", -45, 45, 1, "°");
       }
     }
@@ -408,7 +472,7 @@ function drawUI() {
       ?.focus({ preventScroll: true });
 }
 function point(e) {
-  let pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(world.getScreenCTM().inverse());
+  let pt = new DOMPoint(e.clientX, e.clientY).matrixTransform($("zoom-layer").getScreenCTM().inverse());
   return [Math.round(pt.x), Math.round(pt.y)];
 }
 function line(x2, y2) {
@@ -427,9 +491,26 @@ world.onpointerdown = (e) => {
     paint();
   }
 };
-const cap = (v) => {
-  let max = tab === "Image" ? 315 : 190;
-  return Math.max(-max, Math.min(max, v));
+const maxOffset = () => tab === "Image" ? 315 : 190;
+const cap = (v) => Math.max(-maxOffset(), Math.min(maxOffset(), v));
+for (const axis of ["x", "y"]) {
+  const input = $("offset-" + axis);
+  input.onchange = () => {
+    const next = cap(Math.round(input.valueAsNumber));
+    if (Number.isFinite(next) && next !== state[tab][axis]) {
+      mark();
+      state[tab][axis] = next;
+    }
+    paint();
+  };
+  input.onkeydown = (event) => {
+    if (event.key === "Enter") input.blur();
+  };
+}
+$("center").onclick = () => {
+  mark();
+  Object.assign(state[tab], { x: 0, y: 0 });
+  paint();
 };
 world.onpointermove = (e) => {
   if (!drag || drag.id !== e.pointerId) return;
@@ -500,6 +581,7 @@ async function loadPhoto(f) {
   const request = ++loadId;
   leaveGuide();
   tab = "Image";
+  showPanel("library");
   drawUI();
   if (!["image/png", "image/jpeg", "image/webp"].includes(f.type) || f.size > 12 * 1024 * 1024) {
     $("statusImage").textContent = "Choose a PNG, JPEG or WebP up to 12 MB.";
@@ -598,7 +680,6 @@ function previewText(str, preset) {
     $("summary").textContent = parts.join(", ") + (tip ? ". " + tip : "");
     if (!preset) {
       $("keep").focus({ preventScroll: true });
-      world.scrollIntoView({ block: "start" });
     }
     $("review").scrollIntoView({ block: "nearest" });
   } catch (e) {
@@ -633,7 +714,7 @@ function renderIdeas() {
       "ideas",
       name,
       () => previewText(json, b),
-      "btn btn-outline flex-col whitespace-normal px-1 @min-[36rem]:flex-row",
+      "btn btn-outline whitespace-normal px-1 @min-[21rem]:flex-col @min-[36rem]:flex-row",
     );
     b.innerHTML = svg("-200 -260 1000 1000", pixel ? px.art(draft, photos) : avatar(draft, photos));
     textTo(b, name);
@@ -657,16 +738,22 @@ $("ask").onsubmit = async (e) => {
 };
 
 function paint() {
-  if (!world.clientWidth || !world.clientHeight) return;
-  const w = (1000 * world.clientWidth) / world.clientHeight;
-  if (bg === null || w !== prev) {
-    prev = w;
-    world.setAttribute("viewBox", 300 - w / 2 + " -200 " + w + " 1000");
-    bg = pixel ? px.background(w, scene, tab === "Draw") : landscape(w, scene);
+  if (bg === null) {
+    bg = pixel ? px.background(1000, scene, tab === "Draw") : landscape(1000, scene);
     $("scenery").innerHTML = bg;
   }
   $("avatar").innerHTML = pixel ? px.art(state, photos) : avatar(state, photos);
-  $("reset").hidden = unchanged();
+  $("reset").disabled = unchanged();
+  if (!$("position").hidden) {
+    const layer = state[tab];
+    for (const axis of ["x", "y"]) {
+      const input = $("offset-" + axis);
+      input.min = -maxOffset();
+      input.max = maxOffset();
+      input.value = layer[axis];
+    }
+    $("center").disabled = !layer.x && !layer.y;
+  }
   if (tab === "Draw") $("clear").disabled = !state.lines.length;
 }
 function saveData() {
@@ -688,4 +775,3 @@ function saveData() {
 }
 
 drawUI();
-new ResizeObserver(paint).observe(world);
