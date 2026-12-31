@@ -141,6 +141,7 @@ describe("Bruhs' own drawings", () => {
       house: [1, 2], "sidebar-simple": [1, 2], "squares-four": [4, 4], rows: [2, 2], "arrows-out": [2, 0], "arrows-in": [2, 0],
       "arrows-left-right": [2, 0], "sort-ascending": [4, 0], "sort-descending": [4, 0], "dots-three-vertical": [3, 0], "sign-in": [2, 0], "sign-out": [2, 0],
       folder: [1, 1], "folder-open": [1, 2], "folder-plus": [2, 1], file: [1, 1], "file-plus": [2, 1], "file-code": [3, 1],
+      "file-png": [2, 2], "file-svg": [1, 2],
       paperclip: [1, 0], cloud: [1, 1], "cloud-arrow-up": [2, 0], database: [1, 3], "chart-bar": [4, 0], "chart-line": [2, 0], "trend-up": [1, 0], "trend-down": [1, 0],
       user: [2, 2], users: [4, 2], envelope: [1, 2], "chat-circle": [1, 1], at: [1, 1], globe: [1, 6], bookmark: [1, 1], heart: [1, 1], "push-pin": [1, 1], flag: [1, 1], tag: [2, 1],
       eye: [2, 2], "eye-slash": [1, 4], "shield-check": [2, 1], power: [2, 0], "wifi-high": [4, 0], "wifi-slash": [2, 0],
@@ -476,6 +477,6 @@ describe("the icons no library has", () => {
     for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
     for (const name of FRUIT_NAMES) assert.ok(bundle.includes(`.icon-${name}\\/40{`), `the bundle has no icon-${name}/40`);
     const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
-    assert.equal(classes.length, 492);
+    assert.equal(classes.length, 498);
   });
 });

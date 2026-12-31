@@ -20,6 +20,8 @@ const aliases: Record<string, string[]> = {
   "device-mobile": ["phone", "smartphone", "cellphone"],
   "git-branch": ["branch", "version", "control"],
   "git-pull-request": ["pr", "merge"],
+  "file-png": ["raster", "bitmap", "image"],
+  "file-svg": ["vector", "bezier"],
   "file-diff": ["diff", "git", "changes", "patch"],
   "folder-tree": ["directory", "file", "hierarchy"],
   "book-open": ["documentation", "manual", "read"],

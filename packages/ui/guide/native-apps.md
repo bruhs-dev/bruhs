@@ -167,6 +167,8 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-file-code` | `chevron.left.slash.chevron.right` |
 | `icon-file-diff` | `plus.forwardslash.minus` |
 | `icon-file-plus` | `doc.badge.plus` |
+| `icon-file-png` | `photo.artframe` |
+| `icon-file-svg` | `beziercurve` |
 | `icon-file-text` | `doc.text` |
 | `icon-film-strip` | `film` |
 | `icon-flag` | `flag` |

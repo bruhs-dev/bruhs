@@ -88,6 +88,16 @@ test("Randomize keeps its accessible name when only the die is visible", () => {
   assert.match(button, /<span>Randomize<\/span>/);
 });
 
+test("each export action pairs its format with the matching Bruhs file icon", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  const rows = html.match(/<button [^>]*role="menuitem"[^>]*>.*?<\/button>/gs);
+  assert.equal(rows.length, 2);
+  for (const [index, format] of ["png", "svg"].entries()) {
+    assert.ok(rows[index].includes(`class="icon-file-${format}/20"`));
+    assert.ok(rows[index].includes(`Save ${format.toUpperCase()}`));
+  }
+});
+
 test("the preview background is a single-choice Bruhs popover with a transparent default", () => {
   const html = readFileSync("dist/index.html", "utf8");
   assert.match(html, /id="backdrop"[^>]*popovertarget="background-menu"[^>]*aria-haspopup="menu"/);

@@ -287,6 +287,8 @@ public enum BruhsSymbol {
     public static let fileCode = "chevron.left.slash.chevron.right"
     public static let fileDiff = "plus.forwardslash.minus"
     public static let filePlus = "doc.badge.plus"
+    public static let filePng = "photo.artframe"
+    public static let fileSvg = "beziercurve"
     public static let fileText = "doc.text"
     public static let filmStrip = "film"
     public static let flag = "flag"

@@ -64,7 +64,7 @@ Automated unit tests in `packages/ui/tests/own-icons.test.ts` verify:
 - Invariant `[pieces, hollows]` across `16 / 20 / 24px`
 - Directional family symmetry
 - Optical ink-density bands, bounding-box centering, fill-cut alignment, and global `16px` pairwise separation
-- Bundle gzip budget (`dist/bruhs.css <= 200 KB` compressed across all 161 Bruhs icons / 492 classes) and Swift SF Symbol validity
+- Bundle gzip budget (`dist/bruhs.css <= 200 KB` compressed across all 163 Bruhs icons / 498 classes) and Swift SF Symbol validity
 
 Inspect live metrics for any icon at any time:
 ```sh

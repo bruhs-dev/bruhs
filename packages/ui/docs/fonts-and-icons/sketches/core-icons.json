@@ -58,6 +58,8 @@
   ["file-code","chevron.left.slash.chevron.right","Core"],
   ["file-diff","plus.forwardslash.minus","AI"],
   ["file-plus","doc.badge.plus","Core"],
+  ["file-png","photo.artframe","Studio"],
+  ["file-svg","beziercurve","Studio"],
   ["file-text","doc.text","Site, Disk map"],
   ["film-strip","film","Disk map"],
   ["flag","flag","Core"],

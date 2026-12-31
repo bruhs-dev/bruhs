@@ -14,7 +14,7 @@ export const categories = [
   ["Common actions", "magnifying-glass house gear plus pencil trash copy check x bell user heart bookmark folder file lock eye envelope"],
   ["Navigation", "arrow-left arrow-right arrow-up arrow-down arrow-up-right arrow-elbow-left-up arrow-u-up-left arrow-u-up-right arrows-clockwise arrows-left-right arrows-in arrows-out caret-left caret-right caret-up caret-down caret-up-down"],
   ["Layout and editing", "sidebar-simple chat-width-comfortable chat-width-wide chat-width-full rows squares-four list dots-three dots-three-vertical dots-six-vertical sliders-horizontal funnel-simple sort-ascending sort-descending minus plus-circle minus-circle clipboard floppy-disk eraser scissors text-aa link-simple"],
-  ["Files and data", "archive folder-open folder-plus folder-tree file-plus file-text file-code file-diff book-open paperclip download-simple upload-simple cloud cloud-arrow-up hard-drive database chart-bar chart-line trend-up trend-down"],
+  ["Files and data", "archive folder-open folder-plus folder-tree file-plus file-text file-code file-diff file-png file-svg book-open paperclip download-simple upload-simple cloud cloud-arrow-up hard-drive database chart-bar chart-line trend-up trend-down"],
   ["Communication", "users user-plus chat-circle at paper-plane share push-pin tag flag globe hash"],
   ["Media", "image images camera film-strip play pause stop skip-back skip-forward music-notes microphone microphone-slash speaker-high speaker-slash"],
   ["Status and security", "check-circle x-circle info question warning warning-circle shield-check shield-warning sign-in sign-out key lock-open eye-slash wifi-high wifi-slash pulse"],

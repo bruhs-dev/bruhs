@@ -58,6 +58,8 @@
   "file-code": "chevron.left.slash.chevron.right",
   "file-diff": "plus.forwardslash.minus",
   "file-plus": "doc.badge.plus",
+  "file-png": "photo.artframe",
+  "file-svg": "beziercurve",
   "file-text": "doc.text",
   "film-strip": "film",
   "flag": "flag",

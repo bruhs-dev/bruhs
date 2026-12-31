@@ -228,6 +228,36 @@ export const FILES: Record<string, Draw> = {
     chevron(p, [size - tip, cy], reach, "right");
   },
 
+  "file-png": (p) => {
+    const { c, size, w } = p;
+    const edge = c(1.5);
+    dogEarPage(p, edge);
+    // A sun and a mountain that meets the sheet at the bottom and right.
+    const peak: Point = [c(9.5), c(8)];
+    const drop = size - edge - peak[1];
+    p.stroke([[peak[0] - drop, peak[1] + drop], peak, [peak[0] + drop, peak[1] + drop]], {
+      clip: { maxX: size - edge - w, maxY: size - edge - w },
+    });
+    p.circle(c(5.5), c(5.5), p.pick(1.25, 1.5, 1.75));
+  },
+
+  "file-svg": (p) => {
+    // Round control handles on a tangent, three square anchor points on the curve.
+    const { c, size, pick } = p;
+    const mid = size / 2;
+    const top = p.l(4);
+    const radius = pick(4.75, 6.25, 7.25);
+    const base = top + radius;
+    const side = pick(4.5, 5.5, 6.5);
+    const handle = pick(1.5, 1.75, 2);
+    const left = c(1) + handle;
+    p.hline(left, size - left, top);
+    for (const x of [left, size - left]) p.circle(x, top, handle);
+    p.arc(mid, base, radius, 180, 360);
+    for (const x of [mid - radius, mid + radius]) p.frame(x - side / 2, base, x + side / 2, base + side);
+    p.rect(mid - c(2), top - 2.25, mid + c(2), top + 2.25);
+  },
+
   paperclip: (p) => {
     const { u, size } = p;
     // Classic 45-degree diagonal paperclip, optically centered on the box with generous parallel gaps.
