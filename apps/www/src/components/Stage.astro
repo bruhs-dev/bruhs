@@ -27,26 +27,11 @@ const wall = STEPS.flatMap((step, row) =>
 	FRUITS.map((fruit, column) => (row > 2 && row < 7 && column > 4 && column < 9 ? undefined : colors[`${fruit}-${step}`]!.hex)),
 );
 
-// Dots that grow until they close up: the edge where a world gives way to the page.
-const EDGE = 20;
-const CELL = 16;
-function edge(across: boolean) {
-	let cells = "";
-	for (let i = 0; i < EDGE; i++) {
-		const r = round(((i + 0.6) / EDGE) ** 1.15 * CELL * 0.74);
-		for (const j of i % 2 ? [0.5] : [0, 1]) {
-			const [along, side] = [(i + 0.5) * CELL, j * CELL];
-			cells += across ? `<circle cx='${along}' cy='${side}' r='${r}'/>` : `<circle cx='${side}' cy='${EDGE * CELL - along}' r='${r}'/>`;
-		}
-	}
-	const [w, h] = across ? [EDGE * CELL, CELL] : [CELL, EDGE * CELL];
-	return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${cells}</svg>`)}")`;
-}
 const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]>) =>
 	`--w: ${picture.width / face.d}; --x: ${(picture.width - face.x) / face.d}; --y: ${face.y / face.d}`;
 ---
 
-<div id="stage" class="stage" aria-hidden="true" style={`--edge-across: ${edge(true)}; --edge-down: ${edge(false)}`}>
+<div id="stage" class="stage" aria-hidden="true">
   <div class="print">
   <div class="world" data-world="home" data-on>
     <svg class="dots screen" viewBox="0 0 400 400">
@@ -105,8 +90,7 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
     z-index: 2;
     height: var(--stage-height);
     flex-shrink: 0;
-    /* The dots repeat every twentieth of this. Where that isn't a whole number of pixels, Safari can leave a line at each repeat. */
-    --edge: round(min(160px, 17dvh), 20px);
+    --edge: min(160px, 17dvh);
     background: var(--color-longan-950);
   }
   /* On a phone the words go under the stage as they're scrolled, and this softens where. */
@@ -122,15 +106,23 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
     position: absolute;
     inset: 0;
     overflow: hidden;
-    mask: var(--edge-down) bottom / calc(var(--edge) / 20) var(--edge) repeat-x, linear-gradient(black 0 0) top / 100% calc(100% - var(--edge) + 1px) no-repeat;
+    /* Where a world gives way to the page. It eases in and out, as an even fade shows a line at each end. */
+    --fade:
+      transparent,
+      color-mix(in srgb, black 10.4%, transparent) calc(var(--edge) * 0.2),
+      color-mix(in srgb, black 35.2%, transparent) calc(var(--edge) * 0.4),
+      color-mix(in srgb, black 64.8%, transparent) calc(var(--edge) * 0.6),
+      color-mix(in srgb, black 89.6%, transparent) calc(var(--edge) * 0.8),
+      black var(--edge);
+    mask-image: linear-gradient(to top, var(--fade));
   }
   .world {
     position: absolute;
     inset: 0;
     visibility: hidden;
+    background: var(--color-longan-950);
   }
   .world[data-on] { visibility: visible; }
-  .world:not([data-world="home"]) { background: var(--color-longan-950); }
 
   .scene {
     position: absolute;
@@ -198,27 +190,11 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
 
   .typed { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-  /* The next world comes in as the dots of a print, in the order the theme's page dissolve has them. */
-  .world[data-arriving] {
-    mask-image:
-      radial-gradient(circle, black var(--dot-a), transparent calc(var(--dot-a) + 0.5px)),
-      radial-gradient(circle, black var(--dot-b), transparent calc(var(--dot-b) + 0.5px)),
-      radial-gradient(circle, black var(--dot-c), transparent calc(var(--dot-c) + 0.5px)),
-      radial-gradient(circle, black var(--dot-d), transparent calc(var(--dot-d) + 0.5px));
-    mask-size: 24px 24px;
-    mask-position: 0 0, 12px 12px, 12px 0, 0 12px;
-    animation:
-      dot-a 190ms var(--ease-standard) both,
-      dot-b 190ms var(--ease-standard) 30ms both,
-      dot-c 190ms var(--ease-standard) 60ms both,
-      dot-d 190ms var(--ease-standard) 90ms both;
-  }
-  @keyframes dot-a { from { --dot-a: 0px; } to { --dot-a: 9px; } }
-  @keyframes dot-b { from { --dot-b: 0px; } to { --dot-b: 9px; } }
-  @keyframes dot-c { from { --dot-c: 0px; } to { --dot-c: 9px; } }
-  @keyframes dot-d { from { --dot-d: 0px; } to { --dot-d: 9px; } }
+  /* The next world fades in over the last. The face is in the same place in both, so he holds still while the rest changes. */
+  .world[data-arriving] { animation: arrive 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  @keyframes arrive { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .world[data-arriving] { mask-image: none; animation: none; }
+    .world[data-arriving] { animation: none; }
   }
 
   /* A tablet held upright has the room for more of it. */
@@ -234,13 +210,13 @@ const place = ({ picture, face }: NonNullable<(typeof products)[number]["scene"]
       --room: calc(100vw - min(27rem, 54vw));
       --right: min(1.6 * var(--d), 0.4 * var(--room));
       --middle: 56.5dvh;
-      --edge: round(min(320px, 20vw), 20px);
+      --edge: min(320px, 20vw);
       position: fixed;
       inset: 0 0 0 auto;
       width: min(var(--room), 4.7 * var(--d));
       height: 100dvh;
     }
     .stage::after { content: none; }
-    .print { mask: var(--edge-across) left / var(--edge) calc(var(--edge) / 20) repeat-y, linear-gradient(black 0 0) right / calc(100% - var(--edge) + 1px) 100% no-repeat; }
+    .print { mask-image: linear-gradient(to right, var(--fade)); }
   }
 </style>
