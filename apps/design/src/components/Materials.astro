@@ -38,16 +38,3 @@ const studies = materials.map(({ name, rows, shades }) => ({
   figure:has([data-tones]:checked) path { fill: var(--tone); }
   figure:has([data-size]:checked) svg { width: 16px; }
 </style>
-<script>
-  import { onPage } from "@/scripts/page";
-
-  onPage(() => {
-    const light = document.querySelector<HTMLInputElement>("[data-bead-light]");
-    if (!light) return;
-    light.oninput = async () => {
-      const { lightStudy } = await import("@/scripts/pixel-frames");
-      lightStudy(light);
-    };
-    if (light.valueAsNumber) light.dispatchEvent(new Event("input"));
-  });
-</script>

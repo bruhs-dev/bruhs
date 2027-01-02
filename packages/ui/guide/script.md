@@ -21,6 +21,8 @@ It acts on the markup the table below names, wherever that is on the page: any t
 | Opens the menu of what else a palette's row can do | `[role="option"][data-actions]` in a `dialog.palette`. It names the menu's `id`. Add `aria-haspopup="menu"` to open it on tap and `data-run` to a menu item that runs the row. |
 | Copies text, says "Copied" on the button, and says when it couldn't | `[data-copy-text]` and `[data-copy-from]` |
 | Copies text the app has, or a promise of it | `copy()` |
+| Asks on the first press of a button and lets the second through | `.confirm-button` |
+| Marks a drop area while a file is over it | `.drop-area` |
 | Puts away a tooltip on Escape | `.tooltip`, inside the element that shows it |
 
 The three functions are an app's to call:
@@ -43,7 +45,7 @@ if (await copy(link)) note.textContent = "Copied";
 
 `toast()` is section 10.26 of the guide. `leave()` sets `data-leaving` on an element and waits for its animations to end, and no longer than they last. With nothing to play, as for someone who asked for reduced motion, it is over at once.
 
-The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-expanded`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`, `data-copied` and `data-tooltip-off`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
+The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-expanded`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`, `data-copied`, `data-asking`, `data-drag` and `data-tooltip-off`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, writes inline styles on a popover it places and on a toast it moves, and adds a line to the page for a moment that only a screen reader reads. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
 
 It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone. To refuse a press, call `preventDefault()` on it. The script never draws a component, holds an app's data, fetches, or styles anything.
 
@@ -82,7 +84,7 @@ It is plain JavaScript with its types beside it, so nothing has to compile it. I
 | A command palette | Down, Up, Enter, Right, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. Right opens the marked row's actions and Left goes back. Tap a row marked with a menu to open its actions. |
 | Toasts | F8 | Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. F8 again goes back. |
 
-Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are. Escape also puts away a tooltip, which is the script's doing.
+Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are. Escape also puts away a tooltip and takes back a confirm button's question, which is the script's doing.
 
 ## Without it
 
@@ -96,4 +98,6 @@ Escape closes a menu, a dialog and a palette, and gives focus back to what opene
 | Toast | None can be made. One written into the page shows, and stays. |
 | Tooltip | Shows and hides with the pointer and focus. Escape doesn't put it away. |
 | Copy button | Does nothing. Show it once the script has loaded. |
+| Confirm button | Goes ahead on the first press. Render it once the script has loaded. |
+| Drop area | Takes a file by a press, a key or a drop. It isn't marked while a file is over it. |
 | Command palette | Opens when the app calls `showModal()`. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry `tabindex="-1"`: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway. |

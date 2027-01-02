@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 const guide = read("AGENTS.md");
 /** The guide's files beside AGENTS.md, each a subject few pages need. */
-const SIDE = ["authentication", "onboarding", "search", "file-uploads", "settings", "data-management", "destructive-actions", "script", "feedback", "type-details", "native-apps", "dither", "pixel-art", "voxel-art", "painterly-3d-pixel-art", "brand-assets"];
+const SIDE = ["authentication", "onboarding", "search", "file-uploads", "settings", "data-management", "destructive-actions", "approvals", "work", "script", "feedback", "type-details", "native-apps", "dither", "pixel-art", "voxel-art", "painterly-3d-pixel-art", "brand-assets"];
 const side = (name: string): string => read(`guide/${name}.md`);
 /** Everything the guide says, in one string. */
 const whole = [guide, ...SIDE.map(side)].join("\n");
@@ -651,11 +651,11 @@ test("the script's section names everything the script reads and offers, both wa
   for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "8 KB", "`copy()`", "[data-copy-text]", "[data-copy-from]", "[data-actions]"]) {
     assert.ok(section.includes(text), `the section lacks ${text}`);
   }
-  // What it does, as the design has it: fourteen rows, each with what it is for.
+  // What it does, as the design has it: sixteen rows, each with what it is for.
   const does = tableOf("What it does");
-  assert.equal(does.length, 14, `${does.length} rows`);
+  assert.equal(does.length, 16, `${does.length} rows`);
   for (const row of does) assert.equal(row.length, 2, row.join(" | "));
-  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`", '`[role="option"][data-actions]`', "`[data-copy-text]`", "`copy()`", "`.tooltip`"]);
+  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`", '`[role="option"][data-actions]`', "`[data-copy-text]`", "`copy()`", "`.confirm-button`", "`.drop-area`", "`.tooltip`"]);
   // The keys, by what they work in.
   const keys = tableOf("The keys");
   assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette", "Toasts"]);
@@ -663,7 +663,7 @@ test("the script's section names everything the script reads and offers, both wa
   for (const text of ["Left", "Right", "Home", "End", "Down", "Up", "a letter", "Enter", "Command K", "Control K"]) assert.ok(keys.flat().join(" ").includes(text), `the keys lack ${text}`);
   // What each piece does without it.
   const without = tableOf("Without it");
-  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Tooltip", "Copy button", "Command palette"]);
+  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Tooltip", "Copy button", "Confirm button", "Drop area", "Command palette"]);
   // It is honest about a palette: without the script its rows are out of the keyboard's reach as they are written.
   assert.match(without.at(-1)?.[1] ?? "", /tabindex="-1"/);
 });

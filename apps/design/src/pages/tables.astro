@@ -210,6 +210,20 @@ enableTable(document.querySelector("table.table"));`} />
     <Section id="choosing-rows" note="Pair aria-selected with a checkbox wrapped in choice for 44px touch targets.">
       <Demo previewClass="block" code={choosing} />
     </Section>
+
+    <Section id="facts" note="For a few details of one thing, add facts to a dl. Several things with the same details are a table.">
+      <Demo
+        previewClass="block"
+        code={`<dl class="facts">
+  <dt>Customer</dt>
+  <dd>Mai Le</dd>
+  <dt>Card</dt>
+  <dd>Visa ending 4242</dd>
+  <dt>Reason</dt>
+  <dd>Charged twice for order 1284</dd>
+</dl>`}
+      />
+    </Section>
   </Page>
 </Shell>
 

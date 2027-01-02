@@ -144,6 +144,22 @@ const names = (filled: boolean, labels: boolean) =>
       />
     </Section>
 
+    <Section id="drop-area" note="Put drop-area on the label of a file input. The browser takes the press, the key and the drop.">
+      <Demo
+        previewClass="grid max-w-md"
+        controls={[
+          { label: "File over it", on: ".drop-area", attribute: "data-drag" },
+          { label: "Disabled", on: ".drop-area > input", attribute: "disabled" },
+        ]}
+        code={`<label class="drop-area">
+  <span class="icon-cloud-arrow-up/24 text-fg-secondary"></span>
+  <span class="text-label">Choose a receipt or drop it here</span>
+  <span class="field-help">PDF, PNG or JPEG up to 5 MB</span>
+  <input type="file" name="receipt" accept="application/pdf,image/png,image/jpeg" />
+</label>`}
+      />
+    </Section>
+
     <Section id="select" note="Wrap a native <select> in select. Fills width inside field or with w-full.">
       <Demo
         previewClass={pair}

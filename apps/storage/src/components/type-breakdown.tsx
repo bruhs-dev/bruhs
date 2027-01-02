@@ -10,7 +10,21 @@ export function TypeBreakdown({ node }: { node: TreeNode }) {
   return (
     <section className="shrink-0 space-y-3">
       <h2 className="text-label-sm text-fg-tertiary">By type</h2>
-      <ul role="list" className="space-y-2.5">
+      {/* A picture of the list under it, which says the same in words. */}
+      <div aria-hidden="true" className="meter-split">
+        {rows.map((r) => (
+          <span
+            key={r.category}
+            style={
+              {
+                "--part": `${(r.bytes / total) * 100}%`,
+                "--tone-ink": `var(${CATEGORY_VAR[r.category]})`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <ul role="list" className="space-y-2">
         {rows.map((r) => {
           const pct = (r.bytes / total) * 100;
           return (
@@ -35,21 +49,6 @@ export function TypeBreakdown({ node }: { node: TreeNode }) {
                   </span>
                 </div>
               </div>
-              {/* The theme's meter, filled in the kind's own color. */}
-              <meter
-                className="meter mt-1.5"
-                min={0}
-                max={100}
-                value={Math.round(pct)}
-                aria-label={`${CATEGORY_LABEL[r.category]}, ${pct.toFixed(0)}% of this folder`}
-                style={
-                  {
-                    "--tone-ink": `var(${CATEGORY_VAR[r.category]})`,
-                  } as CSSProperties
-                }
-              >
-                {pct.toFixed(0)}%
-              </meter>
             </li>
           );
         })}

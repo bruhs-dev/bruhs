@@ -699,6 +699,34 @@ describe("progress and meter", () => {
   });
 });
 
+describe("the pieces that show work", () => {
+  test("every state of a step has a mark of its own, and only the running one moves", () => {
+    const mark = (state: string) => ruleOf(`.step[data-state="${state}"]::before`);
+    const icons = ["done", "asking", "failed", "skipped"].map((state) => mark(state).match(/@apply (icon-[\w-]+);/)?.[1]);
+    assert.equal(new Set(icons).size, 4, `two states share a mark: ${icons.join(", ")}`);
+    assert.ok(!icons.includes(undefined), "a state has no mark");
+    assert.ok(mark("running").includes("animation: bruhs-spin 0.6s linear infinite;"));
+    for (const state of ["done", "asking", "failed", "skipped"]) assert.doesNotMatch(mark(state), /animation/);
+  });
+  test("a split meter's part is as long as it says, and holds its color on paper", () => {
+    const part = ruleOf(".meter-split > *");
+    for (const line of ["flex: 0 1 var(--part, 0%);", "min-width: 2px;", "background-color: var(--tone-ink, var(--role-accent));", "print-color-adjust: exact;"]) assert.ok(part.includes(line), line);
+  });
+  test("a confirm button holds both its faces in one cell, and hides the one it isn't showing from everyone", () => {
+    assert.match(components, /\n  \.confirm-idle,\n  \.confirm-ask \{[^}]*grid-area: 1 \/ 1;/);
+    assert.match(components, /\n  \.confirm-ask,\n  \.confirm-button\[data-asking\] > \.confirm-idle \{\s*visibility: hidden;/);
+    assert.ok(ruleOf(".confirm-button[data-asking] > .confirm-ask").includes("visibility: visible;"));
+  });
+  test("a drop area's input covers all of it, so a press, a key and a drop are the browser's own", () => {
+    const input = ruleOf('.drop-area > input[type="file"]');
+    for (const line of ["position: absolute;", "inset: 0;", "opacity: 0;"]) assert.ok(input.includes(line), line);
+    assert.ok(ruleOf(".drop-area:has(> input:focus-visible)").includes("outline: 2px solid var(--role-accent);"));
+  });
+  test("facts stand in two columns, and a second value goes under the first", () => {
+    assert.ok(ruleOf(".facts > dt").includes("grid-column: 1;") && ruleOf(".facts > dd").includes("grid-column: 2;"));
+  });
+});
+
 describe("a skeleton", () => {
   test("is a block in the hover fill, sized by utilities", () => {
     const skeleton = ruleOf(".skeleton");

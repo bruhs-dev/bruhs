@@ -58,6 +58,8 @@ const DOES: readonly { does: string; on: string; href: string; shown: string }[]
   },
   { does: 'Copies text, says "Copied" on the button, and says when it couldn\'t', on: `${code("[data-copy-text]")} and ${code("[data-copy-from]")}`, href: "/buttons#copy-button", shown: "Copy button" },
   { does: "Copies text the app has, or a promise of it", on: code("copy()"), href: "/buttons#copy-button", shown: "Copy button" },
+  { does: "Asks on the first press of a button and lets the second through", on: code(".confirm-button"), href: "/buttons#confirm-button", shown: "Confirm button" },
+  { does: "Marks a drop area while a file is over it", on: code(".drop-area"), href: "/forms#drop-area", shown: "Drop area" },
   { does: "Puts away a tooltip on Escape", on: `${code(".tooltip")}, inside the element that shows it`, href: "/overlays#tooltip", shown: "Tooltip" },
 ];
 
@@ -92,6 +94,8 @@ const WITHOUT: readonly (readonly [piece: string, does: string])[] = [
   ["Toast", "None can be made. One written into the page shows, and stays."],
   ["Tooltip", "Shows and hides with the pointer and focus. Escape doesn't put it away."],
   ["Copy button", "Does nothing. Show it once the script has loaded."],
+  ["Confirm button", "Goes ahead on the first press. Render it once the script has loaded."],
+  ["Drop area", "Takes a file by a press, a key or a drop. It isn't marked while a file is over it."],
   [
     "Command palette",
     `Opens when the app calls ${code("showModal()")}. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry ${code('tabindex="-1"')}: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway.`,

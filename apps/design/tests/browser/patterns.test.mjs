@@ -251,7 +251,7 @@ describe("workflow patterns", { skip: !findChrome() }, () => {
 
 
   test("preview width keeps edits, and copying returns the original standalone example", async () => {
-    for (const path of ["/settings", "/data-management", "/destructive-actions", "/authentication", "/onboarding", "/search", "/file-uploads"]) {
+    for (const path of ["/settings", "/data-management", "/destructive-actions", "/approvals", "/authentication", "/onboarding", "/search", "/file-uploads"]) {
       await desk.open(path);
       const root = "[data-demo-preview] > :first-child";
       if (path === "/settings") await set("#profile-name", "Private");

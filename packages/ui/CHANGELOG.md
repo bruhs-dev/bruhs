@@ -4,9 +4,20 @@
 
 ### Added
 
+- **`steps`, `step` and `step-note`** show work in several parts. `data-state` marks each one as waiting, running, asking, done, failed or skipped.
+- **`confirm-button`**, with `confirm-idle` and `confirm-ask`, asks in place. The first press turns "Stop import" into "Stop import?" and the second goes ahead. It needs the theme's script, which is 7.6 KB compressed.
+- **`meter-split`** shows one whole in parts, such as what fills a disk. Each part takes a `--part` percentage and a tone.
+- **`facts`** lines up the names and values of a `dl`.
+- **`drop-area`** turns a label around a file input into a place to drop a file. It works without a script.
+- Two guide files. `guide/work.md` covers the five pieces above, and `guide/approvals.md` covers asking before an app acts for someone.
+
 - `@bruhs/theme/pixel-art` checks letter grids for isolated pixels, exposed edges and small gaps. It also checks for movement at planted points across poses. The pixel art guide shows how to trace layers and move light across five materials.
 
 - Ten core icons for devices, development and collaboration. Use `icon-device-mobile`, `icon-git-branch`, `icon-git-pull-request`, `icon-file-diff`, `icon-brain`, `icon-command`, `icon-plug`, `icon-folder-tree`, `icon-user-plus` and `icon-book-open` at 16, 20 or 24px. The phone, plug and open book also have matched `-fill` cuts.
+
+### Changed
+
+- `steps`, `step`, `step-note`, `facts`, `meter-split`, `drop-area`, `confirm-button`, `confirm-idle` and `confirm-ask` are the theme's names now. Rename a class of your own that uses one.
 
 ## 0.16.0 (2026-12-29)
 

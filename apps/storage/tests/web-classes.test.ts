@@ -146,9 +146,8 @@ describe("the web app's page, on the theme's classes", () => {
   });
 
   test("a button that starts with an icon has 2px less room before it than before words", () => {
-    // Its icon may be a spinner for a while, in the same place.
     const starts =
-      /className="(btn [^"]*)"[^<>]*>\s*(?:\{busy \? \(\s*)?<span [^>]*className="(?:icon-|spinner)/g;
+      /className="(btn [^"]*)"[^<>]*>\s*<span [^>]*className="icon-/g;
     const buttons = [
       "src/components/scan-controls.tsx",
       "src/components/delete-dialog.tsx",
@@ -161,22 +160,39 @@ describe("the web app's page, on the theme's classes", () => {
     for (const classes of buttons) assert.match(classes, / pl-2\.5$/);
   });
 
-  test("a kind's share is a meter in the kind's own color, with its share in words", async () => {
+  test("the kinds share one bar, each in its own color, with its share in words under it", async () => {
     const { TypeBreakdown } = await vite.ssrLoadModule(
       "/src/components/type-breakdown.tsx",
     );
     const shares = renderToStaticMarkup(
       createElement(TypeBreakdown, { node: tree }),
     );
-    const meters = [...shares.matchAll(/<meter\b[^>]*>[^<]*<\/meter>/g)].map(
-      (found) => found[0],
+    const bar = shares.match(
+      /<div aria-hidden="true" class="meter-split">(.*?)<\/div>/,
+    )?.[1];
+    assert.ok(bar, "no bar was drawn");
+    const parts = [
+      ...bar.matchAll(
+        /<span style="--part:([\d.]+)%;--tone-ink:var\(--color-[a-z]+-\d+\)"><\/span>/g,
+      ),
+    ].map((found) => Number(found[1]));
+    assert.equal(parts.length, 3);
+    assert.equal(Math.round(parts[0]), 62);
+    assert.ok(
+      Math.abs(parts.reduce((sum, part) => sum + part, 0) - 100) < 0.01,
     );
-    assert.equal(meters.length, 3);
-    assert.match(
-      meters[0],
-      /^<meter class="meter mt-1\.5" min="0" max="100" value="62" aria-label="Video, 62% of this folder" style="--tone-ink:var\(--color-[a-z]+-\d+\)">62%<\/meter>$/,
-    );
-    assert.doesNotMatch(shares, /rounded-orb/);
+    // The bar is hidden from a screen reader, so the list has to say all of it.
+    assert.equal([...shares.matchAll(/<li\b/g)].length, 3);
+    assert.match(shares, /Video<\/span>.*?>62%<\/span>/);
+    assert.doesNotMatch(shares, /<meter\b|rounded-orb/);
+  });
+
+  test("the dialog's button says it is busy and keeps focus while it moves something", () => {
+    const dialog = read("src/components/delete-dialog.tsx");
+    assert.match(dialog, /aria-busy=\{busy \|\| undefined\}/);
+    assert.match(dialog, /aria-disabled=\{busy \|\| undefined\}/);
+    assert.doesNotMatch(dialog, /\sdisabled=|spinner/);
+    assert.match(dialog, /if \(busy\) return;/);
   });
 
   test("the dialog says a move failed in a critical alert", () => {

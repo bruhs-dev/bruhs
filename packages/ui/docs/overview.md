@@ -225,6 +225,8 @@ Its design settles: where the Swift package lives and how Pith links it.
 
 **Controls that line up** (2026-12-26, package 0.15.0). A field, a select, a segmented control and a button are one height, 40px or 32px, and what the guide has an app copy starts on one left edge. See [its design](control-heights/design.md).
 
+**Showing work** (2027-01-01, unreleased). `steps`, `confirm-button`, `meter-split`, `facts` and `drop-area`, and a guide to asking before an app acts for someone, after a comparison with Tenon UI. See [its design](showing-work/design.md).
+
 ## Risks
 
 | Risk | Held by |

@@ -16,6 +16,9 @@ const examples: [string, string, string?][] = [
   ["/destructive-actions", "/overlays", "intent=Danger"],
   ["/destructive-actions", "/badges", "tone=Warning&mark=None"],
   ["/destructive-actions", "/feedback", "kind=Toast"],
+  ["/approvals", "/feedback", "tone=Critical"],
+  ["/approvals", "/buttons"],
+  ["/approvals", "/overlays"],
 ];
 
 export function relatedExamples(page: PageEntry) {

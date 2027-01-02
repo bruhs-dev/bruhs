@@ -231,7 +231,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/feedback has a section for the alert, for progress and meter and for the skeleton, before the spinner and the empty state", () => {
     const markup = html("/feedback");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "sound-and-haptics", "error-recovery", "alert", "toast", "progress-and-meter", "skeleton", "holding-the-room", "spinner", "waiting", "empty-state", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "sound-and-haptics", "error-recovery", "alert", "toast", "progress-and-meter", "split-meter", "steps", "skeleton", "holding-the-room", "spinner", "waiting", "empty-state", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     // An alert in each of the three tones that mean something, and one with none. Each toned one says what it is
     // with an icon as well, and the one that reports a failure is an alert to a screen reader.
@@ -355,7 +355,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/tables has a section for the table, for rows that open, for sorting and for choosing rows", () => {
     const markup = html("/tables");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "scanning-rows", "table", "rows-that-open", "sorting", "choosing-rows"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "scanning-rows", "table", "rows-that-open", "sorting", "choosing-rows", "facts"]);
     const shown = demos(markup);
     const all = shown.map((demo) => demo.code).join("\n");
     for (const text of ['<table class="table table-hover">', 'class="table table-compact"', "<caption>", "<tfoot>", 'class="badge tone-', '<th scope="row">']) assert.ok(all.includes(text), text);
@@ -1243,7 +1243,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/forms draws every control with its class, in the order the guide has them", () => {
     const markup = html("/forms");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "field-labels", "field", "help-text", "text-input", "file", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "one-job-one-control", "a-whole-form", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["playground", "field-labels", "field", "help-text", "text-input", "file", "drop-area", "select", "checkbox", "radio", "toggle", "slider", "segmented-control", "one-job-one-control", "a-whole-form", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="field"', 'class="field-help"', 'class="field-error"', 'class="input input-sm', '<span class="select">', '<span class="select select-sm">', 'class="checkbox"', 'class="radio"', 'role="switch"', 'class="toggle"', 'class="choice"', "data-indeterminate"]) assert.ok(all.includes(text), text);
     assert.equal(FRUIT.test(all), false, "a form demo names a raw color");
@@ -1668,13 +1668,13 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     assert.deepEqual(sidebar.slice(0, 4), ["/", "/start", "/script", "/principles"]);
   });
 
-  test("lists the fourteen things the script does, in the guide's words, each with the section that shows it", () => {
+  test("lists the sixteen things the script does, in the guide's words, each with the section that shows it", () => {
     const rows = rowsOf(sectionOf("what-it-does"));
-    assert.equal(rows.length, 14);
+    assert.equal(rows.length, 16);
     assert.deepEqual(rows.map((row) => [text(row[0]), text(row[1])]), written("what-it-does"));
     // The third cell leads to a section that exists, on a page that is built.
     const shown = rows.map((row) => attribute(row[2].match(/<a\b[^>]*>/)?.[0] ?? "", "href"));
-    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave", "/overlays#command-palette", "/buttons#copy-button", "/buttons#copy-button", "/overlays#tooltip"]);
+    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave", "/overlays#command-palette", "/buttons#copy-button", "/buttons#copy-button", "/buttons#confirm-button", "/forms#drop-area", "/overlays#tooltip"]);
     for (const href of shown) {
       const [path, id] = href.split("#");
       assert.ok(headings(html(path)).some((heading) => heading.id === id), `${href} leads nowhere`);
@@ -1733,7 +1733,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
   test("says what each piece does without it, in the guide's words", () => {
     const rows = rowsOf(sectionOf("without-it"));
     assert.deepEqual(rows.map((row) => row.map(text)), written("without-it"));
-    assert.equal(rows.length, 9);
+    assert.equal(rows.length, 11);
   });
 
   test("each list is rows that stack on a phone and line up under labels on a wide window, and no part is left unnamed", () => {

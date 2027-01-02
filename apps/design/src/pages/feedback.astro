@@ -144,6 +144,44 @@ toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", d
       />
     </Section>
 
+    <Section id="split-meter" note="Show one whole in a few parts. The list holds the names and the numbers, so never leave it out.">
+      <Demo
+        previewClass="block"
+        code={`<div class="meter-split" aria-hidden="true">
+  <span class="tone-persimmon" style="--part: 42%"></span>
+  <span class="tone-blueberry" style="--part: 23%"></span>
+  <span class="tone-pandan" style="--part: 11%"></span>
+</div>
+<ul role="list" class="mt-3 flex flex-col gap-2 text-body-sm">
+  <li class="flex items-center gap-2"><span class="tone-persimmon size-2.5 rounded-seed bg-(--tone-ink)"></span><span class="flex-1">Photos</span><span class="text-fg-secondary tabular-nums">418 GB</span></li>
+  <li class="flex items-center gap-2"><span class="tone-blueberry size-2.5 rounded-seed bg-(--tone-ink)"></span><span class="flex-1">Apps</span><span class="text-fg-secondary tabular-nums">229 GB</span></li>
+  <li class="flex items-center gap-2"><span class="tone-pandan size-2.5 rounded-seed bg-(--tone-ink)"></span><span class="flex-1">Music</span><span class="text-fg-secondary tabular-nums">109 GB</span></li>
+</ul>`}
+      />
+    </Section>
+
+    <Section id="steps" note="Set data-state on each step and say the state in words. End the row with what came of it.">
+      <div class="flex flex-col gap-5">
+        <Demo
+          previewClass="block"
+          code={`<ol role="list" class="steps" aria-label="Import orders">
+  <li class="step" data-state="done"><span>Read the file<span class="sr-only">, done</span></span><span class="step-note">1,284 rows</span></li>
+  <li class="step" data-state="running" aria-current="step"><span>Match customers<span class="sr-only">, running</span></span><span class="step-note">412 matched</span></li>
+  <li class="step" data-state="waiting"><span>Save the orders<span class="sr-only">, waiting</span></span></li>
+</ol>`}
+        />
+        <Demo
+          previewClass="block"
+          note="A step that needs someone, one that failed and one that won't run."
+          code={`<ol role="list" class="steps" aria-label="Close the month">
+  <li class="step" data-state="asking"><span>Refund $48<span class="sr-only">, needs you</span></span><button type="button" class="btn btn-outline btn-sm">Review</button></li>
+  <li class="step" data-state="failed"><span>Send receipts<span class="sr-only">, failed</span></span><span class="step-note">The mail server didn't answer</span></li>
+  <li class="step" data-state="skipped"><span>Archive orders<span class="sr-only">, skipped</span></span><span class="step-note">Nothing to archive</span></li>
+</ol>`}
+        />
+      </div>
+    </Section>
+
     <Section id="skeleton" note="Match the shape of incoming content, set aria-busy on the region, and announce loading once.">
       <Demo
         previewClass="block"

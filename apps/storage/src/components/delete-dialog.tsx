@@ -45,6 +45,8 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
   const close = () => dialogRef.current?.close();
 
   const confirm = async () => {
+    // The button stays focusable while it works, so a second press reaches here.
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -130,14 +132,11 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
           <button
             type="button"
             onClick={confirm}
-            disabled={busy}
+            aria-busy={busy || undefined}
+            aria-disabled={busy || undefined}
             className="btn btn-danger pl-2.5"
           >
-            {busy ? (
-              <span aria-hidden="true" className="spinner size-4" />
-            ) : (
-              <span className="icon-trash" />
-            )}
+            <span className="icon-trash" />
             Move to Trash
           </button>
         </div>

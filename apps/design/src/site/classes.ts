@@ -15,8 +15,10 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/buttons#sizes-and-states", "btn-sm"),
   ...at("/buttons#with-icons", "btn-icon"),
   ...at("/buttons#copy-button", "copy-button", "copy-idle", "copy-done"),
+  ...at("/buttons#confirm-button", "confirm-button", "confirm-idle", "confirm-ask"),
   ...at("/forms#field", "field", "field-help", "field-error"),
   ...at("/forms#text-input", "input", "input-sm", "input-group", "input-group-sm"),
+  ...at("/forms#drop-area", "drop-area"),
   ...at("/forms#select", "select", "select-sm"),
   ...at("/forms#checkbox", "checkbox", "choice"),
   ...at("/forms#radio", "radio"),
@@ -36,6 +38,8 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/feedback#alert", "alert", "alert-title"),
   ...at("/feedback#toast", "toast", "toaster"),
   ...at("/feedback#progress-and-meter", "progress", "meter"),
+  ...at("/feedback#split-meter", "meter-split"),
+  ...at("/feedback#steps", "steps", "step", "step-note"),
   ...at("/feedback#skeleton", "skeleton"),
   ...at("/feedback#spinner", "spinner"),
   ...at("/feedback#waiting", "show-late"),
@@ -54,6 +58,7 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/navigation#disclosure", "disclosure", "disclosure-group"),
   ...at("/tables#table", "table", "table-hover", "table-compact"),
   ...at("/tables#rows-that-open", "row-link"),
+  ...at("/tables#facts", "facts"),
 ]);
 
 /**

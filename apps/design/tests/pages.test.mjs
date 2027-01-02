@@ -19,15 +19,15 @@ test("suggestions lead with related workflows or nearby topics and skip the curr
 
 const tokens = JSON.parse(readFileSync(new URL("../../../packages/ui/src/lib/tokens.json", import.meta.url), "utf8"));
 
-test("lists 41 pages with unique paths and names", () => {
-  assert.equal(pages.length, 41);
-  assert.equal(new Set(pages.map((page) => page.path)).size, 41);
-  assert.equal(new Set(pages.map((page) => page.name)).size, 41);
+test("lists 42 pages with unique paths and names", () => {
+  assert.equal(pages.length, 42);
+  assert.equal(new Set(pages.map((page) => page.path)).size, 42);
+  assert.equal(new Set(pages.map((page) => page.name)).size, 42);
   for (const page of pages) assert.match(page.path, /^\/[a-z0-9-]*$/, page.path);
 });
 
 test("keeps every address the site has today", () => {
-  const today = ["/", "/agents", "/appearance", "/badges", "/bruhs", "/buttons", "/code", "/colors", "/dither", "/elevation", "/feedback", "/forms", "/icons", "/motion", "/overlays", "/radius", "/authentication", "/onboarding", "/search", "/file-uploads", "/settings", "/data-management", "/destructive-actions", "/spacing", "/surfaces", "/typography"];
+  const today = ["/", "/agents", "/appearance", "/badges", "/bruhs", "/buttons", "/code", "/colors", "/dither", "/elevation", "/feedback", "/forms", "/icons", "/motion", "/overlays", "/radius", "/authentication", "/onboarding", "/search", "/file-uploads", "/settings", "/data-management", "/destructive-actions", "/approvals", "/spacing", "/surfaces", "/typography"];
   for (const path of today) assert.doesNotThrow(() => pageAt(path), path);
 });
 

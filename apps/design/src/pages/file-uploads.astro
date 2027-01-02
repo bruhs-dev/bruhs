@@ -5,7 +5,7 @@ import Pattern from "@/components/Pattern.astro";
 import source from "@/scripts/upload.js?raw";
 
 const code = `<div id="upload" class="mx-auto">
-  <div data-drop class="flex flex-col items-center gap-3 rounded-mango border border-dashed border-hairline px-3 py-6 text-center data-drag:bg-accent-soft">
+  <div data-drop class="drop-area gap-3">
     <span class="icon-cloud-arrow-up/24 text-fg-secondary"></span>
     <p class="text-label-lg">Drop a file here</p>
     <p class="text-body-sm text-fg-secondary" id="file-help">PNG, JPEG, PDF or TXT up to 5 MB</p>

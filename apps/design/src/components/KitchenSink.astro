@@ -303,6 +303,41 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     <div class="skeleton h-3 w-1/2"></div>
   </div>
 
+  <!-- Work in steps, what it is about, a bar in parts with its list, a button that asks and a place for a file. -->
+  <ol role="list" class="steps" aria-label={`Import, ${label}`}>
+    <li class="step" data-state="done"><span>Read the file<span class="sr-only">, done</span></span><span class="step-note">1,284 rows</span></li>
+    <li class="step" data-state="running" aria-current="step"><span>Match customers<span class="sr-only">, running</span></span></li>
+    <li class="step" data-state="asking"><span>Refund $48<span class="sr-only">, needs you</span></span></li>
+    <li class="step" data-state="failed"><span>Send receipts<span class="sr-only">, failed</span></span><span class="step-note">No answer</span></li>
+    <li class="step" data-state="skipped"><span>Archive orders<span class="sr-only">, skipped</span></span></li>
+    <li class="step" data-state="waiting"><span>Save the orders<span class="sr-only">, waiting</span></span></li>
+  </ol>
+  <dl class="facts">
+    <dt>Customer</dt>
+    <dd>Mai Le</dd>
+    <dt>Card</dt>
+    <dd>Visa ending 4242</dd>
+  </dl>
+  <div class="flex flex-col gap-2">
+    <div class="meter-split" aria-hidden="true">
+      <span class="tone-persimmon" style="--part: 42%"></span>
+      <span class="tone-blueberry" style="--part: 23%"></span>
+    </div>
+    <p class="text-body-sm text-fg-secondary">Photos take 42% and apps 23%.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn btn-outline btn-sm confirm-button" aria-label={`Stop import, ${label}`}>
+      <span class="confirm-idle">Stop import</span>
+      <span class="confirm-ask">Stop import?</span>
+    </button>
+  </div>
+  <label class="drop-area">
+    <span class="icon-cloud-arrow-up/24 text-fg-secondary"></span>
+    <span class="text-label">Choose a receipt or drop it here</span>
+    <span class="field-help">PDF up to 5 MB</span>
+    <input type="file" name="receipt" aria-label={`Receipt, ${label}`} />
+  </label>
+
   <!-- Rows that open something: one to press, the one that is open now, and one that is off. -->
   <ul role="list" class="-mx-3 flex flex-col">
     <li><a href="/navigation#list-row" class="list-row"><span class="min-w-0 flex-1">Macintosh HD</span><span class="badge">3 new</span><span class="icon-caret-right text-fg-secondary"></span></a></li>

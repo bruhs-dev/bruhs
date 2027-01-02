@@ -16,6 +16,7 @@ export const NEW_CLASSES = [
   ...["tabs", "tab", "table", "table-hover", "table-compact", "breadcrumb", "disclosure", "disclosure-group"],
   ...["alert", "alert-title", "toast", "toaster", "progress", "meter", "skeleton"],
   ...["palette", "palette-field", "palette-list", "palette-heading", "palette-status", "palette-keys", "sheet"],
+  ...["steps", "step", "step-note", "facts", "meter-split", "drop-area", "confirm-button", "confirm-idle", "confirm-ask"],
   // Utilities, which an app could have named a class of its own after: apps/www had `.animate-fade-in`.
   ...["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]),
 ] as const;

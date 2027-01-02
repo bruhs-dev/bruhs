@@ -1,0 +1,89 @@
+---
+import Comparison from "@/components/Comparison.astro";
+import { action } from "@/site/pattern-pictures";
+import Pattern from "@/components/Pattern.astro";
+import source from "@/scripts/approval.js?raw";
+
+const code = `<section id="approval" class="mx-auto" aria-labelledby="approval-title">
+  <h3 class="text-h3" id="approval-title">Refund Mai Le $48?</h3>
+  <div data-request>
+    <p class="mt-2 text-body-sm text-fg-secondary">Your assistant found two charges for one order. Once sent, a refund can't be taken back.</p>
+    <dl class="facts mt-5">
+      <dt>Order</dt>
+      <dd>1284, two crates of lychees</dd>
+      <dt>Card</dt>
+      <dd>Visa ending 4242</dd>
+      <dt>If you deny it</dt>
+      <dd>Mai stays charged twice</dd>
+    </dl>
+    <label class="choice mt-5"><input type="checkbox" class="checkbox" data-always /><span>Always allow refunds under $50</span></label>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button type="button" data-allow class="btn btn-primary max-w-full whitespace-normal" disabled>Refund $48</button>
+      <button type="button" data-deny class="btn btn-outline" disabled>Deny</button>
+    </div>
+  </div>
+  <div data-record hidden>
+    <p data-answer tabindex="-1" class="mt-2 text-body-sm text-fg-secondary"></p>
+    <p data-rule class="mt-2 text-body-sm text-fg-secondary" hidden>Refunds under $50 no longer ask. Change this in Settings.</p>
+    <ol role="list" class="steps mt-5" aria-label="Refund" hidden>
+      <li class="step" data-state="waiting"><span>Check both charges<span class="sr-only">, waiting</span></span><span class="step-note"></span></li>
+      <li class="step" data-state="waiting"><span>Send the refund<span class="sr-only">, waiting</span></span><span class="step-note"></span></li>
+      <li class="step" data-state="waiting"><span>Email the receipt<span class="sr-only">, waiting</span></span><span class="step-note"></span></li>
+    </ol>
+    <p role="alert" class="field-error mt-4" hidden></p>
+    <button type="button" data-retry class="btn btn-outline mt-4 max-w-full whitespace-normal" hidden>Try again</button>
+    <p role="status" class="mt-4 text-body-sm empty:hidden"></p>
+  </div>
+</section>`;
+const script = `${source.trim()}
+
+// Replace these delays with your requests.
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+connectApproval(document.querySelector("#approval"), [
+  async () => { await wait(650); return "2 found"; },
+  async () => { await wait(650); return "$48"; },
+  async () => { await wait(650); return "Sent"; },
+]);`;
+
+const ask = (specific: boolean) =>
+  `<div class="grid min-w-0 gap-4">
+    <p class="text-h4">${specific ? "Refund Mai Le $48?" : "Allow this action?"}</p>
+    ${specific
+      ? `<dl class="facts"><dt>Order</dt><dd>1284</dd><dt>Card</dt><dd>Visa ending 4242</dd></dl>`
+      : `<p class="text-body-sm text-fg-secondary">Your assistant wants to use Payments.</p>`}
+    <div class="flex flex-wrap gap-3">${action(specific ? "Refund $48" : "Approve")}${action(specific ? "Deny" : "Cancel", "btn-outline")}</div>
+  </div>`;
+const answered = (kept: boolean) =>
+  `<div class="grid min-w-0 gap-2">
+    <p class="text-h4">${kept ? "Refund Mai Le $48?" : "Request closed"}</p>
+    ${kept ? `<p class="text-body-sm text-fg-secondary">Denied by you at 14:05</p><p class="text-body-sm">No money was sent.</p>` : ""}
+  </div>`;
+---
+
+<Pattern {code} {script} scenario="Refund">
+  Answer a request from an assistant, then follow the work it starts.
+  <Comparison slot="comparison" id="approval-details" note="Say what will happen before the answer, and what happened after it." label="Request"
+    examples={[
+      { name: "Asking",
+        prefer: { markup: ask(true), says: "The amount, order and card are there to check, and the button repeats the amount." },
+        avoid: { markup: ask(false), says: "Nothing says how much money will move or who will get it." } },
+      { name: "Denied",
+        prefer: { markup: answered(true), says: "The request stays with its answer, and says that nothing was sent." },
+        avoid: { markup: answered(false), says: "Nobody can tell what was asked or how it ended." } },
+    ]}
+  />
+</Pattern>
+
+<script>
+  import { pattern } from "@/scripts/pattern";
+  import { connectApproval } from "@/scripts/approval.js";
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  pattern("#approval", (root, request) => connectApproval(root, [
+    async () => { await wait(650); return "2 found"; },
+    async () => {
+      await request().catch(() => { throw new Error("The bank didn't answer. No money was sent."); });
+      return "$48";
+    },
+    async () => { await wait(650); return "Sent"; },
+  ]));
+</script>

@@ -121,6 +121,24 @@ const editor = (preview: boolean, competing: boolean) => {
       </div>
     </Section>
 
+    <Section id="confirm-button" note="Press once to ask and again to go ahead. Escape, a press elsewhere or ten seconds take the question back.">
+      <Demo
+        code={`<button type="button" class="btn btn-outline confirm-button" id="stop-import">
+  <span class="confirm-idle">Stop import</span>
+  <span class="confirm-ask">Stop import?</span>
+</button>
+<button type="button" class="btn btn-ghost btn-sm confirm-button pl-2" id="discard-draft">
+  <span class="confirm-idle"><span class="icon-trash"></span>Discard draft</span>
+  <span class="confirm-ask"><span class="icon-trash"></span>Discard draft?</span>
+</button>`}
+        script={`import { toast } from "@bruhs/theme/script";
+
+// These hear only the second press.
+document.querySelector("#stop-import").addEventListener("click", () => toast("Import stopped"));
+document.querySelector("#discard-draft").addEventListener("click", () => toast("Draft discarded"));`}
+      />
+    </Section>
+
     <Section id="rules">
       <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden text-body-sm text-fg-secondary">
         <li class="px-5 py-3">Give each page or dialog one <code class="code-inline">btn-primary</code>; keep secondary actions quieter.</li>
@@ -134,4 +152,5 @@ const editor = (preview: boolean, competing: boolean) => {
 
 <script>
   import "@/scripts/playground";
+  import "@/scripts/confirm";
 </script>

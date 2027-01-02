@@ -82,9 +82,9 @@ test("task searches open the matching state, including common alternate wording"
   }
 });
 
-test("finds the theme's 84 component classes, once each, before the forced-colors block", () => {
-  assert.equal(classes.length, 84);
-  assert.equal(new Set(classes).size, 84);
+test("finds the theme's 93 component classes, once each, before the forced-colors block", () => {
+  assert.equal(classes.length, 93);
+  assert.equal(new Set(classes).size, 93);
   assert.deepEqual(classes.slice(0, 3), ["btn", "btn-sm", "btn-icon"]);
 });
 
@@ -103,7 +103,7 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("page").length, pages.length);
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
-  assert.equal(of("class").length, 84 + utilities.length);
+  assert.equal(of("class").length, 93 + utilities.length);
   // The 147 core icons, the seven faces and the nine fruits.
   assert.equal(of("icon").length, 163);
 });

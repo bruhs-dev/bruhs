@@ -5,7 +5,7 @@
  * that swaps the page. It acts on any tab list, menu or list by its role, and on what carries one of its attributes.
  * What sits inside an element marked `data-bruhs="off"` is left to whoever runs it. What it changes is attributes
  * the page can read: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden`, `data-leaving`,
- * `data-tooltip-off`. On a server it does nothing.
+ * `data-tooltip-off`, `data-asking`, `data-drag`. On a server it does nothing.
  */
 
 /** Whether there is a page. Without one the module only exports its three functions, which then do nothing. */
@@ -345,6 +345,42 @@ const write = (element, name, value) => {
 /** The tabs of a list, or the rows of a menu, that are its own and not those of one nested inside it. */
 const own = (box, selector, group) => [...box.querySelectorAll(selector)].filter((item) => item.closest(group) === box && !item.closest(OFF));
 
+/* ---------------------------------------------------------------- a button that asks */
+
+/** The confirm button that is asking, when it began to, and the clock that ends it. */
+let asking, asked, clock;
+
+/** Puts a button that is asking back to what it says at rest. */
+function calm() {
+  clearTimeout(clock);
+  asking?.removeAttribute("data-asking");
+  asking = undefined;
+}
+
+/** After ten seconds it stops asking, unless a keyboard's focus is still on it: that person may need longer. */
+function wait() {
+  clock = setTimeout(() => (asking.matches(":focus-visible") ? wait() : calm()), 10000);
+}
+
+/**
+ * Holds back the first press on a confirm button, before the app can hear it, and lets the second through. The second
+ * half of a double press comes too soon to be an answer, so it is held back too. A press anywhere else is a no.
+ */
+function onAsk(event) {
+  const button = from(event, ".confirm-button");
+  if (button !== asking) calm();
+  if (!button || barred(button)) return;
+  if (asking && event.timeStamp - asked > 400) return calm();
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (asking) return;
+  asking = button;
+  asked = event.timeStamp;
+  button.setAttribute("data-asking", "");
+  wait();
+  tell(button.querySelector(".confirm-ask")?.textContent);
+}
+
 /* ---------------------------------------------------------------- tabs */
 
 /**
@@ -650,8 +686,16 @@ function hush() {
 function onKeydown(event) {
   // The key that ends a word being composed is the word's. Safari sends it as code 229 with no composition going on.
   if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
-  // Whatever else it closes, Escape puts a tooltip away.
-  if (event.key === "Escape") hush();
+  // A key held down on a confirm button would press it again and answer for the person.
+  if (event.repeat && from(event, ".confirm-button")) return event.preventDefault();
+  // Whatever else it closes, Escape puts a tooltip away. Where a button asks, that is all it answers.
+  if (event.key === "Escape") {
+    hush();
+    if (asking) {
+      calm();
+      return event.preventDefault();
+    }
+  }
   // F8 moves focus to the toasts: to the newest one's button, or to their corner, which then takes focus itself and
   // holds the clock of every toast in it. Pressed again there, it goes back.
   if (event.key === "F8") {
@@ -734,6 +778,8 @@ function markMixed(root) {
 }
 
 function start() {
+  // First of all, so that nothing else hears a press that is held back.
+  document.addEventListener("click", onAsk, true);
   document.addEventListener("click", onTap, true);
   document.addEventListener("click", onClick);
   document.addEventListener("keydown", onKeydown);
@@ -755,6 +801,15 @@ function start() {
     const option = event.pointerType !== "touch" && (event.movementX || event.movementY) ? from(event, `${PALETTE} ${OPTION}`) : null;
     if (option && usable(option) && !marked(option) && !acts()) mark(option.closest(PALETTE), option, false);
   });
+  // Focus that goes elsewhere leaves the question.
+  document.addEventListener("focusin", (event) => asking?.contains(event.target) || calm());
+  // A file leaves what it was over after it has entered the next thing, so one still inside the area has not left.
+  for (const type of ["dragover", "dragleave", "drop"]) {
+    document.addEventListener(type, (event) => {
+      const area = from(event, ".drop-area");
+      if (event.dataTransfer?.types.includes("Files") && !area?.contains(event.relatedTarget)) area?.toggleAttribute("data-drag", type === "dragover");
+    });
+  }
   // Each toast keeps its own clock, and hears here that the page was hidden or shown, or that focus moved, which may
   // have been to its corner or away from it.
   for (const type of ["visibilitychange", "focusin", "focusout"]) {

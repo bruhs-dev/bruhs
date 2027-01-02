@@ -576,7 +576,7 @@ describe("on a phone", { skip }, () => {
     await phone.run("document.fonts.ready");
     // A press 22px over and under the middle of each link still lands on it, though its words are 14px tall.
     const got = JSON.parse(await phone.run(`JSON.stringify([...document.querySelectorAll("[data-script-row] a.link")].map((link) => { link.scrollIntoView({ block: "center" }); const r = link.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; return [link.textContent, [-21.9, 0, 21.9].map((by) => document.elementFromPoint(x, y + by) === link)]; }))`));
-    assert.equal(got.length, 14);
+    assert.equal(got.length, 16);
     for (const [name, lands] of got) assert.deepEqual(lands, [true, true, true], `${name}: a press beside its words misses it`);
     // And the page is no wider for it.
     assert.deepEqual(JSON.parse(await phone.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])")), [390, 390]);

@@ -9,6 +9,8 @@ import fileUploads from "@bruhs/theme/guide/file-uploads.md?raw";
 import settings from "@bruhs/theme/guide/settings.md?raw";
 import dataManagement from "@bruhs/theme/guide/data-management.md?raw";
 import destructiveActions from "@bruhs/theme/guide/destructive-actions.md?raw";
+import approvals from "@bruhs/theme/guide/approvals.md?raw";
+import work from "@bruhs/theme/guide/work.md?raw";
 import agents from "@bruhs/theme/AGENTS.md?raw";
 import brandAssets from "@bruhs/theme/guide/brand-assets.md?raw";
 import dither from "@bruhs/theme/guide/dither.md?raw";
@@ -34,7 +36,7 @@ import { allTokens, type TokenFile } from "./tokens.ts";
 
 // Use the same source for the rendered pages and for Markdown that travels outside the site.
 export const loadGuide = (to?: (page: string) => string) =>
-  cutGuide(joinGuide(agents, { authentication, onboarding, search, "file-uploads": fileUploads, settings, "data-management": dataManagement, "destructive-actions": destructiveActions, script, feedback, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "voxel-art": voxelArt, "painterly-3d-pixel-art": painterly, "brand-assets": brandAssets }, to));
+  cutGuide(joinGuide(agents, { authentication, onboarding, search, "file-uploads": fileUploads, settings, "data-management": dataManagement, "destructive-actions": destructiveActions, approvals, work, script, feedback, "type-details": typeDetails, "native-apps": nativeApps, dither, "pixel-art": pixelArt, "voxel-art": voxelArt, "painterly-3d-pixel-art": painterly, "brand-assets": brandAssets }, to));
 export const guide = loadGuide();
 export const tokenFile = tokens as unknown as TokenFile;
 export const componentsCss: string = components;

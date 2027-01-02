@@ -12,11 +12,11 @@ Bruhs is a personal design system by [bnle.me](https://bnle.me). Use Bruhs with 
 
 **Patterns**
 
-[Authentication](guide/authentication.md), [Onboarding](guide/onboarding.md), [Settings](guide/settings.md), [Search](guide/search.md), [Data management](guide/data-management.md), [File uploads](guide/file-uploads.md), [Destructive actions](guide/destructive-actions.md)
+[Authentication](guide/authentication.md), [Onboarding](guide/onboarding.md), [Settings](guide/settings.md), [Search](guide/search.md), [Data management](guide/data-management.md), [File uploads](guide/file-uploads.md), [Destructive actions](guide/destructive-actions.md), [Approvals](guide/approvals.md)
 
 **Implementation**
 
-[The script](guide/script.md), [Sound and haptics](guide/feedback.md), [Type details](guide/type-details.md), [Native apps](guide/native-apps.md)
+[Showing work](guide/work.md), [The script](guide/script.md), [Sound and haptics](guide/feedback.md), [Type details](guide/type-details.md), [Native apps](guide/native-apps.md)
 
 **Brand**
 
@@ -133,17 +133,18 @@ See Page frame in section 12 for why each part is there.
 | For | Classes | See |
 |---|---|---|
 | Buttons | `btn`, with `btn-primary`, `btn-soft`, `btn-outline`, `btn-ghost`, `btn-danger` or `btn-soft-danger`, and `btn-sm` or `btn-icon` | 10.1 |
+| Asking | `confirm-button`, `confirm-idle`, `confirm-ask` | [Showing work](guide/work.md) |
 | Copying | `copy-button`, `copy-idle`, `copy-done` | 10.30 |
-| Fields | `field`, `field-help`, `field-error`, `input`, `input-sm`, `input-group`, `input-group-sm`, `select`, `select-sm`, `range` | 10.2, 10.13, 10.14, 10.32 |
+| Fields | `field`, `field-help`, `field-error`, `input`, `input-sm`, `input-group`, `input-group-sm`, `select`, `select-sm`, `range`, `drop-area` | 10.2, 10.13, 10.14, 10.32, [Showing work](guide/work.md) |
 | Choices | `choice` around `checkbox`, `radio` or `toggle`. `segmented`, `segmented-item` | 10.7, 10.15 to 10.17 |
 | Surfaces | `surface-panel`, `surface-card`, `surface-floating`, `surface-modal`, `surface-well`, `surface-interactive` | 6, 10.3 |
 | Over the page | `dialog`, `sheet`, `popover`, `tooltip` | 10.4 to 10.6, 10.25 |
 | Menus | `menu-item`, `menu-item-danger` | 10.5 |
 | Command palette | `palette`, `palette-field`, `palette-list`, `palette-heading`, `palette-status`, `palette-keys` | 10.27 |
 | Getting about | `sidebar`, `sidebar-heading`, `sidebar-item`, `tabs`, `tab`, `breadcrumb`, `link`, `link-quiet` | 10.12, 10.18, 10.19, 10.29 |
-| Lists and tables | `list-row`, `table`, `table-hover`, `table-compact`, `row-link`, `disclosure`, `disclosure-group` | 10.20, 10.21, 10.28 |
+| Lists and tables | `list-row`, `table`, `table-hover`, `table-compact`, `row-link`, `disclosure`, `disclosure-group`, `facts` | 10.20, 10.21, 10.28, [Showing work](guide/work.md) |
 | Status | `badge`, `badge-outline`, `avatar`, `avatar-sm`, `avatar-lg`, `alert`, `alert-title`, `toast`, `toaster`, `empty-state` | 10.10, 10.11, 10.22, 10.26, 10.34 |
-| Waiting | `skeleton`, `spinner`, `show-late`, `progress`, `meter` | 10.9, 10.23, 10.24, 16 |
+| Waiting | `skeleton`, `spinner`, `show-late`, `progress`, `meter`, `steps`, `step`, `step-note`, `meter-split` | 10.9, 10.23, 10.24, 16, [Showing work](guide/work.md) |
 | Code and keys | `code-block`, `code-inline`, `kbd`, `key-hints` | 10.8 |
 | Long text | `prose`, `prose-sm` | 5 |
 | Brand | `dither-rule`, `braille-meter` | [Dither](guide/dither.md) |
@@ -2052,8 +2053,6 @@ Use primary or secondary text on hoverable or selectable rows. Tertiary text mee
 
 Use tone and `inset-ring` for depth. Bruhs omits Tailwind's drop shadows from `shadow-xs` through `shadow-2xl`.
 
-Fill with one flat color. Leave out gradients, glows and blurred shapes.
-
 Use fruit radius names. Default classes such as `rounded-sm` and `rounded-full` aren't part of Bruhs.
 
 Use `longan-950` for the canvas and rambutan for foreground details. Keep pure black and the gray, slate, zinc and neutral scales out of the palette. In an app that supports light, reach them through roles.
@@ -2064,15 +2063,9 @@ Use icons at 16, 20 or 24 and place them directly in the layout. A size between 
 
 Set text people read in `text-body`, or in `text-body-sm` where a layout is dense. Keep `text-label-sm` for labels and notes. Use three sizes at most on one card, dialog or panel, and put no small label above a heading.
 
-Use one filled primary button per page or dialog.
-
 Leave colored bars off the side of a card, a row or an alert. Say a state with words, and with a `badge` where the item is an exception. A neutral `border-hairline` between columns is a divider, and is fine. The linter's `edge` rule checks this.
 
-Make the whole of a row that opens something the target, with `list-row` or `row-link`.
-
 Give each task one control. Keep the main action visible when examples, code or advanced options are closed.
-
-Open one dialog at a time. Hold the room for what loads late.
 
 ---
 

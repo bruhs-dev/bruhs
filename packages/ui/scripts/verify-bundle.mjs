@@ -58,6 +58,7 @@ const expected = [
   ...["table", "table-hover", "table-compact"],
   ...["alert", "alert-title", "progress", "meter", "skeleton"],
   ...["sheet"],
+  ...["steps", "step", "step-note", "facts", "meter-split", "drop-area", "confirm-button", "confirm-idle", "confirm-ask"],
   ...["toaster", "toast", "palette", "palette-field", "palette-list", "palette-heading", "palette-status", "palette-keys"],
   ...["italic", "not-italic"],
   ...["prose", "prose-sm"],

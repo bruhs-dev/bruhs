@@ -31,7 +31,7 @@ export function slug(text: string): string {
 }
 
 /** The guide's files beside AGENTS.md, by name, and the page that covers each. */
-export const GUIDE_FILES: Readonly<Record<string, string>> = { authentication: "/authentication", onboarding: "/onboarding", search: "/search", "file-uploads": "/file-uploads", settings: "/settings", "data-management": "/data-management", "destructive-actions": "/destructive-actions", script: "/script", feedback: "/feedback", "type-details": "/typography", "native-apps": "/mac", dither: "/dither", "pixel-art": "/pixel-art", "voxel-art": "/voxel-art", "painterly-3d-pixel-art": "/painterly-3d-pixel-art", "brand-assets": "/bruhs" };
+export const GUIDE_FILES: Readonly<Record<string, string>> = { authentication: "/authentication", onboarding: "/onboarding", search: "/search", "file-uploads": "/file-uploads", settings: "/settings", "data-management": "/data-management", "destructive-actions": "/destructive-actions", approvals: "/approvals", work: "/feedback", script: "/script", feedback: "/feedback", "type-details": "/typography", "native-apps": "/mac", dither: "/dither", "pixel-art": "/pixel-art", "voxel-art": "/voxel-art", "painterly-3d-pixel-art": "/painterly-3d-pixel-art", "brand-assets": "/bruhs" };
 
 /** The guide's links to its own files, as links to somewhere else. */
 export function relink(markdown: string, to: (page: string) => string): string {
