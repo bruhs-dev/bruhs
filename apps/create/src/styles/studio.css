@@ -314,7 +314,7 @@
       max-width: 7ch;
     }
   }
-  #inspector:has(.disclosure:not([hidden])) #backgrounds {
+  #inspector:has(details:not([hidden])) #backgrounds {
     border-top: 1px solid var(--role-hairline);
     padding-top: --spacing(3);
   }
